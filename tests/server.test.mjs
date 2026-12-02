@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,mkdirSync,writeFileSync,rmSync,symlinkSync,truncateSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {request as httpRequest} from 'node:http';
 
 test('local workbench server exposes only app, built core and draft profile; no write routes',{timeout:10000},async t=>{
-  const child=spawn(process.execPath,['scripts/serve.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,PORT:'0'},stdio:['ignore','pipe','pipe']});
+  const child=spawn(process.execPath,['scripts/serve.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,PORT:'0',ASTAGS_CORPUS_ROOT:'off'},stdio:['ignore','pipe','pipe']});
   t.after(async()=>{if(child.exitCode===null&&child.signalCode===null){child.kill();await once(child,'exit');}});
   let output='';
   const url=await new Promise((resolve,reject)=>{
@@ -21,4 +24,37 @@ test('local workbench server exposes only app, built core and draft profile; no 
   for(const path of ['/test-input/maintext/gen.txt','/test-input/apparatus/gen.txt','/README.md','/docs/research/SHAREPOINT_AUDIT.md','/reference-data/sources/hexml/witnesses.json','/reference-data/sources/hexml/operators.json','/package.json','/dist/core/parser.d.ts','/web/%2e%2e/README.md','/dist/core/%2e%2e%2f%2e%2e%2fREADME.md'])assert.equal((await request(path)).status,404,path);
   assert.equal((await request('/web/app.js',{method:'POST',body:'private text'})).status,405);
   assert.equal(await (await request('/web/app.js',{method:'HEAD'})).text(),'');
+  assert.equal((await request('/api/corpora',{headers:{'X-ASTAGS-Local':'1'}})).status,404);
+});
+
+
+test('corpus library pairs exact filenames, reads bytes and isolates the local read boundary',{timeout:15000},async t=>{
+  const root=mkdtempSync(join(tmpdir(),'astags-library-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const put=(name,data)=>{const file=join(root,name);mkdirSync(join(file,'..'),{recursive:true});writeFileSync(file,data);};
+  const main=Buffer.from('\uFEFFGen. 1:1 λόγος\r\n'),app=Buffer.from('[Vol. I, p. 75]\r\n#1 #1 λόγος] ῥῆμα 11\r\n');
+  put('maintext/gen.txt',main);put('apparatus/gen.txt',app);put('maintext/missing.txt','missing');put('legacy/output_gen.xml','private');put('secret.txt','private');
+  put('second/maintext/gen.txt',main);put('second/apparatus/gen.txt',app);put('second/deeper/maintext/gen.txt',main);put('second/deeper/apparatus/gen.txt',app);
+  put('maintext/large.txt','a');truncateSync(join(root,'maintext/large.txt'),8*1024*1024+1);put('apparatus/large.txt',app);
+  // Link attacks are checked where the OS grants symlink privileges.
+  let links=false;try{symlinkSync(join(root,'secret.txt'),join(root,'maintext/link.txt'),'file');put('apparatus/link.txt',app);symlinkSync(join(root,'second'),join(root,'linked'),'junction');links=true;}catch(e){if(!['EPERM','EACCES','ENOSYS','ENOTSUP','EINVAL'].includes(e.code))throw e;}
+  const child=spawn(process.execPath,['scripts/serve.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,PORT:'0',ASTAGS_CORPUS_ROOT:root},stdio:['ignore','pipe','pipe']});
+  t.after(async()=>{if(child.exitCode===null&&child.signalCode===null){child.kill();await once(child,'exit');}});
+  const url=await new Promise((resolve,reject)=>{let output='';const timer=setTimeout(()=>reject(Error('Server did not start')),4000);child.stdout.on('data',data=>{output+=data;const match=output.match(/http:\/\/127\.0\.0\.1:\d+\//);if(match){clearTimeout(timer);resolve(match[0]);}});child.on('error',e=>{clearTimeout(timer);reject(e);});});
+  const headers={'X-ASTAGS-Local':'1'},request=(p,init={})=>fetch(new URL(p,url),{...init,headers:{...headers,...init.headers}}),read=(folder,book,role)=>request('/api/corpus?'+new URLSearchParams({folder,book,role}));
+  assert.equal((await fetch(new URL('/api/corpora',url))).status,403);
+  for(const headers of [{Origin:'https://example.com'},{'Sec-Fetch-Site':'cross-site'}])assert.equal((await request('/api/corpora',{headers})).status,403);
+  const rebound=await new Promise((resolve,reject)=>{const req=httpRequest(new URL('/api/corpora',url),{headers:{...headers,Host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);});req.on('error',reject);req.end();});assert.equal(rebound,403);
+  const response=await request('/api/corpora');assert.equal(response.status,200);assert.equal(response.headers.get('access-control-allow-origin'),null);assert.equal(response.headers.get('cache-control'),'no-store');const data=await response.json();
+  assert.match(data.rootLabel,/^astags-library-/);assert.deepEqual(data.folders.map(f=>f.folder),['','second']);const books=data.folders[0].books;assert.deepEqual(books.find(b=>b.stem==='gen'),{stem:'gen',main:{name:'maintext/gen.txt',size:main.length},app:{name:'apparatus/gen.txt',size:app.length}});assert.equal(books.find(b=>b.stem==='missing').app,null);
+  assert.equal(books.find(b=>b.stem==='large').main.size,8*1024*1024+1);
+  if(links)assert.equal(books.find(b=>b.stem==='link').main,null);
+  for(const [role,expected] of [['main',main],['app',app]]){const r=await read('', 'gen', role);assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),expected);}
+  assert.deepEqual(Buffer.from(await (await read('second','gen','app')).arrayBuffer()),app);
+  assert.equal((await read('','missing','main')).status,404);assert.equal((await read('','large','main')).status,413);assert.equal((await read('','output_gen','app')).status,404);
+  if(links)assert.equal((await read('','link','main')).status,404);
+  for(const [folder,book,role] of [['../','gen','main'],['','../secret','main'],['second/deeper','gen','main'],['','gen','../main'],['C:\\','gen','main'],['','gen:stream','main']])assert.equal((await read(folder,book,role)).status,400);
+  assert.equal((await request('/api/corpus?folder=&book=gen&role=main&role=app')).status,400);
+  assert.equal((await request('/api/corpora',{method:'POST'})).status,405);assert.equal((await request('/api/corpora',{method:'OPTIONS'})).status,405);
+  assert.equal((await request('/test-input/maintext/gen.txt')).status,404);
+  rmSync(join(root,'apparatus/gen.txt'));assert.equal((await read('','gen','main')).status,404);
 });

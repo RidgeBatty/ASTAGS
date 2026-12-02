@@ -6,7 +6,7 @@ const fields = [
   {role:'main-text', text:$('main-text'), file:$('main-file'), clear:$('main-clear'), info:$('main-info'), bytes:null, name:'', epoch:0, synthetic:false},
   {role:'apparatus', text:$('apparatus'), file:$('app-file'), clear:$('app-clear'), info:$('app-info'), bytes:null, name:'', epoch:0, synthetic:false}
 ];
-const corpus = {epoch:0, serial:0, main:null, app:null, selection:null, pending:new Set(), errors:{}, records:[]};
+const corpus = {epoch:0, serial:0, main:null, app:null, selection:null, pending:new Set(), errors:{}, records:[], title:null};
 const text = (el,value) => { el.textContent = value; };
 function element(tag,value,cls){const node=document.createElement(tag);if(value!==undefined) text(node,value);if(cls)node.className=cls;return node;}
 function describe(d){return `${d.severity.toUpperCase()} · ${d.code}: ${d.message}${d.span?` · ${d.span.source.localId} [${d.span.start}, ${d.span.end})`:''}${d.byteOffset!==undefined?` (byte ${d.byteOffset})`:''}${d.utf16Offset!==undefined?` (UTF-16 ${d.utf16Offset})`:''}`;}
@@ -49,15 +49,17 @@ function options(id,values,placeholder='Choose…'){
   const select=$(id);select.replaceChildren(new Option(placeholder,''));
   for(const [value,label] of values)select.add(new Option(label,value));select.disabled=!values.length;return select;
 }
-function resetCorpus(){corpus.epoch++;corpus.main=null;corpus.app=null;corpus.pending.clear();corpus.errors={};$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();}
+function resetCorpus(){corpus.epoch++;corpus.title=null;corpus.main=null;corpus.app=null;corpus.pending.clear();corpus.errors={};$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();}
 function refreshCorpus(){
   clearSelection();corpus.records=[];options('corpus-chapter',[]);options('corpus-verse',[]);options('corpus-record',[]);
   for(const key of ['main','app']){const d=corpus[key];text($(`corpus-${key}-info`),corpus.errors[key]??(corpus.pending.has(key)?'Reading…':d?`${d.name} · ${d.bytes.length} bytes retained`:'No file selected'));}
-  const available=!!profile?.documentLayout;$('corpus-main').disabled=!available;$('corpus-app').disabled=!available;
+  const available=!!profile?.documentLayout;$('corpus-main').disabled=!available;$('corpus-app').disabled=!available;$('open-corpus').disabled=!available;
+  text($('corpus-title'),corpus.title??(corpus.main&&corpus.app?'Custom source pair':'No corpus open'));
+  text($('corpus-pair'),corpus.main&&corpus.app?`${corpus.main.name} + ${corpus.app.name}`:'Open a paired main text and apparatus from your local library.');
   if(!available){text($('corpus-status'),'Selected profile has no supported full-document layout. Use Manual excerpt.');return;}
   if(corpus.pending.size){text($('corpus-status'),'Reading local documents…');return;}
   if(Object.keys(corpus.errors).length){text($('corpus-status'),'A document could not be loaded. Select a replacement file.');return;}
-  if(!corpus.main||!corpus.app){text($('corpus-status'),'Choose both full documents.');return;}
+  if(!corpus.main||!corpus.app){text($('corpus-status'),'Open a corpus to begin.');return;}
   const {main,app}=corpus;
   const errors=[...main.index.diagnostics,...app.index.diagnostics].filter(d=>d.severity==='error');if(errors.length){text($('corpus-status'),errors.map(describe).join('; '));return;}
   corpus.records=app.index.records.map((r,i)=>({r,i})).filter(({r})=>r.chapter&&r.verse&&['passage','continuation'].includes(r.kind));
@@ -69,14 +71,12 @@ for(const [key,role] of [['main','main-text'],['app','apparatus']]){
   let request=0;const id='corpus-'+key;
   $(id).addEventListener('change',async()=>{
     const file=$(id).files[0];if(!file)return;const epoch=corpus.epoch,seq=++request;
-    corpus[key]=null;delete corpus.errors[key];corpus.pending.add(key);refreshCorpus();
+    corpus.title=null;corpus[key]=null;delete corpus.errors[key];corpus.pending.add(key);refreshCorpus();
     try{
       if(!profile?.documentLayout)throw Error('Select a profile with a supported document layout first');
       if(file.size>MAX_CORPUS_BYTES)throw Error('Full document exceeds 8 MiB');
       const bytes=new Uint8Array(await file.arrayBuffer());if(epoch!==corpus.epoch||seq!==request)return;
-      const metadata={id:{edition:profile.edition,kind:'source',localId:`local-document-${++corpus.serial}:${role}`},role,provenance:{origin:`local file: ${file.name}`,rights:'unknown'},formatting:{status:'not-provided'}};
-      const r=ingestUtf8(bytes,metadata);if(r.status==='failed')throw Error(r.diagnostics.map(describe).join('; '));
-      corpus[key]={name:file.name,bytes:r.original.bytes,index:indexDocument(r.source,profile)};
+      corpus[key]=indexFullDocument(file.name,bytes,role);
     }catch(e){if(epoch===corpus.epoch&&seq===request){corpus.errors[key]=`Cannot index ${file.name}: ${e.message}`;$(id).value='';}}
     finally{if(epoch===corpus.epoch&&seq===request){corpus.pending.delete(key);refreshCorpus();}}
   });
@@ -101,7 +101,86 @@ function chooseRecord(){
   }catch(e){text($('selection-status'),e.message);}canParse();
 }
 $('corpus-record').addEventListener('change',chooseRecord);
-function beginProfile(){profile=undefined;references=[];resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
+// A pair is indexed and checked in isolation before committing either document.
+function indexFullDocument(name,bytes,role){
+  if(bytes.length>MAX_CORPUS_BYTES)throw Error('Full document exceeds 8 MiB');
+  const metadata={id:{edition:profile.edition,kind:'source',localId:`local-document-${++corpus.serial}:${role}`},role,provenance:{origin:`local file: ${name}`,rights:'unknown'},formatting:{status:'not-provided'}};
+  const r=ingestUtf8(bytes,metadata);if(r.status==='failed')throw Error(r.diagnostics.map(describe).join('; '));
+  return {name,bytes:r.original.bytes,index:indexDocument(r.source,profile)};
+}
+const libraryDialog=$('corpus-dialog'),libraryFolder=$('library-folder'),libraryBook=$('library-book');
+let libraryFolders=[],libraryEpoch=0,libraryBusy=false;
+const libraryHeaders={'X-ASTAGS-Local':'1'};
+const bookLabel=stem=>stem==='gen'?'Genesis':stem==='isa'?'Isaiah':stem;
+function libraryProblem(book){
+  if(!book?.main||!book?.app)return 'Incomplete pair · both main text and apparatus are required.';
+  if(book.main.size>MAX_CORPUS_BYTES||book.app.size>MAX_CORPUS_BYTES)return 'A file exceeds the 8 MiB limit.';
+  if($('profile').value==='genesis'&&book.stem==='isa')return 'Isaiah has no active semantic profile. Choose Genesis or load a compatible custom profile.';
+  return '';
+}
+function librarySelection(){return libraryFolders.find(f=>f.folder===libraryFolder.value)?.books.find(b=>b.stem===libraryBook.value);}
+function renderLibraryDetail(){
+  const book=librarySelection(),detail=$('library-detail');detail.replaceChildren();
+  if(!book){detail.append(element('p','No corpus pair in this folder.'));}
+  else{detail.append(element('strong',bookLabel(book.stem)));for(const [role,label] of [['main','Main text'],['app','Apparatus']])detail.append(element('p',`${label}: ${book[role]?`${book[role].name} · ${Math.ceil(book[role].size/1024)} KiB`:'Missing'}`));const problem=libraryProblem(book);if(problem)detail.append(element('p',problem,'hint'));}
+  $('library-load').disabled=libraryBusy||!book||!!libraryProblem(book);
+}
+function renderLibraryBooks(){
+  const books=libraryFolders.find(f=>f.folder===libraryFolder.value)?.books??[];
+  libraryBook.replaceChildren();for(const book of books)libraryBook.add(new Option(`${bookLabel(book.stem)}${libraryProblem(book)?' · unavailable':' · paired'}`,book.stem));
+  libraryBook.disabled=libraryBusy||!books.length;const first=books.find(b=>!libraryProblem(b));if(first)libraryBook.value=first.stem;renderLibraryDetail();
+}
+function busyLibrary(busy){libraryBusy=busy;libraryFolder.disabled=busy||!libraryFolders.length;libraryBook.disabled=busy||!libraryBook.options.length;$('library-refresh').disabled=busy;renderLibraryDetail();}
+async function localFetch(url){const response=await fetch(url,{headers:libraryHeaders,cache:'no-store'});if(!response.ok)throw Error(`Local library request failed (HTTP ${response.status}).`);return response;}
+async function refreshLibrary(){
+  const epoch=++libraryEpoch,previous=libraryFolder.value;libraryFolders=[];libraryFolder.replaceChildren();libraryBook.replaceChildren();busyLibrary(true);text($('library-status'),'Looking for paired source files…');
+  try{const response=await localFetch('/api/corpora'),data=await response.json();if(epoch!==libraryEpoch||!libraryDialog.open)return;
+    libraryFolders=data.folders;for(const folder of libraryFolders)libraryFolder.add(new Option(folder.folder||`${data.rootLabel||'Library'} (root)`,folder.folder));
+    const preferred=libraryFolders.find(f=>f.folder===previous&&f.books.length)||libraryFolders.find(f=>f.books.some(b=>!libraryProblem(b)))||libraryFolders[0];if(preferred)libraryFolder.value=preferred.folder;
+    renderLibraryBooks();text($('library-status'),libraryFolders.some(f=>f.books.length)?'Choose a corpus. Both files will be loaded together.':'No text pairs found. Add files to maintext/ and apparatus/ under the library root, configure ASTAGS_CORPUS_ROOT at startup, or use Individual files.');
+  }catch(e){if(epoch===libraryEpoch&&libraryDialog.open)text($('library-status'),`${e.message} Use Individual files (advanced) or check the local server.`);}
+  finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
+}
+function closeLibrary(){libraryEpoch++;libraryDialog.close();}
+$('open-corpus').addEventListener('click',()=>{if(!profile?.documentLayout)return;libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';libraryDialog.showModal();refreshLibrary();});
+$('library-close').addEventListener('click',closeLibrary);
+libraryDialog.addEventListener('cancel',e=>{e.preventDefault();closeLibrary();});
+$('library-refresh').addEventListener('click',refreshLibrary);
+libraryFolder.addEventListener('change',renderLibraryBooks);
+libraryBook.addEventListener('change',renderLibraryDetail);
+async function loadLibraryPair(){
+  const book=librarySelection();if(libraryBusy||!book||libraryProblem(book))return;
+  const folder=libraryFolder.value,epoch=++libraryEpoch,selectedProfile=profile;busyLibrary(true);text($('library-status'),'Reading and indexing both documents…');
+  try{
+    const loaded=await Promise.all(['main','app'].map(async role=>{const query=new URLSearchParams({folder,book:book.stem,role});const response=await localFetch(`/api/corpus?${query}`);const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length>MAX_CORPUS_BYTES)throw Error('Full document exceeds 8 MiB');return bytes;}));
+    if(epoch!==libraryEpoch||profile!==selectedProfile||!libraryDialog.open)return;
+    const main=indexFullDocument(book.main.name,loaded[0],'main-text'),app=indexFullDocument(book.app.name,loaded[1],'apparatus');
+    const errors=[...main.index.diagnostics,...app.index.diagnostics].filter(d=>d.severity==='error');if(errors.length)throw Error(errors.map(describe).join('; '));
+    // Select a real compatible passage, not a filename-based guess. Prefer the
+    // first explicitly associated Apparatus I record, then other selectable records.
+    const verseKey=r=>`${r.chapter}:${r.verse}`;
+    const mainCounts=new Map();for(const r of main.index.records)if(r.kind==='passage'){const key=verseKey(r);mainCounts.set(key,(mainCounts.get(key)??0)+1);}
+    const records=app.index.records.map((r,i)=>({r,i})).filter(({r})=>r.chapter&&r.verse&&!r.throughVerse&&['passage','continuation'].includes(r.kind)&&mainCounts.get(verseKey(r))===1);
+    const first=records.find(({r})=>r.section===1&&r.association==='explicit')??records[0];
+    if(!first)throw Error('No matching single-verse passages for the active edition profile. Check the source pair.');
+    const initial=selectPassage(main.index,app.index,first.i);
+    corpus.epoch++;corpus.pending.clear();corpus.errors={};corpus.main=main;corpus.app=app;corpus.title=bookLabel(book.stem);$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();
+    $('corpus-chapter').value=initial.record.chapter;$('corpus-chapter').dispatchEvent(new Event('change'));
+    $('corpus-verse').value=initial.record.verse;$('corpus-verse').dispatchEvent(new Event('change'));
+    $('corpus-record').value=String(first.i);chooseRecord();
+    closeLibrary();$('parse').focus();
+  }catch(e){if(epoch===libraryEpoch&&libraryDialog.open)text($('library-status'),`${e.message} Previous corpus unchanged.`);}
+  finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
+}
+$('library-load').addEventListener('click',loadLibraryPair);
+libraryBook.addEventListener('dblclick',loadLibraryPair);
+// Desktop pointer drag; native dialog retains keyboard focus trapping and Escape.
+let drag=null;const dragHeader=$('library-drag');
+dragHeader.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||innerWidth<=600)return;const rect=libraryDialog.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-rect.left,y:e.clientY-rect.top};dragHeader.setPointerCapture(e.pointerId);e.preventDefault();});
+dragHeader.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const rect=libraryDialog.getBoundingClientRect();libraryDialog.style.margin='0';libraryDialog.style.left=`${Math.max(0,Math.min(innerWidth-rect.width,e.clientX-drag.x))}px`;libraryDialog.style.top=`${Math.max(0,Math.min(innerHeight-rect.height,e.clientY-drag.y))}px`;});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])dragHeader.addEventListener(type,()=>{drag=null;});
+window.addEventListener('resize',()=>{libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';});
+function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;references=[];resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
 function selectProfile(raw,referenceRaw){
   const r=loadSyntaxProfile(raw);
   if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');$('settings').open=true;}

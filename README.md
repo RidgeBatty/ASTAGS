@@ -76,15 +76,28 @@ npm start
 
 Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only; stop it with Ctrl+C. `PORT` may be set to change the port. No external service, account or data upload is required. Do not expose this engineering preview to a public network.
 
-1. In **Source documents** (the default), select `test-input/maintext/gen.txt` and `test-input/apparatus/gen.txt` using the browser file pickers. Select chapter, verse and apparatus record (e.g. Genesis 1:2, I, p. 75). A single eligible record is selected automatically; multiple records require a choice. The exact excerpts appear immediately with metadata available below them. Then click **Parse apparatus**.
+1. In **Source documents** (the default), click **Open corpus…**. Select the folder and corpus in the app-owned dialog (Genesis is preselected when available). The dialog shows the main text and apparatus paths; **Load corpus** reads both and selects the first compatible explicit Apparatus I record if available. Then click **Parse apparatus**, or change chapter, verse or apparatus record first. On desktop the dialog is movable by its header and resizable at the bottom-right corner. For subsequent passages, a single eligible apparatus record is selected automatically; multiple records require a choice. The exact excerpts and metadata appear below. Expand **Individual files (advanced)** if your files do not follow the library layout.
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
 3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export interchange JSON** for validated complete or partial semantic research data; use **Export diagnostic JSON** for the complete invocation, including failed and syntax-only runs, with configuration snapshots and both local and original coordinates. Interchange is disabled if validation fails; see Diagnostics for the reason. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
 Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.12, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
-Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The server does not expose the private directory or reference sources. Custom profile JSON files have a separate 256 KiB limit; manual excerpt files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
+Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The local library API reads only catalogued paired text files from the configured root; arbitrary repository paths, private reference data, legacy XML and reports remain unserved. Custom profile JSON files have a separate 256 KiB limit; manual excerpt files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
 
-The old core helper smoke page is still available via a separate local static server if desired (`npm run build`, then `python -m http.server 8766 --bind 127.0.0.1`, open `/tests/browser-smoke.html`). The workbench server does not expose this page or arbitrary repository files. Avoid serving private research material.
+### Local corpus library folder
+
+By default, the library scans `test-input/` and its immediate child corpus folders for matching `<book>.txt` names in `maintext/` and `apparatus/`. The existing Genesis pair is ready to use with no rearrangement. Incomplete pairs are visible but unavailable; Isaiah is listed but cannot be loaded with the built-in Genesis profile. Only paired text files are read, and a failed pair load leaves the current selection unchanged. The actual document layout is checked before a new pair is accepted; matching filenames alone do not prove scholarly identity.
+
+For a different library, stop the server and set its root before restarting. In PowerShell:
+
+```powershell
+$env:ASTAGS_CORPUS_ROOT = 'C:\Research\ASTAGS-Corpora'
+npm start
+```
+
+Remove the environment variable to return to the default (`Remove-Item Env:ASTAGS_CORPUS_ROOT`), or set it to `off` to disable the local library and use individual file selection. Use the exact printed `http://127.0.0.1:PORT/` URL. The dialog does not browse arbitrary drives, parent paths or deeper directories; select the intended root at startup. See [private input layout](test-input/README.md).
+
+The library is a local read-only convenience, not a public file server. No corpus content is uploaded to an external service. Exact original bytes are transferred from the local Node server to the local browser; the parser still runs in the browser. The server rejects unapproved paths, symlinked descendants, cross-origin requests and writes. Keep the library root restricted to trusted local inputs, and never expose the workbench to a public network. The old core smoke page is not exposed by the workbench server.
 
 ## Documentation
 
@@ -93,6 +106,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
+- [P07c-UI local corpus chooser](docs/milestones/M01-P07c-UI.md) — in-app paired loading and constrained local library.
 - [P07b semantic validation and interchange](docs/milestones/M01-P07b.md) — versioned research export, runtime validation, structural schema and CLI.
 - [P07a parity review and reliability fixes](docs/milestones/M01-P07a.md) — source-anchored draft review, papyrus alias and validation hardening.
 - [P06f nested readings and numerical parity](docs/milestones/M01-P06f.md) — nested suffix alternatives, repeated works, cross-references, version-local exclusion, FIRST lookahead.

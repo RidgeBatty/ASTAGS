@@ -8,9 +8,9 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="brand"><strong>ASTAGS</strong><span>Critical apparatus parser</span></div><span class="version">M01 · P06f preview</span></header>
+  <header class="top"><div class="brand"><strong>ASTAGS</strong><span>Critical apparatus parser</span></div><span class="version">M01 · P07c library preview</span></header>
   <main>
-    <div class="intro"><div><p class="eyebrow">DEVELOPMENT WORKBENCH</p><h1>Parse &amp; inspect</h1><p>Choose a passage or enter an excerpt. All processing stays in this browser.</p></div><button id="example" class="secondary" type="button" disabled>Load synthetic example</button></div>
+    <div class="intro"><div><p class="eyebrow">DEVELOPMENT WORKBENCH</p><h1>Parse &amp; inspect</h1><p>Choose a passage or enter an excerpt. Parsing runs locally in this browser.</p></div><button id="example" class="secondary" type="button" disabled>Load synthetic example</button></div>
     <nav id="workspace-tabs" class="tabs workspace-tabs" role="tablist" aria-label="Workbench">
       <button id="workspace-input-tab" type="button" role="tab" aria-selected="true" aria-controls="workspace-input">Input</button>
       <button id="workspace-results-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-results" tabindex="-1" disabled>Results</button>
@@ -24,9 +24,9 @@
       <p class="hint" id="profile-status" role="status">Loading profile…</p>
       <fieldset class="mode-switch"><legend>Input mode</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Source documents</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
-        <p class="hint">Choose the two files from test-input/. Originals remain in browser memory and are not served or uploaded.</p>
-        <div class="sources"><label>Full main text<input type="file" id="corpus-main" accept=".txt,text/plain"><span class="hint file-state" id="corpus-main-info"></span></label><label>Full apparatus<input type="file" id="corpus-app" accept=".txt,text/plain"><span class="hint file-state" id="corpus-app-info"></span></label></div>
-        <p id="corpus-status" class="hint" role="status">Choose both files.</p>
+        <div class="corpus-bar"><div><h3 id="corpus-title">No corpus open</h3><p class="hint" id="corpus-pair">Open a paired main text and apparatus from your local library.</p></div><button id="open-corpus" type="button" disabled>Open corpus…</button></div>
+        <details id="individual-files"><summary>Individual files (advanced)</summary><div class="sources"><label>Full main text<input type="file" id="corpus-main" accept=".txt,text/plain"><span class="hint file-state" id="corpus-main-info"></span></label><label>Full apparatus<input type="file" id="corpus-app" accept=".txt,text/plain"><span class="hint file-state" id="corpus-app-info"></span></label></div></details>
+        <p id="corpus-status" class="hint" role="status">Open a corpus to begin.</p>
         <div class="passage-grid"><label>Chapter<select id="corpus-chapter" disabled><option value="">Choose…</option></select></label><label>Verse<select id="corpus-verse" disabled><option value="">Choose…</option></select></label><label>Apparatus record<select id="corpus-record" disabled><option value="">Choose…</option></select></label></div>
         <p id="selection-status" class="hint" role="status"></p>
         <div id="document-preview" hidden>
@@ -76,5 +76,15 @@
     </section>
     <footer>ASTAGS · Local engineering preview · Draft profile, not scholarly validation · Diagnostic and interchange JSON · limited semantic preview.</footer>
   </main>
+<dialog id="corpus-dialog" aria-labelledby="library-heading" class="corpus-dialog">
+  <div class="dialog-header" id="library-drag"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Local corpus library · select a paired source</p></div><button id="library-close" type="button" class="secondary" aria-label="Close corpus library">Close</button></div>
+  <div class="dialog-body">
+    <label>Folder<select id="library-folder" disabled><option value="">Loading…</option></select></label>
+    <label>Corpus<select id="library-book" size="5" disabled aria-describedby="library-detail"></select></label>
+    <div id="library-detail" class="library-detail" aria-live="polite"></div>
+    <p id="library-status" class="hint" role="status">Loading library…</p>
+  </div>
+  <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary">Refresh</button><button id="library-load" type="button" disabled>Load corpus</button></div>
+</dialog>
 </body>
 </html>

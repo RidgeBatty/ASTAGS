@@ -1,9 +1,10 @@
 """Optional Playwright browser acceptance test (not a runtime dependency).
 Run npm run build first. Default: test a running npm start server. --offline:
 exercise the actual DOM and compiled ES modules in memory with only profile fetch
-mocked; this does not verify HTTP/CSP integration. Requires Python Playwright.
+and corpus-library fetch mocked; this does not verify HTTP/CSP integration. Requires Python Playwright.
 """
 import argparse
+import base64
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -26,7 +27,12 @@ with sync_playwright() as pw:
         page.set_content(html)
         page.add_style_tag(content=(ROOT / 'web/style.css').read_text(encoding='utf-8'))
         modules = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'dist/core').glob('*.js')}
-        page.evaluate('''async ({modules, app, profile, references}) => {
+        # Synthetic library fixture, plus real Genesis data when privately installed.
+        local_main = ROOT/'test-input/maintext/gen.txt'
+        local_app = ROOT/'test-input/apparatus/gen.txt'
+        pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
+                'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
+        page.evaluate('''async ({modules, app, profile, references, pair}) => {
           const urls = new Map();
           function moduleUrl(name) {
             if (urls.has(name)) return urls.get(name);
@@ -37,11 +43,14 @@ with sync_playwright() as pw:
           globalThis.fetch = async (path) => {
             if (path === '../profiles/drafts/genesis.json') return new Response(profile);
             if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
+            const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
+            if(path==='/api/corpora')return Response.json({rootLabel:'test-input',folders:[{folder:'',books:[makeBook('gen'),makeBook('isa'),{stem:'missing',main:{name:'maintext/missing.txt',size:1},app:null}]},{folder:'other',books:[makeBook('gen','other/')]}]});
+            if(path.startsWith('/api/corpus?')){const params=new URLSearchParams(path.split('?')[1]);if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
             throw Error('Unexpected offline request: '+path);
           };
           const code = app.replace('../dist/core/index.js', moduleUrl('index.js'));
           await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8')})
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}})
     else:
         page.goto(args.url)
     el = page.locator
@@ -72,6 +81,60 @@ with sync_playwright() as pw:
     el('#mode-documents').check()
     expect(el('#parse')).to_be_disabled()
     expect(el('#result')).to_be_hidden()
+    # App-owned corpus chooser: both files, explicit roles, initial passage.
+    # The HTTP variant needs the default private Genesis pair installed.
+    if args.offline or (ROOT/'test-input/maintext/gen.txt').is_file() and (ROOT/'test-input/apparatus/gen.txt').is_file():
+        expect(el('#individual-files')).not_to_have_attribute('open','')
+        el('#open-corpus').click()
+        expect(el('#corpus-dialog')).to_be_visible()
+        expect(el('#library-load')).to_be_enabled()
+        expect(el('#library-detail')).to_contain_text('maintext/gen.txt')
+        expect(el('#library-detail')).to_contain_text('apparatus/gen.txt')
+        if args.offline or (ROOT/'test-input/maintext/isa.txt').is_file():
+            el('#library-book').select_option('isa')
+            expect(el('#library-load')).to_be_disabled()
+            expect(el('#library-detail')).to_contain_text('Isaiah has no active semantic profile')
+        if args.offline:
+            el('#library-book').select_option('missing')
+            expect(el('#library-load')).to_be_disabled()
+            expect(el('#library-detail')).to_contain_text('Incomplete pair')
+            el('#library-folder').select_option('other')
+            expect(el('#library-detail')).to_contain_text('other/maintext/gen.txt')
+            el('#library-folder').select_option('')
+        el('#library-book').select_option('gen')
+        # Drag the header and confirm the dialog actually moves.
+        bounds=el('#corpus-dialog').bounding_box();header=el('#library-heading').bounding_box()
+        page.mouse.move(header['x']+8,header['y']+8);page.mouse.down();page.mouse.move(header['x']+48,header['y']+28);page.mouse.up()
+        assert el('#corpus-dialog').bounding_box()['x'] > bounds['x']
+        assert el('#corpus-dialog').evaluate('(d)=>getComputedStyle(d).resize')=='both'
+        resized=el('#corpus-dialog').bounding_box()
+        page.mouse.move(resized['x']+resized['width']-4,resized['y']+resized['height']-4);page.mouse.down();page.mouse.move(resized['x']+resized['width']+45,resized['y']+resized['height']+35);page.mouse.up()
+        assert el('#corpus-dialog').bounding_box()['width']>resized['width']
+        el('#library-close').click()
+        expect(el('#corpus-dialog')).to_be_hidden()
+        expect(el('#parse')).to_be_disabled()
+        el('#open-corpus').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
+        expect(el('#corpus-dialog')).to_be_hidden()
+        expect(el('#corpus-title')).to_have_text('Genesis')
+        expect(el('#corpus-chapter')).to_have_value('1')
+        expect(el('#corpus-verse')).to_have_value('1')
+        expect(el('#selection-status')).to_contain_text('apparatus I')
+        expect(el('#parse')).to_be_enabled()
+        el('#parse').click();expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('#export-interchange')).to_be_enabled()
+        el('#workspace-input-tab').click()
+        if args.offline:
+            before=el('#document-app').inner_text();page.evaluate('globalThis.failCorpusRead=true')
+            el('#open-corpus').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
+            expect(el('#library-status')).to_contain_text('Previous corpus unchanged')
+            el('#corpus-dialog').press('Escape');expect(el('#corpus-dialog')).to_be_hidden();expect(el('#parse')).to_be_enabled()
+            assert el('#document-app').inner_text()==before
+            page.evaluate('globalThis.failCorpusRead=false')
+        page.set_viewport_size({'width':390,'height':844});el('#open-corpus').click();expect(el('#library-load')).to_be_enabled()
+        assert el('#corpus-dialog').bounding_box()['width']<=390
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        el('#library-close').click();page.set_viewport_size({'width':1280,'height':900})
+    el('#individual-files summary').click()
     # Single-record selection fills the preview without a second action.
     el('#corpus-main').set_input_files({'name':'main.txt','mimeType':'text/plain','buffer':'Gen. 1:1 λόγος\n'.encode()})
     el('#corpus-app').set_input_files({'name':'app.txt','mimeType':'text/plain','buffer':'[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()})
@@ -333,5 +396,5 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
-    print('PASS: workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
+    print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()
