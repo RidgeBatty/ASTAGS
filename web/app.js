@@ -124,8 +124,48 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   text($('semantic-summary'),`${semantics.status==='not-configured'?'Semantic rules not configured for this input':semantics.status==='failed'?'Semantic processing failed':semantics.status==='complete'?'Supported interpretation complete':'Partial interpretation'} · ${entries.length} interpretable fragment${entries.length===1?'':'s'} · ${entries.reduce((n,e)=>n+e.readings.length,0)} readings · draft, not scholarly validation`);
   $('semantic-select-wrap').hidden=entries.length<=1;const select=$('semantic-select');select.replaceChildren();entries.forEach((e,i)=>select.add(new Option(`${i+1}. ${(e.lemma?.notation==='implicit'?'Implicit lemma':sourceText(app,e.lemma?.span??e.span))} · ${e.syntax}`,String(i))));
   const witness=w=>`${w.kind}: ${w.id.localId}`;
-  function display(index){container.replaceChildren();const e=entries[index];if(!e){container.append(element('p','No interpretable entry. Open Syntax or Diagnostics to inspect the retained source.','hint'));return;}const heading=element('div',undefined,'semantic-lemma');heading.append(element('span',e.lemma?.notation==='implicit'?'Implicit lemma':'Explicit lemma','hint'),element('h3',e.lemma?.notation==='implicit'?'Target not established':sourceText(app,e.lemma?.span??e.span)));if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):locationText(main,t.anchor)));container.append(heading);
-    for(const [i,r] of e.readings.entries()){const box=element('article',undefined,'reading-card');const header=element('div',undefined,'reading-heading');header.append(element('span',`Reading ${i+1}`,'hint'),element('strong',r.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no variant text)'));box.append(header,interpretationLine('Operation',r.operation));if(r.placement)box.append(interpretationLine('Placement',r.placement));if(r.omissionCause)box.append(interpretationLine('Omission cause',r.omissionCause));for(const a of r.agreements??[]){const d=element('details');d.append(element('summary',`Agreement · ${sourceText(app,a.span)} · scope unresolved`),interpretationLine('Scope',a.scope));box.append(d);}for(const a of r.attestations){box.append(interpretationLine(`Attestation · ${sourceText(app,a.span)}`,a.witness,witness));for(const q of a.qualifications)box.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));box.append(element('p','Passage availability not established.','hint'));}for(const link of r.linkedAttestations??[]){const group=element('details');group.append(element('summary',`Linked witnesses · ${sourceText(app,link.span)} · unresolved relationship`));for(const part of link.parts){group.append(interpretationLine(`Siglum · ${sourceText(app,part.span)}`,part.witness,witness));for(const q of part.qualifications)group.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));}box.append(group);}for(const c of r.citations){const b=element('div',undefined,'citation');b.append(interpretationLine(`Citation · ${sourceText(app,c.span)}`,c.author,witness),element('p',c.ranges.map(x=>`${x.unit==='other'?'unverified locator':x.unit}: ${x.value}`).join(' · '),'hint'));if(c.workNotation?.length)b.append(element('p',`Cited work/edition · ${c.workNotation.map(s=>sourceText(app,s)).join(' ')} · identity unresolved`,'hint'));for(const q of c.qualifications??[])b.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));box.append(b);}for(const n of r.contextualNotes)box.append(interpretationLine(`Notation · ${sourceText(app,n.span)}`,n.meaning));container.append(box);}
+  function appendEvidence(parent,evidence){
+    for(const a of evidence.attestations){
+      parent.append(interpretationLine(`Attestation · ${sourceText(app,a.span)}`,a.witness,witness));
+      for(const q of a.qualifications)parent.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));
+      parent.append(element('p','Passage availability not established.','hint'));
+    }
+    for(const link of evidence.linkedAttestations??[]){
+      const group=element('details');group.append(element('summary',`Linked witnesses · ${sourceText(app,link.span)} · unresolved relationship`));
+      for(const part of link.parts){group.append(interpretationLine(`Siglum · ${sourceText(app,part.span)}`,part.witness,witness));for(const q of part.qualifications)group.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));}
+      parent.append(group);
+    }
+    for(const c of evidence.citations){
+      const b=element('div',undefined,'citation');b.append(interpretationLine(`Citation · ${sourceText(app,c.span)}`,c.author,witness));
+      if(c.ranges.length)b.append(element('p',c.ranges.map(x=>`${x.unit==='other'?'unverified locator':x.unit}: ${x.value}`).join(' · '),'hint'));
+      if(c.extentNotation)b.append(element('p',`Citation extent · ${sourceText(app,c.extentNotation)} · exact locations unresolved`,'hint'));
+      if(c.workNotation?.length)b.append(element('p',`Cited work/edition · ${c.workNotation.map(s=>sourceText(app,s)).join(' ')} · identity unresolved`,'hint'));
+      for(const q of c.qualifications??[])b.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));parent.append(b);
+    }
+  }
+  function display(index){
+    container.replaceChildren();const e=entries[index];if(!e){container.append(element('p','No interpretable entry. Open Syntax or Diagnostics to inspect the retained source.','hint'));return;}
+    const heading=element('div',undefined,'semantic-lemma');heading.append(element('span',e.lemma?.notation==='implicit'?'Implicit lemma':'Explicit lemma','hint'),element('h3',e.lemma?.notation==='implicit'?'Target not established':sourceText(app,e.lemma?.span??e.span)));
+    if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):locationText(main,t.anchor)));
+    if(e.lemmaEvidence){const d=element('details');d.append(element('summary','Lemma-side evidence · separate from variants'));appendEvidence(d,e.lemmaEvidence);heading.append(d);}
+    container.append(heading);
+    for(const [i,r] of e.readings.entries()){
+      const box=element('article',undefined,'reading-card');const header=element('div',undefined,'reading-heading');
+      header.append(element('span',`Reading ${i+1}${r.variantNotation?' · notation only':''}`,'hint'),element('strong',r.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no variant text)'));
+      box.append(header,interpretationLine('Operation',r.operation));
+      if(r.variantNotation)box.append(interpretationLine('Full variant expansion',r.variantNotation.expansion));
+      if(r.transpositionOperands?.length)box.append(element('p',`Transposition operands · ${r.transpositionOperands.map(s=>sourceText(app,s)).join(' / ')} · resulting order unresolved`,'hint'));
+      if(r.placement)box.append(interpretationLine('Placement',r.placement));if(r.omissionCause)box.append(interpretationLine('Omission cause',r.omissionCause));
+      for(const a of r.agreements??[]){const d=element('details');d.append(element('summary',`Agreement · ${sourceText(app,a.span)} · scope unresolved`),interpretationLine('Scope',a.scope));box.append(d);}
+      appendEvidence(box,r);
+      for(const c of r.counterEvidence??[]){
+        const d=element('details');d.append(element('summary',`Counter-attestation · ${sourceText(app,c.span)} · lemma support`));
+        d.append(element('p',`Exception to preceding evidence · ${sourceText(app,c.preceding)}`,'hint'),interpretationLine('Meaning of notation',c.meaning),interpretationLine('Relation / scope',c.relation));
+        if(c.locatorNotation.length)d.append(element('p',`Counter-citation locators · ${c.locatorNotation.map(s=>sourceText(app,s)).join(' · ')} · inherited scope unresolved`,'hint'));
+        appendEvidence(d,c);box.append(d);
+      }
+      for(const n of r.contextualNotes)box.append(interpretationLine(`Notation · ${sourceText(app,n.span)}`,n.meaning));container.append(box);
+    }
     if(e.unsupported.length){const box=element('div',undefined,'unsupported-readings');box.append(element('h3','Unsupported readings'));for(const s of e.unsupported)box.append(element('pre',sourceText(app,s),'raw'));container.append(box);}if(e.syntax==='partial')container.append(element('p','Recovered portions only. The original fragment has no complete syntax match.','hint'));
   }
   select.onchange=()=>display(Number(select.value));display(0);

@@ -8,11 +8,13 @@ import type { LexicalToken } from './tokenizer.js';
 import type { ParseLimits } from './parser.js';
 
 export interface SemanticNote { readonly span:SourceSpan; readonly meaning:Interpretation<string> }
-export interface SemanticCitation extends Citation { readonly rangeEvidence?:string; readonly workNotation?:readonly SourceSpan[]; readonly qualifications?:readonly Qualification[] }
+export interface SemanticCitation extends Citation { readonly rangeEvidence?:string; readonly workNotation?:readonly SourceSpan[]; readonly qualifications?:readonly Qualification[]; readonly extentNotation?:SourceSpan }
 export interface LinkedAttestation { readonly span:SourceSpan; readonly parts:readonly Attestation[]; readonly relation:Interpretation<string> }
 export interface SemanticAgreement { readonly span:SourceSpan; readonly targets:readonly SourceSpan[]; readonly meaning:Interpretation<'agreement'>; readonly scope:Interpretation<string> }
-export interface SemanticReading extends Reading { readonly placement?:Interpretation<'before'|'after'>; readonly omissionCause?:Interpretation<'homoioteleuton'>; readonly agreements?:readonly SemanticAgreement[]; readonly linkedAttestations?:readonly LinkedAttestation[]; readonly contextualNotes:readonly SemanticNote[]; readonly citations:readonly SemanticCitation[] }
-export interface SemanticEntry { readonly span:SourceSpan; readonly syntax:'matched'|'partial'; readonly lemma?:Lemma; readonly readings:readonly SemanticReading[]; readonly unsupported:readonly SourceSpan[] }
+export interface SemanticEvidence { readonly attestations:readonly Attestation[]; readonly linkedAttestations?:readonly LinkedAttestation[]; readonly citations:readonly SemanticCitation[] }
+export interface CounterEvidence extends SemanticEvidence { readonly span:SourceSpan; readonly preceding:SourceSpan; readonly meaning:Interpretation<'lemma-support'>; readonly relation:Interpretation<string>; readonly locatorNotation:readonly SourceSpan[] }
+export interface SemanticReading extends Reading { readonly counterEvidence?:readonly CounterEvidence[]; readonly variantNotation?:{readonly spans:readonly SourceSpan[];readonly expansion:Interpretation<string>}; readonly transpositionOperands?:readonly SourceSpan[]; readonly placement?:Interpretation<'before'|'after'>; readonly omissionCause?:Interpretation<'homoioteleuton'>; readonly agreements?:readonly SemanticAgreement[]; readonly linkedAttestations?:readonly LinkedAttestation[]; readonly contextualNotes:readonly SemanticNote[]; readonly citations:readonly SemanticCitation[] }
+export interface SemanticEntry { readonly span:SourceSpan; readonly syntax:'matched'|'partial'; readonly lemma?:Lemma; readonly lemmaEvidence?:SemanticEvidence & {readonly span:SourceSpan}; readonly readings:readonly SemanticReading[]; readonly unsupported:readonly SourceSpan[] }
 export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
 export interface SemanticWorkbenchResult { readonly syntax:WorkbenchResult; readonly semantics:SemanticResult; readonly diagnostics:readonly Diagnostic[] }
 const missing=<T>(reason:string,candidates:readonly Candidate<T>[]=[]):Interpretation<T>=>({state:'unresolved',reason,candidates});
@@ -111,25 +113,25 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     const reason=matches.length>1?'Multiple reference assertions; no unique identity selected':matches.length?'Reference assertion is draft or not established for this passage':'No applicable reference assertion';
     warn('SEM_REFERENCE_UNRESOLVED',`${raw}: ${reason}`,span);return matches.length>1?choose(candidates,reason):missing(reason,candidates);
   }
-  function reading(n:SyntaxNode, implicit=false):SemanticReading {
-    const variants=nodes(n,c.variantRule), op=c.operations.flatMap(o=>nodes(n,o.rule).map(node=>({o,node})));
-    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:!implicit&&op.length===0&&variants.length===1?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,variants[0]!.span)}:missing('Reading operation not uniquely established');
-    if(operation.state!=='resolved')warn('SEM_OPERATION_UNRESOLVED','Reading operation not established',n.span);
+  const contains=(outer:SyntaxNode,inner:SyntaxNode)=>outer.span.start<=inner.span.start&&outer.span.end>=inner.span.end;
+  // Scoped traversal: evidence attached to a counter-clause must never be projected as evidence for the variant.
+  function evidence(n:SyntaxNode):SemanticEvidence {
+    const stop=new Set(c.counterEvidence?.clauses??[]);
+    function scoped(root:SyntaxNode,rule:string):SyntaxNode[]{return root.rule===rule?[root]:root.children.flatMap(x=>x.kind==='node'&&!stop.has(x.node.rule)?scoped(x.node,rule):[]);}
     function attestation(w:SyntaxNode):Attestation {
       const qs=nodes(w,c.qualificationRule);
       const sigSpan=makeSpan(app,w.span.start,qs[0]?.span.start??w.span.end),raw=sourceText(app,sigSpan);
       const qualifications:Qualification[]=qs.map(q=>{const notation=sourceText(app,q.span),def=c.qualificationMeanings.find(x=>x.notation===notation);return {span:q.span,meaning:def?{state:'resolved',selected:candidate(def.meaning,def.source,q.span)}:missing('Qualification notation not mapped')};});
       return {span:w.span,basis:'explicit',witness:identity(raw,sigSpan,'witness'),qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved')};
     }
-    const witnessNodes=c.witnessRules.flatMap(rule=>nodes(n,rule)).sort((a,b)=>a.span.start-b.span.start);
-    const linkedNodes=c.linkedWitnessRule?nodes(n,c.linkedWitnessRule):[];
-    const contains=(outer:SyntaxNode,inner:SyntaxNode)=>outer.span.start<=inner.span.start&&outer.span.end>=inner.span.end;
+    const witnessNodes=c.witnessRules.flatMap(rule=>scoped(n,rule)).sort((a,b)=>a.span.start-b.span.start);
+    const linkedNodes=c.linkedWitnessRule?scoped(n,c.linkedWitnessRule):[];
     const attestations=witnessNodes.filter(w=>!linkedNodes.some(link=>contains(link,w))).map(attestation);
     const linkedAttestations:LinkedAttestation[]=linkedNodes.map(link=>{
       warn('SEM_WITNESS_LINK_UNRESOLVED','Linked sigla: membership versus exclusion requires contextual evidence; parts are not asserted as independent positive attestations',link.span);
       return {span:link.span,parts:witnessNodes.filter(w=>contains(link,w)).map(attestation),relation:missing('Group membership or other contextual evidence needed to distinguish conjunction and exclusion')};
     });
-    const citations:SemanticCitation[]=nodes(n,c.citation.rule).map(q=>{
+    const citations:SemanticCitation[]=scoped(n,c.citation.rule).map(q=>{
       const authorRoles=[c.citation.authorRule,c.citation.singleAuthorRule,c.citation.continuedAuthorRule,c.citation.continuedSingleAuthorRule,...(c.citation.additionalAuthorRules??[])].filter((r):r is string=>r!==undefined);
       const authors=authorRoles.flatMap(role=>nodes(q,role));
       const workNotation=(c.citation.workRules??[]).flatMap(role=>nodes(q,role)).map(v=>v.span).sort((a,b)=>a.start-b.start);
@@ -142,14 +144,38 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const ranges=[...first.map(v=>({span:v.span,value:sourceText(app,v.span),unit:units?.first??'other' as const})),...second.map(v=>{const qualification=citationQualifications.find(q=>q.span.start>=v.span.start&&q.span.end===v.span.end);const span=qualification?makeSpan(app,v.span.start,qualification.span.start):v.span;return {span,value:sourceText(app,span),unit:units?.second??'other' as const};}),...other.map(v=>({span:v.span,value:sourceText(app,v.span),unit:'other' as const}))].sort((a,b)=>a.span.start-b.span.start);
       if(ranges.some(x=>x.unit==='other'))warn('SEM_CITATION_UNITS_UNRESOLVED','Bibliographic numbers recognized; exact locator units require verification',q.span);
       if(workNotation.length)warn('SEM_CITATION_WORK_UNRESOLVED','Cited work/edition notation recognized; bibliographic identity not established',q.span);
-      return {span:q.span,...(units?{rangeEvidence:units.source}:{}),...(workNotation.length?{workNotation,work:missing('Cited work/edition identity not independently established')}:{}),...(citationQualifications.length?{qualifications:citationQualifications}:{}),author:authors.length===1?identity(author,authors[0]!.span,'author'):missing('Citation author not uniquely established'),ranges};
+      const extents=c.citation.extentRule?nodes(q,c.citation.extentRule):[];
+      if(extents.length)warn('SEM_CITATION_EXTENT_UNRESOLVED','Citation extent notation recognized; exact locations not established',q.span);
+      return {span:q.span,...(extents.length===1?{extentNotation:extents[0]!.span}:{}),...(units?{rangeEvidence:units.source}:{}),...(workNotation.length?{workNotation,work:missing('Cited work/edition identity not independently established')}:{}),...(citationQualifications.length?{qualifications:citationQualifications}:{}),author:authors.length===1?identity(author,authors[0]!.span,'author'):missing('Citation author not uniquely established'),ranges};
     });
+    return {attestations,...(linkedAttestations.length?{linkedAttestations}:{}),citations};
+  }
+  function reading(n:SyntaxNode, implicit=false):SemanticReading {
+    const variants=nodes(n,c.variantRule), op=c.operations.flatMap(o=>nodes(n,o.rule).map(node=>({o,node})));
+    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:!implicit&&op.length===0&&variants.length===1?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,variants[0]!.span)}:missing('Reading operation not uniquely established');
+    if(operation.state!=='resolved')warn('SEM_OPERATION_UNRESOLVED','Reading operation not established',n.span);
+    const ev=evidence(n);
+    const counterEvidence:CounterEvidence[]=[];
+    if(c.counterEvidence){const cfg=c.counterEvidence;
+      for(const attachment of cfg.attachments.flatMap(rule=>nodes(n,rule)).sort((a,b)=>a.span.start-b.span.start)){
+        const clauses=cfg.clauses.flatMap(rule=>nodes(attachment,rule));
+        const preceding=attachment.children.find(x=>x.kind==='node'&&!cfg.clauses.includes(x.node.rule));
+        if(clauses.length!==1||preceding?.kind!=='node'){warn('SEM_COUNTER_SCOPE_UNRESOLVED','Counter-attestation scope not uniquely established',attachment.span);continue;}
+        const clause=clauses[0]!,isLocator=clause.rule===cfg.locatorClause;
+        const locatorNotation=isLocator?[c.citation.volumeRule,c.citation.pageRule,...(c.citation.additionalLocatorRules??[])].flatMap(rule=>nodes(clause,rule)).map(x=>x.span).sort((a,b)=>a.start-b.start):[];
+        warn('SEM_COUNTER_SCOPE_UNRESOLVED','Counter-attestation retained separately from variant evidence; preceding group membership or citation scope not established',clause.span);
+        counterEvidence.push({span:clause.span,preceding:preceding.node.span,meaning:choose([candidate('lemma-support' as const,cfg.source,clause.span)],''),relation:missing('Exact membership, availability or inherited citation scope not established'),locatorNotation,...evidence(clause)});
+      }
+    }
+    const notation=(c.variantNotationRules??[]).flatMap(rule=>nodes(n,rule)).map(x=>x.span).sort((a,b)=>a.start-b.start);
+    if(notation.length)warn('SEM_VARIANT_EXPANSION_UNRESOLVED','Abbreviated or suffix variant recognized; full reading text not established',n.span);
+    const transpositionOperands=c.transposition?nodes(n,c.transposition.targetRule).flatMap(t=>nodes(t,c.transposition!.operandRule)).map(t=>t.span):[];
     const agreements:SemanticAgreement[]=c.agreement?nodes(n,c.agreement.rule).map(a=>{const targets=nodes(a,c.agreement!.targetRule).map(t=>t.span);warn('SEM_AGREEMENT_SCOPE_UNRESOLVED','Trailing agreement notation recognized; scope and reference identity not established',a.span);return {span:a.span,targets,meaning:choose([candidate('agreement' as const,c.agreement!.source,a.span)],''),scope:missing('Agreement scope and target identity not established')};}):[];
     const arcMarkers=c.arcOmission?nodes(n,c.arcOmission.markerRule):[];
     const omissionCause=arcMarkers.length===1&&c.arcOmission?choose([candidate('homoioteleuton' as const,c.arcOmission.source,arcMarkers[0]!.span)],''):undefined;
     const placement=op.length===1&&op[0]!.o.placement?choose([candidate(op[0]!.o.placement,op[0]!.o.source,op[0]!.node.span)],'') : undefined;
     const contextualNotes:SemanticNote[]=nodes(n,c.noteRule).map(note=>{const def=c.noteMeanings.find(x=>x.notation===sourceText(app,note.span));const candidates=def?.meanings.map(x=>candidate(x,def.source,note.span))??[];warn('SEM_NOTE_UNRESOLVED','Contextual notation retained; role and scope require evidence',note.span);return {span:note.span,meaning:candidates.length>1?choose(candidates,'Multiple documented roles; context not established'):missing('Context and scope not established',candidates)};});
-    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),attestations,...(linkedAttestations.length?{linkedAttestations}:{}),citations,notes:contextualNotes.map(x=>({span:x.span})),contextualNotes,subreadings:[]};
+    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),...(notation.length?{variantNotation:{spans:notation,expansion:missing<string>('Full reading text not established')}}:{}),...(transpositionOperands.length?{transpositionOperands}:{}),...ev,...(counterEvidence.length?{counterEvidence}:{}),notes:contextualNotes.map(x=>({span:x.span})),contextualNotes,subreadings:[]};
   }
   for(const f of syntax.apparatus.fragments){
     if(f.status==='boundary'||f.status==='padding')continue;
@@ -162,11 +188,16 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     if(implicit.length===1){const anchor=makeSpan(app,implicit[0]!.span.start,implicit[0]!.span.start);const target=missing<LemmaTarget>('Implicit lemma: no explicit target; contextual alignment not established');warn('SEM_LEMMA_UNRESOLVED',target.state==='unresolved'?target.reason:'Implicit lemma',anchor);entries.push({span:f.span,syntax:'matched',lemma:{notation:'implicit',span:anchor,target},readings:[reading(implicit[0]!,true)],unsupported:[]});continue;}
     const arcs=c.arcOmission&&f.status==='matched'?nodes(head,c.arcOmission.entryRule):[];
     if(arcs.length===1&&c.arcOmission){const arc=arcs[0]!,lemmas=nodes(arc,c.arcOmission.lemmaRule);if(lemmas.length!==1){warn('SEM_LEMMA_STRUCTURE','No unique arc lemma',f.span);continue;}const l=lemmas[0]!,target=missing<LemmaTarget>('Homoioteleuton omission: exact deletion boundaries and surviving occurrence not established');warn('SEM_LEMMA_UNRESOLVED',target.state==='unresolved'?target.reason:'Arc omission',l.span);entries.push({span:f.span,syntax:'matched',lemma:{notation:'explicit',span:l.span,target},readings:[reading(arc)],unsupported:[]});continue;}
+    const transpositions=c.transposition&&f.status==='matched'?nodes(head,c.transposition.entryRule):[];
+    if(transpositions.length===1&&c.transposition){const t=transpositions[0]!,targets=nodes(t,c.transposition.targetRule);if(targets.length!==1){warn('SEM_LEMMA_STRUCTURE','Transposition targets not unique',f.span);continue;}const l=targets[0]!,target=missing<LemmaTarget>('Transposition operands recognized; exact target and resulting order not established');warn('SEM_LEMMA_UNRESOLVED','Transposition operands require contextual alignment',l.span);entries.push({span:f.span,syntax:'matched',lemma:{notation:'explicit',span:l.span,target},readings:[reading(t)],unsupported:[]});continue;}
     const lemmas=nodes(head,c.lemmaRule);if(lemmas.length!==1){warn('SEM_LEMMA_STRUCTURE','No unique explicit lemma node',f.span);continue;}
     const l=lemmas[0]!,target=findLemma(l,main,syntax.mainTokens.tokens,app,syntax.apparatus.tokens,c);
     if(target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',target.reason,l.span);
     const unsupported=f.recovery?.filter(x=>x.role==='reading'&&x.candidates.length!==1).map(x=>x.span)??[];
-    entries.push({span:f.span,syntax:f.status==='matched'?'matched':'partial',lemma:{notation:'explicit',span:l.span,target},readings:(omissions.length===1?omissions:readingNodes).map(n=>reading(n)),unsupported});
+    const lemmaEvidenceNodes=c.lemmaEvidenceRule?nodes(head,c.lemmaEvidenceRule):[];
+    const lemmaEvidence=lemmaEvidenceNodes.length===1?{span:lemmaEvidenceNodes[0]!.span,...evidence(lemmaEvidenceNodes[0]!)}:undefined;
+    if(lemmaEvidence)warn('SEM_LEMMA_EVIDENCE_SCOPE_UNRESOLVED','Explicit lemma-side evidence retained separately; passage availability not established',lemmaEvidenceNodes[0]!.span);
+    entries.push({span:f.span,...(lemmaEvidence?{lemmaEvidence}:{}),syntax:f.status==='matched'?'matched':'partial',lemma:{notation:'explicit',span:l.span,target},readings:(omissions.length===1?omissions:readingNodes).map(n=>reading(n)),unsupported});
   }
   const unresolved=entries.some(e=>e.lemma?.target.state!=='resolved'||e.readings.some(r=>r.operation.state!=='resolved'||!!r.linkedAttestations?.length||r.agreements?.some(a=>a.scope.state!=='resolved')||r.attestations.some(a=>a.witness.state!=='resolved'||a.availability.state!=='resolved'||a.qualifications.some(q=>q.meaning.state!=='resolved'))||r.citations.some(q=>q.author.state!=='resolved'||q.work&&q.work.state!=='resolved'||q.qualifications?.some(x=>x.meaning.state!=='resolved')||q.ranges.some(x=>x.unit==='other'))||r.contextualNotes.some(n=>n.meaning.state!=='resolved')));
   return result(syntax.status!=='complete'||diagnostics.length||unresolved||!entries.length?'partial':'complete');

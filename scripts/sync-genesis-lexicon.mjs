@@ -26,8 +26,11 @@ function sigla(n,kinds,include){
  replace(n,[...grouped.values()].map(g=>[token(g.first,g.values),...g.tail.map(t=>({kind:'token',tokenKind:lex.get(t.ruleId).tokenKind,ruleId:t.ruleId,literal:t.raw}))]));
 }
 // Pure numeric manuscript IDs already use the numeric-attestation rule.
-sigla('named-siglum',['manuscript','version','printed-edition'],s=>!/^\d+$/.test(s));
+sigla('named-siglum',['manuscript','version','printed-edition'],s=>!/^\d+$/.test(s)&&!s.includes(' '));
 sigla('group-siglum',['group'],()=>true);
+// Exact version-local codex aliases; do not identify their number with a Greek manuscript.
+const codAliases=names(['manuscript'],s=>s.includes(' '));
+replace('cod-siglum',codAliases.map(s=>{const m=/^([A-Za-z]+) ([0-9]+)$/.exec(s);if(!m)throw Error(`Unsupported codex alias ${s}`);return [{kind:'token',tokenKind:lex.get('latin').tokenKind,ruleId:'latin',literal:m[1]},{kind:'token',tokenKind:lex.get('space').tokenKind,ruleId:'space'},{kind:'token',tokenKind:lex.get('integer').tokenKind,ruleId:'integer',literal:m[2]}];}));
 const allAuthors=names(['patristic-source']);
 const c=profile.semantics.citation;
 const subsets=[c.singleAuthorRule,c.continuedAuthorRule,c.continuedSingleAuthorRule,...(c.additionalAuthorRules??[])].filter(Boolean);

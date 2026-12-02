@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.9",
+  "version": "0.10",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -376,6 +376,20 @@
               "kind": "rule",
               "name": "padding"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "transposition-entry"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
           ]
         ]
       },
@@ -502,7 +516,13 @@
           [
             {
               "kind": "rule",
-              "name": "greek-words"
+              "name": "variant-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "suffix-variant"
             }
           ]
         ]
@@ -541,6 +561,38 @@
             {
               "kind": "rule",
               "name": "lemma"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "ruleId": "lemma-delimiter"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-attestations"
             },
             {
               "kind": "rule",
@@ -709,6 +761,48 @@
               "kind": "rule",
               "name": "citation"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
           ]
         ]
       },
@@ -752,6 +846,22 @@
             {
               "kind": "rule",
               "name": "named-siglum"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "cod-siglum"
+            },
+            {
+              "kind": "rule",
+              "name": "qualifications"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "cod-siglum"
             }
           ]
         ]
@@ -1218,6 +1328,21 @@
               "kind": "rule",
               "name": "work-citation-locators"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "passim-author"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-extent"
+            }
           ]
         ]
       },
@@ -1238,6 +1363,7 @@
                 "Ath",
                 "Bas",
                 "BasSel",
+                "ClaudMam",
                 "Clem",
                 "ClemR",
                 "Cyr",
@@ -1248,11 +1374,18 @@
                 "DionAl",
                 "Epiph",
                 "EusEm",
+                "Eust",
+                "Evagr",
                 "Genn",
+                "Hes",
                 "Hipp",
                 "Ios",
                 "Isid",
                 "Iust",
+                "LatClaudMam",
+                "LatEust",
+                "LatEvagr",
+                "LatHes",
                 "Mac",
                 "Mel",
                 "Meth",
@@ -2143,6 +2276,48 @@
               "kind": "rule",
               "name": "citation"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-post-group-attachment"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-post-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
           ]
         ]
       },
@@ -2757,7 +2932,9 @@
                 "Th",
                 "Philop",
                 "Did",
-                "EusEm"
+                "EusEm",
+                "Hes",
+                "LatHes"
               ]
             }
           ]
@@ -3881,6 +4058,608 @@
             }
           ]
         ]
+      },
+      {
+        "name": "counter-marker",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "sed"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "hab"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "plain-attestations",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "plain-post-citation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-group-clause",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-marker"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-citation-clause",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-marker"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-locators"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-locators",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-continuations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-continuations"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-group-attachment",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-clause"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-citation-attachment",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-clause"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-named-clause"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-post-group-attachment",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-clause"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "passim-author",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Ambr",
+                "Aug",
+                "MarVic",
+                "Tht",
+                "LatAmbr",
+                "LatAug",
+                "LatMarVic"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "citation-extent",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "passim"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "lemma-attestations",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "abbreviated-variant-word",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "variant-word",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "abbreviated-variant-word"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "variant-words",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "variant-word"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant-word"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "suffix-marker",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "suffix-variant",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "suffix-marker"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "transposition-sign",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "tr"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "transposition-join",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "et"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "transposition-target",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-endpoint"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "transposition-join"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-endpoint"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "transposition-entry",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "transposition-sign"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "transposition-target"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "cod-siglum",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Latcod"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "111"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "cod"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "111"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "counter-named-clause",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-marker"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -3911,7 +4690,7 @@
   "references": [
     {
       "id": "svtg-genesis-1974-references",
-      "version": "0.4"
+      "version": "0.5"
     }
   ],
   "documentLayout": {
@@ -3921,7 +4700,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.5",
+    "version": "0.6",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -4085,6 +4864,11 @@
         "meaning": "addition",
         "placement": "before",
         "source": "Genesis introduction D p. 66: pr = praemittit (-tunt)"
+      },
+      {
+        "rule": "transposition-sign",
+        "meaning": "transposition",
+        "source": "Genesis introduction D p. 67: tr = transposuit (-suerunt)"
       }
     ],
     "citation": {
@@ -4123,7 +4907,8 @@
         "work-author-marvic",
         "work-author-max",
         "work-author-vigilth",
-        "work-author-quodv"
+        "work-author-quodv",
+        "passim-author"
       ],
       "additionalLocatorRules": [
         "dialogue-locator"
@@ -4143,7 +4928,8 @@
         "work-title-vigilth",
         "work-title-quodv"
       ],
-      "qualificationRule": "citation-qualification"
+      "qualificationRule": "citation-qualification",
+      "extentRule": "citation-extent"
     },
     "noteRule": "trailing-note",
     "noteMeanings": [
@@ -4189,6 +4975,31 @@
       "rule": "agreement",
       "targetRule": "agreement-target",
       "source": "Genesis introduction D pp. 66–67 (Masoretic text, printed edition abbreviations); archived apparatus trailing = notation; scope not established"
+    },
+    "counterEvidence": {
+      "attachments": [
+        "counter-group-attachment",
+        "counter-citation-attachment",
+        "counter-post-group-attachment"
+      ],
+      "clauses": [
+        "counter-group-clause",
+        "counter-citation-clause",
+        "counter-named-clause"
+      ],
+      "locatorClause": "counter-citation-clause",
+      "source": "Genesis introduction B III.4, p. 64: sed hab witnesses of the preceding group support the lemma instead of the variant; identity, membership and exact locator scope require evidence"
+    },
+    "lemmaEvidenceRule": "lemma-attestations",
+    "variantNotationRules": [
+      "abbreviated-variant-word",
+      "suffix-variant"
+    ],
+    "transposition": {
+      "entryRule": "transposition-entry",
+      "targetRule": "transposition-target",
+      "operandRule": "lemma-endpoint",
+      "source": "Genesis introduction D p. 67: tr = transposuit (-suerunt); exact operand alignment and order require contextual evidence"
     }
   }
 }

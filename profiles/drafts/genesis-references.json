@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.4",
+  "version": "0.5",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -6424,6 +6424,196 @@
       },
       "status": "draft",
       "source": "Genesis introduction A II 4, Zohrab apparatus variants, not identified individual Armenian manuscripts",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Hes",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Hes"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatHes",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Hes"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Eust",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Eust"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatEust",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Eust"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Evagr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Evagr"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatEvagr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Evagr"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "ClaudMam",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "ClaudMam"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatClaudMam",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "ClaudMam"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; B III Lat prefix convention; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "cod 111",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "508"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1 p. 35: Latin codex 111 = 508Lat; D cod(d) = codex; B III flattened Lat prefix; identity only, not Greek manuscript 111",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Latcod 111",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "508"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1 p. 35: Latin codex 111 = 508Lat; D cod(d) = codex; B III flattened Lat prefix; identity only, not Greek manuscript 111",
       "scope": {
         "kind": "unknown"
       }

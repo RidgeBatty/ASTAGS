@@ -248,6 +248,31 @@ with sync_playwright() as pw:
     assert [x['value'] for x in citations[1]['ranges']] == ['I','1992','IV','465']
     assert citations[1]['qualifications'][0]['meaning']['selected']['value'] == 'printed-text-reading'
     assert citations[2]['work']['state'] == 'unresolved'
+    # P06e: lemma and counter evidence remain separate, collapsed, and exportable.
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('λόγος A] β La (sed hab Ambr passim ) Bo')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    lemma = el('#semantic-entry details').filter(has_text='Lemma-side evidence').first
+    counter = el('#semantic-entry details').filter(has_text='Counter-attestation').first
+    assert lemma.get_attribute('open') is None and counter.get_attribute('open') is None
+    counter.locator('summary').click()
+    expect(counter).to_contain_text('Exception to preceding evidence · La')
+    expect(counter).to_contain_text('Citation extent · passim')
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    e = result['run']['semantics']['entries'][0]
+    r = e['readings'][0]
+    assert len(e['lemmaEvidence']['attestations']) == 1
+    assert len(r['attestations']) == 2 and not r['citations']
+    assert r['counterEvidence'][0]['meaning']['selected']['value'] == 'lemma-support'
+    assert len(r['counterEvidence'][0]['citations']) == 1
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('λόγος] -ον 125')
+    el('#parse').click()
+    expect(el('#semantic-entry')).to_contain_text('notation only')
+    expect(el('#semantic-entry')).to_contain_text('Full variant expansion')
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

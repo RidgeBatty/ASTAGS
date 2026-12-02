@@ -50,5 +50,12 @@
   "work-title-max": "citation-work",
   "work-title-vigilth": "citation-work",
   "work-title-quodv": "citation-work",
-  "citation-qualification": "qualification"
+  "citation-qualification": "qualification",
+  "counter-marker": "operator",
+  "passim-author": "citation-author",
+  "citation-extent": "citation-extent",
+  "suffix-marker": "notation",
+  "transposition-sign": "operator",
+  "transposition-target": "lemma",
+  "transposition-join": "notation"
 }
