@@ -61,3 +61,15 @@ test('Genesis original: occurrence, inclusive range, standalone omission and imp
  const implicit=get('2','αορατος ην η γη Hipp');assert.equal(implicit.e.lemma.notation,'implicit');assert.equal(implicit.e.lemma.target.state,'unresolved');assert.equal(implicit.e.readings[0].operation.state,'unresolved');assert.equal(implicit.e.readings[0].citations.length,1);
  const uncertain=get('25','om καί 1o');assert.equal(uncertain.e.lemma.target.state,'unresolved');assert.match(uncertain.e.lemma.target.reason,/case\/accent/);
 });
+
+test('Genesis original: arc omissions, abbreviated/boundary lemmas, prepend and agreement/citation syntax',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ function get(verse,starts){for(const [i,record] of a.records.entries()){if(record.section!==1||record.chapter!=='1'||record.verse!==verse||record.throughVerse)continue;const s=selectPassage(m,a,i),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],{edition:genesis.edition,work:'Genesis',chapter:'1',verse},undefined,1);const e=r.semantics.entries.find(e=>sourceText(s.apparatus,e.span).trimStart().startsWith(starts));if(!e)continue;assert.equal(e.syntax,'matched');assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);return {s,e,rd:e.readings[0]};}assert.fail(`No matched original fragment: ${verse} ${starts}`);}
+ const arc=get('8','καί 3o ◠4o');assert.equal(arc.rd.operation.selected.value,'omission');assert.equal(arc.rd.omissionCause.selected.value,'homoioteleuton');assert.equal(arc.e.lemma.target.state,'unresolved');assert.deepEqual(arc.rd.attestations.map(x=>sourceText(arc.s.apparatus,x.span)),['707','664']);
+ const cross=get('7','στερέωμα ◠ (8)');assert.equal(cross.e.lemma.target.state,'unresolved');assert.equal(cross.rd.omissionCause.selected.value,'homoioteleuton');
+ const bound=get('3','om καί 2o — fin');assert.equal(bound.rd.operation.selected.value,'omission');assert.equal(bound.e.lemma.target.state,'unresolved');
+ const abbrev=get('9','om τὸ ὕδ. τὸ ὑποκ. 2o');assert.match(abbrev.e.lemma.target.reason,/Abbreviated/);
+ const prepend=get('24','γένος 1o] pr το Procop 105');assert.equal(prepend.rd.placement.selected.value,'before');assert.equal(prepend.rd.citations[0].ranges[0].value,'105');assert.equal(prepend.rd.citations[0].ranges[0].unit,'other');
+ const agree=get('12','om ἐπὶ τῆς γῆς LaC Syh = 𝔐');assert.deepEqual(agree.rd.attestations.map(x=>sourceText(agree.s.apparatus,x.span)),['LaC','Syh']);assert.equal(sourceText(agree.s.apparatus,agree.rd.agreements[0].targets[0]),'𝔐');assert.equal(agree.rd.agreements[0].scope.state,'unresolved');
+});

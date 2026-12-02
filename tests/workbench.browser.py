@@ -211,6 +211,24 @@ with sync_playwright() as pw:
     e = implicit['run']['semantics']['entries'][0]
     assert e['lemma']['notation'] == 'implicit' and e['lemma']['target']['state'] == 'unresolved'
     assert e['readings'][0]['operation']['state'] == 'unresolved'
+    # P06c: contextual notation stays in the existing interpretation card.
+    el('#workspace-input-tab').click()
+    el('#main-text').fill('α β α')
+    el('#apparatus').fill('α 1o◠2o 125 = 𝔐')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    expect(el('#semantic-entry')).to_contain_text('homoioteleuton')
+    expect(el('#semantic-entry')).to_contain_text('exact deletion boundaries')
+    agreement = el('#semantic-entry details').filter(has_text='Agreement').first
+    expect(agreement.locator('summary')).to_contain_text('scope unresolved')
+    assert agreement.get_attribute('open') is None
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    arc = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    e = arc['run']['semantics']['entries'][0]
+    assert e['lemma']['target']['state'] == 'unresolved'
+    assert e['readings'][0]['omissionCause']['selected']['value'] == 'homoioteleuton'
+    assert e['readings'][0]['agreements'][0]['scope']['state'] == 'unresolved'
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

@@ -45,3 +45,12 @@ test('generic grammar can recognize nested syntax without special parser branche
   const p={...genesis,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[open,ref('entry'),close],[token]]}]}};
   const r=parse('((α))',p);assert.equal(r.status,'complete');assert.equal(nodes(r.fragments[0].candidates[0],'entry').length,3);coverage(r);
 });
+test('memoized rule results preserve distinct derivations, depth limits and bounded expanded output',()=>{
+  const shared={...alpha,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[ref('a')],[ref('b')]]},{name:'a',alternatives:[[ref('leaf')]]},{name:'b',alternatives:[[ref('leaf')]]},{name:'leaf',alternatives:[[token]]}]}};
+  const r=parse('α',shared);assert.equal(r.fragments[0].status,'ambiguous');assert.equal(r.fragments[0].candidates.length,2);coverage(r);assert.deepEqual(parse('α',shared),r);
+  const depth={...alpha,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[ref('leaf')],[ref('a')]]},{name:'a',alternatives:[[ref('leaf')]]},{name:'leaf',alternatives:[[token]]}]}};
+  const d=parse('α',depth,{maxDepth:1});assert.equal(d.fragments[0].status,'incomplete');assert.equal(d.fragments[0].candidates.length,0);coverage(d);
+  // Repeated nullable subtrees form a compact internal DAG but a potentially huge expanded tree.
+  const rules=[{name:'entry',alternatives:[[ref('n0'),token]]},...Array.from({length:18},(_,i)=>({name:`n${i}`,alternatives:[[ref(`n${i+1}`),ref(`n${i+1}`)]]})),{name:'n18',alternatives:[[]]}];
+  const large=parse('α',{...alpha,grammar:{start:'entry',rules}},{maxSteps:1000});assert.equal(large.fragments[0].status,'incomplete');assert.equal(large.fragments[0].candidates.length,0);assert.ok(large.diagnostics.some(x=>x.code==='PARSE_BUDGET'));coverage(large);
+});

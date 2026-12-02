@@ -26,33 +26,44 @@ class BudgetExceeded extends Error {}
 /** Match all full-fragment alternatives. Never select a candidate after truncating search. */
 function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken[], start: number, end: number, span: (a:number,b:number)=>SourceSpan, limits: ParseLimits, tick: ()=>void, startRule=grammar.start): SyntaxNode[] {
   const rules = new Map(grammar.rules.map(r=>[r.name,r.alternatives]));
-  type State = {end:number;children:SyntaxItem[]};
-  type Match = {end:number;node:SyntaxNode};
-  function push<T>(out:T[], item:T) { tick(); if (out.length >= limits.maxStates) throw new BudgetExceeded('state limit'); out.push(item); }
+  type State = {end:number;children:SyntaxItem[];expanded:number};
+  type Match = {end:number;node:SyntaxNode;expanded:number};
+  function push<T extends {expanded:number}>(out:T[], item:T) { tick(); if(item.expanded>limits.maxSteps)throw new BudgetExceeded('expanded tree limit'); if (out.length >= limits.maxStates) throw new BudgetExceeded('state limit'); out.push(item); }
+  // Per-fragment memoization of fully explored rule results. Depth is part of the key
+  // so a cached result can never bypass the configured depth ceiling. No cache is
+  // shared across source fragments or recovery invocations; failed searches are not stored.
+  const memo = new Map<string,Match[]>();
   function match(name:string,pos:number,depth:number): Match[] {
     tick(); if (depth > limits.maxDepth) throw new BudgetExceeded('depth limit');
+    const key=JSON.stringify([name,pos,depth]);
+    const cached=memo.get(key);if(cached!==undefined)return cached;
     const out: Match[] = [];
     for (const alt of rules.get(name)!) {
-      tick(); let states: State[] = [{end:pos,children:[]}];
+      tick(); let states: State[] = [{end:pos,children:[],expanded:0}];
       for (const symbol of alt) {
         const next: State[] = [];
         for (const state of states) {
           tick();
           if (symbol.kind === 'rule') {
-            for (const m of match(symbol.name,state.end,depth+1)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}]});
+            for (const m of match(symbol.name,state.end,depth+1)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}],expanded:state.expanded+1+m.expanded});
           } else {
             const token = state.end < end ? tokens[state.end] : undefined;
-            if (token && token.kind === symbol.tokenKind && (symbol.literal === undefined || symbol.literal === token.raw) && (symbol.literals === undefined || symbol.literals.includes(token.raw)) && (symbol.ruleId === undefined || symbol.ruleId === token.ruleId)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}]});
+            if (token && token.kind === symbol.tokenKind && (symbol.literal === undefined || symbol.literal === token.raw) && (symbol.literals === undefined || symbol.literals.includes(token.raw)) && (symbol.ruleId === undefined || symbol.ruleId === token.ruleId)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}],expanded:state.expanded+1});
           }
         }
         states = next;
         if (!states.length) break;
       }
-      for (const state of states) push(out,{end:state.end,node:{rule:name,span:span(pos,state.end),children:state.children}});
+      for (const state of states) push(out,{end:state.end,node:{rule:name,span:span(pos,state.end),children:state.children},expanded:1+state.expanded});
     }
+    memo.set(key,out);
     return out;
   }
-  return match(startRule,start,0).filter(m=>m.end===end).map(m=>m.node);
+  const complete=match(startRule,start,0).filter(m=>m.end===end);
+  // Memoized trees share subtrees internally; bound their expanded output too, so
+  // serialization/traversal cannot explode on repeated nullable productions.
+  for(const m of complete)for(let i=0;i<m.expanded;i++)tick();
+  return complete.map(m=>m.node);
 }
 
 /** Parse a declared, already isolated apparatus excerpt, not an arbitrary edition page. */

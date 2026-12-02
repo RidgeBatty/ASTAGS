@@ -12,5 +12,12 @@
   "group-attestation": "witness-group",
   "lemma-words": "lemma",
   "occurrence": "occurrence",
-  "omission-word": "operator"
+  "omission-word": "operator",
+  "arc-sign": "notation",
+  "arc-verse": "passage-reference",
+  "passage-boundary": "notation",
+  "prepend": "operator",
+  "agreement-sign": "notation",
+  "agreement-target": "agreement-target",
+  "single-citation-author": "citation-author"
 }

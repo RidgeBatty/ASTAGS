@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.7",
+  "version": "0.8",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -362,6 +362,20 @@
               "kind": "rule",
               "name": "padding"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "arc-omission"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
           ]
         ]
       },
@@ -559,7 +573,7 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
             }
           ],
           [
@@ -583,7 +597,7 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
             }
           ],
           [
@@ -598,7 +612,31 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "prepend"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
             }
           ]
         ]
@@ -809,6 +847,21 @@
             {
               "kind": "rule",
               "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "single-citation-author"
             },
             {
               "kind": "token",
@@ -1347,6 +1400,12 @@
               "kind": "rule",
               "name": "occurrence"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "passage-boundary"
+            }
           ]
         ]
       },
@@ -1356,7 +1415,22 @@
           [
             {
               "kind": "rule",
-              "name": "greek-words"
+              "name": "lemma-word"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-word"
             }
           ]
         ]
@@ -1472,7 +1546,7 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
             }
           ],
           [
@@ -1496,7 +1570,7 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
             },
             {
               "kind": "rule",
@@ -1524,7 +1598,7 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
             }
           ],
           [
@@ -1539,7 +1613,7 @@
             },
             {
               "kind": "rule",
-              "name": "attestations"
+              "name": "attestation-block"
             },
             {
               "kind": "rule",
@@ -1548,6 +1622,393 @@
             {
               "kind": "rule",
               "name": "trailing-note"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "arc-sign",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "arc"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "arc-verse",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "arc-lemma",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "arc-sign"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "arc-start"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "arc-sign"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "arc-verse"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "arc-start"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "arc-sign"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "arc-verse"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "arc-omission",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "arc-lemma"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "arc-lemma"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "trailing-note"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "passage-boundary",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "init",
+                "fin"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "abbreviated-lemma-word",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "lemma-word",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "abbreviated-lemma-word"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "prepend",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "pr"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "agreement-sign",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "equals"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "agreement-target",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Ald",
+                "Compl",
+                "Gr",
+                "Lag",
+                "Ra",
+                "RaG",
+                "RaS",
+                "Sixt"
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "math-fraktur-m"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "agreement-targets",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "agreement-target"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "agreement-targets"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "agreement-target"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "agreement",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "agreement-sign"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "agreement-targets"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "attestation-block",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "attestations"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "agreement"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "attestations"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "single-citation-author",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "BasSel",
+                "Genn",
+                "Nil",
+                "Procop",
+                "Sev"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "arc-start",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
             }
           ]
         ]
@@ -1591,7 +2052,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.3",
+    "version": "0.4",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -1684,6 +2145,17 @@
         "rule": "omission-word",
         "meaning": "omission",
         "source": "Genesis introduction D, p. 66: >, om denotes omissions"
+      },
+      {
+        "rule": "arc-sign",
+        "meaning": "omission",
+        "source": "Genesis introduction D p. 66: loss through homoioteleuton; exact deletion scope and surviving occurrence not established"
+      },
+      {
+        "rule": "prepend",
+        "meaning": "addition",
+        "placement": "before",
+        "source": "Genesis introduction D p. 66: pr = praemittit (-tunt)"
       }
     ],
     "citation": {
@@ -1704,7 +2176,8 @@
           "second": "other",
           "source": "Genesis introduction A I p. 32 identifies source; precise locator units not verified"
         }
-      ]
+      ],
+      "singleAuthorRule": "single-citation-author"
     },
     "noteRule": "trailing-note",
     "noteMeanings": [
@@ -1736,7 +2209,20 @@
       "standaloneOmissionRule": "standalone-omission",
       "implicitReadingRule": "implicit-reading",
       "source": "Genesis D p. 66 (om), D abbreviations (ult); archived Genesis apparatus ordinal/range notation; historical lemmamodule.py corroborates notation only",
-      "comparisonCheck": "case-and-acute-grave"
+      "comparisonCheck": "case-and-acute-grave",
+      "boundaryRule": "passage-boundary",
+      "abbreviationRule": "abbreviated-lemma-word"
+    },
+    "arcOmission": {
+      "entryRule": "arc-omission",
+      "lemmaRule": "arc-lemma",
+      "markerRule": "arc-sign",
+      "source": "Genesis introduction D p. 66: loss through homoioteleuton; exact deletion scope and surviving occurrence not established"
+    },
+    "agreement": {
+      "rule": "agreement",
+      "targetRule": "agreement-target",
+      "source": "Genesis introduction D pp. 66–67 (Masoretic text, printed edition abbreviations); archived apparatus trailing = notation; scope not established"
     }
   }
 }

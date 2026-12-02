@@ -8,17 +8,20 @@ export interface LemmaForms {
   readonly endpointRule:string; readonly wordsRule:string; readonly rangeRule:string; readonly occurrenceRule:string;
   readonly ordinalNumberRuleId:string; readonly ordinalSuffix:string; readonly lastLiteral:string;
   readonly comparisonCheck?:'case-and-acute-grave';
+  readonly boundaryRule?:string; readonly abbreviationRule?:string;
   readonly standaloneOmissionRule:string; readonly implicitReadingRule:string; readonly source:string;
 }
 export interface SemanticRules {
   readonly lemmaForms?:LemmaForms;
+  readonly arcOmission?:{readonly entryRule:string;readonly lemmaRule:string;readonly markerRule:string;readonly source:string};
+  readonly agreement?:{readonly rule:string;readonly targetRule:string;readonly source:string};
   readonly version:string; readonly sections:readonly number[]; readonly lemmaRule:string; readonly readingRule:string; readonly variantRule:string;
   readonly wordRuleIds:readonly string[]; readonly gapRuleIds:readonly string[];
   readonly witnessRules:readonly string[]; readonly linkedWitnessRule?:string; readonly qualificationRule:string;
   readonly qualificationMeanings:readonly {notation:string;meaning:string;source:string}[];
   readonly defaultOperation:{readonly meaning:'substitution'|'addition'|'omission';readonly source:string};
-  readonly operations:readonly {rule:string;meaning:'addition'|'omission';source:string}[];
-  readonly citation:{rule:string;authorRule:string;volumeRule:string;pageRule:string;rangeUnits:readonly {author:string;first:'volume'|'page'|'section'|'other';second:'volume'|'page'|'section'|'other';source:string}[]};
+  readonly operations:readonly {rule:string;meaning:'addition'|'omission';source:string;placement?:'before'|'after'}[];
+  readonly citation:{rule:string;authorRule:string;singleAuthorRule?:string;volumeRule:string;pageRule:string;rangeUnits:readonly {author:string;first:'volume'|'page'|'section'|'other';second:'volume'|'page'|'section'|'other';source:string}[]};
   readonly noteRule:string; readonly noteMeanings:readonly {notation:string;meanings:readonly string[];source:string}[];
 }
 const rec=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
@@ -42,12 +45,16 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
     const f=value.lemmaForms;
     if(!rec(f)||![f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule].every(rule)||!str(f.ordinalNumberRuleId)||!lex.has(f.ordinalNumberRuleId)||!str(f.ordinalSuffix)||!str(f.lastLiteral)||f.ordinalSuffix===f.lastLiteral||!str(f.source)||(Object.hasOwn(f,'comparisonCheck')&&f.comparisonCheck!=='case-and-acute-grave')||!unique([f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule] as string[]))throw Error('Invalid lemma form mapping');
   }
+  if(value.lemmaForms && rec(value.lemmaForms) && ['boundaryRule','abbreviationRule'].some(k=>Object.hasOwn(value.lemmaForms as object,k)&&!rule((value.lemmaForms as Record<string,unknown>)[k])))throw Error('Invalid contextual lemma role');
+  if(Object.hasOwn(value,'arcOmission')){const a=value.arcOmission;if(!rec(a)||![a.entryRule,a.lemmaRule,a.markerRule].every(rule)||!str(a.source))throw Error('Invalid arc omission mapping');}
+  if(Object.hasOwn(value,'agreement')){const a=value.agreement;if(!rec(a)||![a.rule,a.targetRule].every(rule)||!str(a.source))throw Error('Invalid agreement mapping');}
   if(Object.hasOwn(value,'linkedWitnessRule')&&!rule(value.linkedWitnessRule))throw Error('Invalid linked witness role');
-  if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission'].includes(x.meaning)&&str(x.source))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
+  if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission'].includes(x.meaning)&&str(x.source)&&(!Object.hasOwn(x,'placement')||(x.meaning==='addition'&&(x.placement==='before'||x.placement==='after'))))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
   const c=value.citation;
-  if(!rec(c)||![c.rule,c.authorRule,c.volumeRule,c.pageRule].every(rule)||!arr(c.rangeUnits,x=>rec(x)&&str(x.author)&&unit(x.first)&&unit(x.second)&&str(x.source)))throw Error('Invalid citation mapping');
+  if(!rec(c)||![c.rule,c.authorRule,c.volumeRule,c.pageRule].every(rule)||(Object.hasOwn(c,'singleAuthorRule')&&!rule(c.singleAuthorRule))||!arr(c.rangeUnits,x=>rec(x)&&str(x.author)&&unit(x.first)&&unit(x.second)&&str(x.source)))throw Error('Invalid citation mapping');
   const result=value as unknown as SemanticRules;
-  if(!unique(result.qualificationMeanings.map(x=>x.notation))||!unique(result.operations.map(x=>x.rule))||!unique(result.noteMeanings.map(x=>x.notation))||!unique(result.citation.rangeUnits.map(x=>x.author))||!unique([result.lemmaRule,result.readingRule,result.variantRule,result.qualificationRule,result.noteRule,...result.witnessRules,...(result.linkedWitnessRule?[result.linkedWitnessRule]:[]),...result.operations.map(x=>x.rule),...(result.lemmaForms?[result.lemmaForms.endpointRule,result.lemmaForms.wordsRule,result.lemmaForms.rangeRule,result.lemmaForms.occurrenceRule,result.lemmaForms.standaloneOmissionRule,result.lemmaForms.implicitReadingRule]:[]),result.citation.rule,result.citation.authorRule,result.citation.volumeRule,result.citation.pageRule])||result.wordRuleIds.some(x=>result.gapRuleIds.includes(x)))throw Error('Duplicate semantic mapping');
+  if(!unique(result.qualificationMeanings.map(x=>x.notation))||!unique(result.operations.map(x=>x.rule))||!unique(result.noteMeanings.map(x=>x.notation))||!unique(result.citation.rangeUnits.map(x=>x.author))||!unique([result.lemmaRule,result.readingRule,result.variantRule,result.qualificationRule,result.noteRule,...result.witnessRules,...(result.linkedWitnessRule?[result.linkedWitnessRule]:[]),...result.operations.map(x=>x.rule),...(result.lemmaForms?[result.lemmaForms.endpointRule,result.lemmaForms.wordsRule,result.lemmaForms.rangeRule,result.lemmaForms.occurrenceRule,result.lemmaForms.standaloneOmissionRule,result.lemmaForms.implicitReadingRule]:[]),...(result.lemmaForms?.boundaryRule?[result.lemmaForms.boundaryRule]:[]),...(result.lemmaForms?.abbreviationRule?[result.lemmaForms.abbreviationRule]:[]),...(result.arcOmission?[result.arcOmission.entryRule,result.arcOmission.lemmaRule]:[]),...(result.agreement?[result.agreement.rule,result.agreement.targetRule]:[]),...(result.citation.singleAuthorRule?[result.citation.singleAuthorRule]:[]),result.citation.rule,result.citation.authorRule,result.citation.volumeRule,result.citation.pageRule])||result.wordRuleIds.some(x=>result.gapRuleIds.includes(x)))throw Error('Duplicate semantic mapping');
+  if(result.arcOmission&&!result.operations.some(o=>o.rule===result.arcOmission!.markerRule&&o.meaning==='omission'))throw Error('Arc marker must map to omission operation');
   return result;
 }
 export function readReferenceDeclarations(value:unknown):readonly VersionRef[] {

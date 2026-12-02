@@ -11,6 +11,7 @@ const sets={
  'named-siglum': names(['manuscript','version','printed-edition']),
  'citation-author': names(['patristic-source']),
  'group-siglum': names(['group']),
+ 'agreement-target': names(['printed-edition']),
 };
 let changed=false;
 function update(rule,alternative,index,values){
@@ -21,5 +22,7 @@ function update(rule,alternative,index,values){
 for(const [rule,values] of Object.entries(sets))update(rule,0,0,values);
 update('group-siglum',1,0,names(['group'],s=>/^[A-Za-z]+´$/.test(s)).map(s=>s.slice(0,-1)).sort());
 update('group-siglum',2,0,names(['group'],s=>/^[0-9]+´$/.test(s)).map(s=>s.slice(0,-1)).sort());
+const single=profile.grammar.rules.find(r=>r.name==='single-citation-author')?.alternatives[0]?.[0]?.literals;
+if(!Array.isArray(single)||!single.length||single.some(s=>!sets['citation-author'].includes(s)))throw Error('Single-locator author subset not in registry');
 if(process.argv.includes('--check')){if(changed)throw Error('Genesis terminal sets out of sync; regenerate and review profile version');}
 else if(changed)writeFileSync(profilePath,JSON.stringify(profile,null,2)+'\n');
