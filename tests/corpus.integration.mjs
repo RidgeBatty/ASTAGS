@@ -49,3 +49,15 @@ test('Genesis original 1:30: linked witness expressions remain separate from ind
  const e=r.semantics.entries.find(e=>e.lemma&&sourceText(s.apparatus,e.lemma.span)==='ἑαυτῷ');assert.ok(e);assert.equal(e.syntax,'matched');assert.equal(e.readings.length,2);
  const [first,second]=e.readings;assert.deepEqual(first.attestations.map(a=>sourceText(s.apparatus,a.span)),['M','106','319']);assert.deepEqual(first.linkedAttestations.map(a=>sourceText(s.apparatus,a.span)),['72-82','346*-527']);assert.ok(first.linkedAttestations.every(a=>a.relation.state==='unresolved'));assert.equal(second.operation.selected.value,'addition');assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
 });
+
+test('Genesis original: occurrence, inclusive range, standalone omission and implicit reading are distinct structures',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ function get(verse,starts){for(const [i,record] of a.records.entries()){if(record.section!==1||record.chapter!=='1'||record.verse!==verse||record.throughVerse)continue;const s=selectPassage(m,a,i),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],{edition:genesis.edition,work:'Genesis',chapter:'1',verse},undefined,1);const e=r.semantics.entries.find(e=>sourceText(s.apparatus,e.span).trimStart().startsWith(starts));if(!e)continue;assert.equal(e.syntax,'matched');assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);return {s,e};}assert.fail(`No matched original fragment: ${verse} ${starts}`);}
+
+ const om=get('4','om τὸ φῶς');assert.equal(om.e.readings[0].operation.selected.value,'omission');assert.equal(om.e.lemma.target.state,'resolved');assert.equal(sourceText(om.s.mainText,om.e.lemma.target.selected.value.segments[0]),'τὸ φῶς');assert.equal(om.e.readings[0].textSpans.length,0);
+ const ordinal=get('9','εἰς 2o]');assert.equal(ordinal.e.lemma.target.state,'resolved');assert.equal(ordinal.e.lemma.target.selected.value.segments[0].start,162);
+ const range=get('24','γῆ — ζῶσαν]');assert.equal(range.e.lemma.target.state,'resolved');assert.equal(sourceText(range.s.mainText,range.e.lemma.target.selected.value.segments[0]),range.s.mainText.text.slice(32,46));
+ const implicit=get('2','αορατος ην η γη Hipp');assert.equal(implicit.e.lemma.notation,'implicit');assert.equal(implicit.e.lemma.target.state,'unresolved');assert.equal(implicit.e.readings[0].operation.state,'unresolved');assert.equal(implicit.e.readings[0].citations.length,1);
+ const uncertain=get('25','om καί 1o');assert.equal(uncertain.e.lemma.target.state,'unresolved');assert.match(uncertain.e.lemma.target.reason,/case\/accent/);
+});

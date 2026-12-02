@@ -4,7 +4,14 @@ import type { ReferenceDataset, ReferenceAssertion } from './profile.js';
 import { duplicateKey } from './lexical-profile.js';
 import type { WitnessKind } from './interpretation.js';
 
+export interface LemmaForms {
+  readonly endpointRule:string; readonly wordsRule:string; readonly rangeRule:string; readonly occurrenceRule:string;
+  readonly ordinalNumberRuleId:string; readonly ordinalSuffix:string; readonly lastLiteral:string;
+  readonly comparisonCheck?:'case-and-acute-grave';
+  readonly standaloneOmissionRule:string; readonly implicitReadingRule:string; readonly source:string;
+}
 export interface SemanticRules {
+  readonly lemmaForms?:LemmaForms;
   readonly version:string; readonly sections:readonly number[]; readonly lemmaRule:string; readonly readingRule:string; readonly variantRule:string;
   readonly wordRuleIds:readonly string[]; readonly gapRuleIds:readonly string[];
   readonly witnessRules:readonly string[]; readonly linkedWitnessRule?:string; readonly qualificationRule:string;
@@ -31,12 +38,16 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   const rule=(v:unknown):v is string=>str(v)&&rules.has(v);
   const arr=(v:unknown,fn:(x:unknown)=>boolean)=>Array.isArray(v)&&v.length<=128&&v.every(fn);
   if(!rec(value)||!str(value.version)||!Array.isArray(value.sections)||!value.sections.length||!value.sections.every(x=>Number.isSafeInteger(x)&&x>0)||new Set(value.sections).size!==value.sections.length||![value.lemmaRule,value.readingRule,value.variantRule,value.qualificationRule,value.noteRule].every(rule)||!strings(value.wordRuleIds)||!value.wordRuleIds.length||!value.wordRuleIds.every(x=>lex.has(x))||!strings(value.gapRuleIds)||!value.gapRuleIds.every(x=>lex.has(x))||!strings(value.witnessRules)||!value.witnessRules.length||!value.witnessRules.every(rule))throw Error('Invalid semantic rule roles');
+  if(Object.hasOwn(value,'lemmaForms')){
+    const f=value.lemmaForms;
+    if(!rec(f)||![f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule].every(rule)||!str(f.ordinalNumberRuleId)||!lex.has(f.ordinalNumberRuleId)||!str(f.ordinalSuffix)||!str(f.lastLiteral)||f.ordinalSuffix===f.lastLiteral||!str(f.source)||(Object.hasOwn(f,'comparisonCheck')&&f.comparisonCheck!=='case-and-acute-grave')||!unique([f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule] as string[]))throw Error('Invalid lemma form mapping');
+  }
   if(Object.hasOwn(value,'linkedWitnessRule')&&!rule(value.linkedWitnessRule))throw Error('Invalid linked witness role');
   if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission'].includes(x.meaning)&&str(x.source))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
   const c=value.citation;
   if(!rec(c)||![c.rule,c.authorRule,c.volumeRule,c.pageRule].every(rule)||!arr(c.rangeUnits,x=>rec(x)&&str(x.author)&&unit(x.first)&&unit(x.second)&&str(x.source)))throw Error('Invalid citation mapping');
   const result=value as unknown as SemanticRules;
-  if(!unique(result.qualificationMeanings.map(x=>x.notation))||!unique(result.operations.map(x=>x.rule))||!unique(result.noteMeanings.map(x=>x.notation))||!unique(result.citation.rangeUnits.map(x=>x.author))||!unique([result.lemmaRule,result.readingRule,result.variantRule,result.qualificationRule,result.noteRule,...result.witnessRules,...(result.linkedWitnessRule?[result.linkedWitnessRule]:[]),...result.operations.map(x=>x.rule),result.citation.rule,result.citation.authorRule,result.citation.volumeRule,result.citation.pageRule])||result.wordRuleIds.some(x=>result.gapRuleIds.includes(x)))throw Error('Duplicate semantic mapping');
+  if(!unique(result.qualificationMeanings.map(x=>x.notation))||!unique(result.operations.map(x=>x.rule))||!unique(result.noteMeanings.map(x=>x.notation))||!unique(result.citation.rangeUnits.map(x=>x.author))||!unique([result.lemmaRule,result.readingRule,result.variantRule,result.qualificationRule,result.noteRule,...result.witnessRules,...(result.linkedWitnessRule?[result.linkedWitnessRule]:[]),...result.operations.map(x=>x.rule),...(result.lemmaForms?[result.lemmaForms.endpointRule,result.lemmaForms.wordsRule,result.lemmaForms.rangeRule,result.lemmaForms.occurrenceRule,result.lemmaForms.standaloneOmissionRule,result.lemmaForms.implicitReadingRule]:[]),result.citation.rule,result.citation.authorRule,result.citation.volumeRule,result.citation.pageRule])||result.wordRuleIds.some(x=>result.gapRuleIds.includes(x)))throw Error('Duplicate semantic mapping');
   return result;
 }
 export function readReferenceDeclarations(value:unknown):readonly VersionRef[] {

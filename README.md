@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P06 registry-driven attestation expansion implemented (engineering preview).** The draft Genesis 0.6 profile adds named witnesses, groups, limited composite group notation, linked sigla with unresolved relationships, qualifications and mixed two-part citations. Reference dataset 0.3 remains draft. The local workbench retains its separate Input/Results workspaces, focused tabs and diagnostic JSON export. See [P06](docs/milestones/M01-P06.md).
+**M01-P06b contextual lemma forms implemented (engineering preview).** The draft Genesis 0.7 profile adds occurrence-qualified lemmas, same-passage inclusive ranges, standalone omissions and implicit single-reading syntax. Reference dataset 0.3 remains draft. Exact source is preserved and uncertain implicit targets and occurrence counts are not guessed. Plain text is the accepted corpus format for M01; richer source recovery is out of scope. See [P06b](docs/milestones/M01-P06b.md).
 
-Fixed-cohort character coverage is now 12.84% (811/6317) versus 8.09% (511/6317) in P04 and 83.47% for the legacy prototype. These are structural coverage measures, not correctness. Next: P06b, generalizable lemma forms and contextual reading grammar. Scholarly review and validation remain outstanding.
+Fixed-cohort character coverage is now 29.16% (1842/6317), versus 12.84% (811/6317) in P06 and 83.47% for the legacy prototype. These are structural coverage measures, not correctness. Next: P06c, further contextual grammar and reference-driven reading structures. Scholarly review and validation remain outstanding.
 
 ## Development setup
 
@@ -80,6 +80,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
+- [P06b contextual lemma forms](docs/milestones/M01-P06b.md) — ordinals, ranges, standalone omissions, implicit readings and updated benchmark.
 - [P05 legacy benchmark](docs/milestones/M01-P05.md) — fixed cohort, character coverage, agreement and CLI workflow.
 - [P04 semantic slice and diagnostic export](docs/milestones/M01-P04.md) — limited supported readings, source-linked interpretations, focused UI tabs and full run export.
 - [P03c workbench consolidation](docs/milestones/M01-P03c.md) — simplified UI, automatic framing, and reference-data preparation.

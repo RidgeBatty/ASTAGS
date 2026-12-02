@@ -56,3 +56,7 @@ For M01, improve grammar and reference data against the fixed cohort until legac
 ## P06 comparison
 
 Same metric v1, pinned inputs and cohorts. P06 classifies 811/6317 (12.84%) versus P04 511/6317 and legacy 5273/6317. Complete groups: 18/248 vs P04 11/248 and legacy 108/248. Agreement: 789/802 (98.38%); 13 disagreements retained. Whole selected corpus: 994/8365 (11.88%). The new rule `group-attestation` is mapped to the existing `witness-group` role; the score algorithm and exclusions are unchanged. See [P06](../docs/milestones/M01-P06.md).
+
+## P06b comparison
+
+Same metric v1, pinned corpus and cohorts. P06b: 1842/6317 (29.16%), P06: 811/6317 (12.84%), legacy: 5273/6317 (83.47%). Complete groups: 73/248 (previous 18/248; legacy 108/248). Agreement: 1633/1688 (96.74%), 55 coarse-role disagreements. Whole selected corpus: 2142/8365 (25.61%). No paired row has lower classified-character coverage than P06. The benchmark now maps the actual `lemma-words`, `occurrence`, and `omission-word` syntax roles rather than the enclosing `lemma` rule. This keeps occurrence markers distinct and leaves range dashes unclassified; do not change the v1 exclusion list. Original corpus, XML, cohort, algorithm and legacy score unchanged. See [P06b](../docs/milestones/M01-P06b.md).

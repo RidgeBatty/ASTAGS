@@ -1,5 +1,4 @@
 {
-  "lemma": "lemma",
   "variant": "variant",
   "numeric-attestation": "witness",
   "named-attestation": "witness",
@@ -10,5 +9,8 @@
   "citation-volume": "citation-locator",
   "citation-page": "citation-locator",
   "trailing-note": "note",
-  "group-attestation": "witness-group"
+  "group-attestation": "witness-group",
+  "lemma-words": "lemma",
+  "occurrence": "occurrence",
+  "omission-word": "operator"
 }

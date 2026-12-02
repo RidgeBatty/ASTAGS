@@ -126,7 +126,7 @@ with sync_playwright() as pw:
         expect(el('#document-app')).to_contain_text('τῆς] του 125')
         expect(el('#parse')).to_be_enabled()
         el('#parse').click()
-        expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('.fragment[data-state=matched]').filter(has_text='τῆς] του 125')).to_have_count(1)
         expect(el('#run-metadata')).to_contain_text('parent span')
         # Changing a selector invalidates the run and preview immediately.
         el('#workspace-input-tab').click()
@@ -193,6 +193,24 @@ with sync_playwright() as pw:
     r = exported['run']['semantics']['entries'][0]['readings'][0]
     assert len(r['linkedAttestations']) == 2 and len(r['attestations']) == 1
     assert r['linkedAttestations'][0]['relation']['state'] == 'unresolved'
+    # P06b: omission and implicit reading share the existing clean interpretation panel.
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('om λόγος 125')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    expect(el('#semantic-entry')).to_contain_text('omission')
+    expect(el('#semantic-entry')).to_contain_text('(no variant text)')
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('ῥῆμα 125')
+    el('#parse').click()
+    expect(el('#semantic-entry')).to_contain_text('Implicit lemma')
+    expect(el('#semantic-entry')).to_contain_text('Target not established')
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    implicit = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    e = implicit['run']['semantics']['entries'][0]
+    assert e['lemma']['notation'] == 'implicit' and e['lemma']['target']['state'] == 'unresolved'
+    assert e['readings'][0]['operation']['state'] == 'unresolved'
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

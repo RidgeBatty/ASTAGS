@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.6",
+  "version": "0.7",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -334,6 +334,34 @@
               "kind": "rule",
               "name": "padding"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "standalone-omission"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "implicit-reading"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
           ]
         ]
       },
@@ -356,7 +384,13 @@
           [
             {
               "kind": "rule",
-              "name": "greek-words"
+              "name": "lemma-endpoint"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-range"
             }
           ]
         ]
@@ -1289,6 +1323,234 @@
             }
           ]
         ]
+      },
+      {
+        "name": "lemma-endpoint",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "lemma-words",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "greek-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "occurrence",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "o"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "ult"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "lemma-range",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-endpoint"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "range-dash"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-endpoint"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "range-dash",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "em-dash"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "omission-word",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "om"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "standalone-omission",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "omission-word"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission-word"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "trailing-note"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "implicit-reading",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "trailing-note"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -1329,7 +1591,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.2",
+    "version": "0.3",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -1417,6 +1679,11 @@
         "rule": "omission",
         "meaning": "omission",
         "source": "Genesis introduction D, p. 66; HeXML operators.json ID 3 corroborates concept"
+      },
+      {
+        "rule": "omission-word",
+        "meaning": "omission",
+        "source": "Genesis introduction D, p. 66: >, om denotes omissions"
       }
     ],
     "citation": {
@@ -1457,6 +1724,19 @@
       "meaning": "substitution",
       "source": "Explicit lemma + unmarked variant in the configured draft Genesis reading grammar"
     },
-    "linkedWitnessRule": "linked-witnesses"
+    "linkedWitnessRule": "linked-witnesses",
+    "lemmaForms": {
+      "endpointRule": "lemma-endpoint",
+      "wordsRule": "lemma-words",
+      "rangeRule": "lemma-range",
+      "occurrenceRule": "occurrence",
+      "ordinalNumberRuleId": "integer",
+      "ordinalSuffix": "o",
+      "lastLiteral": "ult",
+      "standaloneOmissionRule": "standalone-omission",
+      "implicitReadingRule": "implicit-reading",
+      "source": "Genesis D p. 66 (om), D abbreviations (ult); archived Genesis apparatus ordinal/range notation; historical lemmamodule.py corroborates notation only",
+      "comparisonCheck": "case-and-acute-grave"
+    }
   }
 }

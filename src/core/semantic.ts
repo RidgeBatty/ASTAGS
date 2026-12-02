@@ -23,20 +23,70 @@ function choose<T>(candidates:Candidate<T>[],reason:string):Interpretation<T>{
 function nodes(node:SyntaxNode, rule:string):SyntaxNode[]{return node.rule===rule?[node]:node.children.flatMap(c=>c.kind==='node'?nodes(c.node,rule):[]);}
 const comparison=(t:LexicalToken)=>t.comparison?.map(c=>c.text).join('')??t.raw;
 const candidate=<T>(value:T,description:string,span:SourceSpan,authority?:VersionRef):Candidate<T>=>({value,evidence:[{kind:authority?'reference':'rule',description,span,...(authority?{authority}:{})}]});
-function findLemma(node:SyntaxNode, main:SourceDocument, mainTokens:readonly LexicalToken[], appTokens:readonly LexicalToken[], config:SemanticRules):Interpretation<LemmaTarget>{
+function exactLemma(node:SyntaxNode, main:SourceDocument, mainTokens:readonly LexicalToken[], appTokens:readonly LexicalToken[], config:SemanticRules, compareWord:(t:LexicalToken)=>string=comparison, description='Exact configured Unicode comparison of contiguous explicit lemma words'):Interpretation<LemmaTarget>{
   const lemmaTokens=appTokens.filter(t=>t.span.start>=node.span.start&&t.span.end<=node.span.end);
   if(lemmaTokens.some(t=>!config.wordRuleIds.includes(t.ruleId??'')&&!config.gapRuleIds.includes(t.ruleId??'')))return missing('Explicit lemma includes unsupported non-word notation');
-  const wanted=lemmaTokens.filter(t=>config.wordRuleIds.includes(t.ruleId??'')).map(comparison);
+  const wanted=lemmaTokens.filter(t=>config.wordRuleIds.includes(t.ruleId??'')).map(compareWord);
   if(!wanted.length)return missing('No lexical words in explicit lemma');
   const result:Candidate<LemmaTarget>[]=[];
   for(let i=0;i<mainTokens.length;i++){
     const first=mainTokens[i]!;
-    if(!config.wordRuleIds.includes(first.ruleId??'')||comparison(first)!==wanted[0])continue;
+    if(!config.wordRuleIds.includes(first.ruleId??'')||compareWord(first)!==wanted[0])continue;
     let j=i, n=1;
-    while(n<wanted.length){j++;while(j<mainTokens.length&&config.gapRuleIds.includes(mainTokens[j]!.ruleId??''))j++;const t=mainTokens[j];if(!t||!config.wordRuleIds.includes(t.ruleId??'')||comparison(t)!==wanted[n])break;n++;}
-    if(n===wanted.length){const span=makeSpan(main,first.span.start,mainTokens[j]!.span.end);result.push(candidate({kind:'segments',segments:[span]},'Exact configured Unicode comparison of contiguous explicit lemma words',span));}
+    while(n<wanted.length){j++;while(j<mainTokens.length&&config.gapRuleIds.includes(mainTokens[j]!.ruleId??''))j++;const t=mainTokens[j];if(!t||!config.wordRuleIds.includes(t.ruleId??'')||compareWord(t)!==wanted[n])break;n++;}
+    if(n===wanted.length){const span=makeSpan(main,first.span.start,mainTokens[j]!.span.end);result.push(candidate({kind:'segments',segments:[span]},description,span));}
   }
   return choose(result,result.length?'Multiple exact main-text occurrences; no occurrence inferred':'No exact contiguous main-text occurrence');
+}
+/** Resolve only the declared endpoints against the supplied passage; never guess across verses. */
+function findLemma(node:SyntaxNode, main:SourceDocument, mainTokens:readonly LexicalToken[], app:SourceDocument, appTokens:readonly LexicalToken[], config:SemanticRules):Interpretation<LemmaTarget>{
+  const forms=config.lemmaForms;
+  if(!forms)return exactLemma(node,main,mainTokens,appTokens,config);
+  const endpoints=nodes(node,forms.endpointRule), ranges=nodes(node,forms.rangeRule);
+  if(endpoints.length!==(ranges.length===1?2:1)||ranges.length>1)return missing('Lemma endpoint structure not established');
+  const sets:Candidate<LemmaTarget>[][]=[];
+  for(const endpoint of endpoints){
+    const words=nodes(endpoint,forms.wordsRule),markers=nodes(endpoint,forms.occurrenceRule);
+    if(words.length!==1||markers.length>1)return missing('Lemma words or occurrence marker not unique');
+    const target=exactLemma(words[0]!,main,mainTokens,appTokens,config);
+    let candidates=target.state==='resolved'?[target.selected]:[...target.candidates];
+    if(markers.length){
+      const marker=markers[0]!,raw=sourceText(app,marker.span);
+      const ts=appTokens.filter(t=>t.span.start>=marker.span.start&&t.span.end<=marker.span.end);
+      const requested=ts.length===2&&ts[0]!.ruleId===forms.ordinalNumberRuleId&&ts[1]!.raw===forms.ordinalSuffix?Number(ts[0]!.raw):NaN;
+      const last=raw===forms.lastLiteral;
+      if(!last&&(!Number.isSafeInteger(requested)||requested<1))return missing('Occurrence marker invalid');
+      const selected=candidates[(last?candidates.length:requested)-1];
+      // A relaxed comparison only detects potentially missed occurrences. It never proves a target.
+      if(forms.comparisonCheck==='case-and-acute-grave'){
+        const folded=(t:LexicalToken)=>comparison(t).normalize('NFD').toLowerCase().replaceAll('\u0300','\u0301').normalize('NFC');
+        const possible=exactLemma(words[0]!,main,mainTokens,appTokens,config,folded,'Candidate only: canonical lowercasing and acute/grave equivalence');
+        const choices=possible.state==='resolved'?[possible.selected]:[...possible.candidates];
+        const alternative=choices[(last?choices.length:requested)-1];
+        if(JSON.stringify(selected?.value)!==JSON.stringify(alternative?.value)){
+          const uncertain=[selected,alternative].filter((x):x is Candidate<LemmaTarget>=>x!==undefined);
+          return missing('Occurrence count may change under case/accent comparison; exact ordinal not established',ranges.length?[]:uncertain);
+        }
+      }
+      if(!selected)return missing('Occurrence marker unavailable in supplied main text');
+      candidates=[{value:selected.value,evidence:[...selected.evidence,{kind:'rule',description:`Explicit occurrence selection (${raw}); ${forms.source}`,span:marker.span}]}];
+    }
+    if(!candidates.length)return missing('No exact main-text occurrence for a lemma endpoint');
+    sets.push(candidates);
+  }
+  if(!ranges.length)return choose(sets[0]!,'Multiple exact main-text occurrences; no occurrence inferred');
+  const result:Candidate<LemmaTarget>[]=[];
+  let attempts=0;
+  for(const left of sets[0]!)for(const right of sets[1]!){
+    if(++attempts>4096)return missing('Range combination budget exceeded; no candidate selected');
+    if(left.value.kind!=='segments'||right.value.kind!=='segments')continue;
+    const a=left.value.segments[0],b=right.value.segments[0];
+    if(a.end>b.start)continue;
+    const span=makeSpan(main,a.start,b.end);
+    if(result.length>=64)return missing('Too many possible range targets; no candidate selected');
+    result.push({value:{kind:'segments',segments:[span]},evidence:[{kind:'rule',description:'Ordered exact endpoints of an inclusive same-passage range',span:ranges[0]!.span},...left.evidence,...right.evidence]});
+  }
+  return choose(result,result.length?'Multiple ordered range targets':'No ordered nonoverlapping exact range endpoints');
 }
 /** Semantic projection is opt-in via explicit profile role mappings. No inference from ambiguous syntax. */
 export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, inputProfile:unknown, datasets:readonly unknown[]=[], at?:PassageRef, limits?:Partial<ParseLimits>, section?:number):SemanticWorkbenchResult {
@@ -58,9 +108,9 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     const reason=matches.length>1?'Multiple reference assertions; no unique identity selected':matches.length?'Reference assertion is draft or not established for this passage':'No applicable reference assertion';
     warn('SEM_REFERENCE_UNRESOLVED',`${raw}: ${reason}`,span);return matches.length>1?choose(candidates,reason):missing(reason,candidates);
   }
-  function reading(n:SyntaxNode):SemanticReading {
+  function reading(n:SyntaxNode, implicit=false):SemanticReading {
     const variants=nodes(n,c.variantRule), op=c.operations.flatMap(o=>nodes(n,o.rule).map(node=>({o,node})));
-    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:op.length===0&&variants.length===1?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,variants[0]!.span)}:missing('Reading operation not uniquely established');
+    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:!implicit&&op.length===0&&variants.length===1?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,variants[0]!.span)}:missing('Reading operation not uniquely established');
     if(operation.state!=='resolved')warn('SEM_OPERATION_UNRESOLVED','Reading operation not established',n.span);
     function attestation(w:SyntaxNode):Attestation {
       const qs=nodes(w,c.qualificationRule);
@@ -89,11 +139,16 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     if(f.status==='boundary'||f.status==='padding')continue;
     const head=f.status==='matched'?f.candidates[0]:f.recovery?.find(x=>x.role==='head'&&x.candidates.length===1)?.candidates[0];
     const readingNodes=f.status==='matched'&&head?nodes(head,c.readingRule):f.recovery?.filter(x=>x.role==='reading'&&x.candidates.length===1).map(x=>x.candidates[0]!)??[];
-    if(!head)continue;const lemmas=nodes(head,c.lemmaRule);if(lemmas.length!==1){warn('SEM_LEMMA_STRUCTURE','No unique explicit lemma node',f.span);continue;}
-    const l=lemmas[0]!,target=findLemma(l,main,syntax.mainTokens.tokens,syntax.apparatus.tokens,c);
+    if(!head)continue;
+    const forms=c.lemmaForms;
+    const implicit=forms&&f.status==='matched'?nodes(head,forms.implicitReadingRule):[];
+    const omissions=forms&&f.status==='matched'?nodes(head,forms.standaloneOmissionRule):[];
+    if(implicit.length===1){const anchor=makeSpan(app,implicit[0]!.span.start,implicit[0]!.span.start);const target=missing<LemmaTarget>('Implicit lemma: no explicit target; contextual alignment not established');warn('SEM_LEMMA_UNRESOLVED',target.state==='unresolved'?target.reason:'Implicit lemma',anchor);entries.push({span:f.span,syntax:'matched',lemma:{notation:'implicit',span:anchor,target},readings:[reading(implicit[0]!,true)],unsupported:[]});continue;}
+    const lemmas=nodes(head,c.lemmaRule);if(lemmas.length!==1){warn('SEM_LEMMA_STRUCTURE','No unique explicit lemma node',f.span);continue;}
+    const l=lemmas[0]!,target=findLemma(l,main,syntax.mainTokens.tokens,app,syntax.apparatus.tokens,c);
     if(target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',target.reason,l.span);
     const unsupported=f.recovery?.filter(x=>x.role==='reading'&&x.candidates.length!==1).map(x=>x.span)??[];
-    entries.push({span:f.span,syntax:f.status==='matched'?'matched':'partial',lemma:{notation:'explicit',span:l.span,target},readings:readingNodes.map(reading),unsupported});
+    entries.push({span:f.span,syntax:f.status==='matched'?'matched':'partial',lemma:{notation:'explicit',span:l.span,target},readings:(omissions.length===1?omissions:readingNodes).map(n=>reading(n)),unsupported});
   }
   const unresolved=entries.some(e=>e.lemma?.target.state!=='resolved'||e.readings.some(r=>r.operation.state!=='resolved'||!!r.linkedAttestations?.length||r.attestations.some(a=>a.witness.state!=='resolved'||a.availability.state!=='resolved'||a.qualifications.some(q=>q.meaning.state!=='resolved'))||r.citations.some(q=>q.author.state!=='resolved'||q.ranges.some(x=>x.unit==='other'))||r.contextualNotes.some(n=>n.meaning.state!=='resolved')));
   return result(syntax.status!=='complete'||diagnostics.length||unresolved||!entries.length?'partial':'complete');
