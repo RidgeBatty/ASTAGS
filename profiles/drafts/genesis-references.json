@@ -1,0 +1,86 @@
+{
+  "id": "svtg-genesis-1974-references",
+  "version": "0.1",
+  "edition": {
+    "id": "svtg-genesis-1974",
+    "version": "0.1"
+  },
+  "assertions": [
+    {
+      "siglum": "A",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "alexandrinus"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "2019 SBL manuscript, discussion of LaA; verify introduction",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "664",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "664"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "SharePoint audit G-03, candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ios",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "josephus"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "README example and audit G-03; verify edition introduction",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Tht",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "theodoret"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "2019 SBL manuscript, Gen 20:4/6; verify edition introduction",
+      "scope": {
+        "kind": "unknown"
+      }
+    }
+  ]
+}

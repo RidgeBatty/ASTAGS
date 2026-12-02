@@ -1,0 +1,114 @@
+[
+  {
+    "id": "F01",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα 11",
+    "expectedFocus": "explicit single word; numeric token",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F02",
+    "mainText": "καὶ λόγος",
+    "apparatus": "καὶ λόγος] ῥῆμα 11",
+    "expectedFocus": "continuous explicit lemma",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F03",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα 11; φωνή 22",
+    "expectedFocus": "multiple readings",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F04",
+    "mainText": "λόγος φωνή",
+    "apparatus": "λόγος] ῥῆμα 11 | φωνή] ἦχος 22",
+    "expectedFocus": "multiple units",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F05",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] + ἀγαθός 11",
+    "expectedFocus": "addition operator",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F06",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] > 22",
+    "expectedFocus": "omission operator",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F07",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα 11*",
+    "expectedFocus": "qualification",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F08",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα Ios I 19",
+    "expectedFocus": "citation page versus witness",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F09",
+    "mainText": "λόγος λόγος",
+    "apparatus": "λόγος] ῥῆμα 11",
+    "expectedFocus": "ambiguous repeated lemma",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F10",
+    "mainText": "φωνή",
+    "apparatus": "λόγος] ῥῆμα 11",
+    "expectedFocus": "missing lemma",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F11",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα XYZ",
+    "expectedFocus": "unknown siglum",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F12",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα 11 (22*)",
+    "expectedFocus": "nested notation candidate",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F13",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα (11",
+    "expectedFocus": "unbalanced punctuation retained",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F14",
+    "mainText": "ἄ",
+    "apparatus": "ἄ] ῥῆμα\t11\r\n",
+    "expectedFocus": "combining marks, exact whitespace",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F15",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα 11´ 11’ 11–22",
+    "expectedFocus": "prime and dash distinctions; unresolved",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "F16",
+    "mainText": "λόγος",
+    "apparatus": "λόγος] ῥῆμα 𝔐 ※",
+    "expectedFocus": "supplementary code point and unknown symbol",
+    "status": "synthetic-candidate"
+  }
+]

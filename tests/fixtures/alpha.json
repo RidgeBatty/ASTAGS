@@ -1,0 +1,116 @@
+{
+  "profile": {
+    "id": "synthetic-alpha-profile",
+    "version": "0.1",
+    "edition": {
+      "id": "synthetic-alpha",
+      "version": "0.1"
+    },
+    "status": "synthetic",
+    "lexicalRules": [
+      {
+        "id": "lemma-delimiter",
+        "tokenKind": "separator",
+        "match": {
+          "kind": "literal",
+          "value": "]"
+        }
+      },
+      {
+        "id": "greek",
+        "tokenKind": "word",
+        "match": {
+          "kind": "class",
+          "value": "greek"
+        }
+      },
+      {
+        "id": "integer",
+        "tokenKind": "number",
+        "match": {
+          "kind": "class",
+          "value": "decimal"
+        }
+      },
+      {
+        "id": "space",
+        "tokenKind": "whitespace",
+        "match": {
+          "kind": "class",
+          "value": "whitespace"
+        }
+      }
+    ],
+    "normalization": {
+      "unicode": "none"
+    },
+    "grammar": {
+      "start": "entry",
+      "rules": [
+        {
+          "name": "entry",
+          "alternatives": [
+            [
+              {
+                "kind": "token",
+                "tokenKind": "word"
+              },
+              {
+                "kind": "token",
+                "tokenKind": "separator",
+                "literal": "]"
+              },
+              {
+                "kind": "token",
+                "tokenKind": "word"
+              },
+              {
+                "kind": "token",
+                "tokenKind": "whitespace"
+              },
+              {
+                "kind": "token",
+                "tokenKind": "number"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "id": "synthetic-alpha-references",
+        "version": "0.1"
+      }
+    ]
+  },
+  "dataset": {
+    "id": "synthetic-alpha-references",
+    "version": "0.1",
+    "edition": {
+      "id": "synthetic-alpha",
+      "version": "0.1"
+    },
+    "assertions": [
+      {
+        "siglum": "A",
+        "witness": {
+          "id": {
+            "edition": {
+              "id": "synthetic-alpha",
+              "version": "0.1"
+            },
+            "kind": "manuscript",
+            "localId": "a"
+          },
+          "kind": "manuscript"
+        },
+        "status": "synthetic",
+        "source": "Invented test convention",
+        "scope": {
+          "kind": "edition-wide"
+        }
+      }
+    ]
+  }
+}

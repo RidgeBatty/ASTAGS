@@ -3,3 +3,7 @@ coverage
 
 # includes private information
 docs/research
+
+node_modules/
+dist/
+*.tsbuildinfo

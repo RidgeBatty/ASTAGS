@@ -133,7 +133,7 @@ For example, in `ἐποίησεν] επλασεν 664; εκτισεν Ios I 27
 
 A grammar defines permitted arrangements, nesting, delimiters, alternatives and optional or repeated constructs. The parser creates a structured representation of entries, including any ambiguities and unexpected input. The edition profile defines which structures apply; the parser engine provides reusable mechanisms for recognizing them.
 
-The exact formalism is an open design decision. Candidate approaches include recursive descent with explicit grammar rules, parser combinators, or a declarative parser supporting ambiguity and controlled backtracking. Evaluate them against real apparatus examples, including nested witness groups and implicit lemmas. Do not use a first-match regex classifier as the semantic engine. Make rule priority intentional, document ambiguity handling, and bound worst-case search to avoid nonterminating or unresponsive parsing.
+The initial grammar experiment uses bounded declarative recursive interpretation (ADR-003); the production formalism remains open. Candidate approaches include recursive descent with explicit grammar rules, parser combinators, or a declarative parser supporting ambiguity and controlled backtracking. Evaluate them against real apparatus examples, including nested witness groups and implicit lemmas. Do not use a first-match regex classifier as the semantic engine. Make rule priority intentional, document ambiguity handling, and bound worst-case search to avoid nonterminating or unresponsive parsing.
 
 A lossless concrete syntax representation (or equivalent source-linked structure) should preserve notation. A semantic representation should express the interpreted information independently of XML. A parser may return multiple candidate structures, not just a single guessed tree.
 
@@ -171,7 +171,7 @@ Use proper XML serialization and namespace-aware validation. The existing XS:SVT
 
 ## 7. Edition profiles and generalization
 
-An edition profile is a versioned bundle of scholarly conventions and parsing rules. Profiles should be inspectable and editable by appropriately trained users, with validation and test examples. They may inherit common conventions where this does not obscure differences between editions.
+An edition profile is a versioned bundle of scholarly conventions and parsing rules. The engine is deliberately bounded to critical-apparatus domain concepts and general mechanisms. Edition facts and notation belong in versioned profiles or reference data; isolate justified specialized extension code behind documented interfaces. Do not hardcode a siglum’s meaning (e.g. `A`) in the generic engine. See [ADR-002](architecture/DECISIONS.md#adr-002--domain-bounded-configurability-accepted) for case-by-case criteria. Profiles should be inspectable and editable by appropriately trained users, with validation and test examples. They may inherit common conventions where this does not obscure differences between editions.
 
 A profile should specify input organization, reference syntax, token classes and separators, typography conventions, grammar, operator and abbreviation definitions, witness/source registries, group membership and exclusions, availability rules, normalization, ambiguity constraints, export mapping and applicable validation rules. Not every profile needs all features; the engine must distinguish unsupported features from omitted configuration.
 
@@ -189,11 +189,11 @@ Deployment, authentication, collaboration and storage are open decisions. Begin 
 
 ## 9. Technology direction
 
-JavaScript/TypeScript and Node.js are the preferred starting point because the intended product is a web application, and a common language across the core and web layers may reduce integration complexity. TypeScript is a strong candidate for the domain model and parser contracts. JavaScript itself is also viable if equivalent contracts and tests are maintained.
+M01-P01 selects TypeScript 5.8.3 and Node.js 22.16.0 for the initial domain contracts and tooling. A common language across core and web layers reduces integration complexity. The core uses ES modules and no runtime-specific APIs. See [architecture decisions](architecture/DECISIONS.md).
 
 This does not mean a Node.js backend is mandatory, or that the browser must perform all parsing. Keep the core independent of deployment choices, with serializable results and explicit interfaces. Evaluate whether browser-side execution, workers, a server-side Node.js process or a separate service is appropriate for realistic document sizes, validation needs and privacy constraints.
 
-Python or another language can be adopted for specialized tasks or the core if there is a demonstrated advantage, for example in morphological analysis, existing scholarly tooling, or XML validation. Avoid premature polyglot complexity; introduce language boundaries only with a clear reason. Do not select a framework, database, parser library or exact runtime version until a small technical evaluation has established suitability.
+Python or another language can be adopted for specialized tasks or the core if there is a demonstrated advantage, for example in morphological analysis, existing scholarly tooling, or XML validation. Avoid premature polyglot complexity; introduce language boundaries only with a clear reason. No framework, database or production parser library has been selected; evaluate them against concrete requirements.
 
 AI is a potential adjunct, not a substitute for the core. It may help suggest interpretations of unresolved notes, draft profile rules or translate research questions into structured queries. AI-generated suggestions must be traceable, reviewable and distinguishable from deterministic or scholar-approved results. No core function should rely on an external LLM, and protected data must not be transmitted without authorization.
 

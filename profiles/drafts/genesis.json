@@ -1,0 +1,85 @@
+{
+  "id": "svtg-genesis-1974-profile",
+  "version": "0.1",
+  "edition": {
+    "id": "svtg-genesis-1974",
+    "version": "0.1"
+  },
+  "status": "draft",
+  "lexicalRules": [
+    {
+      "id": "lemma-delimiter",
+      "tokenKind": "separator",
+      "match": {
+        "kind": "literal",
+        "value": "]"
+      }
+    },
+    {
+      "id": "greek",
+      "tokenKind": "word",
+      "match": {
+        "kind": "class",
+        "value": "greek"
+      }
+    },
+    {
+      "id": "integer",
+      "tokenKind": "number",
+      "match": {
+        "kind": "class",
+        "value": "decimal"
+      }
+    },
+    {
+      "id": "space",
+      "tokenKind": "whitespace",
+      "match": {
+        "kind": "class",
+        "value": "whitespace"
+      }
+    }
+  ],
+  "normalization": {
+    "unicode": "none"
+  },
+  "grammar": {
+    "start": "entry",
+    "rules": [
+      {
+        "name": "entry",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "literal": "]"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "references": [
+    {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.1"
+    }
+  ]
+}

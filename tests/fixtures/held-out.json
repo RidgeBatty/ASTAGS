@@ -1,0 +1,30 @@
+[
+  {
+    "id": "H01",
+    "mainText": "φωνή φωνή",
+    "apparatus": "φωνή] ἦχος 33",
+    "expectedFocus": "repeat ambiguity",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "H02",
+    "mainText": "ἦχος",
+    "apparatus": "ἦχος] φωνή Tht II 33",
+    "expectedFocus": "bibliographic numeral",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "H03",
+    "mainText": "ῥῆμα",
+    "apparatus": "ῥῆμα] + λόγος 33; > 44",
+    "expectedFocus": "multiple operator scopes",
+    "status": "synthetic-candidate"
+  },
+  {
+    "id": "H04",
+    "mainText": "ά",
+    "apparatus": "ά] φωνή (33*)\n",
+    "expectedFocus": "Unicode spacing and nesting",
+    "status": "synthetic-candidate"
+  }
+]

@@ -24,21 +24,34 @@ ASTAGS should recognize these distinctions automatically, connect variant readin
 
 ## Design direction
 
-ASTAGS will be a web application built around an independently usable parsing engine. JavaScript/TypeScript and Node.js are the preferred starting direction; the final stack is not yet selected. Python or another language may be used where a demonstrated requirement justifies it. The parser should be usable without the web interface and should not depend on a particular output schema or database.
+ASTAGS will be a web application built around an independently usable parsing engine. TypeScript and Node.js have been selected for the initial independent core and tooling (M01-P01); the UI framework remains open. Python or another language may be used where a demonstrated requirement justifies it. The parser should be usable without the web interface and should not depend on a particular output schema or database.
 
-The core design separates source ingestion, lossless tokenization, syntactic parsing, semantic resolution, validation and serialization. Edition-specific knowledge belongs in versioned profiles, rather than in the generic parser. Deterministic, reproducible processing is the default. AI-assisted interpretation may be introduced later, but its suggestions must remain distinguishable from established scholarly evidence.
+The core design separates source ingestion, lossless tokenization, syntactic parsing, semantic resolution, validation and serialization. Edition-specific knowledge belongs in versioned profiles, rather than in the generic parser. Hardcode domain invariants and mechanisms, not edition-specific facts or notation. Isolated profile extensions are permitted when justified; record borderline decisions in the architecture decision log. Deterministic, reproducible processing is the default. AI-assisted interpretation may be introduced later, but its suggestions must remain distinguishable from established scholarly evidence.
 
 ## Project status
 
-**Planning and research phase.** These documents describe the intended successor to the original prototype, not an already implemented application. No new runtime, installation instructions, release, framework or database has yet been established. The historical implementation is reference material, not the presumed foundation of the new codebase.
+**M01-P01 engineering foundation implemented.** Core contracts, source-span helpers, candidate lookup, grammar experiment and tests are established. Scholarly review, clean dependency installation and browser verification remain pending. No tokenizer, production parser, webapp or release exists yet. The historical implementation remains reference material.
 
 The first engineering objective is a lossless, configurable tokenizer and a small, well-tested parser capable of producing a structured interpretation of representative Göttingen apparatus entries. Broader coverage, lemma and witness resolution, researcher-facing tools and support for additional editions will follow in validated increments.
+
+## Development setup
+
+Use Node.js 22.16.0 (see `.nvmrc`) and npm. From the repository root:
+
+```sh
+npm ci
+npm run check
+```
+
+The check runs strict type checks, compilation and the native test suite. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up. For the browser smoke test, run `npm run build`, serve the repository root locally (for example `python -m http.server 8765 --bind 127.0.0.1` with Python installed), and open `http://127.0.0.1:8765/tests/browser-smoke.html`. Expect `PASS` if the compiled ES modules load and helpers work. This is only a smoke test, not the webapp. Do not expose private research directories on a public server.
 
 ## Documentation
 
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P01 foundation and verification](docs/milestones/M01-P01.md) — implementation status and outstanding gates.
+- [Architecture decisions](docs/architecture/DECISIONS.md) and [core contracts](docs/architecture/CONTRACTS.md) — selected stack, configuration boundary and data contracts.
 - Historical prototype: [jobpurho/astags](https://github.com/jobpurho/astags) (a 30 May 2020 snapshot is available in the project source materials).
 
 ## Research provenance and licensing

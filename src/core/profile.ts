@@ -1,0 +1,25 @@
+import type { EditionId, PassageRef, VersionRef } from './source.js';
+import type { WitnessRef } from './interpretation.js';
+export type ReviewStatus = 'draft' | 'reviewed' | 'synthetic';
+export interface ReferenceAssertion {
+  readonly siglum: string; readonly witness: WitnessRef;
+  readonly status: ReviewStatus; readonly source: string; readonly reviewer?: string;
+  readonly scope: { readonly kind: 'edition-wide' } | { readonly kind: 'interval'; readonly from: PassageRef; readonly through: PassageRef } | { readonly kind: 'unknown' };
+}
+export interface ReferenceDataset extends VersionRef { readonly edition: EditionId; readonly assertions: readonly ReferenceAssertion[] }
+export type LexicalMatcher = { readonly kind: 'literal'; readonly value: string } | { readonly kind: 'class'; readonly value: 'greek' | 'latin' | 'decimal' | 'whitespace' | 'combining-mark' };
+export interface LexicalRule { readonly id: string; readonly tokenKind: string; readonly match: LexicalMatcher }
+export type GrammarSymbol = { readonly kind: 'token'; readonly tokenKind: string; readonly literal?: string } | { readonly kind: 'rule'; readonly name: string };
+export interface GrammarRule { readonly name: string; readonly alternatives: readonly (readonly GrammarSymbol[])[] }
+export interface EditionProfile extends VersionRef {
+  readonly edition: EditionId; readonly status: ReviewStatus;
+  readonly lexicalRules: readonly LexicalRule[];
+  readonly normalization: { readonly unicode: 'none' | 'NFC' | 'NFD' };
+  readonly grammar: { readonly start: string; readonly rules: readonly GrammarRule[] };
+  readonly references: readonly VersionRef[];
+}
+/** Exact candidate lookup only. No scope, review, availability or semantic resolution. */
+export function lookupReferenceCandidates(profile: EditionProfile, dataset: ReferenceDataset, siglum: string): readonly ReferenceAssertion[] {
+  if (profile.edition.id !== dataset.edition.id || profile.edition.version !== dataset.edition.version || !profile.references.some(ref => ref.id === dataset.id && ref.version === dataset.version)) throw new Error('Reference dataset not declared by this profile');
+  return dataset.assertions.filter(assertion => assertion.siglum === siglum);
+}
