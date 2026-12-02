@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P06f nested readings and contextual notation implemented; numerical legacy coverage target reached (engineering preview).** Genesis profile 0.11 / reference dataset 0.6 preserve separately scoped nested suffix alternatives, repeated works, cross-references, elision and exact version-local exclusion notation. Generic FIRST-token lookahead reduces repeated search work without raising the parse ceilings. No full-word reconstruction or dictionary dependency. See [P06f](docs/milestones/M01-P06f.md).
+**M01-P07d — local engineering release candidate (not a public or scholarly release).** The numerical legacy coverage objective, structured parser, source-linked semantics, validation, versioned interchange and local corpus chooser are implemented. The user confirmed the new local Windows corpus workflow and successful interchange validation. Genesis profile 0.12, reference dataset 0.7 and interchange 0.1 remain draft/preview contracts. See [M01 acceptance and remaining gates](docs/milestones/M01-P07d.md).
 
-Fixed-cohort character coverage is now 84.76% (5354/6317), versus 72.84% (4601/6317) in P06e and 83.47% for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. P07a adds the targeted draft disagreement review; P07b adds semantic invariant validation and interchange JSON. Independent scholarly review and integration/release gates remain outstanding.
+Fixed-cohort character coverage is 84.76% (5354/6317), versus 83.47% (5273/6317) for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. P07a adds the targeted draft disagreement review; P07b adds semantic invariant validation and interchange JSON; P07c-UI adds paired corpus loading. Independent scholarly review, clean dependency installation and rights/license clearance remain outstanding.
 
 ## Development setup
 
@@ -43,7 +43,15 @@ npm ci
 npm run check
 ```
 
-The check runs strict type checks, compilation, native engine and local HTTP server tests. For original-input integration, populate [test-input/](test-input/README.md) with the four separate private originals, then run `npm run test:corpus`. This command fails if the archived inputs are missing or changed. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up.
+The check runs strict type checks, compilation, native engine and local HTTP server tests. For original-input integration, populate [test-input/](test-input/README.md) with the four separate private originals, then run `npm run test:corpus`. This command fails if the archived inputs are missing or changed. A clean dependency installation remains unverified: both the original and P07d environments could not resolve the npm registry (P07d also had no cached tarball). The pinned lockfile lacks verified tarball integrity metadata. On a networked machine regenerate the lock metadata with `npm install --package-lock-only`, review the diff, then run `npm ci` and `npm run check:m01` with the private inputs installed. See [P01 verification](docs/milestones/M01-P01.md) and [P07d](docs/milestones/M01-P07d.md).
+
+### M01 integration gate
+
+```sh
+npm run check:m01
+```
+
+Runs strict compilation and standard tests, registry synchronization, the full private corpus suite, deterministic benchmark tests, a fresh benchmark/review and the pinned M01 release-candidate snapshot test. Requires the four original text files, frozen Genesis XML and Python 3 (for the historical XML adapter). Missing or changed inputs fail the command; there is no silent skip or substitute corpus. The normal `npm run check` remains available without private inputs. Reports remain in ignored `benchmark-results/`; the final test prints engineering acceptance and the outstanding scholarly/public-release gates. This command does not install dependencies, run the optional browser harness, or claim scholarly correctness. For browser acceptance and the scope of the snapshot see [P07d](docs/milestones/M01-P07d.md).
 
 ### Legacy benchmark (CLI)
 
@@ -106,6 +114,7 @@ The library is a local read-only convenience, not a public file server. No corpu
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
+- [P07d integration and acceptance](docs/milestones/M01-P07d.md) — engineering release candidate, reproducible acceptance gate and remaining release blockers.
 - [P07c-UI local corpus chooser](docs/milestones/M01-P07c-UI.md) — in-app paired loading and constrained local library.
 - [P07b semantic validation and interchange](docs/milestones/M01-P07b.md) — versioned research export, runtime validation, structural schema and CLI.
 - [P07a parity review and reliability fixes](docs/milestones/M01-P07a.md) — source-anchored draft review, papyrus alias and validation hardening.

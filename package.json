@@ -16,7 +16,8 @@
     "benchmark": "npm run build && node benchmark/run.mjs",
     "test:benchmark": "npm run build && node --test tests/benchmark.integration.mjs",
     "review:benchmark": "npm run benchmark -- --book gen && node benchmark/review.mjs",
-    "validate:interchange": "npm run build && node scripts/validate-interchange.mjs"
+    "validate:interchange": "npm run build && node scripts/validate-interchange.mjs",
+    "check:m01": "npm run check && node scripts/sync-genesis-lexicon.mjs --check && npm run test:corpus && npm run test:benchmark && npm run review:benchmark && node --test tests/m01.integration.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"
