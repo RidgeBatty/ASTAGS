@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P05 legacy benchmark implemented (engineering preview).** The draft Genesis 0.5 profile recognizes simple explicit lemmas, substitutions, additions, omissions, individual attestations with limited qualifications, two-part Ios/Tht citation patterns and trailing arrow notation. The engine aligns explicit lemmas to exact normalized main-text words, recovers complete subreadings within unsupported fragments, and retains draft identities and ambiguous notation without selecting unsupported meanings. The workbench has separate Input and Results workspaces, focused result tabs and a complete local diagnostic JSON download. All four original private corpus files remain unchanged. See [P04](docs/milestones/M01-P04.md).
+**M01-P06 registry-driven attestation expansion implemented (engineering preview).** The draft Genesis 0.6 profile adds named witnesses, groups, limited composite group notation, linked sigla with unresolved relationships, qualifications and mixed two-part citations. Reference dataset 0.3 remains draft. The local workbench retains its separate Input/Results workspaces, focused tabs and diagnostic JSON export. See [P06](docs/milestones/M01-P06.md).
 
-P05 adds a CLI-only, fixed-cohort benchmark against Job Purho’s frozen Genesis XML. Current character coverage is 8.09% versus 83.47% for the legacy prototype on the comparable subset; these are structural coverage measures, not correctness. Next: P06, benchmark-guided grammar and reference-data expansion toward legacy parity. Scholarly review and validation remain outstanding.
+Fixed-cohort character coverage is now 12.84% (811/6317) versus 8.09% (511/6317) in P04 and 83.47% for the legacy prototype. These are structural coverage measures, not correctness. Next: P06b, generalizable lemma forms and contextual reading grammar. Scholarly review and validation remain outstanding.
 
 ## Development setup
 
@@ -47,7 +47,7 @@ The check runs strict type checks, compilation, native engine and local HTTP ser
 
 ### Legacy benchmark (CLI)
 
-Copy the original `output_gen.xml` into `test-input/legacy/` (or extract the separate private benchmark input overlay). Python 3 is required for the XML adapter only. Run:
+Ensure the original `output_gen.xml` exists at `test-input/legacy/output_gen.xml` (restored in the private P06 local overlay; also available in the separate P05 private benchmark input overlay). Python 3 is required for the XML adapter only. Run:
 
 ```sh
 npm run benchmark -- --book gen
@@ -66,9 +66,9 @@ Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only;
 
 1. In **Source documents** (the default), select `test-input/maintext/gen.txt` and `test-input/apparatus/gen.txt` using the browser file pickers. Select chapter, verse and apparatus record (e.g. Genesis 1:2, I, p. 75). A single eligible record is selected automatically; multiple records require a choice. The exact excerpts appear immediately with metadata available below them. Then click **Parse apparatus**.
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
-3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export diagnostic JSON** to download the complete run, including failed engine runs and partial results, with both local and original coordinates. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the small draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
+3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export diagnostic JSON** to download the complete run, including failed engine runs and partial results, with both local and original coordinates. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
-Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.5, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
+Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.6, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
 Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The server does not expose the private directory or reference sources. Manual files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
 
@@ -79,6 +79,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P05 legacy benchmark](docs/milestones/M01-P05.md) — fixed cohort, character coverage, agreement and CLI workflow.
 - [P04 semantic slice and diagnostic export](docs/milestones/M01-P04.md) — limited supported readings, source-linked interpretations, focused UI tabs and full run export.
 - [P03c workbench consolidation](docs/milestones/M01-P03c.md) — simplified UI, automatic framing, and reference-data preparation.

@@ -23,4 +23,6 @@ Run `npm run test:corpus` after installing the originals. It requires all four f
 
 ## Frozen legacy benchmark input
 
-For the CLI benchmark, copy the unmodified `astags-master/output_gen.xml` from `astags-master.zip` to `test-input/legacy/output_gen.xml` (or extract the separate private benchmark overlay). SHA-256: `105fefc4e321856d134a43eadb0d4d5bcc61cbcb03f38f46edaeaee8b6b01cc4`. The existing ignore rules cover this directory. The XML is private historical output, not ground truth or a dependency of the parser. Keep it in local development archives, not public repositories. See [benchmark/README.md](../benchmark/README.md).
+For the CLI benchmark, copy the unmodified `astags-master/output_gen.xml` from `astags-master.zip` to `test-input/legacy/output_gen.xml` (or extract the private P06 local overlay or separate P05 benchmark overlay). SHA-256: `105fefc4e321856d134a43eadb0d4d5bcc61cbcb03f38f46edaeaee8b6b01cc4`. The existing ignore rules cover this directory. The XML is private historical output, not ground truth or a dependency of the parser. Keep it in local development archives, not public repositories. See [benchmark/README.md](../benchmark/README.md).
+
+The P06 local overlay restores the missing XML at the exact required path. Do not make private files Git-tracked to fix local archive packaging; configure the local archiver to include ignored inputs explicitly.

@@ -16,7 +16,7 @@ if(book!=='gen')throw Error('Only Genesis apparatus I is benchmarked in P05; Isa
 const cfg=manifest.gen;
 const destination=path.resolve(root,out),dir=path.join(root,'benchmark-results');
 if(path.dirname(destination)!==dir||path.extname(destination)!=='.json')throw Error('Output must be a .json file directly under benchmark-results/');
-function pinned(p){let b;try{b=read(p);}catch{throw Error(`Missing private benchmark input: ${p}. See benchmark/README.md.`);}if(hash(b)!==cfg.hashes[p])throw Error(`Unexpected input hash: ${p}; do not compare a changed corpus to this baseline.`);return b;}
+function pinned(p){let b;try{b=read(p);}catch(e){if(e.code!=='ENOENT')throw e;throw Error(`Missing private benchmark input: ${p}. Extract the private input overlay at the repository root (not into a wrapper folder). See benchmark/README.md.`);}if(hash(b)!==cfg.hashes[p])throw Error(`Unexpected input hash: ${p}; do not compare a changed corpus to this baseline.`);return b;}
 const profile=json('profiles/drafts/genesis.json'),refs=json('profiles/drafts/genesis-references.json'),ruleRoles=json('benchmark/genesis-roles.json');
 for(const rule of Object.keys(ruleRoles))if(!profile.grammar.rules.some(r=>r.name===rule))throw Error(`Benchmark role mapping references missing grammar rule: ${rule}`);
 function doc(p,role){const r=ingestUtf8(pinned(p),{id:{edition:profile.edition,kind:'source',localId:p},role,provenance:{origin:p,rights:'restricted'},formatting:{status:'not-provided'}});if(r.status!=='complete')throw Error(`Invalid source: ${p}`);return r.source;}

@@ -9,5 +9,6 @@
   "citation-author": "citation-author",
   "citation-volume": "citation-locator",
   "citation-page": "citation-locator",
-  "trailing-note": "note"
+  "trailing-note": "note",
+  "group-attestation": "witness-group"
 }

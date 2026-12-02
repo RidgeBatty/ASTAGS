@@ -40,3 +40,12 @@ test('Genesis 1:1 apparatus I: exact source, aligned lemma, separate citation an
  const exported=JSON.parse(diagnosticExport(r,genesis,[refs],{mode:'documents',passage,section:1,page:s.record.page,kopfleiste:{span:s.record.kopfleiste,text:sourceText(a.source,s.record.kopfleiste)}}));
  assert.equal(exported.run.syntax.apparatus.source.parentSpan.start,1474);const span=exported.sourceCoordinates.find(x=>x.excerpt.source.localId===s.mainText.id.localId&&x.excerpt.start===11&&x.excerpt.end===19);assert.equal(span.original.start,20);assert.equal(span.original.end,28);
 });
+
+test('Genesis original 1:30: linked witness expressions remain separate from individual positive attestations',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const index=a.records.findIndex(r=>r.kind==='passage'&&r.section===1&&r.chapter==='1'&&r.verse==='30');assert.ok(index>=0);
+ const s=selectPassage(m,a,index),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],{edition:genesis.edition,work:'Genesis',chapter:'1',verse:'30'},undefined,1);
+ const e=r.semantics.entries.find(e=>e.lemma&&sourceText(s.apparatus,e.lemma.span)==='ἑαυτῷ');assert.ok(e);assert.equal(e.syntax,'matched');assert.equal(e.readings.length,2);
+ const [first,second]=e.readings;assert.deepEqual(first.attestations.map(a=>sourceText(s.apparatus,a.span)),['M','106','319']);assert.deepEqual(first.linkedAttestations.map(a=>sourceText(s.apparatus,a.span)),['72-82','346*-527']);assert.ok(first.linkedAttestations.every(a=>a.relation.state==='unresolved'));assert.equal(second.operation.selected.value,'addition');assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
+});

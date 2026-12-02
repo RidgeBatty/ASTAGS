@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.5",
+  "version": "0.6",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -470,7 +470,7 @@
             },
             {
               "kind": "rule",
-              "name": "qualification"
+              "name": "qualifications"
             }
           ],
           [
@@ -599,7 +599,7 @@
           [
             {
               "kind": "rule",
-              "name": "attestation"
+              "name": "witness-expression"
             },
             {
               "kind": "token",
@@ -614,7 +614,22 @@
           [
             {
               "kind": "rule",
-              "name": "attestation"
+              "name": "witness-expression"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "post-citation"
             }
           ],
           [
@@ -639,6 +654,12 @@
               "kind": "rule",
               "name": "named-attestation"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "group-attestation"
+            }
           ]
         ]
       },
@@ -647,22 +668,18 @@
         "alternatives": [
           [
             {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "A"
+              "kind": "rule",
+              "name": "named-siglum"
             },
             {
               "kind": "rule",
-              "name": "qualification"
+              "name": "qualifications"
             }
           ],
           [
             {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "A"
+              "kind": "rule",
+              "name": "named-siglum"
             }
           ]
         ]
@@ -696,6 +713,43 @@
               "tokenKind": "word",
               "ruleId": "latin",
               "literal": "mg"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "mg",
+                "txt",
+                "s",
+                "vid",
+                "lem",
+                "cat",
+                "te",
+                "ap"
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "vid"
+              ]
             },
             {
               "kind": "token",
@@ -742,15 +796,44 @@
               "kind": "token",
               "tokenKind": "word",
               "ruleId": "latin",
-              "literal": "Ios"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "Tht"
+              "literals": [
+                "Adam",
+                "Alex",
+                "Amph",
+                "Anast",
+                "Ast",
+                "Ath",
+                "Bas",
+                "BasSel",
+                "Chr",
+                "Clem",
+                "ClemR",
+                "Cyr",
+                "CyrHier",
+                "Did",
+                "DionAl",
+                "Epiph",
+                "Eus",
+                "EusEm",
+                "Genn",
+                "GregNys",
+                "Hipp",
+                "Ios",
+                "Isid",
+                "Iust",
+                "Mac",
+                "Mel",
+                "Meth",
+                "Nil",
+                "Or",
+                "Phil",
+                "Philop",
+                "Procop",
+                "PsClem",
+                "Sev",
+                "Th",
+                "Tht"
+              ]
             }
           ]
         ]
@@ -763,95 +846,108 @@
               "kind": "token",
               "tokenKind": "word",
               "ruleId": "latin",
-              "literal": "I"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "II"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "III"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "IV"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "V"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "VI"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "VII"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "VIII"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "IX"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "X"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "XI"
-            }
-          ],
-          [
-            {
-              "kind": "token",
-              "tokenKind": "word",
-              "ruleId": "latin",
-              "literal": "XII"
+              "literals": [
+                "I",
+                "II",
+                "III",
+                "IV",
+                "V",
+                "VI",
+                "VII",
+                "VIII",
+                "IX",
+                "X",
+                "XI",
+                "XII",
+                "XIII",
+                "XIV",
+                "XV",
+                "XVI",
+                "XVII",
+                "XVIII",
+                "XIX",
+                "XX",
+                "XXI",
+                "XXII",
+                "XXIII",
+                "XXIV",
+                "XXV",
+                "XXVI",
+                "XXVII",
+                "XXVIII",
+                "XXIX",
+                "XXX",
+                "XXXI",
+                "XXXII",
+                "XXXIII",
+                "XXXIV",
+                "XXXV",
+                "XXXVI",
+                "XXXVII",
+                "XXXVIII",
+                "XXXIX",
+                "XL",
+                "XLI",
+                "XLII",
+                "XLIII",
+                "XLIV",
+                "XLV",
+                "XLVI",
+                "XLVII",
+                "XLVIII",
+                "XLIX",
+                "L",
+                "LI",
+                "LII",
+                "LIII",
+                "LIV",
+                "LV",
+                "LVI",
+                "LVII",
+                "LVIII",
+                "LIX",
+                "LX",
+                "LXI",
+                "LXII",
+                "LXIII",
+                "LXIV",
+                "LXV",
+                "LXVI",
+                "LXVII",
+                "LXVIII",
+                "LXIX",
+                "LXX",
+                "LXXI",
+                "LXXII",
+                "LXXIII",
+                "LXXIV",
+                "LXXV",
+                "LXXVI",
+                "LXXVII",
+                "LXXVIII",
+                "LXXIX",
+                "LXXX",
+                "LXXXI",
+                "LXXXII",
+                "LXXXIII",
+                "LXXXIV",
+                "LXXXV",
+                "LXXXVI",
+                "LXXXVII",
+                "LXXXVIII",
+                "LXXXIX",
+                "XC",
+                "XCI",
+                "XCII",
+                "XCIII",
+                "XCIV",
+                "XCV",
+                "XCVI",
+                "XCVII",
+                "XCVIII",
+                "XCIX",
+                "C"
+              ]
             }
           ]
         ]
@@ -859,6 +955,23 @@
       {
         "name": "citation-page",
         "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            }
+          ],
           [
             {
               "kind": "token",
@@ -876,6 +989,303 @@
               "kind": "token",
               "tokenKind": "symbol",
               "ruleId": "down-arrow"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "named-siglum",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "A",
+                "Ach",
+                "Aeth",
+                "Ald",
+                "Arab",
+                "ArabL",
+                "Arm",
+                "B",
+                "Bo",
+                "Bs",
+                "Co",
+                "Compl",
+                "D",
+                "DG",
+                "F",
+                "Fa",
+                "G",
+                "Gr",
+                "L",
+                "La",
+                "LaA",
+                "LaC",
+                "LaE",
+                "LaI",
+                "LaK",
+                "LaM",
+                "LaO",
+                "LaP",
+                "LaS",
+                "LaX",
+                "Lag",
+                "M",
+                "Pal",
+                "Pesch",
+                "Ra",
+                "RaG",
+                "RaS",
+                "S",
+                "Sa",
+                "Sam",
+                "Sixt",
+                "Syh",
+                "SyhB",
+                "SyhL",
+                "SyhT",
+                "Tar",
+                "TarO",
+                "TarP",
+                "Vulg"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "group-siglum",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "C",
+                "O",
+                "b",
+                "cI",
+                "cII",
+                "d",
+                "f",
+                "n",
+                "oI",
+                "s",
+                "t",
+                "y",
+                "z"
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "C",
+                "O"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "prime-like",
+              "ruleId": "acute"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literals": [
+                "106",
+                "107",
+                "118",
+                "120",
+                "128",
+                "14",
+                "19",
+                "30",
+                "31",
+                "318",
+                "343",
+                "344",
+                "346",
+                "381",
+                "392",
+                "408",
+                "413",
+                "414",
+                "422",
+                "424",
+                "44",
+                "500",
+                "52",
+                "53",
+                "551",
+                "56",
+                "57",
+                "59",
+                "615",
+                "64",
+                "71",
+                "73",
+                "74",
+                "76",
+                "77"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "prime-like",
+              "ruleId": "acute"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "group-attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "group-siglum"
+            },
+            {
+              "kind": "rule",
+              "name": "qualifications"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "group-siglum"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "qualifications",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "qualification"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "linked-witnesses",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            },
+            {
+              "kind": "rule",
+              "name": "linked-tail"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "linked-tail",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            },
+            {
+              "kind": "rule",
+              "name": "linked-tail"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "attestation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "witness-expression",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "linked-witnesses"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "attestation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "post-citation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "post-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
             }
           ]
         ]
@@ -909,7 +1319,7 @@
   "references": [
     {
       "id": "svtg-genesis-1974-references",
-      "version": "0.2"
+      "version": "0.3"
     }
   ],
   "documentLayout": {
@@ -919,7 +1329,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.1",
+    "version": "0.2",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -931,7 +1341,8 @@
     ],
     "witnessRules": [
       "numeric-attestation",
-      "named-attestation"
+      "named-attestation",
+      "group-attestation"
     ],
     "qualificationRule": "qualification",
     "qualificationMeanings": [
@@ -949,6 +1360,51 @@
         "notation": "(mg)",
         "meaning": "marginal-reading-with-no-corresponding-text",
         "source": "Genesis introduction D, p. 65"
+      },
+      {
+        "notation": "mg",
+        "meaning": "marginal-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "txt",
+        "meaning": "text-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "s",
+        "meaning": "supplement-or-restoration",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "vid",
+        "meaning": "uncertain-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "(vid)",
+        "meaning": "uncertain-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "lem",
+        "meaning": "catena-lemma-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "cat",
+        "meaning": "catena-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "te",
+        "meaning": "printed-text-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+      },
+      {
+        "notation": "ap",
+        "meaning": "printed-apparatus-reading",
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
       }
     ],
     "operations": [
@@ -1000,6 +1456,7 @@
     "defaultOperation": {
       "meaning": "substitution",
       "source": "Explicit lemma + unmarked variant in the configured draft Genesis reading grammar"
-    }
+    },
+    "linkedWitnessRule": "linked-witnesses"
   }
 }

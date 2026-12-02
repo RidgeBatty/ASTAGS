@@ -9,7 +9,7 @@ export interface ReferenceAssertion {
 export interface ReferenceDataset extends VersionRef { readonly edition: EditionId; readonly assertions: readonly ReferenceAssertion[] }
 export type LexicalMatcher = { readonly kind: 'literal'; readonly value: string } | { readonly kind: 'class'; readonly value: 'greek' | 'latin' | 'decimal' | 'whitespace' | 'combining-mark' };
 export interface LexicalRule { readonly id: string; readonly tokenKind: string; readonly match: LexicalMatcher }
-export type GrammarSymbol = { readonly kind: 'token'; readonly tokenKind: string; readonly literal?: string; readonly ruleId?: string } | { readonly kind: 'rule'; readonly name: string };
+export type GrammarSymbol = { readonly kind: 'token'; readonly tokenKind: string; readonly literal?: string; readonly literals?: readonly string[]; readonly ruleId?: string } | { readonly kind: 'rule'; readonly name: string };
 export interface GrammarRule { readonly name: string; readonly alternatives: readonly (readonly GrammarSymbol[])[] }
 /** Framing is an explicit excerpt convention, not a universal interpretation of a delimiter. */
 export interface GrammarFraming {

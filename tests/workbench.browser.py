@@ -177,6 +177,22 @@ with sync_playwright() as pw:
     partial = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
     assert partial['run']['syntax']['apparatus']['fragments'][0]['status'] == 'unmatched'
     assert len(partial['run']['semantics']['entries'][0]['readings']) == 1
+    # New P06 linked witness notation is compact and not presented as positive attestations.
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('λόγος] ῥῆμα C-25 72-82 125')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    linked = el('#semantic-entry details').filter(has_text='Linked witnesses').first
+    expect(linked.locator('summary')).to_contain_text('C-25')
+    assert linked.get_attribute('open') is None
+    linked.locator('summary').click()
+    expect(linked).to_contain_text('Siglum · C')
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    exported = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    r = exported['run']['semantics']['entries'][0]['readings'][0]
+    assert len(r['linkedAttestations']) == 2 and len(r['attestations']) == 1
+    assert r['linkedAttestations'][0]['relation']['state'] == 'unresolved'
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

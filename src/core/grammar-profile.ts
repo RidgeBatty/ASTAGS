@@ -27,10 +27,10 @@ export function validateSyntaxProfile(input: unknown): GrammarProfileResult {
       for (const s of a) {
         if (!record(s)) return fail(`Invalid symbol in ${r.name}`);
         if (s.kind === 'rule' && keys(s, ['kind','name']) && name(s.name)) symbols.push({kind:'rule',name:s.name});
-        else if (s.kind === 'token' && keys(s, ['kind','tokenKind','literal','ruleId']) && name(s.tokenKind) && (!Object.hasOwn(s,'literal') || (typeof s.literal === 'string' && s.literal.length > 0 && s.literal.length <= 256 && invalidUtf16Offset(s.literal) === undefined)) && (!Object.hasOwn(s,'ruleId') || name(s.ruleId))) {
+        else if (s.kind === 'token' && keys(s, ['kind','tokenKind','literal','literals','ruleId']) && name(s.tokenKind) && (!Object.hasOwn(s,'literal') || (typeof s.literal === 'string' && s.literal.length > 0 && s.literal.length <= 256 && invalidUtf16Offset(s.literal) === undefined)) && (!Object.hasOwn(s,'ruleId') || name(s.ruleId)) && (!Object.hasOwn(s,'literals') || (!Object.hasOwn(s,'literal') && Array.isArray(s.literals) && s.literals.length>0 && s.literals.length<=512 && s.literals.every(x=>typeof x==='string' && x.length>0 && x.length<=256 && invalidUtf16Offset(x)===undefined) && new Set(s.literals).size===s.literals.length))) {
           const matching = [...lex.values()].filter(l => l.tokenKind === s.tokenKind && (s.ruleId === undefined || l.id === s.ruleId) && (s.literal === undefined || l.match.kind === 'class' || l.match.value === s.literal));
-          if (!matching.length) return fail(`Token matcher in ${r.name} has no corresponding lexical rule`);
-          symbols.push({kind:'token',tokenKind:s.tokenKind,...(typeof s.literal === 'string' ? {literal:s.literal} : {}),...(typeof s.ruleId === 'string' ? {ruleId:s.ruleId} : {})});
+          if (!matching.length || (Array.isArray(s.literals) && s.literals.some(x=>!matching.some(l=>l.match.kind==='class'||l.match.value===x)))) return fail(`Token matcher in ${r.name} has no corresponding lexical rule`);
+          symbols.push({kind:'token',tokenKind:s.tokenKind,...(typeof s.literal === 'string' ? {literal:s.literal} : {}),...(typeof s.ruleId === 'string' ? {ruleId:s.ruleId} : {}),...(Array.isArray(s.literals)?{literals:s.literals as string[]}: {})});
         } else return fail(`Invalid symbol in ${r.name}`);
       }
       const signature = JSON.stringify(symbols);

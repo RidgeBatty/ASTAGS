@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.2",
+  "version": "0.3",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -77,7 +77,7 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "2019 SBL manuscript, Gen 20:4/6; verify edition introduction",
+      "source": "Genesis introduction A I, Tht = Theodoretus Cyrensis; 2019 SBL manuscript Gen 20:4/6; identity candidate only",
       "scope": {
         "kind": "unknown"
       }
@@ -97,6 +97,5174 @@
       },
       "status": "draft",
       "source": "Genesis introduction A I (minuscules), entry 125; HeXML witnesses ID 145 corroborates identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "B",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "B"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry B; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Bs",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "B"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, B: Bs designates supplement or restoration of B, not an independent manuscript; exact hand/context not established",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "D",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "D"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry D; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "DG",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "D"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, D: DG designates Grabe collation of D where direct evidence is unavailable; not an independent manuscript",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "F",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "F"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry F; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "G",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "G"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry G; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "L",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "L"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry L; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "M",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "M"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry M; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "S",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "S"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry S; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "14",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "14"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 14; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "15",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "15"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 15; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "16",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "16"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 16; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "17",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "17"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 17; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "18",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "18"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 18; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "19",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "19"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 19; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "25",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "25"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 25; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "29",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "29"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 29; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "30",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "30"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 30; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "31",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "31"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 31; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "44",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "44"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 44; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "46",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "46"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 46; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "52",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "52"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 52; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "53",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "53"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 53; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "54",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "54"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 54; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "55",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "55"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 55; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "56",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "56"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 56; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "57",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "57"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 57; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "58",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "58"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 58; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "59",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "59"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 59; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "64",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "64"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 64; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "71",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "71"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 71; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "72",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "72"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 72; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "73",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "73"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 73; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "74",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "74"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 74; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "75",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "75"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 75; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "76",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "76"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 76; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "77",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "77"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 77; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "78",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "78"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 78; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "79",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "79"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 79; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "82",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "82"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 82; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "84",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "84"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 84; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "85",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "85"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 85; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "106",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "106"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 106; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "107",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "107"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 107; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "108",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "108"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 108; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "118",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "118"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 118; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "120",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "120"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 120; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "121",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "121"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 121; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "122",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "122"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 122; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "127",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "127"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 127; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "128",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "128"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 128; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "129",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "129"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 129; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "130",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "130"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 130; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "131",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "131"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 131; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "134",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "134"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 134; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "135",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "135"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 135; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "246",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "246"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 246; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "313",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "313"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 313; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "314",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "314"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 314; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "318",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "318"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 318; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "319",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "319"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 319; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "340",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "340"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 340; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "341",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "341"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 341; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "343",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "343"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 343; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "344",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "344"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 344; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "346",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "346"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 346; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "368",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "368"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 368; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "370",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "370"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 370; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "376",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "376"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 376; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "381",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "381"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 381; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "392",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "392"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 392; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "400",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "400"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 400; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "407",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "407"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 407; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "408",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "408"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 408; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "413",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "413"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 413; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "414",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "414"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 414; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "422",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "422"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 422; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "424",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "424"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 424; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "426",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "426"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 426; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "458",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "458"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 458; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "500",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "500"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 500; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "508",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "508"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 508; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "509",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "509"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 509; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "527",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "527"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 527; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "537",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "537"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 537; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "539",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "539"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 539; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "550",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "550"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 550; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "551",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "551"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 551; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "569",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "569"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 569; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "610",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "610"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 610; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "615",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "615"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 615; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "618",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "618"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 618; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "619",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "619"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 619; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "630",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "630"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 630; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "646",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "646"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 646; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "662",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "662"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 662; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "707",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "707"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 707; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "708",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "708"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 708; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "730",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "730"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 730; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "739",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "739"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 739; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "761",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "761"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 761; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "799",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "799"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 799; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "68",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "68"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 68; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "83",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "83"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 83; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "126",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "126"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 126; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "350",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "350"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 350; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "373",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "373"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 373; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "374",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "374"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 374; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "431",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "431"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 431; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "461",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "461"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 461; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "483",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "483"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 483; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "552",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "552"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 552; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "633",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "633"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 633; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "651",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "651"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 651; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "666",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "666"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 666; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "691",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "691"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 691; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "723",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "723"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 723; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "394",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "394"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 394; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "806",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "806"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 806; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "807",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "807"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 807; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "814",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "814"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 814; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "815",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "815"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 815; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "820",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "820"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 820; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "831",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "831"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 831; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "832",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "832"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 832; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "833",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "833"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 833; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "901",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "901"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 901; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "903",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "903"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 903; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "905",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "905"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 905; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "907",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "907"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 907; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "911",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "911"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue; entry 911; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "O",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "O"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry O; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "oI",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "oI"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry oI; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "C",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "C"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry C; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "cI",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "cI"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry cI; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "cII",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "cII"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry cII; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "b",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "b"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry b; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "d",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "d"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry d; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "f",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "f"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry f; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "n",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "n"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry n; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "s",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "s"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry s; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "t",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "t"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry t; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "y",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "y"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry y; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "z",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "z"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I and D, group sigla; entry z; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "64´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "64´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 64´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "381´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "381´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 381´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "14´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "14´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 14´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "77´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "77´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 77´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "128´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "128´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 128´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "414´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "414´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 414´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "422´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "422´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 422´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "500´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "500´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 500´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "551´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "551´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 551´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "57´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "57´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 57´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "73´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "73´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 73´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "413´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "413´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 413´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "52´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "52´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 52´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "408´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "408´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 408´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "615´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "615´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 615´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "19´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "19´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 19´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "118´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "118´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 118´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "44´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "44´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 44´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "106´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "106´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 106´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "107´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "107´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 107´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "53´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "53´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 53´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "56´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "56´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 56´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "30´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "30´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 30´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "343´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "343´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 343´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "344´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "344´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 344´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "74´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "74´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 74´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "76´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "76´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 76´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "71´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "71´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 71´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "318´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "318´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 318´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "346´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "346´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 346´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "392´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "392´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 392´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "424´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "424´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 424´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "31´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "31´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 31´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "120´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "120´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 120´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "59´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "59´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry 59´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "O´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "O´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry O´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "C´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "C´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, named composite sigla; no expansion inferred; entry C´; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Aeth",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Aeth"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Aeth; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Arab",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Arab"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Arab; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "ArabL",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "ArabL"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry ArabL; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Arm",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Arm"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Arm; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Co",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Co"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Co; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ach",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Ach"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Ach; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Bo",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Bo"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Bo; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Fa",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Fa"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Fa; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Sa; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "La",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "La"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry La; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaK",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaK"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaK; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaC",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaC"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaC; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaE",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaE"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaE; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaS",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaS"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaS; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaI",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaI"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaI; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaA",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaA"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaA; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaM",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaM"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaM; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaO",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaO"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaO; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaP",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaP"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaP; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LaX",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "LaX"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry LaX; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Pal",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Pal"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Pal; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Pesch",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Pesch"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Pesch; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sam",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sam"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Sam; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Syh",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Syh"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Syh; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "SyhB",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "SyhB"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry SyhB; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "SyhL",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "SyhL"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry SyhL; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "SyhT",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "SyhT"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry SyhT; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Tar",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Tar"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Tar; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "TarO",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "TarO"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry TarO; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "TarP",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "TarP"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry TarP; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Vulg",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Vulg"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, translations; entry Vulg; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ald",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "Ald"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry Ald; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Compl",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "Compl"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry Compl; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sixt",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "Sixt"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry Sixt; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Gr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "Gr"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry Gr; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Lag",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "Lag"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry Lag; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "RaG",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "RaG"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry RaG; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "RaS",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "RaS"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry RaS; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ra",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "printed-edition",
+          "localId": "Ra"
+        },
+        "kind": "printed-edition"
+      },
+      "status": "draft",
+      "source": "Genesis introduction D, printed editions; entry Ra; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Adam",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Adam"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Adam; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Alex",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Alex"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Alex; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Amph",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Amph"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Amph; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Anast",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Anast"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Anast; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ast",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Ast"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Ast; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ath",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Ath"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Ath; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Bas",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Bas"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Bas; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "BasSel",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "BasSel"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry BasSel; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Chr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Chr"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Chr; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Clem",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Clem"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Clem; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "ClemR",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "ClemR"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry ClemR; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Cyr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Cyr"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Cyr; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "CyrHier",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "CyrHier"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry CyrHier; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Did",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Did"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Did; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "DionAl",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "DionAl"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry DionAl; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Epiph",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Epiph"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Epiph; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Eus",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Eus"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Eus; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "EusEm",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "EusEm"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry EusEm; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Genn",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Genn"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Genn; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "GregNys",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "GregNys"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry GregNys; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Hipp",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Hipp"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Hipp; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Isid",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Isid"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Isid; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Iust",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Iust"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Iust; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Mac",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Mac"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Mac; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Mel",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Mel"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Mel; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Meth",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Meth"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Meth; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Nil",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Nil"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Nil; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Or",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Or"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Or; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Phil",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Phil"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Phil; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Philop",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Philop"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Philop; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Procop",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Procop"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Procop; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "PsClem",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "PsClem"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry PsClem; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sev",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Sev"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Sev; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Th",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Th"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors; entry Th; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "364",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "364"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 364; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "716",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "716"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 716; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "912",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "912"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 912; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "935",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "935"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 935; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "939",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "939"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 939; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "940",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "940"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 940; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "942",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "942"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 942; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "944",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "944"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 944; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "945",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "945"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 945; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "949",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "949"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 949; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "953",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "953"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 953; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "958",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "958"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 958; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "959",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "959"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 959; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "961",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "961"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 961; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "962",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "962"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 962; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "977",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "977"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 977; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "995",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "995"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 995; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "997",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "997"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, manuscript catalogue entry 997; identity candidate only",
       "scope": {
         "kind": "unknown"
       }

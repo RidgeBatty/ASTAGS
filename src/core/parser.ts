@@ -42,7 +42,7 @@ function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken
             for (const m of match(symbol.name,state.end,depth+1)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}]});
           } else {
             const token = state.end < end ? tokens[state.end] : undefined;
-            if (token && token.kind === symbol.tokenKind && (symbol.literal === undefined || symbol.literal === token.raw) && (symbol.ruleId === undefined || symbol.ruleId === token.ruleId)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}]});
+            if (token && token.kind === symbol.tokenKind && (symbol.literal === undefined || symbol.literal === token.raw) && (symbol.literals === undefined || symbol.literals.includes(token.raw)) && (symbol.ruleId === undefined || symbol.ruleId === token.ruleId)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}]});
           }
         }
         states = next;
