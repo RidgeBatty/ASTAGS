@@ -1,0 +1,136 @@
+"""Optional Playwright browser acceptance test (not a runtime dependency).
+Run npm run build first. Default: test a running npm start server. --offline:
+exercise the actual DOM and compiled ES modules in memory with only profile fetch
+mocked; this does not verify HTTP/CSP integration. Requires Python Playwright.
+"""
+import argparse
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument('--url', default='http://127.0.0.1:8765/')
+parser.add_argument('--offline', action='store_true')
+parser.add_argument('--chromium', help='Optional installed Chromium executable')
+args = parser.parse_args()
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=args.chromium, headless=True)
+    page = browser.new_page(viewport={'width': 1280, 'height': 900})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    if args.offline:
+        html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+        html = html.replace('<link rel="stylesheet" href="./style.css">', '').replace('<script type="module" src="./app.js"></script>', '')
+        page.set_content(html)
+        page.add_style_tag(content=(ROOT / 'web/style.css').read_text(encoding='utf-8'))
+        modules = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'dist/core').glob('*.js')}
+        page.evaluate('''async ({modules, app, profile}) => {
+          const urls = new Map();
+          function moduleUrl(name) {
+            if (urls.has(name)) return urls.get(name);
+            const code = modules[name].replace(/(['"])\\.\\/([a-z-]+\\.js)\\1/g, (_,q,file) => q+moduleUrl(file)+q);
+            const url = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
+            urls.set(name,url); return url;
+          }
+          globalThis.fetch = async (path) => {
+            if (path !== '../profiles/drafts/genesis.json') throw Error('Unexpected offline request: '+path);
+            return new Response(profile);
+          };
+          const code = app.replace('../dist/core/index.js', moduleUrl('index.js'));
+          await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8')})
+    else:
+        page.goto(args.url)
+    el = page.locator
+    expect(el('#example')).to_be_enabled()
+    expect(el('#mode-documents')).to_be_checked()
+    expect(el('#parse')).to_be_disabled()
+    assert el('#framing').count() == 0 and el('#corpus-select').count() == 0
+    el('#example').click()
+    expect(el('#mode-manual')).to_be_checked()
+    expect(el('#parse')).to_be_enabled()
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('2 matched')
+    expect(el('#run-metadata')).to_contain_text('bundled synthetic example')
+    el('#apparatus').fill('βιβ|βλος γενεσεως')
+    expect(el('#result')).to_be_hidden()
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 unsupported')
+    assert el('.fragment[data-state=boundary]').count() == 0
+    expect(el('#diagnostics')).to_contain_text('PARSE_BOUNDARY_UNCERTAIN')
+    # Mixed synthetic/manual provenance remains per field.
+    expect(el('#run-metadata')).to_contain_text('apparatus: browser text field')
+    # No stale parse on input/mode transition.
+    el('#mode-documents').check()
+    expect(el('#parse')).to_be_disabled()
+    expect(el('#result')).to_be_hidden()
+    # Single-record selection fills the preview without a second action.
+    el('#corpus-main').set_input_files({'name':'main.txt','mimeType':'text/plain','buffer':'Gen. 1:1 λόγος\n'.encode()})
+    el('#corpus-app').set_input_files({'name':'app.txt','mimeType':'text/plain','buffer':'[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()})
+    expect(el('#corpus-status')).to_contain_text('1 single-verse records')
+    el('#corpus-chapter').select_option('1')
+    el('#corpus-verse').select_option('1')
+    expect(el('#document-preview')).to_be_visible()
+    expect(el('#parse')).to_be_enabled()
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    # Actual private files if installed, no data is sent to any server.
+    corpus = ROOT / 'test-input'
+    if (corpus/'maintext/gen.txt').is_file() and (corpus/'apparatus/gen.txt').is_file():
+        el('#corpus-main').set_input_files(corpus/'maintext/gen.txt')
+        el('#corpus-app').set_input_files(corpus/'apparatus/gen.txt')
+        expect(el('#corpus-status')).to_contain_text('62 single-verse records')
+        el('#corpus-chapter').select_option('1')
+        el('#corpus-verse').select_option('2')
+        record = el('#corpus-record option').filter(has_text='I · p. 75 · explicit').first.get_attribute('value')
+        el('#corpus-record').select_option(record)
+        expect(el('#document-preview')).to_be_visible()
+        expect(el('#document-app')).to_contain_text('τῆς] του 125')
+        expect(el('#parse')).to_be_enabled()
+        el('#parse').click()
+        expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('#run-metadata')).to_contain_text('parent span')
+        # Changing a selector invalidates the run and preview immediately.
+        el('#corpus-verse').select_option('')
+        expect(el('#parse')).to_be_disabled()
+        expect(el('#document-preview')).to_be_hidden()
+        expect(el('#result')).to_be_hidden()
+        # Recover selection then reject an incompatible replacement file.
+        el('#corpus-verse').select_option('2')
+        el('#corpus-record').select_option(record)
+        el('#corpus-app').set_input_files({'name':'invalid.txt','mimeType':'text/plain','buffer':b'\xff'})
+        expect(el('#corpus-app-info')).to_contain_text('INGEST_INVALID_UTF8')
+        expect(el('#parse')).to_be_disabled()
+        expect(el('#document-preview')).to_be_hidden()
+        print('PASS: real Genesis passage selection, original spans, invalid replacement')
+    else:
+        print('SKIP: private Genesis files absent')
+    el('#mode-manual').check()
+    expect(el('#apparatus')).to_have_value('βιβ|βλος γενεσεως')
+    expect(el('#parse')).to_be_enabled()
+    el('#app-file').set_input_files({'name':'excerpt.txt','mimeType':'text/plain','buffer':'λόγος] ῥῆμα 11\r\n'.encode()})
+    expect(el('#apparatus')).to_have_attribute('readonly','')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    expect(el('#run-metadata')).to_contain_text('local file: excerpt.txt')
+    el('#app-clear').click()
+    expect(el('#parse')).to_be_disabled()
+    el('#settings summary').click()
+    el('#profile').select_option('custom')
+    expect(el('#parse')).to_be_disabled()
+    el('#custom').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
+    expect(el('#edition-name')).to_have_text('Invalid profile')
+    el('#custom').set_input_files(ROOT/'profiles/drafts/genesis.json')
+    expect(el('#profile-status')).to_contain_text('draft profile')
+    el('#apparatus').fill('λόγος] ῥῆμα 11')
+    expect(el('#parse')).to_be_enabled()
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    # Responsive layout: no horizontal viewport overflow.
+    page.set_viewport_size({'width': 390, 'height': 844})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors, errors
+    print('PASS: mode isolation, synthetic/manual parsing, bar diagnostics, file detach, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
+    browser.close()

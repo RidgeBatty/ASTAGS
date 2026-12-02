@@ -1,6 +1,6 @@
 # Local private test input
 
-This is the permanent local input directory. Populate it from the previously supplied `ASTAGS-private-test-input.zip` (extract at the repository root), or copy the unmodified files from the historical `astags-master.zip` (`astags-master/astags/resources/{maintext,apparatus}/`) or from the corresponding SharePoint `ASTAGS/Input/Data/{Maintext,Apparatus}/` folders. The two historical copies were verified byte-identical. Do not copy the files into a public repository or upload them to a service. `.gitignore` keeps the corpus private; this README keeps the directory present in source archives even when the data is absent.
+This is the permanent local input directory. The supplied ASTAGS-9 archive contained all four original files, with the hashes below verified. Keep them in local development archives (even though ignored by Git). If absent, populate it from the previously supplied `ASTAGS-private-test-input.zip` (extract at the repository root), or copy the unmodified files from the historical `astags-master.zip` (`astags-master/astags/resources/{maintext,apparatus}/`) or from the corresponding SharePoint `ASTAGS/Input/Data/{Maintext,Apparatus}/` folders. The two historical copies were verified byte-identical. Do not copy the files into a public repository or upload them to a service. `.gitignore` keeps the corpus private; this README keeps the directory present in source archives even when the data is absent.
 
 ```
 test-input/

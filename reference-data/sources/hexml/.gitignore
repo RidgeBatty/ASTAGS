@@ -1,0 +1,3 @@
+# Private original exports; keep in local development archives, not public Git.
+/witnesses.json
+/operators.json
