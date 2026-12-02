@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.1",
+  "version": "0.2",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -24,6 +24,14 @@
       }
     },
     {
+      "id": "latin",
+      "tokenKind": "word",
+      "match": {
+        "kind": "class",
+        "value": "latin"
+      }
+    },
+    {
       "id": "integer",
       "tokenKind": "number",
       "match": {
@@ -38,10 +46,266 @@
         "kind": "class",
         "value": "whitespace"
       }
+    },
+    {
+      "id": "combining-mark",
+      "tokenKind": "combining-mark",
+      "match": {
+        "kind": "class",
+        "value": "combining-mark"
+      }
+    },
+    {
+      "id": "bom",
+      "tokenKind": "format-character",
+      "match": {
+        "kind": "literal",
+        "value": "﻿"
+      }
+    },
+    {
+      "id": "reading-punctuation",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": ";"
+      }
+    },
+    {
+      "id": "vertical-bar",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "|"
+      }
+    },
+    {
+      "id": "double-vertical-bar",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "||"
+      }
+    },
+    {
+      "id": "open-square",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "["
+      }
+    },
+    {
+      "id": "open-paren",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "("
+      }
+    },
+    {
+      "id": "close-paren",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": ")"
+      }
+    },
+    {
+      "id": "period",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "."
+      }
+    },
+    {
+      "id": "colon",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": ":"
+      }
+    },
+    {
+      "id": "comma",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": ","
+      }
+    },
+    {
+      "id": "hash",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "#"
+      }
+    },
+    {
+      "id": "plus",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "+"
+      }
+    },
+    {
+      "id": "greater-than",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": ">"
+      }
+    },
+    {
+      "id": "equals",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "="
+      }
+    },
+    {
+      "id": "asterisk",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "*"
+      }
+    },
+    {
+      "id": "heavy-asterisk",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "✱"
+      }
+    },
+    {
+      "id": "hyphen-minus",
+      "tokenKind": "dash",
+      "match": {
+        "kind": "literal",
+        "value": "-"
+      }
+    },
+    {
+      "id": "en-dash",
+      "tokenKind": "dash",
+      "match": {
+        "kind": "literal",
+        "value": "–"
+      }
+    },
+    {
+      "id": "em-dash",
+      "tokenKind": "dash",
+      "match": {
+        "kind": "literal",
+        "value": "—"
+      }
+    },
+    {
+      "id": "figure-dash",
+      "tokenKind": "dash",
+      "match": {
+        "kind": "literal",
+        "value": "‒"
+      }
+    },
+    {
+      "id": "minus-sign",
+      "tokenKind": "dash",
+      "match": {
+        "kind": "literal",
+        "value": "−"
+      }
+    },
+    {
+      "id": "acute",
+      "tokenKind": "prime-like",
+      "match": {
+        "kind": "literal",
+        "value": "´"
+      }
+    },
+    {
+      "id": "apostrophe",
+      "tokenKind": "prime-like",
+      "match": {
+        "kind": "literal",
+        "value": "'"
+      }
+    },
+    {
+      "id": "right-quote",
+      "tokenKind": "prime-like",
+      "match": {
+        "kind": "literal",
+        "value": "’"
+      }
+    },
+    {
+      "id": "prime",
+      "tokenKind": "prime-like",
+      "match": {
+        "kind": "literal",
+        "value": "′"
+      }
+    },
+    {
+      "id": "down-arrow",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "↓"
+      }
+    },
+    {
+      "id": "arc",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "◠"
+      }
+    },
+    {
+      "id": "division",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "÷"
+      }
+    },
+    {
+      "id": "slash",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "/"
+      }
+    },
+    {
+      "id": "backtick",
+      "tokenKind": "punctuation",
+      "match": {
+        "kind": "literal",
+        "value": "`"
+      }
+    },
+    {
+      "id": "math-fraktur-m",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "𝔐"
+      }
     }
   ],
   "normalization": {
-    "unicode": "none"
+    "unicode": "NFC"
   },
   "grammar": {
     "start": "entry",

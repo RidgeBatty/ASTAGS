@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P01 engineering foundation implemented.** Core contracts, source-span helpers, candidate lookup, grammar experiment and tests are established. Scholarly review, clean dependency installation and browser verification remain pending. No tokenizer, production parser, webapp or release exists yet. The historical implementation remains reference material.
+**M01-P02 lossless lexical layer implemented.** Strict UTF-8 and pasted-text ingestion, lexical profile validation, profile-driven tokenization, comparison normalization, source reconstruction and regression tests build on P01. Scholarly review and clean dependency installation remain pending; see P02 verification for browser status. No production grammar parser, webapp or release exists yet. The historical implementation remains reference material.
 
-The first engineering objective is a lossless, configurable tokenizer and a small, well-tested parser capable of producing a structured interpretation of representative Göttingen apparatus entries. Broader coverage, lemma and witness resolution, researcher-facing tools and support for additional editions will follow in validated increments.
+The next engineering objective (P03) is a small, well-tested parser and browser workbench capable of producing a structured interpretation of representative Göttingen apparatus entries. Broader coverage, lemma and witness resolution, researcher-facing tools and support for additional editions will follow in validated increments.
 
 ## Development setup
 
@@ -43,13 +43,14 @@ npm ci
 npm run check
 ```
 
-The check runs strict type checks, compilation and the native test suite. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up. For the browser smoke test, run `npm run build`, serve the repository root locally (for example `python -m http.server 8765 --bind 127.0.0.1` with Python installed), and open `http://127.0.0.1:8765/tests/browser-smoke.html`. Expect `PASS` if the compiled ES modules load and helpers work. This is only a smoke test, not the webapp. Do not expose private research directories on a public server.
+The check runs strict type checks, compilation and the native test suite. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up. For the browser smoke test, run `npm run build`, serve the repository root locally (for example `python -m http.server 8765 --bind 127.0.0.1` with Python installed), and open `http://127.0.0.1:8765/tests/browser-smoke.html`. Expect `PASS` if the compiled ES modules load and helpers work. This verifies core helpers, strict ingestion and lossless tokenization; it is only a smoke test, not the webapp. Do not expose private research directories on a public server.
 
 ## Documentation
 
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P02 lexical layer and verification](docs/milestones/M01-P02.md) — implemented API, supported notation, tests and limitations.
 - [P01 foundation and verification](docs/milestones/M01-P01.md) — implementation status and outstanding gates.
 - [Architecture decisions](docs/architecture/DECISIONS.md) and [core contracts](docs/architecture/CONTRACTS.md) — selected stack, configuration boundary and data contracts.
 - Historical prototype: [jobpurho/astags](https://github.com/jobpurho/astags) (a 30 May 2020 snapshot is available in the project source materials).

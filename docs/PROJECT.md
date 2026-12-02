@@ -189,7 +189,7 @@ Deployment, authentication, collaboration and storage are open decisions. Begin 
 
 ## 9. Technology direction
 
-M01-P01 selects TypeScript 5.8.3 and Node.js 22.16.0 for the initial domain contracts and tooling. A common language across core and web layers reduces integration complexity. The core uses ES modules and no runtime-specific APIs. See [architecture decisions](architecture/DECISIONS.md).
+M01-P01 selects TypeScript 5.8.3 and Node.js 22.16.0 for the initial domain contracts and tooling. M01-P02 implements strict ingestion and configurable lossless lexical recognition; see [P02](milestones/M01-P02.md). A common language across core and web layers reduces integration complexity. The core uses ES modules and no runtime-specific APIs. See [architecture decisions](architecture/DECISIONS.md).
 
 This does not mean a Node.js backend is mandatory, or that the browser must perform all parsing. Keep the core independent of deployment choices, with serializable results and explicit interfaces. Evaluate whether browser-side execution, workers, a server-side Node.js process or a separate service is appropriate for realistic document sizes, validation needs and privacy constraints.
 

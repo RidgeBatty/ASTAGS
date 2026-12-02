@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>ASTAGS P01 browser smoke test</title>
-<h1>ASTAGS P01 browser smoke test</h1>
-<p>This tests foundation helpers only, not a parser or workbench.</p>
+<title>ASTAGS P01–P02 browser smoke test</title>
+<h1>ASTAGS P01–P02 browser smoke test</h1>
+<p>This tests foundation and lexical helpers only, not a parser or workbench.</p>
 <pre id="result">Pending</pre>
 <script type="module">
-import { makeSpan, sourceText, lookupReferenceCandidates } from '../dist/core/index.js';
+import { makeSpan, sourceText, lookupReferenceCandidates, ingestUtf8, tokenize, reconstructSource, loadLexicalProfile } from '../dist/core/index.js';
 const result = document.getElementById('result');
 try {
   const edition = { id: 'synthetic-browser', version: '1' };
@@ -17,7 +17,17 @@ try {
   const profile = { id: 'synthetic-profile', version: '1', edition, references: [ref] };
   const dataset = { ...ref, edition, assertions: [{ siglum: 'A', witness: { id: { edition, kind: 'group', localId: 'g' }, kind: 'group' } }] };
   if (lookupReferenceCandidates(profile, dataset, 'A')[0]?.witness.kind !== 'group') throw new Error('Candidate lookup failed');
-  result.textContent = 'PASS: browser ES module, Unicode span and profile lookup';
+  const lexical = loadLexicalProfile(JSON.stringify({ ...profile, status: 'synthetic', normalization: { unicode: 'NFC' }, lexicalRules: [
+    { id: 'greek', tokenKind: 'word', match: { kind: 'class', value: 'greek' } },
+    { id: 'space', tokenKind: 'whitespace', match: { kind: 'class', value: 'whitespace' } },
+  ] }));
+  if (lexical.status !== 'complete') throw new Error('Profile load failed');
+  const ingested = ingestUtf8(new TextEncoder().encode(source.text), source);
+  if (ingested.status !== 'complete') throw new Error('UTF-8 ingestion failed');
+  const tokens = tokenize(ingested.source, lexical.profile);
+  if (tokens.status !== 'partial' || reconstructSource(ingested.source, tokens.tokens) !== source.text || tokens.tokens[0].comparison[0].text !== 'ἀ' || tokens.diagnostics.length !== 1) throw new Error('Lossless tokenization failed');
+  if (ingestUtf8(Uint8Array.of(0xed, 0xa0, 0x80), source).status !== 'failed') throw new Error('Invalid UTF-8 accepted');
+  result.textContent = 'PASS: browser ES modules, Unicode spans, profile lookup, strict UTF-8 and lossless tokenization';
 } catch (error) { result.textContent = 'FAIL: ' + String(error); }
 </script>
 </html>
