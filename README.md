@@ -56,6 +56,10 @@ npm run test:benchmark
 
 See [benchmark documentation](benchmark/README.md) for scoring, private reports, scope and reproducibility.
 
+### Parity review (CLI)
+
+Run `npm run review:benchmark` to regenerate the fixed benchmark and the source-linked draft review queue at `benchmark-results/gen-review.json`. It records specific structural expectations, granularity differences and unresolved cases separately from legacy coverage. Reports stay private. See [P07a](docs/milestones/M01-P07a.md).
+
 ### Start the local workbench
 
 ```sh
@@ -68,7 +72,7 @@ Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only;
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
 3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export diagnostic JSON** to download the complete run, including failed engine runs and partial results, with both local and original coordinates. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
-Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.11, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
+Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.12, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
 Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The server does not expose the private directory or reference sources. Custom profile JSON files have a separate 256 KiB limit; manual excerpt files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
 
@@ -81,6 +85,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
+- [P07a parity review and reliability fixes](docs/milestones/M01-P07a.md) — source-anchored draft review, papyrus alias and validation hardening.
 - [P06f nested readings and numerical parity](docs/milestones/M01-P06f.md) — nested suffix alternatives, repeated works, cross-references, version-local exclusion, FIRST lookahead.
 - [P06d composite attestations and citations](docs/milestones/M01-P06d.md) — exact sigla, compound qualifiers, ordered citation locators and named works.
 - [P06c contextual notation](docs/milestones/M01-P06c.md) — arc omissions, boundary/abbreviation syntax, prepend, agreement, citation forms and bounded search.

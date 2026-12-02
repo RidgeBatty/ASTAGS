@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {reviewBenchmark} from '../benchmark/review-metrics.mjs';
 const root=new URL('../',import.meta.url);
 const python=process.env.PYTHON??(process.platform==='win32'?'python':'python3');
 test('legacy adapter recognizes namespaces, citation context, unknown text and pointers',()=>{
@@ -20,5 +21,6 @@ test('private benchmark is deterministic and uses fixed cohort, exact corpus, an
  const g=r.rows.find(x=>x.id===1);assert.equal(g.span.start,1474);assert.equal(g.chapter,'1');assert.equal(g.verse,'1');assert.deepEqual(g.legacyPointers,['B01K01V01W03']);assert.equal(g.currentLemma.state,'resolved');assert.equal(g.currentLemma.selected.value.segments[0].start,11);assert.equal(g.currentComplete,true);
  // Do not pin current coverage: future passes should improve it without changing legacy denominator.
  assert.equal(r.characterRoles.totals.both,r.characterRoles.totals.agree+r.characterRoles.totals.disagree);
+ const decisions=JSON.parse(readFileSync(new URL('benchmark/genesis-review-cases.json',root)));const review=reviewBenchmark(r,decisions);assert.deepEqual(review,reviewBenchmark(JSON.parse(b),decisions));assert.equal(review.scope.comparedGroups,218);assert.equal(review.scope.excludedGroups,41);assert.equal(review.queue.reduce((sum,x)=>sum+x.characters,0),6317-r.characterRoles.totals.agree);assert.equal(review.cases.length,decisions.cases.length);assert.equal(review.cases.find(x=>x.id==='papyrus-912-version').current.matching,4);assert.equal(review.cases.find(x=>x.id==='eusebius-number').current,null);
  }finally{for(const p of paths)rmSync(new URL(p,root),{force:true});}
 });

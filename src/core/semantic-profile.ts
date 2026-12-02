@@ -86,6 +86,8 @@ export function loadReferenceDataset(json:string,edition:EditionId,declarations:
   const value:unknown=JSON.parse(json);if(duplicateKey(json)!==undefined)throw Error('Duplicate key in reference JSON');return validateReferenceDataset(value,edition,declarations);
 }
 export function assertionApplies(a:ReferenceAssertion, at?:PassageRef):boolean {
+  // An explicitly supplied but malformed or foreign passage must not authorize an assertion.
+  if(at!==undefined&&(!passage(at)||!same(at.edition,a.witness.id.edition)))return false;
   if(a.scope.kind==='edition-wide')return true;
   if(a.scope.kind!=='interval'||!at||!same(at.edition,a.scope.from.edition)||at.work!==a.scope.from.work)return false;
   const cmp=(x:PassageRef,y:PassageRef)=>Number(x.chapter)-Number(y.chapter)||Number(x.verse)-Number(y.verse);

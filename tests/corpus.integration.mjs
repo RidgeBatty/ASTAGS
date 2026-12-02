@@ -107,3 +107,10 @@ test('Genesis original: nested suffix alternatives, repeated works, cross-refere
  const excl=get('12','om αὐτοῦ La Aeth-P');assert.deepEqual(excl.rd.attestations.map(excl.raw),['La']);assert.equal(excl.raw(excl.rd.versionExclusions[0].member),'P');assert.equal(excl.rd.versionExclusions[0].memberIdentity.state,'unresolved');
  const elided=get('12','καὶ καθ᾿ ὁμοιότητα');assert.equal(elided.raw(elided.e.lemma),'καὶ καθ᾿ ὁμοιότητα');assert.equal(elided.e.lemma.target.state,'unresolved');assert.equal(elided.rd.operation.selected.value,'omission');
 });
+test('Genesis original: papyrus 912¹ plain-text alias has evidence-linked physical identity candidate',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const index=a.records.findIndex(r=>r.section===1&&r.chapter==='1'&&r.verse==='5'&&sourceText(a.source,r.content).includes('9121'));assert.ok(index>=0);
+ const s=selectPassage(m,a,index),run=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],{edition:genesis.edition,work:'Genesis',chapter:'1',verse:'5'},undefined,1);
+ const w=run.semantics.entries.flatMap(e=>e.readings).flatMap(r=>r.attestations).find(w=>sourceText(s.apparatus,w.span)==='9121');assert.ok(w);assert.equal(w.witness.state,'unresolved');assert.equal(w.witness.candidates[0].value.id.localId,'912');assert.equal(w.availability.state,'unresolved');assert.equal(reconstructSource(s.apparatus,run.syntax.apparatus.tokens),s.apparatus.text);
+});

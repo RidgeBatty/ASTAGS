@@ -1,0 +1,455 @@
+{
+  "version": "1",
+  "cohortHash": "7cf8853646315e7281e879af79ee10af8999d46355c1a1336168d6eceb8adaa5",
+  "recordCohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+  "cases": [
+    {
+      "id": "arrow-notation",
+      "group": 1,
+      "start": 40,
+      "end": 41,
+      "sourceSha256": "1fb8f6ba01975cac6b461b126b78d1f8bf866535232bbcfee1297f7e860dc515",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "note"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations); B II (Apparatus II)",
+      "rationale": "Recognize a contextual sign; its exact meaning and scope are not established."
+    },
+    {
+      "id": "justin-source",
+      "group": 3,
+      "start": 14,
+      "end": 18,
+      "sourceSha256": "377b06ec4f36c359e4680c39031ecf603d30526c973fb01e90222619b3936ddf",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-author"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "Iust is a cited author, not a manuscript siglum."
+    },
+    {
+      "id": "justin-work",
+      "group": 3,
+      "start": 19,
+      "end": 21,
+      "sourceSha256": "377b06ec4f36c359e4680c39031ecf603d30526c973fb01e90222619b3936ddf",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-work"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "Ap is a work abbreviation within the citation, not a separate author."
+    },
+    {
+      "id": "counter-marker",
+      "group": 3,
+      "start": 30,
+      "end": 37,
+      "sourceSha256": "377b06ec4f36c359e4680c39031ecf603d30526c973fb01e90222619b3936ddf",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "operator"
+      ],
+      "evidence": "Genesis introduction B III.4, p. 64 (attestation ordering and sed hab)",
+      "rationale": "sed hab introduces counter-evidence; it is not an independent witness."
+    },
+    {
+      "id": "eusebius-number",
+      "group": 8,
+      "start": 37,
+      "end": 40,
+      "sourceSha256": "0737b8a528fb1b632bed6e6dc07608c1fabac7ab720d8cea36b2e4f30c3f786e",
+      "status": "unresolved",
+      "acceptableRoles": [],
+      "evidence": "Genesis introduction A I (Greek cited sources); archived apparatus context",
+      "rationale": "The flattened trailing number may be a further locator; the precise Eusebius citation convention needs independent review. Do not treat either role as gold."
+    },
+    {
+      "id": "papyrus-912-version",
+      "group": 17,
+      "start": 10,
+      "end": 14,
+      "sourceSha256": "36b5a996779b1864a5fd7abcdfc0a3d0a71d64ac9b454b70dec5f177805260b5",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "witness"
+      ],
+      "evidence": "Genesis introduction A I, papyrus 912 entry; LXX version designated 912¹",
+      "rationale": "Plain-text 9121 identifies a text of papyrus 912, not a new manuscript. Identity scope remains draft."
+    },
+    {
+      "id": "range-dash",
+      "group": 22,
+      "start": 6,
+      "end": 7,
+      "sourceSha256": "725f25feeebdb3844b4e089183f63e2b6683c6e80758938f693e824953616ea8",
+      "status": "unresolved",
+      "acceptableRoles": [],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "An inclusive range has structural punctuation; the legacy/current scoring granularity differs. Do not change metric mapping for a single dash."
+    },
+    {
+      "id": "procopius-locator",
+      "group": 22,
+      "start": 25,
+      "end": 27,
+      "sourceSha256": "725f25feeebdb3844b4e089183f63e2b6683c6e80758938f693e824953616ea8",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-locator"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "Number follows the documented Procop citation abbreviation. Precise bibliographic unit remains unresolved."
+    },
+    {
+      "id": "guarded-arc",
+      "group": 24,
+      "start": 6,
+      "end": 7,
+      "sourceSha256": "955cd5b5080e3d19e40418ba932f57772923b632ce1c7fa7e2390cb83dd9cb5a",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "notation"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "Arc signifies loss through homoioteleuton; current framing leaves this source region unsupported because of a later unbalanced guard. Not permission to guess a boundary."
+    },
+    {
+      "id": "guarded-omission",
+      "group": 27,
+      "start": 0,
+      "end": 2,
+      "sourceSha256": "89ab0d66fb8ecd2543c8f15adc9cf151dd95d28c61eb654a767b10ba7d945407",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "operator"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "om signifies omission. The malformed/unbalanced region must remain explicit rather than reconstructed."
+    },
+    {
+      "id": "guarded-version",
+      "group": 27,
+      "start": 26,
+      "end": 33,
+      "sourceSha256": "89ab0d66fb8ecd2543c8f15adc9cf151dd95d28c61eb654a767b10ba7d945407",
+      "status": "unresolved",
+      "acceptableRoles": [],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "Version-local syntax and unbalanced source guard need more evidence; exact scope not assigned."
+    },
+    {
+      "id": "homoioteleuton-comment",
+      "group": 37,
+      "start": 21,
+      "end": 28,
+      "sourceSha256": "977c31e1fe8757baee38c6d75fc73c7135e47225454c61a6f0e0d2713afcebb9",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "note"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "homoiot denotes homoioteleuton; this is editorial commentary, not a witness."
+    },
+    {
+      "id": "dialogue-source",
+      "group": 44,
+      "start": 24,
+      "end": 30,
+      "sourceSha256": "61e42ecff6f4479f5b1cdea60b00feecb70a072c88a065fdda82b0f97374791b",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-author"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "DialTA is a cited dialogue source (the role name does not assert a personal author)."
+    },
+    {
+      "id": "missing-chrysostom",
+      "group": 58,
+      "start": 22,
+      "end": 25,
+      "sourceSha256": "c771d967fec9e564d873d97791db5c73b93fcf369e5af3740c34bd2d5e06863e",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-author"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "Chr is a cited author; a long unsupported reading can leave otherwise recognizable citation roles unclassified."
+    },
+    {
+      "id": "group-57",
+      "group": 68,
+      "start": 8,
+      "end": 11,
+      "sourceSha256": "28ce6fcc14224cabc8ecd4265bffa358da51833d7fcdc63354ac0f77062f594a",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "witness-group"
+      ],
+      "evidence": "Genesis introduction B I, group definitions",
+      "rationale": "57´ represents a composite group, not just manuscript 57."
+    },
+    {
+      "id": "marginal-qualification",
+      "group": 68,
+      "start": 11,
+      "end": 13,
+      "sourceSha256": "28ce6fcc14224cabc8ecd4265bffa358da51833d7fcdc63354ac0f77062f594a",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "qualification"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "mg denotes marginal reading."
+    },
+    {
+      "id": "group-344",
+      "group": 68,
+      "start": 19,
+      "end": 23,
+      "sourceSha256": "28ce6fcc14224cabc8ecd4265bffa358da51833d7fcdc63354ac0f77062f594a",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "witness-group"
+      ],
+      "evidence": "Genesis introduction B I, group definitions",
+      "rationale": "344´ denotes 344 plus 127; prime is part of the composite siglum."
+    },
+    {
+      "id": "latin-version-granularity",
+      "group": 71,
+      "start": 71,
+      "end": 74,
+      "sourceSha256": "0b56f79f0ae0710480a348ee90aaf817d6f5dcbf5fda9c3f84b5b8d71f08507f",
+      "status": "granularity",
+      "acceptableRoles": [
+        "witness",
+        "witness-group"
+      ],
+      "evidence": "Genesis introduction B III.4, p. 64 (attestation ordering and sed hab); A II 1",
+      "rationale": "LaE is Latin version evidence; witness and witness-group are coarse role labels. Exact semantic version identity remains separate."
+    },
+    {
+      "id": "c-composite",
+      "group": 71,
+      "start": 100,
+      "end": 103,
+      "sourceSha256": "0b56f79f0ae0710480a348ee90aaf817d6f5dcbf5fda9c3f84b5b8d71f08507f",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "witness-group"
+      ],
+      "evidence": "Genesis introduction B I, group definitions",
+      "rationale": "C´’ is a documented composite group; prime marks are part of the siglum."
+    },
+    {
+      "id": "ethiopic-local-member",
+      "group": 85,
+      "start": 17,
+      "end": 18,
+      "sourceSha256": "d630419f79f1b07ee055232a52447f17fd6d3e1360ed9ead98ade137235799e4",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "version-member"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "Aeth-P is explicitly documented as version-local exclusion. P is not a Greek manuscript here."
+    },
+    {
+      "id": "ethiopic-exclusion-sign",
+      "group": 85,
+      "start": 16,
+      "end": 17,
+      "sourceSha256": "d630419f79f1b07ee055232a52447f17fd6d3e1360ed9ead98ade137235799e4",
+      "status": "unresolved",
+      "acceptableRoles": [],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "The hyphen denotes exclusion in this expression; benchmark v1 does not require the current grammar to classify every separator."
+    },
+    {
+      "id": "severus-source",
+      "group": 89,
+      "start": 66,
+      "end": 69,
+      "sourceSha256": "c7b3ceaf4fe0a99130be5eb92b2393707f5600260b024844b0f20a95eacae761",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-author"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "Sev is a cited source, not a manuscript."
+    },
+    {
+      "id": "severus-locator",
+      "group": 89,
+      "start": 70,
+      "end": 73,
+      "sourceSha256": "c7b3ceaf4fe0a99130be5eb92b2393707f5600260b024844b0f20a95eacae761",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-locator"
+      ],
+      "evidence": "Genesis introduction A I (Greek cited sources)",
+      "rationale": "The number belongs to the citation. Units not asserted."
+    },
+    {
+      "id": "edition-agreement",
+      "group": 89,
+      "start": 121,
+      "end": 126,
+      "sourceSha256": "c7b3ceaf4fe0a99130be5eb92b2393707f5600260b024844b0f20a95eacae761",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "agreement-target"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations); archived trailing agreement syntax",
+      "rationale": "Compl is printed edition notation after =; no independent positive manuscript attestation inferred."
+    },
+    {
+      "id": "relative-reference",
+      "group": 89,
+      "start": 128,
+      "end": 133,
+      "sourceSha256": "c7b3ceaf4fe0a99130be5eb92b2393707f5600260b024844b0f20a95eacae761",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "note"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "cf introduces a reference; number is not a witness. Destination not resolved."
+    },
+    {
+      "id": "nested-witness",
+      "group": 90,
+      "start": 24,
+      "end": 27,
+      "sourceSha256": "3d88ffd47b2c7f1f54a45e3dbb70ab96a9da607c00af92123ab373e01e75d47b",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "witness"
+      ],
+      "evidence": "Genesis introduction A I, manuscript 392; archived parenthesized alternative",
+      "rationale": "The numeric siglum belongs to a local variant, not the surrounding parent reading."
+    },
+    {
+      "id": "latin-augustine",
+      "group": 90,
+      "start": 85,
+      "end": 91,
+      "sourceSha256": "3d88ffd47b2c7f1f54a45e3dbb70ab96a9da607c00af92123ab373e01e75d47b",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-author"
+      ],
+      "evidence": "Genesis introduction B III.4, p. 64 (attestation ordering and sed hab); Genesis introduction A II 1, pp. 35–43 (Latin sources)",
+      "rationale": "Lat is the Latin Fathers marker; Aug is Augustine, not a manuscript."
+    },
+    {
+      "id": "augustine-title",
+      "group": 90,
+      "start": 92,
+      "end": 103,
+      "sourceSha256": "3d88ffd47b2c7f1f54a45e3dbb70ab96a9da607c00af92123ab373e01e75d47b",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-work"
+      ],
+      "evidence": "Genesis introduction A II 1, pp. 35–43 (Latin sources)",
+      "rationale": "Gen ad litt is the cited work abbreviation, not several witnesses or authors."
+    },
+    {
+      "id": "hieronymus-work",
+      "group": 110,
+      "start": 80,
+      "end": 82,
+      "sourceSha256": "fff01bba2cbe80f79ece4fa3da4ef53b120b21aedf9b811a7cd985c8a6cdc29f",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-work"
+      ],
+      "evidence": "Genesis introduction A II 1, pp. 35–43 (Latin sources)",
+      "rationale": "Ep is work notation following Hi; not independent witness."
+    },
+    {
+      "id": "latin-codex-alias",
+      "group": 141,
+      "start": 37,
+      "end": 44,
+      "sourceSha256": "de9f3c52d6401e426e51d744371773fc6789e20520f928b3d73be17228824b10",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "witness"
+      ],
+      "evidence": "Genesis introduction A II 1, pp. 35–43 (Latin sources); p. 35, codex 111 = 508Lat",
+      "rationale": "Latin codex identity candidate, not an author or Greek manuscript 111."
+    },
+    {
+      "id": "repeated-work",
+      "group": 141,
+      "start": 64,
+      "end": 75,
+      "sourceSha256": "de9f3c52d6401e426e51d744371773fc6789e20520f928b3d73be17228824b10",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-work"
+      ],
+      "evidence": "Genesis introduction A II 1, pp. 35–43 (Latin sources)",
+      "rationale": "Second work title is separate from first work; inherited scope is not a resolved bibliographic identity."
+    },
+    {
+      "id": "hesychius-source",
+      "group": 181,
+      "start": 29,
+      "end": 32,
+      "sourceSha256": "5793f8c8ef2a3087e0153c176a68ecd61a1553a8a07355b486f87fe77b9c99b1",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-author"
+      ],
+      "evidence": "Genesis introduction A II 1, pp. 35–43 (Latin sources); Genesis introduction B III.4, p. 64 (attestation ordering and sed hab)",
+      "rationale": "Hes is cited in counter-evidence supporting the lemma, not positive omission evidence."
+    },
+    {
+      "id": "hesychius-locator",
+      "group": 181,
+      "start": 33,
+      "end": 34,
+      "sourceSha256": "5793f8c8ef2a3087e0153c176a68ecd61a1553a8a07355b486f87fe77b9c99b1",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-locator"
+      ],
+      "evidence": "Genesis introduction A II 1, pp. 35–43 (Latin sources); Genesis introduction B III.4, p. 64 (attestation ordering and sed hab)",
+      "rationale": "Locator belongs to counter-citation, not a manuscript."
+    },
+    {
+      "id": "sixtine-agreement",
+      "group": 181,
+      "start": 45,
+      "end": 49,
+      "sourceSha256": "5793f8c8ef2a3087e0153c176a68ecd61a1553a8a07355b486f87fe77b9c99b1",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "agreement-target"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations)",
+      "rationale": "Sixt is a printed edition target following =, not separate positive witness."
+    },
+    {
+      "id": "marvic-extent",
+      "group": 188,
+      "start": 263,
+      "end": 269,
+      "sourceSha256": "3e94171c9d302a71b2daf3476645e89405a14da6b2a1f1fc0f5d232e3d71039a",
+      "status": "draft-expectation",
+      "acceptableRoles": [
+        "citation-extent"
+      ],
+      "evidence": "Genesis introduction D, pp. 65–67 (signs and abbreviations); Genesis introduction A II 1, pp. 35–43 (Latin sources)",
+      "rationale": "passim is extent notation of a cited source, not an author. Exact locations unresolved."
+    }
+  ]
+}

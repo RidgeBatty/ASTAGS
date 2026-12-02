@@ -76,3 +76,21 @@ Metric v1 algorithm, frozen source and cohorts unchanged. P06e: 4601/6317 (72.84
 ## P06f comparison — numerical target reached
 
 Metric v1 algorithm, frozen source and cohorts unchanged. P06f 5354/6317 (84.76%), P06e 4601/6317 (72.84%), legacy 5273/6317 (83.47%). Complete groups: 195/248 (previous 180/248; legacy 108/248). Agreement: 3852/4540 (84.85%), 688 coarse-role disagreements. Whole selected corpus: 6007/8365 (71.81%). No paired row loses coverage or complete status; zero truncated fragments. The role map adds specific nested suffix, structured note, version-member and documented author/work roles. The main score is 81 characters above legacy, on the pinned projected cohort only. 733 legacy-only, 814 current-only and 230 neither-classified characters remain. Do not interpret aggregate coverage as scholarly accuracy: review disagreements and independent examples before milestone acceptance. Original Python executable has not been rerun. See [P06f](../docs/milestones/M01-P06f.md).
+
+## P07a — Source-linked parity review (review format v1)
+
+```sh
+npm run review:benchmark
+```
+
+This regenerates the normal `benchmark-results/gen.json` with the unchanged metric and then creates `benchmark-results/gen-review.json`. The review step checks the engine/profile/reference/role-map versions/hashes, frozen inputs and row source coordinates. It reconstructs the two coarse role projections, checks their counts against the benchmark, and queues **all** conflicting, one-sided and neither-classified characters from the 218 projected groups. Contiguous Unicode scalars with the same role pair and review anchor are grouped into a span (UTF-16 offsets, original coordinates and local text). Whitespace and excluded delimiters do not join spans. The 41 unprojectable/unpaired groups remain outside this review, as in the main character score; see `gen.json` for their details. No score, parser, cohort or role-map behavior is altered by the review tool.
+
+`genesis-review-cases.json` holds 35 initial draft observations keyed by legacy group ID, exact row SHA-256 and half-open offsets. No corpus excerpts are bundled in that file. Each case records edition evidence, rationale and one of three statuses:
+
+- `draft-expectation`: one specific structural role expected on the selected span. Compare each engine independently with that role, even if a future version agrees with the legacy one.
+- `granularity`: multiple coarse tags are defensible for comparison purposes; do not infer interchangeable semantic identities.
+- `unresolved`: the role or its scoring granularity is not settled; no correctness score assigned.
+
+To add a case, inspect the full row in `gen.json` and the edition source independently. Record a unique ID, `group`, `start`/`end` (relative to the paired row, UTF-16), `sourceSha256` (SHA-256 of exact row text as UTF-8), status, `acceptableRoles`, evidence and rationale. Cases must not overlap. For unresolved cases use an empty role array. Review expectations are not supplied to the production parser. The tool fails on changed anchors, inconsistent role counts or cohort mismatch. Both reports contain private source excerpts and must remain local, Git-ignored and unserved. `gen-review.json` records both the benchmark report and case-file hashes. Copy reports to separate local filenames to retain successive review snapshots.
+
+Initial P07a results: 991 queued spans / 2465 eligible non-agreeing characters (including 230 neither-classified); 130 anchored, 2335 unanchored. The 30 specific draft expectations cover 115 characters: ASTAGS matches 109, legacy matches 6. This is a deliberately selected discrepancy sample, **not an accuracy estimate or independent scholarly validation**. Four cases (12 characters) remain unresolved, and one 3-character case has acceptable coarse granularity differences. The six current misses are three draft cases in guard-blocked or unsupported syntax, not a basis for relaxing recovery rules. The fixed benchmark remains 5354/6317 (84.76%), legacy 5273/6317 (83.47%), 195/248 complete groups, 3852/4540 agreement. See [P07a](../docs/milestones/M01-P07a.md).

@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.6",
+  "version": "0.7",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -6652,6 +6652,44 @@
       },
       "status": "draft",
       "source": "Genesis introduction A II 1 p. 42; Pseudo-Marius Victorinus, De verbis scripturae",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "9121",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "912"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, papyrus 912 catalogue entry: 9121 designates the Septuagint text on the same papyrus; flattened superscript, physical identity candidate only, not a separate manuscript",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "9122",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "912"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, papyrus 912 catalogue entry: 9122 designates the Aquila text on the same papyrus; flattened superscript, physical identity candidate only, not a separate manuscript",
       "scope": {
         "kind": "unknown"
       }

@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.11",
+  "version": "0.12",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -5511,7 +5511,7 @@
   "references": [
     {
       "id": "svtg-genesis-1974-references",
-      "version": "0.6"
+      "version": "0.7"
     }
   ],
   "documentLayout": {

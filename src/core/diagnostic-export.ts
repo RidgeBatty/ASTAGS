@@ -1,9 +1,9 @@
-import { idKey, type SourceDocument, type SourceSpan, type PassageRef } from './source.js';
+import { idKey, makeSpan, type SourceDocument, type SourceSpan, type PassageRef } from './source.js';
 import { DEFAULT_PARSE_LIMITS, type ParseLimits } from './parser.js';
 import type { SemanticWorkbenchResult } from './semantic.js';
 
 export const DIAGNOSTIC_EXPORT_VERSION='0.1';
-export const ENGINE_VERSION={id:'astags',version:'0.1.0-alpha.1+p06f'} as const;
+export const ENGINE_VERSION={id:'astags',version:'0.1.0-alpha.1+p07a'} as const;
 export interface DiagnosticContext {
   readonly mode:'documents'|'manual'|'api'; readonly locator?:string; readonly passage?:PassageRef;
   readonly page?:string; readonly section?:number; readonly association?:string;
@@ -11,7 +11,9 @@ export interface DiagnosticContext {
 }
 /** Local coordinates and immediate original-document mapping. No guessing for pasted text. */
 export function spanCoordinates(doc:SourceDocument, span:SourceSpan):{readonly excerpt:SourceSpan;readonly original?:SourceSpan} {
-  if(idKey(doc.id)!==idKey(span.source)||span.start<0||span.end<span.start||span.end>doc.text.length)throw Error('Span cannot be mapped to this source');
+  if(idKey(doc.id)!==idKey(span.source))throw Error('Span cannot be mapped to this source');
+  makeSpan(doc,span.start,span.end);
+  if(doc.parentSpan&&(!Number.isSafeInteger(doc.parentSpan.start)||!Number.isSafeInteger(doc.parentSpan.end)||doc.parentSpan.start<0||doc.parentSpan.end-doc.parentSpan.start!==doc.text.length))throw Error('Invalid original-document coordinates');
   return {excerpt:span,...(doc.parentSpan?{original:{source:doc.parentSpan.source,start:doc.parentSpan.start+span.start,end:doc.parentSpan.start+span.end}}:{})};
 }
 /** Serialize a completed invocation, not the DOM. Exact input snapshots are private local data.
