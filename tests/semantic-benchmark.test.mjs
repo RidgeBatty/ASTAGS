@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,rmSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {scoreCases,compareCorpora,validateCases,targetObservation} from '../benchmark/semantic-metrics.mjs';
+const root=new URL('../',import.meta.url),json=p=>JSON.parse(readFileSync(new URL(p,root)));
+test('semantic score distinguishes false resolution, abstention, absent entry, wrong span and correct ambiguity',()=>{
+ const row=(e,a)=>({expected:e,actual:a});const resolved={state:'resolved',spans:[[0,1]]},wrong={state:'resolved',spans:[[2,3]]},ambiguous={state:'ambiguous',spans:[[0,1],[2,3]]},unresolved={state:'unresolved',spans:[]},absent={state:'not-projected',spans:[]};
+ const counts=scoreCases([row(resolved,resolved),row(resolved,wrong),row(resolved,absent),row(ambiguous,resolved),row(ambiguous,ambiguous),row(unresolved,unresolved),row(absent,unresolved)]);
+ assert.deepEqual(counts,{cases:7,expectedResolved:3,resolved:3,correctResolved:1,falseResolved:2,missedResolved:1,expectedNonResolved:4,correctNonResolved:2,stateMatches:4,spanCases:7,spanMatches:4,fullMatches:3});
+ assert.deepEqual(targetObservation(undefined),absent);
+});
+test('synthetic expectations validate required exact spans, unique cases and UTF-16 boundaries',()=>{
+ const manifest=json('benchmark/semantic-cases.json');validateCases(manifest);
+ for(const expected of [{state:'resolved'},{state:'resolved',spans:[[0,100]]},{state:'ambiguous',spans:[[0,1]]},{state:'not-projected',spans:[[0,1]]}]){const m=structuredClone(manifest);m.cases[0].expected=expected;assert.throws(()=>validateCases(m));}
+ const m=structuredClone(manifest);m.cases[0].main='𝔐α';m.cases[0].expected={state:'resolved',spans:[[1,2]]};assert.throws(()=>validateCases(m));
+});
+test('comparison rejects mismatched cohorts and distinguishes changed target from changed state',()=>{
+ const report=actual=>({format:'astags-semantic-benchmark',version:'1',synthetic:{sha256:'cases'},corpus:{inputs:{a:'x'},cohortHash:'record',entryCohortHash:'entry',entries:[{record:1,start:1,end:3,notation:'explicit',actual}]}});
+ const a=report({state:'resolved',spans:[[0,1]]}),b=report({state:'resolved',spans:[[2,3]]});
+ const c=compareCorpora(a,b);assert.equal(c.priorResolved,1);assert.equal(c.unchangedResolved,0);assert.equal(c.changes.length,1);
+ b.corpus.entryCohortHash='wrong';assert.throws(()=>compareCorpora(a,b));
+});
+test('semantic synthetic CLI works without private inputs and matches all P01 engineering expectations',()=>{
+ const path='benchmark-results/semantic-test-synthetic.json';try{const p=spawnSync(process.execPath,['benchmark/semantic.mjs','--synthetic-only','--out','semantic-test-synthetic.json'],{cwd:root,encoding:'utf8'});assert.equal(p.status,0,p.stderr);const r=json(path);assert.equal(r.corpus,undefined);assert.equal(r.synthetic.counts.fullMatches,r.synthetic.counts.cases);assert.equal(r.synthetic.counts.falseResolved,0);assert.deepEqual(r.synthetic.counts,json('benchmark/semantic-baseline.json').m02p01.synthetic.counts);}finally{rmSync(new URL(path,root),{force:true});}
+});

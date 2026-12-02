@@ -11,7 +11,13 @@ export interface LemmaForms {
   readonly boundaryRule?:string; readonly abbreviationRule?:string;
   readonly standaloneOmissionRule:string; readonly implicitReadingRule:string; readonly source:string;
 }
+export interface AlignmentPolicy {
+  readonly comparison:'exact'|'case-and-acute-grave';
+  readonly mainTextPunctuationRuleIds:readonly string[];
+  readonly source:string;
+}
 export interface SemanticRules {
+  readonly alignment?:AlignmentPolicy;
   readonly lemmaForms?:LemmaForms;
   readonly nestedReading?:{readonly blockRule:string;readonly readingRule:string;readonly variantRule:string;readonly childVariantRule:string;readonly source:string};
   readonly versionExclusion?:{readonly rule:string;readonly baseRule:string;readonly memberRule:string;readonly source:string};
@@ -48,6 +54,10 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   const rule=(v:unknown):v is string=>str(v)&&rules.has(v);
   const arr=(v:unknown,fn:(x:unknown)=>boolean)=>Array.isArray(v)&&v.length<=128&&v.every(fn);
   if(!rec(value)||!str(value.version)||!Array.isArray(value.sections)||!value.sections.length||!value.sections.every(x=>Number.isSafeInteger(x)&&x>0)||new Set(value.sections).size!==value.sections.length||![value.lemmaRule,value.readingRule,value.variantRule,value.qualificationRule,value.noteRule].every(rule)||!strings(value.wordRuleIds)||!value.wordRuleIds.length||!value.wordRuleIds.every(x=>lex.has(x))||!strings(value.gapRuleIds)||!value.gapRuleIds.every(x=>lex.has(x))||!strings(value.witnessRules)||!value.witnessRules.length||!value.witnessRules.every(rule))throw Error('Invalid semantic rule roles');
+  if(Object.hasOwn(value,'alignment')){
+    const a=value.alignment;
+    if(!rec(a)||!['exact','case-and-acute-grave'].includes(String(a.comparison))||typeof a.comparison!=='string'||!str(a.source)||!strings(a.mainTextPunctuationRuleIds)||!a.mainTextPunctuationRuleIds.every(id=>syntax.lexicalRules.some(r=>r.id===id&&r.tokenKind==='punctuation'&&r.match.kind==='literal')&&!(value.wordRuleIds as string[]).includes(id)&&!(value.gapRuleIds as string[]).includes(id)))throw Error('Invalid alignment policy');
+  }
   if(Object.hasOwn(value,'lemmaForms')){
     const f=value.lemmaForms;
     if(!rec(f)||![f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule].every(rule)||!str(f.ordinalNumberRuleId)||!lex.has(f.ordinalNumberRuleId)||!str(f.ordinalSuffix)||!str(f.lastLiteral)||f.ordinalSuffix===f.lastLiteral||!str(f.source)||(Object.hasOwn(f,'comparisonCheck')&&f.comparisonCheck!=='case-and-acute-grave')||!unique([f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule] as string[]))throw Error('Invalid lemma form mapping');

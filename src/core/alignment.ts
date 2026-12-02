@@ -1,0 +1,122 @@
+import {makeSpan, sourceText, type SourceDocument, type SourceSpan} from './source.js';
+import type {Candidate, Interpretation, LemmaTarget, SyntaxNode} from './interpretation.js';
+import type {SemanticRules} from './semantic-profile.js';
+import type {LexicalToken} from './tokenizer.js';
+
+// Limits apply per endpoint scan, independently of grammar search limits. A truncated
+// candidate set is never used to establish uniqueness or an occurrence number.
+const MAX_CANDIDATES=4096, MAX_STEPS=1_000_000;
+const missing=(reason:string,candidates:readonly Candidate<LemmaTarget>[]=[]):Interpretation<LemmaTarget>=>({state:'unresolved',reason,candidates});
+function choose(candidates:Candidate<LemmaTarget>[],reason:string):Interpretation<LemmaTarget>{
+  if(candidates.length===1)return {state:'resolved',selected:candidates[0]!};
+  if(candidates.length>1)return {state:'ambiguous',candidates:candidates as [Candidate<LemmaTarget>,Candidate<LemmaTarget>,...Candidate<LemmaTarget>[]],reason};
+  return missing(reason);
+}
+function nodes(node:SyntaxNode,rule:string):SyntaxNode[]{return node.rule===rule?[node]:node.children.flatMap(c=>c.kind==='node'?nodes(c.node,rule):[]);}
+const comparison=(t:LexicalToken)=>t.comparison?.map(c=>c.text).join('')??t.raw;
+// Deliberately retain breathings, circumflex, diaeresis, subscript and other marks.
+const folded=(t:LexicalToken)=>comparison(t).normalize('NFD').toLowerCase().replaceAll('\u0300','\u0301').normalize('NFC');
+const within=(tokens:readonly LexicalToken[],span:SourceSpan)=>tokens.filter(t=>t.span.start>=span.start&&t.span.end<=span.end);
+type Scan = {status:'complete';candidates:Candidate<LemmaTarget>[]}|{status:'limited';reason:string};
+
+/** Compare a declared word sequence against the supplied main-text excerpt only.
+ * Comparison keys never overwrite source tokens; each result points to original text.
+ * Only configured main-text punctuation can be skipped, and only between matched words.
+ */
+function scan(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],appTokens:readonly LexicalToken[],config:SemanticRules,mode:'exact'|'configured'|'legacy-guard'):Scan {
+  const words=new Set(config.wordRuleIds),gaps=new Set(config.gapRuleIds);
+  const isWord=(t:LexicalToken)=>words.has(t.ruleId??'');
+  const lemmaTokens=within(appTokens,node.span);
+  if(lemmaTokens.some(t=>!isWord(t)&&!gaps.has(t.ruleId??'')))return {status:'complete',candidates:[]};
+  const policy=mode==='configured'?config.alignment:undefined;
+  const compareWord=policy?.comparison==='case-and-acute-grave'||mode==='legacy-guard'?folded:comparison;
+  const wanted=lemmaTokens.filter(isWord).map(compareWord);
+  if(!wanted.length)return {status:'complete',candidates:[]};
+  const punctuation=new Set(policy?.mainTextPunctuationRuleIds??[]);
+  const keys=mainTokens.map(t=>isWord(t)?compareWord(t):undefined);
+  const result:Candidate<LemmaTarget>[]=[];let steps=0;
+  for(let i=0;i<mainTokens.length;i++){
+    if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
+    if(keys[i]!==wanted[0])continue;
+    const first=mainTokens[i]!;let j=i,n=1;
+    while(n<wanted.length){
+      j++;
+      while(j<mainTokens.length&&(gaps.has(mainTokens[j]!.ruleId??'')||punctuation.has(mainTokens[j]!.ruleId??''))){
+        if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
+        j++;
+      }
+      if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
+      if(keys[j]!==wanted[n])break;n++;
+    }
+    if(n===wanted.length){
+      if(result.length>=MAX_CANDIDATES)return {status:'limited',reason:'Alignment candidate budget exceeded; no candidate selected'};
+      const span=makeSpan(main,first.span.start,mainTokens[j]!.span.end);
+      const description=mode==='legacy-guard'?'Candidate only: canonical lowercasing and acute/grave equivalence':policy?`Configured word alignment (${policy.comparison}); ${policy.source}`:'Exact configured Unicode comparison of contiguous explicit lemma words';
+      result.push({value:{kind:'segments',segments:[span]},evidence:[{kind:'rule',description,span},{kind:'source',description:'Explicit apparatus lemma words',span:node.span},...mainTokens.slice(i,j+1).filter(t=>punctuation.has(t.ruleId??'')).map(t=>({kind:'rule' as const,description:'Configured intervening main-text punctuation retained in target span',span:t.span}))]});
+    }
+  }
+  return {status:'complete',candidates:result};
+}
+
+/** Resolve explicit endpoints only; implied lemmas, abbreviations, and passage-boundary
+ * notation remain outside P01. Occurrence counting retains the existing conservative guard:
+ * if exact and expanded comparisons select different targets, do not assert an ordinal.
+ */
+export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules):Interpretation<LemmaTarget>{
+  const forms=config.lemmaForms;
+  const mode=config.alignment?'configured':'exact';
+  if(!forms){const r=scan(node,main,mainTokens,appTokens,config,mode);return r.status==='limited'?missing(r.reason):choose(r.candidates,r.candidates.length?'Multiple main-text occurrences; no occurrence inferred':'No matching contiguous main-text occurrence');}
+  if(forms.boundaryRule&&nodes(node,forms.boundaryRule).length)return missing('Passage boundary notation recognized; exact target or insertion anchor requires context');
+  if(forms.abbreviationRule&&nodes(node,forms.abbreviationRule).length)return missing('Abbreviated lemma recognized; expansion and main-text alignment not established');
+  const endpoints=nodes(node,forms.endpointRule),ranges=nodes(node,forms.rangeRule);
+  if(endpoints.length!==(ranges.length===1?2:1)||ranges.length>1)return missing('Lemma endpoint structure not established');
+  const sets:Candidate<LemmaTarget>[][]=[];
+  for(const endpoint of endpoints){
+    const words=nodes(endpoint,forms.wordsRule),markers=nodes(endpoint,forms.occurrenceRule);
+    if(words.length!==1||markers.length>1)return missing('Lemma words or occurrence marker not unique');
+    const target=scan(words[0]!,main,mainTokens,appTokens,config,mode);
+    if(target.status==='limited')return missing(target.reason);
+    let candidates=target.candidates;
+    if(markers.length){
+      const marker=markers[0]!,raw=sourceText(app,marker.span),ts=within(appTokens,marker.span);
+      const requested=ts.length===2&&ts[0]!.ruleId===forms.ordinalNumberRuleId&&ts[1]!.raw===forms.ordinalSuffix?Number(ts[0]!.raw):NaN;
+      const last=raw===forms.lastLiteral;
+      if(!last&&(!Number.isSafeInteger(requested)||requested<1))return missing('Occurrence marker invalid');
+      const pick=(cs:Candidate<LemmaTarget>[])=>cs[(last?cs.length:requested)-1];
+      let selected=pick(candidates);
+      if(config.alignment||forms.comparisonCheck==='case-and-acute-grave'){
+        const exact=config.alignment?scan(words[0]!,main,mainTokens,appTokens,config,'exact'):target;
+        const possible=config.alignment?target:scan(words[0]!,main,mainTokens,appTokens,config,'legacy-guard');
+        if(exact.status==='limited')return missing(exact.reason);if(possible.status==='limited')return missing(possible.reason);
+        const a=pick(exact.candidates),b=pick(possible.candidates);
+        if(JSON.stringify(a?.value)!==JSON.stringify(b?.value)){
+          const uncertain=[a,b].filter((x):x is Candidate<LemmaTarget>=>x!==undefined);
+          return missing('Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established',ranges.length?[]:uncertain);
+        }
+        // If a profile retains the legacy guard alongside its new comparison mode,
+        // it must not be weakened by an exact-only policy.
+        if(config.alignment&&forms.comparisonCheck==='case-and-acute-grave'&&config.alignment.comparison==='exact'){
+          const guard=scan(words[0]!,main,mainTokens,appTokens,config,'legacy-guard');
+          if(guard.status==='limited')return missing(guard.reason);
+          const g=pick(guard.candidates);
+          if(JSON.stringify(a?.value)!==JSON.stringify(g?.value))return missing('Occurrence count may change under case/accent comparison; exact ordinal not established',ranges.length?[]:[a,g].filter((x):x is Candidate<LemmaTarget>=>x!==undefined));
+        }
+        selected=b;
+      }
+      if(!selected)return missing('Occurrence marker unavailable in supplied main text');
+      candidates=[{value:selected.value,evidence:[...selected.evidence,{kind:'rule',description:`Explicit occurrence selection (${raw}); ${forms.source}`,span:marker.span}]}];
+    }
+    if(!candidates.length)return missing('No matching main-text occurrence for a lemma endpoint');
+    sets.push(candidates);
+  }
+  if(!ranges.length)return choose(sets[0]!,'Multiple main-text occurrences; no occurrence inferred');
+  const result:Candidate<LemmaTarget>[]=[];let attempts=0;
+  for(const left of sets[0]!)for(const right of sets[1]!){
+    if(++attempts>4096)return missing('Range combination budget exceeded; no candidate selected');
+    if(left.value.kind!=='segments'||right.value.kind!=='segments')continue;
+    const a=left.value.segments[0],b=right.value.segments[0];if(a.end>b.start)continue;
+    if(result.length>=64)return missing('Too many possible range targets; no candidate selected');
+    result.push({value:{kind:'segments',segments:[makeSpan(main,a.start,b.end)]},evidence:[{kind:'rule',description:'Ordered endpoints of an inclusive same-passage range',span:ranges[0]!.span},...left.evidence,...right.evidence]});
+  }
+  return choose(result,result.length?'Multiple ordered range targets':'No ordered nonoverlapping range endpoints');
+}

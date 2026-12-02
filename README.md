@@ -30,7 +30,7 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P07d — local engineering release candidate (not a public or scholarly release).** The numerical legacy coverage objective, structured parser, source-linked semantics, validation, versioned interchange and local corpus chooser are implemented. The user confirmed the new local Windows corpus workflow and successful interchange validation. Genesis profile 0.12, reference dataset 0.7 and interchange 0.1 remain draft/preview contracts. See [M01 acceptance and remaining gates](docs/milestones/M01-P07d.md).
+**M02-P01 — contextual semantic resolution foundation (engineering preview, not a public or scholarly release).** The numerical legacy coverage objective, structured parser, source-linked semantics, validation, versioned interchange and local corpus chooser are implemented. The user confirmed the new local Windows corpus workflow and successful interchange validation. Genesis profile 0.13 (semantic rules 0.8), reference dataset 0.7 and interchange 0.1 remain draft/preview contracts. M02-P01 adds configurable explicit lemma alignment and a separate semantic benchmark: 123/228 projected lemma targets resolved versus M01 105/228, with all 105 prior resolved targets unchanged. These are coverage observations, not scholarly accuracy. See [M02-P01](docs/milestones/M02-P01.md). See [M01 acceptance and remaining gates](docs/milestones/M01-P07d.md).
 
 Fixed-cohort character coverage is 84.76% (5354/6317), versus 83.47% (5273/6317) for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. P07a adds the targeted draft disagreement review; P07b adds semantic invariant validation and interchange JSON; P07c-UI adds paired corpus loading. Independent scholarly review, clean dependency installation and rights/license clearance remain outstanding.
 
@@ -43,15 +43,24 @@ npm ci
 npm run check
 ```
 
-The check runs strict type checks, compilation, native engine and local HTTP server tests. For original-input integration, populate [test-input/](test-input/README.md) with the four separate private originals, then run `npm run test:corpus`. This command fails if the archived inputs are missing or changed. A clean dependency installation remains unverified: both the original and P07d environments could not resolve the npm registry (P07d also had no cached tarball). The pinned lockfile lacks verified tarball integrity metadata. On a networked machine regenerate the lock metadata with `npm install --package-lock-only`, review the diff, then run `npm ci` and `npm run check:m01` with the private inputs installed. See [P01 verification](docs/milestones/M01-P01.md) and [P07d](docs/milestones/M01-P07d.md).
+The check runs strict type checks, compilation, native engine and local HTTP server tests. For original-input integration, populate [test-input/](test-input/README.md) with the four separate private originals, then run `npm run test:corpus`. This command fails if the archived inputs are missing or changed. A clean dependency installation remains unverified: both the original and P07d environments could not resolve the npm registry (P07d also had no cached tarball). The pinned lockfile lacks verified tarball integrity metadata. On a networked machine regenerate the lock metadata with `npm install --package-lock-only`, review the diff, then run `npm ci` and `npm run check:m02` with the private inputs installed. See [P01 verification](docs/milestones/M01-P01.md) and [P07d](docs/milestones/M01-P07d.md).
 
-### M01 integration gate
+### M02 integration gate
 
 ```sh
-npm run check:m01
+npm run check:m02
 ```
 
-Runs strict compilation and standard tests, registry synchronization, the full private corpus suite, deterministic benchmark tests, a fresh benchmark/review and the pinned M01 release-candidate snapshot test. Requires the four original text files, frozen Genesis XML and Python 3 (for the historical XML adapter). Missing or changed inputs fail the command; there is no silent skip or substitute corpus. The normal `npm run check` remains available without private inputs. Reports remain in ignored `benchmark-results/`; the final test prints engineering acceptance and the outstanding scholarly/public-release gates. This command does not install dependencies, run the optional browser harness, or claim scholarly correctness. For browser acceptance and the scope of the snapshot see [P07d](docs/milestones/M01-P07d.md).
+Runs strict compilation and standard tests, registry synchronization, the full private corpus suite, deterministic benchmark tests, a fresh benchmark/review, M01 structural snapshot regression on the successor, and the M02-P01 semantic snapshot/determinism gate. `npm run check:m01` remains the structural regression gate; the exact original M01 candidate metadata is archived in ASTAGS-22. Requires the four original text files, frozen Genesis XML and Python 3 (for the historical XML adapter). Missing or changed inputs fail the command; there is no silent skip or substitute corpus. The normal `npm run check` remains available without private inputs. Reports remain in ignored `benchmark-results/`; the final test prints engineering acceptance and the outstanding scholarly/public-release gates. This command does not install dependencies, run the optional browser harness, or claim scholarly correctness. For browser acceptance and the scope of the snapshot see [P07d](docs/milestones/M01-P07d.md).
+
+### Semantic benchmark (CLI)
+
+```sh
+npm run benchmark:semantic -- --synthetic-only
+npm run benchmark:semantic
+```
+
+Synthetic mode runs without private inputs; the full run needs the original Genesis main text and apparatus. Results remain local under `benchmark-results/`. See [semantic benchmark details](benchmark/README.md#m02-p01--semantic-benchmark-v1) for comparisons, scoring and limitations.
 
 ### Legacy benchmark (CLI)
 
@@ -88,7 +97,7 @@ Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only;
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
 3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export interchange JSON** for validated complete or partial semantic research data; use **Export diagnostic JSON** for the complete invocation, including failed and syntax-only runs, with configuration snapshots and both local and original coordinates. Interchange is disabled if validation fails; see Diagnostics for the reason. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
-Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.12, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
+Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.13 (unchanged framing from 0.12), a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
 Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The local library API reads only catalogued paired text files from the configured root; arbitrary repository paths, private reference data, legacy XML and reports remain unserved. Custom profile JSON files have a separate 256 KiB limit; manual excerpt files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
 
@@ -114,6 +123,7 @@ The library is a local read-only convenience, not a public file server. No corpu
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
+- [M02-P01 semantic benchmark and alignment](docs/milestones/M02-P01.md) — configurable explicit alignment and state/span evaluation.
 - [P07d integration and acceptance](docs/milestones/M01-P07d.md) — engineering release candidate, reproducible acceptance gate and remaining release blockers.
 - [P07c-UI local corpus chooser](docs/milestones/M01-P07c-UI.md) — in-app paired loading and constrained local library.
 - [P07b semantic validation and interchange](docs/milestones/M01-P07b.md) — versioned research export, runtime validation, structural schema and CLI.

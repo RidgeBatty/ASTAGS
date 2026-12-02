@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.12",
+  "version": "0.13",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -5521,7 +5521,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.7",
+    "version": "0.8",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -5531,6 +5531,11 @@
     "gapRuleIds": [
       "space"
     ],
+    "alignment": {
+      "comparison": "case-and-acute-grave",
+      "mainTextPunctuationRuleIds": ["comma"],
+      "source": "M02-P01 draft engineering policy: canonical case and acute/grave equivalence; comma is transparent only between explicit lemma words; occurrence disagreements remain unresolved; scholarly review pending"
+    },
     "witnessRules": [
       "numeric-attestation",
       "named-attestation",

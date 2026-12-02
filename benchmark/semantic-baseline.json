@@ -1,0 +1,114 @@
+{
+  "format": "astags-semantic-aggregate-baseline",
+  "version": "1",
+  "status": "engineering-measurements-not-scholarly-gold",
+  "m01": {
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+p07b"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.12",
+      "semanticVersion": "0.7",
+      "sha256": "1585ce00f41fac98eb7315b9e3c9022f180e099a8fdfe2245a73b10a3b6b00d3"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.7",
+      "sha256": "7279e3a78b636318453f795d36c3d7fc0aadb9cbaadbb19c15d1de493a86c5ae"
+    },
+    "synthetic": {
+      "sha256": "aeb4a3c8a7c0c276194fc9fb08cf7a5e5ac515311203447cb4ad08f2c3f6693e",
+      "counts": {
+        "cases": 19,
+        "expectedResolved": 8,
+        "resolved": 6,
+        "correctResolved": 5,
+        "falseResolved": 1,
+        "missedResolved": 3,
+        "expectedNonResolved": 11,
+        "correctNonResolved": 10,
+        "stateMatches": 15,
+        "spanCases": 18,
+        "spanMatches": 14,
+        "fullMatches": 15
+      }
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "ecd095e8abe646d173e091afb7d5315bc7b3318af9989181af4e1fdaf009bd16",
+      "recordCount": 37,
+      "entryCount": 228,
+      "states": {
+        "explicit:resolved": 105,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 94
+      }
+    }
+  },
+  "m02p01": {
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p01"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.13",
+      "semanticVersion": "0.8",
+      "sha256": "dc243fe98e34773f46d8cef4174e49dce1bd8ea7770263bbff0ac31bc5601807"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.7",
+      "sha256": "7279e3a78b636318453f795d36c3d7fc0aadb9cbaadbb19c15d1de493a86c5ae"
+    },
+    "synthetic": {
+      "sha256": "aeb4a3c8a7c0c276194fc9fb08cf7a5e5ac515311203447cb4ad08f2c3f6693e",
+      "counts": {
+        "cases": 19,
+        "expectedResolved": 8,
+        "resolved": 8,
+        "correctResolved": 8,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 11,
+        "correctNonResolved": 11,
+        "stateMatches": 19,
+        "spanCases": 18,
+        "spanMatches": 18,
+        "fullMatches": 19
+      }
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "ecd095e8abe646d173e091afb7d5315bc7b3318af9989181af4e1fdaf009bd16",
+      "recordCount": 37,
+      "entryCount": 228,
+      "states": {
+        "explicit:resolved": 123,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 76
+      }
+    }
+  },
+  "comparison": {
+    "priorResolved": 105,
+    "unchangedResolved": 105,
+    "transitions": {
+      "resolved->resolved": 105,
+      "unresolved->unresolved": 105,
+      "unresolved->resolved": 18
+    }
+  }
+}

@@ -9,10 +9,11 @@ const run=(main,app,p=profile,d=[refs],at,limits,section)=>runSemanticWorkbench(
 const entry=r=>r.semantics.entries[0];
 const first=r=>entry(r).readings[0];
 const clone=structuredClone;
-test('exact Unicode comparison aligns explicit lemma and preserves paragraph marker; no punctuation crossing',()=>{
+test('configured Unicode comparison aligns explicit lemma, crosses commas only, preserves paragraph markers',()=>{
  const r=run('¶\tἘν ἀρχῇ ἐποίησεν ὁ θεὸς','ἐποίησεν] επλασεν 664');
  assert.equal(r.syntax.status,'complete');assert.equal(r.syntax.mainTokens.tokens[0].ruleId,'paragraph-marker');const target=entry(r).lemma.target;assert.equal(target.state,'resolved');assert.equal(sourceText(r.syntax.mainText,target.selected.value.segments[0]),'ἐποίησεν');
- for(const main of ['λόγος, φωνή','λόγος ¶ φωνή','λόγος ξ φωνή'])assert.equal(entry(run(main,'λόγος φωνή] β 664')).lemma.target.state,'unresolved');
+ const comma=run('λόγος, φωνή','λόγος φωνή] β 664');assert.equal(sourceText(comma.syntax.mainText,entry(comma).lemma.target.selected.value.segments[0]),'λόγος, φωνή');
+ for(const main of ['λόγος. φωνή','λόγος ¶ φωνή','λόγος ξ φωνή','λόγος | φωνή'])assert.equal(entry(run(main,'λόγος φωνή] β 664')).lemma.target.state,'unresolved');
 });
 test('repeated or missing lemmas never select a match',()=>{const r=entry(run('λόγος λόγος','λόγος] β 664')).lemma.target;assert.equal(r.state,'ambiguous');assert.equal(r.candidates.length,2);assert.ok(!('selected' in r));assert.equal(entry(run('φωνή','λόγος] β 664')).lemma.target.state,'unresolved');});
 test('operators and bounded nested qualifications use profile mappings',()=>{const r=run('λόγος','λόγος] + β 664(mg); > 125*');assert.equal(r.syntax.status,'complete');const [a,b]=entry(r).readings;assert.equal(a.operation.selected.value,'addition');assert.equal(b.operation.selected.value,'omission');assert.equal(b.textSpans.length,0);assert.equal(a.attestations[0].qualifications[0].meaning.selected.value,'marginal-reading-with-no-corresponding-text');assert.equal(b.attestations[0].qualifications[0].meaning.selected.value,'original-hand');assert.equal(a.attestations[0].availability.state,'unresolved');assert.equal(a.attestations[0].witness.state,'unresolved');assert.equal(a.attestations[0].witness.candidates[0].value.id.localId,'664');});

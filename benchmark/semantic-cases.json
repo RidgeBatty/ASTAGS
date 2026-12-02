@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "status": "synthetic-engineering-expectations-not-scholarly-gold",
+  "cases": [
+    {"id":"exact","main":"α β γ","apparatus":"β] δ 125","expected":{"state":"resolved","spans":[[2,3]]}},
+    {"id":"canonical","main":"ἐποίησεν","apparatus":"ἐποίησεν] β 125","expected":{"state":"resolved","spans":[[0,8]]}},
+    {"id":"decomposed","main":"ά β","apparatus":"ά] γ 125","expected":{"state":"resolved","spans":[[0,2]]}},
+    {"id":"case-grave","main":"Καὶ ἦν","apparatus":"καί] δε 125","expected":{"state":"resolved","spans":[[0,3]]}},
+    {"id":"false-unique","main":"καὶ καί","apparatus":"καί] δε 125","expected":{"state":"ambiguous","spans":[[0,3],[4,7]]}},
+    {"id":"comma-gap","main":"α, β","apparatus":"α β] γ 125","expected":{"state":"resolved","spans":[[0,4]]}},
+    {"id":"paragraph-barrier","main":"α ¶ β","apparatus":"α β] γ 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"word-barrier","main":"α γ β","apparatus":"α β] γ 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"breathing-distinct","main":"ὅρος","apparatus":"ὄρος] β 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"accent-distinct","main":"ἦν","apparatus":"ἤν] β 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"repeated","main":"α β α","apparatus":"α] γ 125","expected":{"state":"ambiguous","spans":[[0,1],[4,5]]}},
+    {"id":"ordinal","main":"α β α","apparatus":"α 2o] γ 125","expected":{"state":"resolved","spans":[[4,5]]}},
+    {"id":"ordinal-conflict","main":"Καί καί","apparatus":"καί 1o] δε 125","expected":{"state":"unresolved"}},
+    {"id":"ordinal-last-agrees","main":"καὶ καί","apparatus":"καί ult] δε 125","expected":{"state":"resolved","spans":[[4,7]]}},
+    {"id":"ordinal-unavailable","main":"α β α","apparatus":"α 3o] γ 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"range","main":"Καὶ β γ","apparatus":"καί — γ] δ 125","expected":{"state":"resolved","spans":[[0,7]]}},
+    {"id":"reversed-range","main":"γ β α","apparatus":"α — γ] δ 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"implicit-deferred","main":"α β","apparatus":"γ 125","expected":{"state":"unresolved","spans":[]}},
+    {"id":"unprojected","main":"α","apparatus":"XYZ","expected":{"state":"not-projected","spans":[]}}
+  ]
+}

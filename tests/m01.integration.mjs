@@ -11,11 +11,11 @@ const read=p=>readFileSync(new URL(p,root));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const json=p=>JSON.parse(read(p));
 
-test('M01 release candidate: fixed benchmark and review snapshot, no truncation, deterministic review',()=>{
+test('M01 structural snapshot regression on M02-P01: fixed benchmark and review, no truncation, deterministic review',()=>{
  const benchPath='benchmark-results/gen.json',reviewPath='benchmark-results/gen-review.json';
  const b=json(benchPath),r=json(reviewPath),manifest=json('benchmark/manifest.json').gen;
  assert.equal(b.format,'astags-legacy-benchmark');assert.equal(b.version,'1');assert.equal(b.book,'gen');assert.equal(b.section,1);
- assert.deepEqual(b.engine,ENGINE_VERSION);assert.equal(b.profile.version,'0.12');assert.equal(b.references.version,'0.7');
+ assert.deepEqual(b.engine,ENGINE_VERSION);assert.equal(b.profile.version,'0.13');assert.equal(b.references.version,'0.7');
  assert.equal(b.profile.sha256,hash(read('profiles/drafts/genesis.json')));
  assert.equal(b.references.sha256,hash(read('profiles/drafts/genesis-references.json')));
  assert.equal(b.roleMapHash,hash(read('benchmark/genesis-roles.json')));
@@ -31,6 +31,6 @@ test('M01 release candidate: fixed benchmark and review snapshot, no truncation,
  assert.deepEqual(r.queueSummary,{spans:991,characters:2465,anchoredCharacters:130,unanchoredCharacters:2335});
  const before=read(reviewPath);const again=spawnSync(process.execPath,['benchmark/review.mjs'],{cwd:root,encoding:'utf8'});
  assert.equal(again.status,0,again.error?.message??again.stderr);assert.deepEqual(read(reviewPath),before);
- console.log('M01 engineering snapshot verified: 5354/6317 (84.76%), legacy 5273/6317 (83.47%); 688 disagreements.');
+ console.log('M01 structural metrics retained on M02-P01: 5354/6317 (84.76%), legacy 5273/6317 (83.47%); 688 disagreements.');
  console.log('Not a scholarly or public-release approval: independent review, redistribution rights/license and clean dependency installation remain separate gates.');
 });

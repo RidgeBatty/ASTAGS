@@ -17,6 +17,8 @@
     "test:benchmark": "npm run build && node --test tests/benchmark.integration.mjs",
     "review:benchmark": "npm run benchmark -- --book gen && node benchmark/review.mjs",
     "validate:interchange": "npm run build && node scripts/validate-interchange.mjs",
+    "benchmark:semantic": "npm run build && node benchmark/semantic.mjs",
+    "check:m02": "npm run check:m01 && npm run benchmark:semantic && node --test tests/semantic-benchmark.integration.mjs",
     "check:m01": "npm run check && node scripts/sync-genesis-lexicon.mjs --check && npm run test:corpus && npm run test:benchmark && npm run review:benchmark && node --test tests/m01.integration.mjs"
   },
   "devDependencies": {
