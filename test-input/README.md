@@ -20,3 +20,7 @@ test-input/
 Main texts cover the books; apparatuses are samples. Preserve the exact bytes (including line endings). The original edition, transcription provenance and licensing are discussed in `docs/research/SHAREPOINT_AUDIT.md` (private research material). Access for local testing is not a redistribution license. The server intentionally returns 404 for this directory; load the files using the browser's file picker.
 
 Run `npm run test:corpus` after installing the originals. It requires all four files and verifies their hashes, so a missing or changed corpus fails explicitly. `npm run check` remains independently runnable without the private corpus. Run both before subsequent parser passes where these files are available. Isaiah is tested only for lossless ingestion, lexical preservation and document organization with a separate test-only profile identity; no Isaiah semantic profile is established.
+
+## Frozen legacy benchmark input
+
+For the CLI benchmark, copy the unmodified `astags-master/output_gen.xml` from `astags-master.zip` to `test-input/legacy/output_gen.xml` (or extract the separate private benchmark overlay). SHA-256: `105fefc4e321856d134a43eadb0d4d5bcc61cbcb03f38f46edaeaee8b6b01cc4`. The existing ignore rules cover this directory. The XML is private historical output, not ground truth or a dependency of the parser. Keep it in local development archives, not public repositories. See [benchmark/README.md](../benchmark/README.md).

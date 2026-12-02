@@ -1,0 +1,13 @@
+{
+  "lemma": "lemma",
+  "variant": "variant",
+  "numeric-attestation": "witness",
+  "named-attestation": "witness",
+  "qualification": "qualification",
+  "addition": "operator",
+  "omission": "operator",
+  "citation-author": "citation-author",
+  "citation-volume": "citation-locator",
+  "citation-page": "citation-locator",
+  "trailing-note": "note"
+}

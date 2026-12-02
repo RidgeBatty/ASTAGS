@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P04 contextual grammar and diagnostic export implemented (engineering preview).** The draft Genesis 0.5 profile recognizes simple explicit lemmas, substitutions, additions, omissions, individual attestations with limited qualifications, two-part Ios/Tht citation patterns and trailing arrow notation. The engine aligns explicit lemmas to exact normalized main-text words, recovers complete subreadings within unsupported fragments, and retains draft identities and ambiguous notation without selecting unsupported meanings. The workbench has separate Input and Results workspaces, focused result tabs and a complete local diagnostic JSON download. All four original private corpus files remain unchanged. See [P04](docs/milestones/M01-P04.md).
+**M01-P05 legacy benchmark implemented (engineering preview).** The draft Genesis 0.5 profile recognizes simple explicit lemmas, substitutions, additions, omissions, individual attestations with limited qualifications, two-part Ios/Tht citation patterns and trailing arrow notation. The engine aligns explicit lemmas to exact normalized main-text words, recovers complete subreadings within unsupported fragments, and retains draft identities and ambiguous notation without selecting unsupported meanings. The workbench has separate Input and Results workspaces, focused result tabs and a complete local diagnostic JSON download. All four original private corpus files remain unchanged. See [P04](docs/milestones/M01-P04.md).
 
-Next: P05, inspection and diagnostics. Scholarly reference review, full semantic validation and coverage expansion remain outstanding. Real corpus regression testing is part of every parser pass.
+P05 adds a CLI-only, fixed-cohort benchmark against Job Purho’s frozen Genesis XML. Current character coverage is 8.09% versus 83.47% for the legacy prototype on the comparable subset; these are structural coverage measures, not correctness. Next: P06, benchmark-guided grammar and reference-data expansion toward legacy parity. Scholarly review and validation remain outstanding.
 
 ## Development setup
 
@@ -44,6 +44,17 @@ npm run check
 ```
 
 The check runs strict type checks, compilation, native engine and local HTTP server tests. For original-input integration, populate [test-input/](test-input/README.md) with the four separate private originals, then run `npm run test:corpus`. This command fails if the archived inputs are missing or changed. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up.
+
+### Legacy benchmark (CLI)
+
+Copy the original `output_gen.xml` into `test-input/legacy/` (or extract the separate private benchmark input overlay). Python 3 is required for the XML adapter only. Run:
+
+```sh
+npm run benchmark -- --book gen
+npm run test:benchmark
+```
+
+See [benchmark documentation](benchmark/README.md) for scoring, private reports, scope and reproducibility.
 
 ### Start the local workbench
 
@@ -68,6 +79,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P05 legacy benchmark](docs/milestones/M01-P05.md) — fixed cohort, character coverage, agreement and CLI workflow.
 - [P04 semantic slice and diagnostic export](docs/milestones/M01-P04.md) — limited supported readings, source-linked interpretations, focused UI tabs and full run export.
 - [P03c workbench consolidation](docs/milestones/M01-P03c.md) — simplified UI, automatic framing, and reference-data preparation.
 - [Reference data](reference-data/README.md) — provenance, scope and future normalized datasets.

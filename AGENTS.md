@@ -57,3 +57,9 @@ Treat the 2019 Kauhanen–Kalavainen paper, supplied XS:SVTG schema, edition int
 Update the relevant documentation with changes to contracts, profiles, scientific assumptions, architecture or supported capabilities. Record significant decisions and trade-offs in a decision log once one exists. Distinguish implemented behavior, experimental features and planned requirements.
 
 A change is complete when it meets its stated acceptance criteria, preserves source information, handles expected failure modes, has appropriate tests and documentation, and its remaining limitations are disclosed. If a test cannot be run or a source cannot be verified, state that explicitly. Do not claim an apparatus is fully parsed or semantically correct merely because processing completed.
+
+## M01 legacy benchmark
+
+- M01’s main engineering goal is to meet or exceed Purho’s legacy structural coverage with a real, configurable parser. Run `npm run benchmark -- --book gen` and `npm run test:benchmark` in subsequent parser passes, in addition to the standard and corpus tests. Pin the source corpus, legacy XML and cohort; report denominators and disagreements. See [benchmark/README.md](benchmark/README.md).
+- Use legacy results as a comparison baseline, never as scholarly ground truth. Consult edition evidence and independently reviewed examples. No magic markers, passage-specific hacks, or apparatus-level regex chains to boost the score. Lexical/framing regexes remain legitimate. Do not inflate scores with generic role mappings or loosen exclusions; version metric changes and recompute both baselines.
+- Benchmarking stays CLI-only. Keep frozen original XML and detailed reports private and unserved, separate from production grammar and UI. Preserve the existing clean workbench.

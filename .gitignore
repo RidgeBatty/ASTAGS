@@ -7,3 +7,6 @@ docs/research
 node_modules/
 dist/
 *.tsbuildinfo
+
+# Local benchmark reports contain private source excerpts
+benchmark-results/

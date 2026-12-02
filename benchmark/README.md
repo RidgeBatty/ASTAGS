@@ -1,0 +1,54 @@
+# ASTAGS legacy benchmark v1
+
+Compare the successor's actual parsing engine against Job Purho's frozen 30 May 2020 XML output. This is a local CLI engineering benchmark, not a correctness oracle or a speed competition. The browser and parser do not depend on these tools or legacy data.
+
+## Run
+
+Requirements: the normal Node 22/TypeScript setup, Python 3.8+ (standard library only), the original private Genesis main text and apparatus, and the original `output_gen.xml` from the supplied `astags-master.zip` (snapshot `8199637c1f55789e230de4eb3cc71acb97ba477d`). Copy the unmodified XML to `test-input/legacy/output_gen.xml`, or extract the separately supplied private benchmark input overlay at the repository root. Do not copy the Python implementation into ASTAGS. No network or Python package installation is required. On Windows the default Python executable is `python`, elsewhere `python3`; set `PYTHON` to an executable path if needed.
+
+```sh
+npm run check
+npm run test:corpus
+npm run benchmark -- --book gen
+npm run test:benchmark
+```
+
+The default detailed report is `benchmark-results/gen.json`. To retain successive runs:
+
+```sh
+npm run benchmark -- --book gen --out benchmark-results/p05.json
+# After a parser improvement, use a different name, e.g. p06.json.
+```
+
+Reports contain private original text, XML chunks and diagnostic evidence. The directory is Git-ignored and must not be published or served. Output is restricted to JSON files directly within that directory; a repeated filename replaces that report. Missing or changed inputs fail explicitly. `--help` describes invocation. Isaiah is intentionally not scored until an edition-appropriate profile and benchmark cohort exist; do not score it using Genesis rules.
+
+## Scope and reproducibility
+
+- Inputs are SHA-256 pinned in `manifest.json`: both original Genesis input files and the frozen XML. The original source files are the same bytes as in the historical archive. The XML was not regenerated; legacy dependencies and execution have not been verified. Snapshot output is evidence of prior behavior, not proof of correct tagging.
+- Full selected **apparatus I** single-verse records are parsed using `runSemanticWorkbench` with the active draft Genesis profile and reference dataset, default search limits and actual main text. The legacy comments are not fed to the engine. A range record is skipped and recorded. Metadata, Inscriptio and apparatus II are outside this v1 scope. Continuations retain their provisional association. Record and paired-source cohort hashes are pinned independently of the grammar, so a change in record indexing or pairing fails rather than silently moving the goalposts.
+- `legacy.py` extracts direct reading-group comments, literal XML text chunks, unknown-element counts and original pointers using XML traversal. Namespace-local element names are mapped to coarse roles; no legacy implementation is executed. Legacy XML may transform, reorder, omit or invent text.
+- `metrics.mjs` locates each group comment within original apparatus record text by exact matching after whitespace collapse, optionally removing a matching chapter/verse or verse prefix. Candidate starts and ends must be at record edges or adjacent to whitespace/bar. Duplicate or overlapping candidates are rejected, not assigned by guesswork. The source cohort is frozen via its hash. This is a textual alignment, not an assertion that legacy group boundaries or passage pointers are always correct.
+- On each paired group, the ordered non-excluded XML text must be an exact subsequence of source characters. A projected XML character is credited only if its earliest and latest possible monotone positions coincide. No fuzzy alignment, inferred replacement or arbitrary tie-breaking. Groups with reordered/transformed text that fail this test remain in the group-level counts and are listed as `not-subsequence`, but are excluded from the common character score. Unmapped XML and unclassified source positions are not credited. `unknown` is never credited.
+- The current ASTAGS projection walks unique complete syntax trees and uniquely recovered head/reading trees; ambiguous and incomplete candidates, lexical-only matches and unrecognized rules are not credited. `genesis-roles.json` maps specific grammar rules to the common roles; the most specific mapped enclosing rule wins. Extend this mapping only when a genuine new construct is implemented; do not map generic entry/reading containers just to improve the score. Draft witness identities and ambiguous note meanings can still receive a **structural role**, but are not declared semantically resolved. No production parsing logic is shared with the legacy adapter.
+
+## Metrics
+
+Unit: Unicode scalar values (code points), not UTF-16 code units or bytes. Offsets in reports are original UTF-16 half-open coordinates, consistent with the engine. The common character denominator excludes whitespace and all `]`, `;`, `|` characters because structural delimiters are often absent from legacy XML. This deliberately does not assess embedded bars/brackets/semicolons; their source preservation and framing have separate tests. The remaining characters all count, even if neither parser recognizes them. There is no NFC normalization or accent stripping during scoring. A decomposed character may occupy more than one scalar.
+
+- **Character role coverage** = characters assigned a supported coarse role / all eligible source characters in the shared aligned cohort. Report both counts, not just percentages.
+- **Role agreement** = identically labeled characters / characters classified by both. Also report both-classified disagreement, legacy-only, current-only and neither; high agreement on a tiny intersection is not high coverage or accuracy.
+- **Complete group proxy** = legacy groups without `unknown` vs current groups with exactly one full grammar tree covering that same source span (ignoring edge whitespace). The two criteria are not identical; this is a secondary diagnostic, not accuracy.
+- **Whole selected corpus coverage** = current role coverage on every selected record, including unpaired material; report paired-but-unprojectable and unmatched groups separately. Check exact reconstruction of both text inputs and apparatus fragment partition on each run.
+- Report per-role counts, source-referenced character differences, legacy chunks, original pointers and current lemma alignment candidates, plus engine/profile/reference hashes and versions and search limits. Legacy word-number pointers use a different numbering/cleaning scheme; automatic pointer correctness/ordinal agreement is not claimed. A reviewer can inspect them side by side. Independent reviewed fixtures and adjudication of disagreements are still necessary for scholarly correctness.
+
+## Frozen P04 starting point (P05 benchmark v1)
+
+| Metric | Legacy | ASTAGS P04 |
+| --- | ---: | ---: |
+| Complete group proxy (248 paired) | 108 (43.55%) | 11 (4.44%) |
+| Comparable character role coverage (6,317 characters, 218 groups) | 5,273 (83.47%) | 511 (8.09%) |
+| Jointly classified roles | 510 | 510 |
+
+510/510 jointly classified characters agree at coarse role level. This does **not** show scholarly accuracy. 11 legacy groups could not be uniquely paired (6 no match, 5 ambiguous); 30 of the 248 paired groups fail exact XML subsequence projection. 8,073 eligible characters in the entire paired cohort; 648 assigned current roles. 37 selected apparatus I records, 8,365 eligible characters, 648 recognized (7.75%). Report preserves these denominators and skips. The earlier preliminary 241-fragment comparison used a different matching strategy; use only this versioned benchmark for subsequent quantitative comparisons.
+
+For M01, improve grammar and reference data against the fixed cohort until legacy-level coverage is achieved without sacrificing structural agreement, source preservation or uncertainty. Inspect legacy-only roles and disagreements to select next generalizable grammar features. Never optimize for an individual passage or transfer legacy errors into the new parser. Compare independently reviewed examples as well. If the scoring scheme genuinely needs revision, version it and recompute both baselines rather than comparing incomparable numbers.

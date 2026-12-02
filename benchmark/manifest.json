@@ -1,0 +1,11 @@
+{
+  "gen": {
+    "hashes": {
+      "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+      "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13",
+      "test-input/legacy/output_gen.xml": "105fefc4e321856d134a43eadb0d4d5bcc61cbcb03f38f46edaeaee8b6b01cc4"
+    },
+    "cohortHash": "7cf8853646315e7281e879af79ee10af8999d46355c1a1336168d6eceb8adaa5",
+    "recordCohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0"
+  }
+}
