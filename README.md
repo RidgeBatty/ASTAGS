@@ -32,7 +32,7 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 **M01-P06f nested readings and contextual notation implemented; numerical legacy coverage target reached (engineering preview).** Genesis profile 0.11 / reference dataset 0.6 preserve separately scoped nested suffix alternatives, repeated works, cross-references, elision and exact version-local exclusion notation. Generic FIRST-token lookahead reduces repeated search work without raising the parse ceilings. No full-word reconstruction or dictionary dependency. See [P06f](docs/milestones/M01-P06f.md).
 
-Fixed-cohort character coverage is now 84.76% (5354/6317), versus 72.84% (4601/6317) in P06e and 83.47% for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. Next: targeted disagreement review and P07 validation/export/integration; review and release gates remain outstanding.
+Fixed-cohort character coverage is now 84.76% (5354/6317), versus 72.84% (4601/6317) in P06e and 83.47% for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. P07a adds the targeted draft disagreement review; P07b adds semantic invariant validation and interchange JSON. Independent scholarly review and integration/release gates remain outstanding.
 
 ## Development setup
 
@@ -60,6 +60,14 @@ See [benchmark documentation](benchmark/README.md) for scoring, private reports,
 
 Run `npm run review:benchmark` to regenerate the fixed benchmark and the source-linked draft review queue at `benchmark-results/gen-review.json`. It records specific structural expectations, granularity differences and unresolved cases separately from legacy coverage. Reports stay private. See [P07a](docs/milestones/M01-P07a.md).
 
+### Validate interchange JSON (CLI)
+
+```sh
+npm run validate:interchange -- path/to/astags-example-interchange.json
+```
+
+Interchange 0.1 is a versioned research-data preview with source excerpts, semantic entries, uncertainty and complete fragment ledger. Valid partial results pass the validator; error/invalid/unsupported semantic invocations remain diagnostic-only. See the [interchange contract and structural schema](docs/architecture/INTERCHANGE.md). Validation checks consistency, not scholarly correctness. No additional dependency or external service is required.
+
 ### Start the local workbench
 
 ```sh
@@ -70,7 +78,7 @@ Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only;
 
 1. In **Source documents** (the default), select `test-input/maintext/gen.txt` and `test-input/apparatus/gen.txt` using the browser file pickers. Select chapter, verse and apparatus record (e.g. Genesis 1:2, I, p. 75). A single eligible record is selected automatically; multiple records require a choice. The exact excerpts appear immediately with metadata available below them. Then click **Parse apparatus**.
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
-3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export diagnostic JSON** to download the complete run, including failed engine runs and partial results, with both local and original coordinates. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
+3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export interchange JSON** for validated complete or partial semantic research data; use **Export diagnostic JSON** for the complete invocation, including failed and syntax-only runs, with configuration snapshots and both local and original coordinates. Interchange is disabled if validation fails; see Diagnostics for the reason. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
 Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.12, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
@@ -85,6 +93,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
+- [P07b semantic validation and interchange](docs/milestones/M01-P07b.md) — versioned research export, runtime validation, structural schema and CLI.
 - [P07a parity review and reliability fixes](docs/milestones/M01-P07a.md) — source-anchored draft review, papyrus alias and validation hardening.
 - [P06f nested readings and numerical parity](docs/milestones/M01-P06f.md) — nested suffix alternatives, repeated works, cross-references, version-local exclusion, FIRST lookahead.
 - [P06d composite attestations and citations](docs/milestones/M01-P06d.md) — exact sigla, compound qualifiers, ordered citation locators and named works.

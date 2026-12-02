@@ -107,6 +107,16 @@ with sync_playwright() as pw:
         assert export['run']['semantics']['entries'][0]['readings'][1]['citations'][0]['ranges'][1]['value'] == '27'
         assert export['run']['syntax']['apparatus']['source']['parentSpan']['start'] == 1474
         assert export['context']['kopfleiste']['text'].startswith('MSS:')
+        expect(el('#export-interchange')).to_be_enabled()
+        expect(el('#interchange-status')).to_contain_text('not scholarly verification')
+        with page.expect_download() as downloaded:
+            el('#export-interchange').click()
+        assert downloaded.value.suggested_filename.endswith('-interchange.json')
+        interchange = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+        assert interchange['format'] == 'astags-interchange' and interchange['semanticStatus'] == 'partial'
+        assert interchange['entries'] == export['run']['semantics']['entries']
+        assert interchange['sources'][1]['parentSpan']['start'] == 1474
+        assert 'run' not in interchange
         el('#syntax-tab').click()
         expect(el('#syntax-view')).to_be_visible()
         expect(el('#interpretation-view')).to_be_hidden()
@@ -134,6 +144,19 @@ with sync_playwright() as pw:
         expect(el('#parse')).to_be_disabled()
         expect(el('#document-preview')).to_be_hidden()
         expect(el('#result')).to_be_hidden()
+        expect(el('#export-interchange')).to_be_disabled()
+        # Syntax-only Apparatus II remains diagnostic-only, with an explicit reason.
+        el('#corpus-verse').select_option('1')
+        second_record = el('#corpus-record option').filter(has_text='II · p. 75 · explicit').first.get_attribute('value')
+        el('#corpus-record').select_option(second_record)
+        el('#parse').click()
+        expect(el('#run-status')).to_have_text('Syntax only')
+        expect(el('#export-interchange')).to_be_disabled()
+        expect(el('#export-run')).to_be_enabled()
+        expect(el('#interchange-status')).to_contain_text('Interchange unavailable')
+        el('#diagnostics-tab').click()
+        expect(el('#diagnostics')).to_contain_text('diagnostic-only')
+        el('#workspace-input-tab').click()
         # Recover selection then reject an incompatible replacement file.
         el('#corpus-verse').select_option('2')
         el('#corpus-record').select_option(record)
@@ -180,6 +203,12 @@ with sync_playwright() as pw:
     partial = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
     assert partial['run']['syntax']['apparatus']['fragments'][0]['status'] == 'unmatched'
     assert len(partial['run']['semantics']['entries'][0]['readings']) == 1
+    expect(el('#export-interchange')).to_be_enabled()
+    with page.expect_download() as downloaded:
+        el('#export-interchange').click()
+    interchange = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    assert interchange['fragments'][0]['status'] == 'unmatched'
+    assert interchange['entries'][0]['unsupported']
     # New P06 linked witness notation is compact and not presented as positive attestations.
     el('#workspace-input-tab').click()
     el('#apparatus').fill('λόγος] ῥῆμα C-25 72-82 125')

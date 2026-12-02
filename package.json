@@ -15,7 +15,8 @@
     "test:corpus": "npm run build && node --test tests/corpus.integration.mjs",
     "benchmark": "npm run build && node benchmark/run.mjs",
     "test:benchmark": "npm run build && node --test tests/benchmark.integration.mjs",
-    "review:benchmark": "npm run benchmark -- --book gen && node benchmark/review.mjs"
+    "review:benchmark": "npm run benchmark -- --book gen && node benchmark/review.mjs",
+    "validate:interchange": "npm run build && node scripts/validate-interchange.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"

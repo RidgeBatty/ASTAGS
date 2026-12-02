@@ -1,4 +1,4 @@
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage } from '../dist/core/index.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 256 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
 let profile, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
@@ -12,7 +12,7 @@ function element(tag,value,cls){const node=document.createElement(tag);if(value!
 function describe(d){return `${d.severity.toUpperCase()} · ${d.code}: ${d.message}${d.span?` · ${d.span.source.localId} [${d.span.start}, ${d.span.end})`:''}${d.byteOffset!==undefined?` (byte ${d.byteOffset})`:''}${d.utf16Offset!==undefined?` (UTF-16 ${d.utf16Offset})`:''}`;}
 function tabs(id){const buttons=[...$(id).querySelectorAll('[role=tab]')];function select(button,focus=false){if(button.disabled)return;for(const b of buttons){const active=b===button;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}if(focus)button.focus();}buttons.forEach(b=>{b.addEventListener('click',()=>select(b));b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.disabled),i=available.indexOf(b);let next;if(e.key==='ArrowRight')next=available[(i+1)%available.length];else if(e.key==='ArrowLeft')next=available[(i-1+available.length)%available.length];else if(e.key==='Home')next=available[0];else if(e.key==='End')next=available.at(-1);if(next){e.preventDefault();select(next,true);}});});return key=>select($(key));}
 const showWorkspace=tabs('workspace-tabs'), showResult=tabs('result-tabs');
-function invalidate(){currentExport=null;$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
+function invalidate(){currentExport=null;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -185,7 +185,9 @@ function render(result){const run=result.syntax,a=run.apparatus; $('result').hid
   a.fragments.forEach((f,i)=>{const b=element('button',undefined,'fragment');b.type='button';b.dataset.state=f.status;b.setAttribute('aria-pressed','false');b.append(element('span',f.status,'state'),element('span',sourceText(a.source,f.span)||'(empty)'));b.addEventListener('click',()=>inspect(f,i));buttons.push(b);container.append(b);});const first=a.fragments.findIndex(f=>!['boundary','padding'].includes(f.status));if(first>=0)inspect(a.fragments[first],first);else if(a.fragments.length)inspect(a.fragments[0],0);else container.append(element('p','No syntax fragments.','hint'));
   const diags=$('diagnostics');diags.replaceChildren();if(!result.diagnostics.length)diags.append(element('p','No recorded diagnostics.','hint'));for(const d of result.diagnostics){const doc=d.span&&[a.source,run.mainText].find(s=>idKey(s.id)===idKey(d.span.source));diags.append(element('div',`${describe(d)}${doc?.parentSpan?` · ${locationText(doc,d.span)}`:''}`,`diagnostic ${d.severity}`));}text($('app-count'),`(${a.tokens.length})`);text($('main-count'),`(${run.mainTokens.tokens.length})`);prepareTable($('app-tokens'),a.tokens,a.source);prepareTable($('main-tokens'),run.mainTokens.tokens,run.mainText);renderSemantics(result);text($('diagnostic-count'),`(${result.diagnostics.length})`);$('workspace-results-tab').disabled=false;showResult('interpretation-tab');showWorkspace('workspace-results-tab');$('workspace-results-tab').focus();
 }
-$('export-run').addEventListener('click',()=>{if(!currentExport)return;const url=URL.createObjectURL(new Blob([currentExport.json],{type:'application/json;charset=utf-8'}));const a=element('a');a.href=url;a.download=currentExport.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+function downloadJson(json,filename){const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));const a=element('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('export-run').addEventListener('click',()=>{if(currentExport)downloadJson(currentExport.json,currentExport.filename);});
+$('export-interchange').addEventListener('click',()=>{if(currentExport?.interchange?.status==='valid')downloadJson(currentExport.interchange.json,currentExport.filename.replace(/\.json$/,'-interchange.json'));});
 $('parse').addEventListener('click',()=>{
   if($('parse').disabled||!profile)return;invalidate();const revision=`browser-run-${++runNumber}`;
   try{
@@ -196,7 +198,18 @@ $('parse').addEventListener('click',()=>{
     const context={mode,locator:mode==='documents'?corpus.selection.locator:$('locator').value,...(r?{passage:{edition:profile.edition,work:profile.documentLayout.work,chapter:r.chapter,verse:r.verse},page:r.page,section:r.section,association:r.association,...(r.kopfleiste?{kopfleiste:{span:r.kopfleiste,text:sourceText(corpus.app.index.source,r.kopfleiste)}}:{})}:{})};
     const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
+    currentExport.interchange=createInterchange(run,profile,references,context);
     text($('result-locator'),context.locator||'Manual excerpt');render(run);
+    const interchange=currentExport.interchange;
+    $('export-interchange').disabled=interchange.status!=='valid';
+    if(interchange.status==='valid'){
+      const {ambiguous,unresolved}=interchange.validation.interpretations;
+      text($('interchange-status'),`Interchange validated · ${ambiguous+unresolved} unresolved/ambiguous interpretations · not scholarly verification`);
+    }else{
+      text($('interchange-status'),'Interchange unavailable · see Diagnostics');
+      for(const issue of interchange.issues)$('diagnostics').append(element('div',`INTERCHANGE: ${issue.path} · ${issue.message}`,'diagnostic error'));
+      text($('diagnostic-count'),`(${run.diagnostics.length+interchange.issues.length})`);
+    }
     text($('run-metadata'),[`${profile.id} · ${profile.version}`, ...(mode==='documents'?[`Apparatus page: ${corpus.selection.record.page??'unknown'}`,...(context.kopfleiste?[`Kopfleiste: ${context.kopfleiste.text}`]:[])]:[]), ...inputs.map(({source:s})=>`${s.role}: ${s.provenance.origin}${s.provenance.locator?' · '+s.provenance.locator:''}${s.parentSpan?' · parent span ['+s.parentSpan.start+', '+s.parentSpan.end+')':''}`)].join('\n'));
 
   }catch(e){invalidate();text($('input-status'),`Unexpected processing error: ${e.message}`);text($('run-status'),'Failed');$('run-status').dataset.state='failed';}

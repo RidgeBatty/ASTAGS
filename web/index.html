@@ -48,7 +48,7 @@
     <section id="workspace-results" class="panel" role="tabpanel" aria-labelledby="workspace-results-tab" hidden><div class="section-title"><h2 id="result-heading">Results</h2><span id="run-status" class="status" role="status">Not run</span></div>
       <p id="summary" class="hint">Run the parser to inspect tokens, syntax candidates and diagnostics.</p>
       <div id="result" hidden>
-        <div class="result-toolbar"><span id="result-locator" class="hint"></span><button id="export-run" type="button" class="secondary">Export diagnostic JSON</button></div>
+        <div class="result-toolbar"><span id="result-locator" class="hint"></span><div class="export-actions"><button id="export-interchange" type="button" disabled>Export interchange JSON</button><button id="export-run" type="button" class="secondary">Export diagnostic JSON</button></div></div><p id="interchange-status" class="hint" role="status"></p>
         <nav id="result-tabs" class="tabs" role="tablist" aria-label="Result views">
           <button id="interpretation-tab" type="button" role="tab" aria-selected="true" aria-controls="interpretation-view">Interpretation</button>
           <button id="syntax-tab" type="button" role="tab" aria-selected="false" aria-controls="syntax-view" tabindex="-1">Syntax</button>
@@ -74,7 +74,7 @@
         <div id="source-view" class="tab-panel" role="tabpanel" aria-labelledby="source-tab" hidden><div class="result-grid"><div><h3>Apparatus source</h3><pre id="raw-app" class="raw"></pre></div><div><h3>Main text source</h3><pre id="raw-main" class="raw"></pre></div></div><pre id="run-metadata" class="metadata"></pre></div>
       </div>
     </section>
-    <footer>ASTAGS · Local engineering preview · Draft profile, not scholarly validation · Diagnostic JSON · limited semantic preview.</footer>
+    <footer>ASTAGS · Local engineering preview · Draft profile, not scholarly validation · Diagnostic and interchange JSON · limited semantic preview.</footer>
   </main>
 </body>
 </html>
