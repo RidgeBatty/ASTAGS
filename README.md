@@ -8,7 +8,7 @@ The project takes its name and scientific foundation from Tuukka Kauhanen and Ha
 
 ## Why ASTAGS?
 
-A digitized apparatus is not necessarily a semantically encoded apparatus. For example, in `ἐποίησεν] επλασεν 664; εκτισεν Ios I 27`, the numbers 664 and 27 have very different roles: one identifies a manuscript, the other is a page reference in a citation of Josephus. Their meaning depends on context and the conventions of the edition.
+A digitized apparatus is not necessarily a semantically encoded apparatus. For example, in `ἐποίησεν] επλασεν 664; εκτισεν Ios I 27`, the numbers 664 and 27 have very different roles: one denotes a manuscript candidate, the other is a bibliographic locator in a citation of Josephus (the precise locator unit requires verification). Their meaning depends on context and the conventions of the edition.
 
 ASTAGS should recognize these distinctions automatically, connect variant readings to the main text, resolve witness notation and make the resulting information accessible to researchers without requiring them to write XML or code.
 
@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P03c workbench consolidation implemented (engineering preview).** The draft Genesis 0.4 syntax grammar and contextual framing are unchanged. The workbench offers separate document and manual-excerpt modes, automatic passage previews, advanced profile settings and expandable technical inspection. The four original private corpus files are installed in the current local development archive and verified by hash. HeXML witness/operator exports are available as private reference sources, not active Genesis data. No witness identification, lemma alignment, semantic operators or export yet. See [P03c](docs/milestones/M01-P03c.md).
+**M01-P04 contextual grammar and diagnostic export implemented (engineering preview).** The draft Genesis 0.5 profile recognizes simple explicit lemmas, substitutions, additions, omissions, individual attestations with limited qualifications, two-part Ios/Tht citation patterns and trailing arrow notation. The engine aligns explicit lemmas to exact normalized main-text words, recovers complete subreadings within unsupported fragments, and retains draft identities and ambiguous notation without selecting unsupported meanings. The workbench has separate Input and Results workspaces, focused result tabs and a complete local diagnostic JSON download. All four original private corpus files remain unchanged. See [P04](docs/milestones/M01-P04.md).
 
-Next: P04, contextual grammar and minimal semantic resolution. Real corpus regression testing is part of every parser pass.
+Next: P05, inspection and diagnostics. Scholarly reference review, full semantic validation and coverage expansion remain outstanding. Real corpus regression testing is part of every parser pass.
 
 ## Development setup
 
@@ -55,11 +55,11 @@ Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only;
 
 1. In **Source documents** (the default), select `test-input/maintext/gen.txt` and `test-input/apparatus/gen.txt` using the browser file pickers. Select chapter, verse and apparatus record (e.g. Genesis 1:2, I, p. 75). A single eligible record is selected automatically; multiple records require a choice. The exact excerpts appear immediately with metadata available below them. Then click **Parse apparatus**.
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
-3. Inspect the syntax fragments, candidates, diagnostics and expandable source metadata/token tables. A syntax match does not assert scholarly correctness. Custom profiles are available under **Edition & advanced settings**.
+3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export diagnostic JSON** to download the complete run, including failed engine runs and partial results, with both local and original coordinates. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the small draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
-Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.4, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
+Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.5, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
-Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The server does not expose the private directory or reference sources. Manual files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P03c acceptance](docs/milestones/M01-P03c.md#local-acceptance).
+Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The server does not expose the private directory or reference sources. Manual files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
 
 The old core helper smoke page is still available via a separate local static server if desired (`npm run build`, then `python -m http.server 8766 --bind 127.0.0.1`, open `/tests/browser-smoke.html`). The workbench server does not expose this page or arbitrary repository files. Avoid serving private research material.
 
@@ -68,6 +68,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P04 semantic slice and diagnostic export](docs/milestones/M01-P04.md) — limited supported readings, source-linked interpretations, focused UI tabs and full run export.
 - [P03c workbench consolidation](docs/milestones/M01-P03c.md) — simplified UI, automatic framing, and reference-data preparation.
 - [Reference data](reference-data/README.md) — provenance, scope and future normalized datasets.
 - [P03b corpus and source conventions](docs/milestones/M01-P03b.md) — private corpus integration, document adapter, contextual framing and tests.

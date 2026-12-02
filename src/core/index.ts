@@ -9,3 +9,6 @@ export * from './grammar-profile.js';
 export * from './parser.js';
 export * from './workbench.js';
 export * from './document-index.js';
+export * from './semantic-profile.js';
+export * from './semantic.js';
+export * from './diagnostic-export.js';

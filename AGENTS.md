@@ -46,6 +46,12 @@ Treat the 2019 Kauhanen–Kalavainen paper, supplied XS:SVTG schema, edition int
 - Keep dependency versions and execution instructions reproducible once selected. Use the established project's actual test, lint and build commands; do not invent commands before tooling exists. Report what was run, what passed, and what remains unverified.
 - Do not make destructive changes, overwrite originals, push to remote repositories, publish data, or make unrelated changes without explicit authorization. Use synthetic or authorized fixtures where possible. Check licenses and attribution before reusing legacy code or data.
 
+## Workbench UX and diagnostic export
+
+- Keep the interface clean as capabilities grow. Use separate input/results workspaces, focused tabs or dialogs and progressive disclosure. Default to the scholarly interpretation, not the full technical trace. Preserve keyboard navigation, responsive layouts and clear state transitions. Do not accumulate all controls/results on one screen.
+- Keep diagnostic run exports independent of presentation. Serialize structured sources, profile/reference snapshots, context, syntax/recovery, semantic candidates, diagnostics, search limits and original/excerpt coordinates; never scrape rendered HTML. Include partial and failed engine runs. Exports are local/private; do not send them to a server. The P04 diagnostic contract is provisional and not the finalized P06 semantic interchange format.
+- Treat a recovered subreading as partial evidence; an unmatched fragment never becomes a complete syntax match by dropping unsupported notation. Keep raw source and every complete candidate. Distinguish identity candidate, passage availability and scholarly review status. Do not treat the recognized structure of a citation or a trailing sign as proof of the units, role or scope of its meaning.
+
 ## Documentation and completion
 
 Update the relevant documentation with changes to contracts, profiles, scientific assumptions, architecture or supported capabilities. Record significant decisions and trade-offs in a decision log once one exists. Distinguish implemented behavior, experimental features and planned requirements.

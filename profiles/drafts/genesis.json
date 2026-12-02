@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.4",
+  "version": "0.5",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -302,6 +302,14 @@
         "kind": "literal",
         "value": "𝔐"
       }
+    },
+    {
+      "id": "paragraph-marker",
+      "tokenKind": "format-character",
+      "match": {
+        "kind": "literal",
+        "value": "¶"
+      }
     }
   ],
   "normalization": {
@@ -316,24 +324,7 @@
           [
             {
               "kind": "rule",
-              "name": "padding"
-            },
-            {
-              "kind": "rule",
-              "name": "lemma"
-            },
-            {
-              "kind": "rule",
-              "name": "padding"
-            },
-            {
-              "kind": "token",
-              "tokenKind": "separator",
-              "ruleId": "lemma-delimiter"
-            },
-            {
-              "kind": "rule",
-              "name": "padding"
+              "name": "entry-head"
             },
             {
               "kind": "rule",
@@ -438,16 +429,21 @@
           [
             {
               "kind": "rule",
-              "name": "variant"
-            },
-            {
-              "kind": "token",
-              "tokenKind": "whitespace",
-              "ruleId": "space"
+              "name": "reading-body"
             },
             {
               "kind": "rule",
-              "name": "numeric-attestations"
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "trailing-note"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-body"
             }
           ]
         ]
@@ -464,12 +460,63 @@
         ]
       },
       {
-        "name": "numeric-attestations",
+        "name": "numeric-attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "rule",
+              "name": "qualification"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "entry-head",
         "alternatives": [
           [
             {
               "kind": "rule",
-              "name": "numeric-attestation"
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "ruleId": "lemma-delimiter"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "reading-body",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
             },
             {
               "kind": "token",
@@ -478,25 +525,357 @@
             },
             {
               "kind": "rule",
-              "name": "numeric-attestations"
+              "name": "attestations"
             }
           ],
           [
             {
               "kind": "rule",
-              "name": "numeric-attestation"
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
             }
           ]
         ]
       },
       {
-        "name": "numeric-attestation",
+        "name": "addition",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "plus"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "omission",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "greater-than"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "attestations",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "attestation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "numeric-attestation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "named-attestation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "named-attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "A"
+            },
+            {
+              "kind": "rule",
+              "name": "qualification"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "A"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "qualification",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "asterisk"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "c"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "mg"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "citation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "citation-author"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "citation-author",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Ios"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Tht"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "citation-volume",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "I"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "II"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "III"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "IV"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "V"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "VI"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "VII"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "VIII"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "IX"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "X"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "XI"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "XII"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "citation-page",
         "alternatives": [
           [
             {
               "kind": "token",
               "tokenKind": "number",
               "ruleId": "integer"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "trailing-note",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "down-arrow"
             }
           ]
         ]
@@ -519,12 +898,18 @@
         "space"
       ],
       "boundaryContext": "padding-or-edge"
+    },
+    "recovery": {
+      "headRule": "entry-head",
+      "readingRule": "reading",
+      "lemmaDelimiterRuleId": "lemma-delimiter",
+      "readingDelimiterRuleId": "reading-punctuation"
     }
   },
   "references": [
     {
       "id": "svtg-genesis-1974-references",
-      "version": "0.1"
+      "version": "0.2"
     }
   ],
   "documentLayout": {
@@ -532,5 +917,89 @@
     "work": "Genesis",
     "mainPrefix": "Gen.",
     "apparatusVolume": "I"
+  },
+  "semantics": {
+    "version": "0.1",
+    "lemmaRule": "lemma",
+    "readingRule": "reading",
+    "variantRule": "variant",
+    "wordRuleIds": [
+      "greek"
+    ],
+    "gapRuleIds": [
+      "space"
+    ],
+    "witnessRules": [
+      "numeric-attestation",
+      "named-attestation"
+    ],
+    "qualificationRule": "qualification",
+    "qualificationMeanings": [
+      {
+        "notation": "*",
+        "meaning": "original-hand",
+        "source": "Genesis introduction D, p. 65"
+      },
+      {
+        "notation": "c",
+        "meaning": "later-correction",
+        "source": "Genesis introduction D, p. 65"
+      },
+      {
+        "notation": "(mg)",
+        "meaning": "marginal-reading-with-no-corresponding-text",
+        "source": "Genesis introduction D, p. 65"
+      }
+    ],
+    "operations": [
+      {
+        "rule": "addition",
+        "meaning": "addition",
+        "source": "Genesis introduction D, p. 66; HeXML operators.json ID 8 corroborates concept"
+      },
+      {
+        "rule": "omission",
+        "meaning": "omission",
+        "source": "Genesis introduction D, p. 66; HeXML operators.json ID 3 corroborates concept"
+      }
+    ],
+    "citation": {
+      "rule": "citation",
+      "authorRule": "citation-author",
+      "volumeRule": "citation-volume",
+      "pageRule": "citation-page",
+      "rangeUnits": [
+        {
+          "author": "Tht",
+          "first": "volume",
+          "second": "page",
+          "source": "2019 SBL manuscript, Gen 20:4/6; two-part citation pattern"
+        },
+        {
+          "author": "Ios",
+          "first": "other",
+          "second": "other",
+          "source": "Genesis introduction A I p. 32 identifies source; precise locator units not verified"
+        }
+      ]
+    },
+    "noteRule": "trailing-note",
+    "noteMeanings": [
+      {
+        "notation": "↓",
+        "meanings": [
+          "metobelus",
+          "apparatus-II-reference"
+        ],
+        "source": "Genesis introduction D, p. 66; B II (Apparatus II reference)"
+      }
+    ],
+    "sections": [
+      1
+    ],
+    "defaultOperation": {
+      "meaning": "substitution",
+      "source": "Explicit lemma + unmarked variant in the configured draft Genesis reading grammar"
+    }
   }
 }

@@ -14,6 +14,6 @@ export function runWorkbench(mainText: SourceDocument, apparatus: SourceDocument
   const parsed=parseSyntax(apparatus,profile,limits);
   const diagnostics: Diagnostic[]=[...mainTokens.diagnostics,...parsed.diagnostics];
   if(mainText.role!=='main-text' || idKey(mainText.id)===idKey(apparatus.id)) diagnostics.push({code:'WORKBENCH_SOURCES',severity:'error',message:'Distinct main-text and apparatus source IDs and roles are required'});
-  if (!mainText.text.trim()) diagnostics.push({code:'WORKBENCH_NO_MAIN_TEXT',severity:'warning',message:'Main text is empty; no lemma alignment is attempted in P03'});
+  if (!mainText.text.trim()) diagnostics.push({code:'WORKBENCH_NO_MAIN_TEXT',severity:'warning',message:'Main text is empty; lemma alignment cannot be attempted without main text'});
   return {stage:'syntax',status:mainTokens.status==='failed'||parsed.status==='failed'||diagnostics.some(d=>d.code==='WORKBENCH_SOURCES')?'failed':diagnostics.length||parsed.status==='partial'?'partial':'complete',mainText,mainTokens,apparatus:parsed,diagnostics};
 }

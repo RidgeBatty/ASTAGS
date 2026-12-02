@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         page.set_content(html)
         page.add_style_tag(content=(ROOT / 'web/style.css').read_text(encoding='utf-8'))
         modules = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'dist/core').glob('*.js')}
-        page.evaluate('''async ({modules, app, profile}) => {
+        page.evaluate('''async ({modules, app, profile, references}) => {
           const urls = new Map();
           function moduleUrl(name) {
             if (urls.has(name)) return urls.get(name);
@@ -35,12 +35,13 @@ with sync_playwright() as pw:
             urls.set(name,url); return url;
           }
           globalThis.fetch = async (path) => {
-            if (path !== '../profiles/drafts/genesis.json') throw Error('Unexpected offline request: '+path);
-            return new Response(profile);
+            if (path === '../profiles/drafts/genesis.json') return new Response(profile);
+            if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
+            throw Error('Unexpected offline request: '+path);
           };
           const code = app.replace('../dist/core/index.js', moduleUrl('index.js'));
           await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8')})
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8')})
     else:
         page.goto(args.url)
     el = page.locator
@@ -54,6 +55,10 @@ with sync_playwright() as pw:
     el('#parse').click()
     expect(el('#summary')).to_contain_text('2 matched')
     expect(el('#run-metadata')).to_contain_text('bundled synthetic example')
+    expect(el('#workspace-input')).to_be_hidden()
+    expect(el('#interpretation-view')).to_be_visible()
+    expect(el('#syntax-view')).to_be_hidden()
+    el('#workspace-input-tab').click()
     el('#apparatus').fill('βιβ|βλος γενεσεως')
     expect(el('#result')).to_be_hidden()
     el('#parse').click()
@@ -63,6 +68,7 @@ with sync_playwright() as pw:
     # Mixed synthetic/manual provenance remains per field.
     expect(el('#run-metadata')).to_contain_text('apparatus: browser text field')
     # No stale parse on input/mode transition.
+    el('#workspace-input-tab').click()
     el('#mode-documents').check()
     expect(el('#parse')).to_be_disabled()
     expect(el('#result')).to_be_hidden()
@@ -76,6 +82,7 @@ with sync_playwright() as pw:
     expect(el('#parse')).to_be_enabled()
     el('#parse').click()
     expect(el('#summary')).to_contain_text('1 matched')
+    el('#workspace-input-tab').click()
     # Actual private files if installed, no data is sent to any server.
     corpus = ROOT / 'test-input'
     if (corpus/'maintext/gen.txt').is_file() and (corpus/'apparatus/gen.txt').is_file():
@@ -83,6 +90,35 @@ with sync_playwright() as pw:
         el('#corpus-app').set_input_files(corpus/'apparatus/gen.txt')
         expect(el('#corpus-status')).to_contain_text('62 single-verse records')
         el('#corpus-chapter').select_option('1')
+        el('#corpus-verse').select_option('1')
+        first_record = el('#corpus-record option').filter(has_text='I · p. 75 · explicit').first.get_attribute('value')
+        el('#corpus-record').select_option(first_record)
+        el('#parse').click()
+        expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('#semantic-entry')).to_contain_text('josephus')
+        expect(el('#semantic-entry')).to_contain_text('664')
+        expect(el('#semantic-entry')).to_contain_text('original [20, 28)')
+        expect(el('#semantic-entry')).to_contain_text('ambiguous')
+        with page.expect_download() as downloaded:
+            el('#export-run').click()
+        export = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+        assert export['format'] == 'astags-diagnostic-run'
+        assert export['context']['passage']['verse'] == '1'
+        assert export['run']['semantics']['entries'][0]['readings'][1]['citations'][0]['ranges'][1]['value'] == '27'
+        assert export['run']['syntax']['apparatus']['source']['parentSpan']['start'] == 1474
+        assert export['context']['kopfleiste']['text'].startswith('MSS:')
+        el('#syntax-tab').click()
+        expect(el('#syntax-view')).to_be_visible()
+        expect(el('#interpretation-view')).to_be_hidden()
+        expect(el('#fragment-title')).to_contain_text('original [1474, 1516)')
+        el('#syntax-tab').press('ArrowRight')
+        expect(el('#diagnostics-view')).to_be_visible()
+        el('#tokens-tab').click()
+        el('#tokens-view details').first.locator('summary').click()
+        expect(el('#app-tokens')).to_contain_text('original [1474, 1482)')
+        el('#source-tab').click()
+        expect(el('#raw-app')).to_contain_text('Ios I 27')
+        el('#workspace-input-tab').click()
         el('#corpus-verse').select_option('2')
         record = el('#corpus-record option').filter(has_text='I · p. 75 · explicit').first.get_attribute('value')
         el('#corpus-record').select_option(record)
@@ -93,6 +129,7 @@ with sync_playwright() as pw:
         expect(el('#summary')).to_contain_text('1 matched')
         expect(el('#run-metadata')).to_contain_text('parent span')
         # Changing a selector invalidates the run and preview immediately.
+        el('#workspace-input-tab').click()
         el('#corpus-verse').select_option('')
         expect(el('#parse')).to_be_disabled()
         expect(el('#document-preview')).to_be_hidden()
@@ -115,6 +152,7 @@ with sync_playwright() as pw:
     el('#parse').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#run-metadata')).to_contain_text('local file: excerpt.txt')
+    el('#workspace-input-tab').click()
     el('#app-clear').click()
     expect(el('#parse')).to_be_disabled()
     el('#settings summary').click()
@@ -128,9 +166,20 @@ with sync_playwright() as pw:
     expect(el('#parse')).to_be_enabled()
     el('#parse').click()
     expect(el('#summary')).to_contain_text('1 matched')
+    # Partial parse export and result invalidation.
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('λόγος] ῥῆμα 11; φωνή XYZ')
+    expect(el('#workspace-results-tab')).to_be_disabled()
+    el('#parse').click()
+    expect(el('#semantic-entry')).to_contain_text('Unsupported readings')
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    partial = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    assert partial['run']['syntax']['apparatus']['fragments'][0]['status'] == 'unmatched'
+    assert len(partial['run']['semantics']['entries'][0]['readings']) == 1
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
-    print('PASS: mode isolation, synthetic/manual parsing, bar diagnostics, file detach, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
+    print('PASS: workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()

@@ -1,0 +1,60 @@
+import type { SyntaxProfile } from './grammar-profile.js';
+import type { EditionId, PassageRef, VersionRef } from './source.js';
+import type { ReferenceDataset, ReferenceAssertion } from './profile.js';
+import { duplicateKey } from './lexical-profile.js';
+import type { WitnessKind } from './interpretation.js';
+
+export interface SemanticRules {
+  readonly version:string; readonly sections:readonly number[]; readonly lemmaRule:string; readonly readingRule:string; readonly variantRule:string;
+  readonly wordRuleIds:readonly string[]; readonly gapRuleIds:readonly string[];
+  readonly witnessRules:readonly string[]; readonly qualificationRule:string;
+  readonly qualificationMeanings:readonly {notation:string;meaning:string;source:string}[];
+  readonly defaultOperation:{readonly meaning:'substitution'|'addition'|'omission';readonly source:string};
+  readonly operations:readonly {rule:string;meaning:'addition'|'omission';source:string}[];
+  readonly citation:{rule:string;authorRule:string;volumeRule:string;pageRule:string;rangeUnits:readonly {author:string;first:'volume'|'page'|'section'|'other';second:'volume'|'page'|'section'|'other';source:string}[]};
+  readonly noteRule:string; readonly noteMeanings:readonly {notation:string;meanings:readonly string[];source:string}[];
+}
+const rec=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
+const str=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=4096;
+const strings=(v:unknown):v is string[]=>Array.isArray(v)&&v.every(str)&&new Set(v).size===v.length;
+const version=(v:unknown):v is VersionRef=>rec(v)&&str(v.id)&&str(v.version);
+const same=(a:EditionId,b:EditionId)=>a.id===b.id&&a.version===b.version;
+const unique=(values:string[])=>new Set(values).size===values.length;
+const unit=(v:unknown)=>typeof v==='string'&&['volume','page','section','other'].includes(v);
+const positiveIntegerString=(v:unknown):v is string=>typeof v==='string'&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0;
+const kinds:WitnessKind[]=['manuscript','group','version','printed-edition','patristic-source'];
+const passage=(v:unknown):v is PassageRef=>rec(v)&&version(v.edition)&&str(v.work)&&positiveIntegerString(v.chapter)&&positiveIntegerString(v.verse);
+const scope=(v:unknown,edition:EditionId):boolean=>rec(v)&&(v.kind==='unknown'||v.kind==='edition-wide'||(v.kind==='interval'&&passage(v.from)&&passage(v.through)&&same(v.from.edition,edition)&&same(v.through.edition,edition)&&v.from.work===v.through.work&&(Number(v.from.chapter)<Number(v.through.chapter)||(Number(v.from.chapter)===Number(v.through.chapter)&&Number(v.from.verse)<=Number(v.through.verse)))));
+export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticRules | undefined {
+  if(value===undefined)return;
+  const rules=new Set(syntax.grammar.rules.map(r=>r.name)), lex=new Set(syntax.lexicalRules.map(r=>r.id));
+  const rule=(v:unknown):v is string=>str(v)&&rules.has(v);
+  const arr=(v:unknown,fn:(x:unknown)=>boolean)=>Array.isArray(v)&&v.length<=128&&v.every(fn);
+  if(!rec(value)||!str(value.version)||!Array.isArray(value.sections)||!value.sections.length||!value.sections.every(x=>Number.isSafeInteger(x)&&x>0)||new Set(value.sections).size!==value.sections.length||![value.lemmaRule,value.readingRule,value.variantRule,value.qualificationRule,value.noteRule].every(rule)||!strings(value.wordRuleIds)||!value.wordRuleIds.length||!value.wordRuleIds.every(x=>lex.has(x))||!strings(value.gapRuleIds)||!value.gapRuleIds.every(x=>lex.has(x))||!strings(value.witnessRules)||!value.witnessRules.length||!value.witnessRules.every(rule))throw Error('Invalid semantic rule roles');
+  if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission'].includes(x.meaning)&&str(x.source))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
+  const c=value.citation;
+  if(!rec(c)||![c.rule,c.authorRule,c.volumeRule,c.pageRule].every(rule)||!arr(c.rangeUnits,x=>rec(x)&&str(x.author)&&unit(x.first)&&unit(x.second)&&str(x.source)))throw Error('Invalid citation mapping');
+  const result=value as unknown as SemanticRules;
+  if(!unique(result.qualificationMeanings.map(x=>x.notation))||!unique(result.operations.map(x=>x.rule))||!unique(result.noteMeanings.map(x=>x.notation))||!unique(result.citation.rangeUnits.map(x=>x.author))||!unique([result.lemmaRule,result.readingRule,result.variantRule,result.qualificationRule,result.noteRule,...result.witnessRules,...result.operations.map(x=>x.rule),result.citation.rule,result.citation.authorRule,result.citation.volumeRule,result.citation.pageRule])||result.wordRuleIds.some(x=>result.gapRuleIds.includes(x)))throw Error('Duplicate semantic mapping');
+  return result;
+}
+export function readReferenceDeclarations(value:unknown):readonly VersionRef[] {
+  if(!Array.isArray(value)||!value.every(version)||!unique(value.map(v=>v.id)))throw Error('Invalid or duplicate reference declarations');
+  return value;
+}
+export function validateReferenceDataset(value:unknown, edition:EditionId, declarations:readonly VersionRef[]):ReferenceDataset {
+  if(!rec(value)||!version(value)||!version(value.edition)||!same(value.edition,edition)||!declarations.some(d=>same(d,value))||!Array.isArray(value.assertions)||value.assertions.length>10000)throw Error('Reference dataset not declared for this edition or version');
+  for(const a of value.assertions){
+    if(!rec(a)||!str(a.siglum)||!str(a.source)||(typeof a.status!=='string'||!['draft','reviewed','synthetic'].includes(a.status))||(a.status==='reviewed'&&!str(a.reviewer))||!rec(a.witness)||!kinds.includes(a.witness.kind as WitnessKind)||!rec(a.witness.id)||!version(a.witness.id.edition)||!same(a.witness.id.edition,edition)||a.witness.id.kind!==a.witness.kind||!str(a.witness.id.localId)||!scope(a.scope,edition))throw Error('Invalid reference assertion');
+  }
+  return value as unknown as ReferenceDataset;
+}
+export function loadReferenceDataset(json:string,edition:EditionId,declarations:readonly VersionRef[]):ReferenceDataset {
+  const value:unknown=JSON.parse(json);if(duplicateKey(json)!==undefined)throw Error('Duplicate key in reference JSON');return validateReferenceDataset(value,edition,declarations);
+}
+export function assertionApplies(a:ReferenceAssertion, at?:PassageRef):boolean {
+  if(a.scope.kind==='edition-wide')return true;
+  if(a.scope.kind!=='interval'||!at||!same(at.edition,a.scope.from.edition)||at.work!==a.scope.from.work)return false;
+  const cmp=(x:PassageRef,y:PassageRef)=>Number(x.chapter)-Number(y.chapter)||Number(x.verse)-Number(y.verse);
+  return cmp(at,a.scope.from)>=0&&cmp(at,a.scope.through)<=0;
+}

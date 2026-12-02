@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument} from '../dist/core/index.js';
+import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport} from '../dist/core/index.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
 const isaiah={...genesis,id:'isaiah-preservation-test-only',edition:{id:'isaiah-preservation-test-only',version:'1'},documentLayout:{format:'accordance-plain-v1',work:'Isaiah',mainPrefix:'Is.',apparatusVolume:'XIV'}};
@@ -27,4 +27,16 @@ test('Genesis original: section/page metadata, passage selection and end-to-end 
 });
 test('real inline bar regression and double-bar retention in original Genesis',()=>{
  const {doc}=load('apparatus/gen.txt',genesis,'apparatus');for(const needle of ['βιβ|βλος','730(||)','79(|)']){const i=doc.text.indexOf(needle);assert.ok(i>=0,needle);const excerpt=excerptDocument(doc,{source:doc.id,start:i,end:i+needle.length},'bar evidence');const result=parseSyntax(excerpt,genesis);assert.ok(result.fragments.every(f=>f.status!=='boundary'));assert.equal(result.fragments.map(f=>sourceText(excerpt,f.span)).join(''),needle);}
+});
+
+test('Genesis 1:1 apparatus I: exact source, aligned lemma, separate citation and unresolved arrow in diagnostic export',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const i=a.records.findIndex(r=>r.kind==='passage'&&r.chapter==='1'&&r.verse==='1'&&r.section===1),s=selectPassage(m,a,i);
+ const passage={edition:genesis.edition,work:'Genesis',chapter:'1',verse:'1'};const r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],passage,undefined,1);
+ assert.equal(r.syntax.apparatus.fragments[0].status,'matched');assert.equal(r.semantics.status,'partial');assert.equal(r.syntax.mainTokens.diagnostics.length,0);
+ const [e]=r.semantics.entries;assert.equal(e.lemma.target.state,'resolved');assert.equal(e.lemma.target.selected.value.segments[0].start,11);assert.equal(e.lemma.target.selected.value.segments[0].end,19);
+ const [first,second]=e.readings;assert.equal(first.attestations[0].witness.candidates[0].value.id.localId,'664');assert.equal(first.attestations[0].witness.state,'unresolved');assert.equal(second.attestations.length,0);assert.deepEqual(second.citations[0].ranges.map(x=>x.value),['I','27']);assert.equal(second.contextualNotes[0].meaning.state,'ambiguous');
+ const exported=JSON.parse(diagnosticExport(r,genesis,[refs],{mode:'documents',passage,section:1,page:s.record.page,kopfleiste:{span:s.record.kopfleiste,text:sourceText(a.source,s.record.kopfleiste)}}));
+ assert.equal(exported.run.syntax.apparatus.source.parentSpan.start,1474);const span=exported.sourceCoordinates.find(x=>x.excerpt.source.localId===s.mainText.id.localId&&x.excerpt.start===11&&x.excerpt.end===19);assert.equal(span.original.start,20);assert.equal(span.original.end,28);
 });

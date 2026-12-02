@@ -1,0 +1,91 @@
+import { runWorkbench, type WorkbenchResult } from './workbench.js';
+import { validateSyntaxProfile } from './grammar-profile.js';
+import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset, assertionApplies, type SemanticRules } from './semantic-profile.js';
+import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type PassageRef, type VersionRef } from './source.js';
+import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading } from './interpretation.js';
+import type { ReferenceDataset } from './profile.js';
+import type { LexicalToken } from './tokenizer.js';
+import type { ParseLimits } from './parser.js';
+
+export interface SemanticNote { readonly span:SourceSpan; readonly meaning:Interpretation<string> }
+export interface SemanticCitation extends Citation { readonly rangeEvidence?:string }
+export interface SemanticReading extends Reading { readonly contextualNotes:readonly SemanticNote[]; readonly citations:readonly SemanticCitation[] }
+export interface SemanticEntry { readonly span:SourceSpan; readonly syntax:'matched'|'partial'; readonly lemma?:Lemma; readonly readings:readonly SemanticReading[]; readonly unsupported:readonly SourceSpan[] }
+export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
+export interface SemanticWorkbenchResult { readonly syntax:WorkbenchResult; readonly semantics:SemanticResult; readonly diagnostics:readonly Diagnostic[] }
+const missing=<T>(reason:string,candidates:readonly Candidate<T>[]=[]):Interpretation<T>=>({state:'unresolved',reason,candidates});
+function choose<T>(candidates:Candidate<T>[],reason:string):Interpretation<T>{
+  if(candidates.length===1)return {state:'resolved',selected:candidates[0]!};
+  if(candidates.length>1)return {state:'ambiguous',candidates:candidates as [Candidate<T>,Candidate<T>,...Candidate<T>[]],reason};
+  return missing(reason);
+}
+function nodes(node:SyntaxNode, rule:string):SyntaxNode[]{return node.rule===rule?[node]:node.children.flatMap(c=>c.kind==='node'?nodes(c.node,rule):[]);}
+const comparison=(t:LexicalToken)=>t.comparison?.map(c=>c.text).join('')??t.raw;
+const candidate=<T>(value:T,description:string,span:SourceSpan,authority?:VersionRef):Candidate<T>=>({value,evidence:[{kind:authority?'reference':'rule',description,span,...(authority?{authority}:{})}]});
+function findLemma(node:SyntaxNode, main:SourceDocument, mainTokens:readonly LexicalToken[], appTokens:readonly LexicalToken[], config:SemanticRules):Interpretation<LemmaTarget>{
+  const lemmaTokens=appTokens.filter(t=>t.span.start>=node.span.start&&t.span.end<=node.span.end);
+  if(lemmaTokens.some(t=>!config.wordRuleIds.includes(t.ruleId??'')&&!config.gapRuleIds.includes(t.ruleId??'')))return missing('Explicit lemma includes unsupported non-word notation');
+  const wanted=lemmaTokens.filter(t=>config.wordRuleIds.includes(t.ruleId??'')).map(comparison);
+  if(!wanted.length)return missing('No lexical words in explicit lemma');
+  const result:Candidate<LemmaTarget>[]=[];
+  for(let i=0;i<mainTokens.length;i++){
+    const first=mainTokens[i]!;
+    if(!config.wordRuleIds.includes(first.ruleId??'')||comparison(first)!==wanted[0])continue;
+    let j=i, n=1;
+    while(n<wanted.length){j++;while(j<mainTokens.length&&config.gapRuleIds.includes(mainTokens[j]!.ruleId??''))j++;const t=mainTokens[j];if(!t||!config.wordRuleIds.includes(t.ruleId??'')||comparison(t)!==wanted[n])break;n++;}
+    if(n===wanted.length){const span=makeSpan(main,first.span.start,mainTokens[j]!.span.end);result.push(candidate({kind:'segments',segments:[span]},'Exact configured Unicode comparison of contiguous explicit lemma words',span));}
+  }
+  return choose(result,result.length?'Multiple exact main-text occurrences; no occurrence inferred':'No exact contiguous main-text occurrence');
+}
+/** Semantic projection is opt-in via explicit profile role mappings. No inference from ambiguous syntax. */
+export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, inputProfile:unknown, datasets:readonly unknown[]=[], at?:PassageRef, limits?:Partial<ParseLimits>, section?:number):SemanticWorkbenchResult {
+  const syntax=runWorkbench(main,app,inputProfile,limits), diagnostics:Diagnostic[]=[], entries:SemanticEntry[]=[];
+  let refs:ReferenceDataset[]=[], config:SemanticRules|undefined;
+  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
+  if(syntax.status==='failed')return result('failed');
+  const p=validateSyntaxProfile(inputProfile);if(p.status==='failed')return result('failed');
+  try{config=readSemanticRules(p.profile.semantics,p.profile);if(!config)return result('not-configured');const declarations=readReferenceDeclarations(p.profile.references??[]);refs=datasets.map(d=>validateReferenceDataset(d,p.profile.edition,declarations));if(new Set(refs.map(d=>d.id)).size!==refs.length)throw Error('Duplicate supplied dataset');if(declarations.some(d=>!refs.some(r=>r.id===d.id&&r.version===d.version)))diagnostics.push({code:'SEM_REFERENCE_MISSING',severity:'warning',message:'One or more declared reference datasets were not supplied'});}
+  catch(e){diagnostics.push({code:'SEM_CONFIG',severity:'error',message:e instanceof Error?e.message:String(e)});return result('failed');}
+  const c=config, profileStatus=p.profile.status;
+  if(section!==undefined&&!c.sections.includes(section)){diagnostics.push({code:'SEM_SECTION_UNSUPPORTED',severity:'warning',message:'Semantic rules do not cover the selected apparatus section'});return result('not-configured');}
+  const warn=(code:string,message:string,span:SourceSpan)=>diagnostics.push({code,severity:'warning',message,span});
+  function identity(raw:string,span:SourceSpan,kind:'witness'|'author'):Interpretation<WitnessRef>{
+    const matches=refs.flatMap(dataset=>dataset.assertions.filter(a=>a.siglum===raw&&(kind==='author'?a.witness.kind==='patristic-source':a.witness.kind!=='patristic-source')).map(a=>({a,dataset})));
+    const candidates=matches.map(({a,dataset})=>candidate(a.witness,`${a.source} · ${a.status} · ${a.scope.kind}`,span,{id:dataset.id,version:dataset.version}));
+    // Draft/unknown-scope matches remain evidence, never selected. Conflicting records are retained.
+    if(matches.length===1&&matches[0]!.a.status!=='draft'&&assertionApplies(matches[0]!.a,at)&&(matches[0]!.a.status!=='synthetic'||profileStatus==='synthetic'))return choose(candidates,'');
+    const reason=matches.length>1?'Multiple reference assertions; no unique identity selected':matches.length?'Reference assertion is draft or not established for this passage':'No applicable reference assertion';
+    warn('SEM_REFERENCE_UNRESOLVED',`${raw}: ${reason}`,span);return matches.length>1?choose(candidates,reason):missing(reason,candidates);
+  }
+  function reading(n:SyntaxNode):SemanticReading {
+    const variants=nodes(n,c.variantRule), op=c.operations.flatMap(o=>nodes(n,o.rule).map(node=>({o,node})));
+    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:op.length===0&&variants.length===1?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,variants[0]!.span)}:missing('Reading operation not uniquely established');
+    if(operation.state!=='resolved')warn('SEM_OPERATION_UNRESOLVED','Reading operation not established',n.span);
+    const attestations:Attestation[]=c.witnessRules.flatMap(rule=>nodes(n,rule)).sort((a,b)=>a.span.start-b.span.start).map(w=>{
+      const qs=nodes(w,c.qualificationRule);
+      const sigSpan=makeSpan(app,w.span.start,qs[0]?.span.start??w.span.end),raw=sourceText(app,sigSpan);
+      const qualifications:Qualification[]=qs.map(q=>{const notation=sourceText(app,q.span),def=c.qualificationMeanings.find(x=>x.notation===notation);return {span:q.span,meaning:def?{state:'resolved',selected:candidate(def.meaning,def.source,q.span)}:missing('Qualification notation not mapped')};});
+      return {span:w.span,basis:'explicit',witness:identity(raw,sigSpan,'witness'),qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved in P04')};
+    });
+    const citations:SemanticCitation[]=nodes(n,c.citation.rule).map(q=>{
+      const authors=nodes(q,c.citation.authorRule),first=nodes(q,c.citation.volumeRule),second=nodes(q,c.citation.pageRule);
+      const author=authors.length===1?sourceText(app,authors[0]!.span):'';const units=c.citation.rangeUnits.find(x=>x.author===author);
+      if(!units||units.first==='other'||units.second==='other')warn('SEM_CITATION_UNITS_UNRESOLVED','Bibliographic numbers recognized; exact locator units require verification',q.span);
+      return {span:q.span,...(units?{rangeEvidence:units.source}:{}),author:authors.length===1?identity(author,authors[0]!.span,'author'):missing('Citation author not uniquely established'),ranges:[...first.map(v=>({span:v.span,value:sourceText(app,v.span),unit:units?.first??'other' as const})),...second.map(v=>({span:v.span,value:sourceText(app,v.span),unit:units?.second??'other' as const}))]};
+    });
+    const contextualNotes:SemanticNote[]=nodes(n,c.noteRule).map(note=>{const def=c.noteMeanings.find(x=>x.notation===sourceText(app,note.span));const candidates=def?.meanings.map(x=>candidate(x,def.source,note.span))??[];warn('SEM_NOTE_UNRESOLVED','Contextual notation retained; role and scope require evidence',note.span);return {span:note.span,meaning:candidates.length>1?choose(candidates,'Multiple documented roles; context not established'):missing('Context and scope not established',candidates)};});
+    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,textSpans:variants.map(v=>v.span),attestations,citations,notes:contextualNotes.map(x=>({span:x.span})),contextualNotes,subreadings:[]};
+  }
+  for(const f of syntax.apparatus.fragments){
+    if(f.status==='boundary'||f.status==='padding')continue;
+    const head=f.status==='matched'?f.candidates[0]:f.recovery?.find(x=>x.role==='head'&&x.candidates.length===1)?.candidates[0];
+    const readingNodes=f.status==='matched'&&head?nodes(head,c.readingRule):f.recovery?.filter(x=>x.role==='reading'&&x.candidates.length===1).map(x=>x.candidates[0]!)??[];
+    if(!head)continue;const lemmas=nodes(head,c.lemmaRule);if(lemmas.length!==1){warn('SEM_LEMMA_STRUCTURE','No unique explicit lemma node',f.span);continue;}
+    const l=lemmas[0]!,target=findLemma(l,main,syntax.mainTokens.tokens,syntax.apparatus.tokens,c);
+    if(target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',target.reason,l.span);
+    const unsupported=f.recovery?.filter(x=>x.role==='reading'&&x.candidates.length!==1).map(x=>x.span)??[];
+    entries.push({span:f.span,syntax:f.status==='matched'?'matched':'partial',lemma:{notation:'explicit',span:l.span,target},readings:readingNodes.map(reading),unsupported});
+  }
+  const unresolved=entries.some(e=>e.lemma?.target.state!=='resolved'||e.readings.some(r=>r.operation.state!=='resolved'||r.attestations.some(a=>a.witness.state!=='resolved'||a.availability.state!=='resolved'||a.qualifications.some(q=>q.meaning.state!=='resolved'))||r.citations.some(q=>q.author.state!=='resolved'||q.ranges.some(x=>x.unit==='other'))||r.contextualNotes.some(n=>n.meaning.state!=='resolved')));
+  return result(syntax.status!=='complete'||diagnostics.length||unresolved||!entries.length?'partial':'complete');
+}

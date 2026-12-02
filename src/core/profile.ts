@@ -18,7 +18,8 @@ export interface GrammarFraming {
   readonly guardPairs: readonly { readonly openRuleId: string; readonly closeRuleId: string; readonly allowUnpairedClose?: boolean }[];
   readonly paddingRuleIds: readonly string[];
 }
-export interface GrammarDefinition { readonly start: string; readonly rules: readonly GrammarRule[]; readonly framing?: GrammarFraming }
+export interface GrammarRecovery { readonly headRule: string; readonly readingRule: string; readonly lemmaDelimiterRuleId: string; readonly readingDelimiterRuleId: string }
+export interface GrammarDefinition { readonly start: string; readonly rules: readonly GrammarRule[]; readonly framing?: GrammarFraming; readonly recovery?: GrammarRecovery }
 export interface DocumentLayout { readonly format: 'accordance-plain-v1'; readonly work: string; readonly mainPrefix: string; readonly apparatusVolume: string }
 export interface EditionProfile extends VersionRef {
   readonly documentLayout?: DocumentLayout;

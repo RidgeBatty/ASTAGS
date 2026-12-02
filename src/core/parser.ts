@@ -6,12 +6,14 @@ import type { GrammarDefinition } from './profile.js';
 
 export interface ParseLimits { readonly maxSteps: number; readonly maxDepth: number; readonly maxStates: number; readonly maxTokens: number }
 export const DEFAULT_PARSE_LIMITS: Readonly<ParseLimits> = Object.freeze({maxSteps:100000,maxDepth:64,maxStates:64,maxTokens:4000});
+export interface RecoveryPart { readonly role: 'head' | 'reading' | 'separator'; readonly span: SourceSpan; readonly candidates: readonly SyntaxNode[] }
 export interface SyntaxFragment {
   readonly status: 'matched' | 'ambiguous' | 'unmatched' | 'incomplete' | 'boundary' | 'padding';
   readonly span: SourceSpan;
   /** Half-open indices into the original lexical token array. */
   readonly tokenStart: number; readonly tokenEnd: number;
   readonly candidates: readonly SyntaxNode[];
+  readonly recovery?: readonly RecoveryPart[];
 }
 export interface SyntaxParseResult {
   readonly status: 'complete' | 'partial' | 'failed'; readonly source: SourceDocument;
@@ -22,7 +24,7 @@ export interface SyntaxParseResult {
 class BudgetExceeded extends Error {}
 
 /** Match all full-fragment alternatives. Never select a candidate after truncating search. */
-function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken[], start: number, end: number, span: (a:number,b:number)=>SourceSpan, limits: ParseLimits, tick: ()=>void): SyntaxNode[] {
+function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken[], start: number, end: number, span: (a:number,b:number)=>SourceSpan, limits: ParseLimits, tick: ()=>void, startRule=grammar.start): SyntaxNode[] {
   const rules = new Map(grammar.rules.map(r=>[r.name,r.alternatives]));
   type State = {end:number;children:SyntaxItem[]};
   type Match = {end:number;node:SyntaxNode};
@@ -50,7 +52,7 @@ function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken
     }
     return out;
   }
-  return match(grammar.start,start,0).filter(m=>m.end===end).map(m=>m.node);
+  return match(startRule,start,0).filter(m=>m.end===end).map(m=>m.node);
 }
 
 /** Parse a declared, already isolated apparatus excerpt, not an arbitrary edition page. */
@@ -60,7 +62,7 @@ export function parseSyntax(source: SourceDocument, inputProfile: unknown, reque
   const tokens = lexical.tokens, fragments: SyntaxFragment[] = [];
   let steps = 0;
   const span = (a:number,b:number) => makeSpan(source,tokens[a]?.span.start ?? source.text.length,b===a ? (tokens[a]?.span.start ?? source.text.length) : tokens[b-1]!.span.end);
-  const add = (status:SyntaxFragment['status'],a:number,b:number,candidates:readonly SyntaxNode[]=[]) => fragments.push({status,span:span(a,b),tokenStart:a,tokenEnd:b,candidates});
+  const add = (status:SyntaxFragment['status'],a:number,b:number,candidates:readonly SyntaxNode[]=[],recovery?:readonly RecoveryPart[]) => fragments.push({status,span:span(a,b),tokenStart:a,tokenEnd:b,candidates,...(recovery?{recovery}:{})});
   const result = (status:SyntaxParseResult['status']): SyntaxParseResult => ({status,source,tokens,fragments,diagnostics,steps,...(lexical.status !== 'failed' ? {profile:lexical.profile} : {})});
   const fatal = (code:string,message:string) => {diagnostics.push({code,severity:'error',message}); if(tokens.length) add('incomplete',0,tokens.length); return result('failed');};
   if (lexical.status === 'failed') return result('failed');
@@ -72,6 +74,39 @@ export function parseSyntax(source: SourceDocument, inputProfile: unknown, reque
   if (tokens.length > limits.maxTokens) return fatal('PARSE_TOKEN_LIMIT',`Excerpt exceeds the ${limits.maxTokens}-token syntax limit; original tokens retained`);
   const grammar = validated.profile.grammar;
   const tick = () => { if (steps >= limits.maxSteps) throw new BudgetExceeded('step limit'); steps++; };
+  // Recovery is a separate, bounded interpretation of an unmatched fragment. Never turn it into a full match.
+  function recover(a:number,b:number): RecoveryPart[] | undefined {
+    const config=grammar.recovery, framing=grammar.framing;
+    if(!config||!framing) return;
+    const guardStack:string[]=[]; const openers=new Map(framing.guardPairs.map(p=>[p.openRuleId,p.closeRuleId]));
+    const closers=new Set(framing.guardPairs.map(p=>p.closeRuleId));
+    let delimiter=-1; const separators:number[]=[];
+    for(let i=a;i<b;i++) {
+      tick(); const id=tokens[i]?.ruleId; if(!id)continue;
+      if(openers.has(id)){guardStack.push(openers.get(id)!);continue;}
+      if(guardStack.length && closers.has(id)){if(guardStack.pop()!==id)return;continue;}
+      if(guardStack.length)continue;
+      if(id===config.lemmaDelimiterRuleId){if(delimiter>=0)return;delimiter=i;}
+      else if(closers.has(id))return;
+      if(id===config.readingDelimiterRuleId){if(delimiter<0)return;separators.push(i);}
+    }
+    if(guardStack.length||delimiter<0)return;
+    const isPadding=(i:number)=>framing.paddingRuleIds.includes(tokens[i]?.ruleId??'');
+    let headEnd=delimiter+1;while(headEnd<b&&isPadding(headEnd))headEnd++;
+    const head=matchFragment(grammar,tokens,a,headEnd,span,limits,tick,config.headRule);
+    if(head.length!==1)return;
+    const parts:RecoveryPart[]=[{role:'head',span:span(a,headEnd),candidates:head}];
+    let start=headEnd;
+    for(const end of [...separators,b]){
+      let left=start,right=end;while(left<right&&isPadding(left))left++;while(right>left&&isPadding(right-1))right--;
+      // Whole reading (ignoring edge padding) only; never promote an arbitrary matched prefix.
+      const candidates=left<right?matchFragment(grammar,tokens,left,right,span,limits,tick,config.readingRule):[];
+      parts.push({role:'reading',span:span(start,end),candidates});
+      if(end<b)parts.push({role:'separator',span:span(end,end+1),candidates:[]});
+      start=end+1;
+    }
+    return parts;
+  }
   let stopped = false, entries = 0;
   const segment = (a:number,b:number) => {
     entries++;
@@ -80,7 +115,7 @@ export function parseSyntax(source: SourceDocument, inputProfile: unknown, reque
       const candidates = matchFragment(grammar,tokens,a,b,span,limits,tick);
       if (candidates.length===1) add('matched',a,b,candidates);
       else if(candidates.length>1) { add('ambiguous',a,b,candidates); diagnostics.push({code:'PARSE_AMBIGUOUS',severity:'warning',message:`${candidates.length} full syntax alternatives; none selected`,span:span(a,b)}); }
-      else { add('unmatched',a,b); diagnostics.push({code:'PARSE_UNSUPPORTED',severity:'warning',message:'No complete grammar match for this fragment; original tokens retained',span:span(a,b)}); }
+      else { const recovery=recover(a,b); add('unmatched',a,b,[],recovery); diagnostics.push({code:'PARSE_UNSUPPORTED',severity:'warning',message:'No complete grammar match for this fragment; original tokens retained',span:span(a,b)}); }
     } catch (e) {
       if (!(e instanceof BudgetExceeded)) throw e;
       stopped = true; add('incomplete',a,b); diagnostics.push({code:'PARSE_BUDGET',severity:'error',message:`Search stopped at ${e.message}; no candidate selected for this or later fragments`,span:span(a,b)});

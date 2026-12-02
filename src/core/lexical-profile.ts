@@ -47,7 +47,7 @@ export function validateLexicalProfile(input: unknown): LexicalProfileResult {
 }
 
 /** JSON.parse discards duplicate keys. Scan valid JSON syntax for them, including escaped key spellings. */
-function duplicateKey(json: string): string | undefined {
+export function duplicateKey(json: string): string | undefined {
   const stack: (Set<string> | null)[] = [];
   const colon = /\s*:/y;
   for (const token of json.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]]/g)) {

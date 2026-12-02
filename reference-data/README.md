@@ -1,10 +1,10 @@
 # ASTAGS reference data
 
-This directory separates **private source material** from future versioned, operational ASTAGS datasets. The initial focus is regular Göttingen Septuagint apparatuses, not Hexaplaric readings.
+This directory separates **private source material** from versioned, operational ASTAGS datasets. The initial focus is regular Göttingen Septuagint apparatuses, not Hexaplaric readings.
 
 - `sources/hexml/`: renamed, byte-identical witness and operator exports from the related HeXML project. See the [source manifest](sources/hexml/README.md). Original project-specific IDs and flags are retained for audit, not interpreted automatically.
-- `datasets/`: reserved for reviewed, normalized ASTAGS datasets. No operational datasets are created in P03c. See [dataset policy](datasets/README.md).
-- `../profiles/drafts/`: edition-specific conventions and reference bindings. No HeXML source file is loaded by the current parser or profile.
+- `datasets/`: reserved for edition-independent, normalized datasets when warranted; P04 uses the small edition-specific draft dataset instead of duplicating facts. See [dataset policy](datasets/README.md).
+- `../profiles/drafts/`: edition-specific conventions and reference bindings. P04 validates and loads the small `genesis-references.json` 0.2 candidate dataset. Operation/qualification meanings and citation/notation mappings are in Genesis 0.5. HeXML records corroborate selected identities and concepts; the raw exports are never loaded by the parser or served.
 
 Shared witness identities and textual-operation concepts may be reusable; sigla, availability, group membership, positional constraints and notation depend on edition and passage. Verify against the Genesis introduction or another relevant edition's scholarly sources. Do not infer the meaning of foreign keys or flag values from their names. Retain source record IDs, evidence, versions and review status when deriving records. Do not import Hexaplaric attributions as ordinary manuscript witnesses.
 

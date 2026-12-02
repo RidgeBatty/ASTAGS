@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.1",
+  "version": "0.2",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -20,7 +20,7 @@
         "kind": "manuscript"
       },
       "status": "draft",
-      "source": "2019 SBL manuscript, discussion of LaA; verify introduction",
+      "source": "Genesis introduction A I (uncials), A; HeXML witnesses ID 104 corroborates identity only",
       "scope": {
         "kind": "unknown"
       }
@@ -39,7 +39,7 @@
         "kind": "manuscript"
       },
       "status": "draft",
-      "source": "SharePoint audit G-03, candidate only",
+      "source": "Genesis introduction A I (minuscules), entry 664; identity only; passage availability not established",
       "scope": {
         "kind": "unknown"
       }
@@ -58,7 +58,7 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "README example and audit G-03; verify edition introduction",
+      "source": "Genesis introduction A I, p. 32, Ios = Iosephus, Flavius (B. Niese, Opera); draft citation pattern",
       "scope": {
         "kind": "unknown"
       }
@@ -78,6 +78,25 @@
       },
       "status": "draft",
       "source": "2019 SBL manuscript, Gen 20:4/6; verify edition introduction",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "125",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "125"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I (minuscules), entry 125; HeXML witnesses ID 145 corroborates identity only",
       "scope": {
         "kind": "unknown"
       }
