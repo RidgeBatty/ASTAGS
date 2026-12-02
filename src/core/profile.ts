@@ -13,12 +13,15 @@ export type GrammarSymbol = { readonly kind: 'token'; readonly tokenKind: string
 export interface GrammarRule { readonly name: string; readonly alternatives: readonly (readonly GrammarSymbol[])[] }
 /** Framing is an explicit excerpt convention, not a universal interpretation of a delimiter. */
 export interface GrammarFraming {
+  readonly boundaryContext?: 'padding-or-edge';
   readonly boundaryRuleId: string;
   readonly guardPairs: readonly { readonly openRuleId: string; readonly closeRuleId: string; readonly allowUnpairedClose?: boolean }[];
   readonly paddingRuleIds: readonly string[];
 }
 export interface GrammarDefinition { readonly start: string; readonly rules: readonly GrammarRule[]; readonly framing?: GrammarFraming }
+export interface DocumentLayout { readonly format: 'accordance-plain-v1'; readonly work: string; readonly mainPrefix: string; readonly apparatusVolume: string }
 export interface EditionProfile extends VersionRef {
+  readonly documentLayout?: DocumentLayout;
   readonly edition: EditionId; readonly status: ReviewStatus;
   readonly lexicalRules: readonly LexicalRule[];
   readonly normalization: { readonly unicode: 'none' | 'NFC' | 'NFD' };

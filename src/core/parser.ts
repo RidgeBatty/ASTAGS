@@ -101,7 +101,11 @@ export function parseSyntax(source: SourceDocument, inputProfile: unknown, reque
       else if(guards.length || !closers.get(id)!.allowUnpairedClose) guardUncertain=true;
     }
     // Only an explicitly allowed unpaired closer can also act as a structural delimiter.
-    if(id===framing.boundaryRuleId && guards.length===0 && !guardUncertain) { segment(start,i); add('boundary',i,i+1); start=i+1; }
+    if(id===framing.boundaryRuleId && guards.length===0 && !guardUncertain) {
+      const padded = (index:number) => index < 0 || index >= tokens.length || framing.paddingRuleIds.includes(tokens[index]!.ruleId ?? '');
+      if (!framing.boundaryContext || (padded(i-1) && padded(i+1))) { segment(start,i); add('boundary',i,i+1); start=i+1; }
+      else diagnostics.push({code:'PARSE_BOUNDARY_UNCERTAIN',severity:'warning',message:'Unspaced boundary candidate retained in fragment; manuscript notation or structural role not established',span:span(i,i+1)});
+    }
   }
   if (guards.length || guardUncertain) diagnostics.push({code:'PARSE_FRAMING_GUARD',severity:'warning',message:'Unbalanced or conflicting guarded notation; no recovery within remaining fragment',span:span(start,tokens.length)});
   const padding = framing && tokens.slice(start).every(t=>t.ruleId!==undefined && framing.paddingRuleIds.includes(t.ruleId));

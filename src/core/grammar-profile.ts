@@ -1,8 +1,8 @@
 import { loadLexicalProfile, validateLexicalProfile, type LexicalProfile } from './lexical-profile.js';
-import type { GrammarDefinition, GrammarFraming, GrammarRule, GrammarSymbol } from './profile.js';
+import type { DocumentLayout, GrammarDefinition, GrammarFraming, GrammarRule, GrammarSymbol } from './profile.js';
 import { invalidUtf16Offset } from './ingestion.js';
 import type { Diagnostic } from './interpretation.js';
-export type SyntaxProfile = LexicalProfile & { readonly grammar: GrammarDefinition };
+export type SyntaxProfile = LexicalProfile & { readonly grammar: GrammarDefinition; readonly documentLayout?: DocumentLayout };
 export type GrammarProfileResult = { readonly status: 'complete'; readonly profile: SyntaxProfile; readonly diagnostics: readonly [] } | { readonly status: 'failed'; readonly diagnostics: readonly Diagnostic[] };
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const name = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= 256 && invalidUtf16Offset(v) === undefined;
@@ -70,7 +70,7 @@ export function validateSyntaxProfile(input: unknown): GrammarProfileResult {
   let framing: GrammarFraming | undefined;
   if (Object.hasOwn(g,'framing')) {
     const f = g.framing;
-    if (!record(f) || !keys(f,['boundaryRuleId','guardPairs','paddingRuleIds']) || !name(f.boundaryRuleId) || lex.get(f.boundaryRuleId)?.match.kind !== 'literal' || !Array.isArray(f.guardPairs) || !Array.isArray(f.paddingRuleIds)) return fail('Invalid excerpt framing');
+    if (!record(f) || !keys(f,['boundaryRuleId','guardPairs','paddingRuleIds','boundaryContext']) || !name(f.boundaryRuleId) || lex.get(f.boundaryRuleId)?.match.kind !== 'literal' || (Object.hasOwn(f,'boundaryContext') && f.boundaryContext !== 'padding-or-edge') || !Array.isArray(f.guardPairs) || !Array.isArray(f.paddingRuleIds)) return fail('Invalid excerpt framing');
     const used = new Set([f.boundaryRuleId]);
     const pairs: {openRuleId:string;closeRuleId:string;allowUnpairedClose?:boolean}[] = [];
     for (const p of f.guardPairs) {
@@ -82,9 +82,16 @@ export function validateSyntaxProfile(input: unknown): GrammarProfileResult {
       if (!name(id) || used.has(id) || lex.get(id)?.match.kind !== 'class' || lex.get(id)?.match.value !== 'whitespace') return fail('Framing padding must select distinct whitespace class rules');
       used.add(id); padding.push(id);
     }
-    framing = {boundaryRuleId:f.boundaryRuleId,guardPairs:pairs,paddingRuleIds:padding};
+    if(f.boundaryContext && !padding.length) return fail('Contextual boundaries require padding rules');
+    framing = {boundaryRuleId:f.boundaryRuleId,guardPairs:pairs,paddingRuleIds:padding,...(f.boundaryContext === 'padding-or-edge' ? {boundaryContext:f.boundaryContext} : {})};
   }
-  return {status:'complete',diagnostics:[],profile:{...lexical.profile,grammar:{start:g.start,rules:[...rules.values()],...(framing ? {framing} : {})}}};
+  const layout = (input as Record<string, unknown>).documentLayout;
+  let documentLayout: DocumentLayout | undefined;
+  if (Object.hasOwn(input as object,'documentLayout')) {
+    if (!record(layout) || !keys(layout,['format','work','mainPrefix','apparatusVolume']) || layout.format !== 'accordance-plain-v1' || !name(layout.work) || !name(layout.mainPrefix) || !name(layout.apparatusVolume) || /[\r\n]/.test(layout.mainPrefix) || /[\r\n\]]/.test(layout.apparatusVolume)) return fail('Invalid document layout');
+    documentLayout = {format:layout.format,work:layout.work,mainPrefix:layout.mainPrefix,apparatusVolume:layout.apparatusVolume};
+  }
+  return {status:'complete',diagnostics:[],profile:{...lexical.profile,...(documentLayout?{documentLayout}:{}),grammar:{start:g.start,rules:[...rules.values()],...(framing ? {framing} : {})}}};
 }
 export function loadSyntaxProfile(json: string): GrammarProfileResult {
   const lexical = loadLexicalProfile(json); // includes duplicate-key detection across the document

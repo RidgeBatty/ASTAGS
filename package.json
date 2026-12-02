@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "npm run build && node --test tests/*.test.mjs",
     "check": "npm run typecheck && npm test",
-    "start": "npm run build && node scripts/serve.mjs"
+    "start": "npm run build && node scripts/serve.mjs",
+    "test:corpus": "npm run build && node --test tests/corpus.integration.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"

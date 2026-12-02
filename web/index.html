@@ -8,17 +8,25 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="brand"><strong>ASTAGS</strong><span>Critical apparatus parser</span></div><span class="version">M01 · P03 preview</span></header>
+  <header class="top"><div class="brand"><strong>ASTAGS</strong><span>Critical apparatus parser</span></div><span class="version">M01 · P03b preview</span></header>
   <main>
     <div class="intro"><div><p class="eyebrow">DEVELOPMENT WORKBENCH</p><h1>Parse &amp; inspect</h1><p>Explore the structure of a small critical apparatus excerpt. All processing stays in this browser.</p></div><button id="example" class="secondary" type="button" disabled>Load synthetic example</button></div>
     <section class="panel config" aria-labelledby="config-heading">
       <h2 id="config-heading">1. Configuration</h2>
-      <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis · draft 0.3</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div><label>Passage / source locator (optional)<input id="locator" type="text" placeholder="e.g. Genesis 20:4"></label></div>
+      <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis · draft 0.4</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div><label>Passage / source locator (optional)<input id="locator" type="text" placeholder="e.g. Genesis 20:4"></label></div>
       <p class="hint" id="profile-status" role="status">Loading profile…</p>
       <label class="confirm"><input id="framing" type="checkbox"> <span id="framing-text">I confirm the input follows the profile's excerpt boundary convention.</span></label>
     </section>
     <section class="panel" aria-labelledby="input-heading"><h2 id="input-heading">2. Source input</h2>
-      <p class="hint">Paste plain text or load a UTF-8 file. Typography is not supplied. File input preserves the original bytes; browser text fields may normalize line endings before ingestion.</p>
+      <p class="hint">Paste plain text or load a UTF-8 excerpt, or choose a passage from full documents below. Typography is not supplied. File input preserves the original bytes; browser text fields may normalize line endings before ingestion.</p>
+      <details id="corpus-panel"><summary>Choose a passage from full local documents</summary>
+        <p class="hint">Select the two original files under test-input/ (Genesis by default). Files stay in memory in this browser; the server does not read or expose the private corpus.</p>
+        <div class="sources"><label>Full main text<input type="file" id="corpus-main" accept=".txt,text/plain"></label><label>Full apparatus<input type="file" id="corpus-app" accept=".txt,text/plain"></label></div>
+        <p id="corpus-status" class="hint" role="status">Choose both files.</p>
+        <label>Apparatus passage / source record<select id="corpus-record" disabled><option value="">Choose a record…</option></select></label>
+        <pre id="corpus-context" class="raw" hidden></pre>
+        <div class="actions"><button id="corpus-select" class="secondary" type="button" disabled>Use selected passage</button></div>
+      </details>
       <div class="sources">
         <div class="source"><label for="main-text">Main text</label><textarea id="main-text" rows="6" spellcheck="false" placeholder="Associated main text"></textarea><div class="file-actions"><label class="file-label">Load UTF-8 file<input type="file" id="main-file" accept=".txt,text/plain"></label><button id="main-clear" class="text-button" type="button" disabled>Detach file</button></div><p class="hint" id="main-info"></p></div>
         <div class="source"><label for="apparatus">Apparatus excerpt</label><textarea id="apparatus" rows="6" spellcheck="false" placeholder="Explicit lemma and readings"></textarea><div class="file-actions"><label class="file-label">Load UTF-8 file<input type="file" id="app-file" accept=".txt,text/plain"></label><button id="app-clear" class="text-button" type="button" disabled>Detach file</button></div><p class="hint" id="app-info"></p></div>

@@ -1,0 +1,30 @@
+// Requires the original private test inputs. Not included in the distributable repository.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument} from '../dist/core/index.js';
+const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
+// Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
+const isaiah={...genesis,id:'isaiah-preservation-test-only',edition:{id:'isaiah-preservation-test-only',version:'1'},documentLayout:{format:'accordance-plain-v1',work:'Isaiah',mainPrefix:'Is.',apparatusVolume:'XIV'}};
+const hashes={
+ 'apparatus/gen.txt':'4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13',
+ 'apparatus/isa.txt':'c6605753293a74b89e1f91a8f88b35eab9526f053633d51d243dc117c196c59d',
+ 'maintext/gen.txt':'36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba',
+ 'maintext/isa.txt':'5184799c4881c354e897276f70115f93c897d35a3b0e27c6d096cd24d2ab5aab'
+};
+function load(path,profile,role){const bytes=readFileSync(new URL(`../test-input/${path}`,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),hashes[path],`Unexpected corpus revision: ${path}`);const r=ingestUtf8(bytes,{id:{edition:profile.edition,kind:'source',localId:path},role,provenance:{origin:`private archive: ${path}`,rights:'restricted'},formatting:{status:'not-provided'}});assert.equal(r.status,'complete');assert.deepEqual(Buffer.from(r.original.bytes),bytes);return {bytes,doc:r.source};}
+function coverage(index){let end=0;for(const r of index.records){assert.equal(r.span.start,end);end=r.span.end;}assert.equal(end,index.source.text.length);assert.equal(index.records.map(r=>sourceText(index.source,r.span)).join(''),index.source.text);}
+for(const [book,p,verseCount,passageCount] of [['gen',genesis,1530,58],['isa',isaiah,1290,225]])test(`${book}: exact bytes and record coverage for both original documents`,()=>{for(const [role,path,count] of [['main-text',`maintext/${book}.txt`,verseCount],['apparatus',`apparatus/${book}.txt`,passageCount]]){const {bytes,doc}=load(path,p,role);const ts=tokenize(doc,p);assert.notEqual(ts.status,'failed');assert.deepEqual(Buffer.from(reconstructSource(doc,ts.tokens),'utf8'),bytes);const i=indexDocument(doc,p);coverage(i);assert.equal(i.records.filter(r=>r.kind==='passage').length,count);assert.equal(i.diagnostics.length,0);}});
+test('Genesis original: section/page metadata, passage selection and end-to-end syntax preservation',()=>{
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ assert.equal(a.records.filter(r=>r.kind==='page').length,8);assert.equal(a.records.filter(r=>r.kind==='kopfleiste').length,8);assert.equal(a.records.filter(r=>r.kind==='section-divider').length,8);assert.equal(a.records.filter(r=>r.kind==='continuation').length,6);
+ const second=a.records.find(r=>r.section===2&&r.page==='82'&&r.verse==='30');assert.equal(second.chapter,'1'); // App II may return to an earlier chapter on the page.
+ const counts={selected:0,matched:0,unmatched:0,ambiguous:0,incomplete:0};
+ for(const [i,r] of a.records.entries()){if(!r.chapter||r.throughVerse)continue;const s=selectPassage(m,a,i);counts.selected++;assert.equal(sourceText(m.source,s.mainText.parentSpan),s.mainText.text);assert.equal(sourceText(a.source,s.apparatus.parentSpan),s.apparatus.text);const result=runWorkbench(s.mainText,s.apparatus,genesis);const out=result.apparatus;assert.equal(reconstructSource(out.source,out.tokens),out.source.text);assert.equal(out.fragments.map(f=>sourceText(out.source,f.span)).join(''),out.source.text);for(const f of out.fragments)if(Object.hasOwn(counts,f.status))counts[f.status]++;
+ if(r.chapter==='1'&&r.verse==='2'&&r.section===1){assert.ok(out.fragments.some(f=>f.status==='matched'&&sourceText(out.source,f.span).trim()==='τῆς] του 125'));}}
+ assert.equal(counts.selected,62);assert.ok(counts.matched>0);assert.ok(counts.unmatched>0);assert.equal(counts.incomplete,0);console.log('Genesis syntax baseline (not semantic accuracy):',counts);
+});
+test('real inline bar regression and double-bar retention in original Genesis',()=>{
+ const {doc}=load('apparatus/gen.txt',genesis,'apparatus');for(const needle of ['βιβ|βλος','730(||)','79(|)']){const i=doc.text.indexOf(needle);assert.ok(i>=0,needle);const excerpt=excerptDocument(doc,{source:doc.id,start:i,end:i+needle.length},'bar evidence');const result=parseSyntax(excerpt,genesis);assert.ok(result.fragments.every(f=>f.status!=='boundary'));assert.equal(result.fragments.map(f=>sourceText(excerpt,f.span)).join(''),needle);}
+});

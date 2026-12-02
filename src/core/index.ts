@@ -8,3 +8,4 @@ export * from './tokenizer.js';
 export * from './grammar-profile.js';
 export * from './parser.js';
 export * from './workbench.js';
+export * from './document-index.js';

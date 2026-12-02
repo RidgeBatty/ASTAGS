@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P03 first syntax parser and local web workbench implemented (engineering preview).** The draft Genesis 0.3 profile recognizes isolated explicit-lemma entries, Greek variant words, numeric attestation notation and multiple readings/entries. The workbench imports local text/UTF-8 files, validates the selected profile, displays source, tokens, syntax candidates and diagnostics. It does not resolve witness identities, link lemmas to main text, interpret operators or export data. Scholarly review, clean dependency installation and browser acceptance remain outstanding; see [P03](docs/milestones/M01-P03.md).
+**M01-P03b real corpus integration implemented (engineering preview).** The draft Genesis 0.4 profile retains P03's limited explicit-lemma syntax and introduces contextual excerpt framing and a full-document index. The workbench loads private original files, selects a single apparatus record and associated main-text verse, and preserves their source coordinates. It does not resolve witness identities, link lemmas to main text, interpret operators or export data. The user confirmed P03's synthetic browser workflow locally; the updated P03b browser workflow and scholarly acceptance remain open. See [P03b](docs/milestones/M01-P03b.md).
 
-The next planned engineering objective is P04, contextual grammar and minimal semantic resolution. The browser and scholarly acceptance gates for P03 must be addressed before treating its supported syntax as validated.
+Next: P04, contextual grammar and minimal semantic resolution. Real corpus regression testing is now part of the development workflow.
 
 ## Development setup
 
@@ -43,7 +43,7 @@ npm ci
 npm run check
 ```
 
-The check runs strict type checks, compilation, native engine and local HTTP server tests. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up.
+The check runs strict type checks, compilation, native engine and local HTTP server tests. For original-input integration, populate [test-input/](test-input/README.md) with the four separate private originals, then run `npm run test:corpus`. This command fails if the archived inputs are missing or changed. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up.
 
 ### Start the local workbench
 
@@ -54,10 +54,12 @@ npm start
 Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only; stop it with Ctrl+C. `PORT` may be set to change the port. No external service, account or data upload is required. Do not expose this engineering preview to a public network.
 
 1. Click **Load synthetic example** (or paste/load your own main text and apparatus excerpt).
-2. Confirm the excerpt framing convention shown for the selected profile. For Genesis 0.3 this means top-level `|` is an entry boundary, not a line-break/editorial sign. Only isolated excerpts within this convention are supported.
+2. Confirm the excerpt framing convention shown for the selected profile. For Genesis 0.4, a single top-level `|` flanked by profile whitespace or excerpt edges is treated as an entry boundary under the declared convention. Inline or one-sided candidates are retained and diagnosed; double bars and guarded notation are not split. This is not a full contextual interpretation of bars.
 3. Click **Parse apparatus**, then inspect syntax fragments, their candidate trees, raw tokens and diagnostics. A syntax match does not assert scholarly correctness.
 
-Use UTF-8 file loading when original bytes/line endings matter; browser text fields may normalize line endings. A file preview is read-only until detached. Local inputs are not persisted across reloads. See [P03 browser acceptance checklist](docs/milestones/M01-P03.md#local-browser-acceptance-checklist) for expected results and known limitations.
+For real data, expand **Choose a passage from full local documents**, choose `test-input/maintext/gen.txt` and `test-input/apparatus/gen.txt` using the browser file picker, and select an apparatus record (e.g. Genesis 1:2, I, p. 75). Click **Use selected passage**, confirm framing and parse. Full files up to 8 MiB each are indexed locally; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates are retained in the index. Multi-verse records are not automatically joined. The server does not expose the private directory.
+
+Use UTF-8 file loading when original bytes/line endings matter; browser text fields may normalize line endings. A file preview is read-only until detached. Local inputs are not persisted across reloads. See [P03b browser acceptance checklist](docs/milestones/M01-P03b.md#local-acceptance) for expected results and known limitations.
 
 The old core helper smoke page is still available via a separate local static server if desired (`npm run build`, then `python -m http.server 8766 --bind 127.0.0.1`, open `/tests/browser-smoke.html`). The workbench server does not expose this page or arbitrary repository files. Avoid serving private research material.
 
@@ -66,6 +68,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P03b corpus and source conventions](docs/milestones/M01-P03b.md) — private corpus integration, document adapter, contextual framing and tests.
 - [P03 syntax parser and local workbench](docs/milestones/M01-P03.md) — implemented slice, tests and browser acceptance gate.
 - [P02 lexical layer and verification](docs/milestones/M01-P02.md) — implemented API, supported notation, tests and limitations.
 - [P01 foundation and verification](docs/milestones/M01-P01.md) — implementation status and outstanding gates.

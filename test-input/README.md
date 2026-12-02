@@ -1,0 +1,22 @@
+# Local private test input
+
+This is the permanent local input directory. Populate it from the previously supplied `ASTAGS-private-test-input.zip` (extract at the repository root), or copy the unmodified files from the historical `astags-master.zip` (`astags-master/astags/resources/{maintext,apparatus}/`) or from the corresponding SharePoint `ASTAGS/Input/Data/{Maintext,Apparatus}/` folders. The two historical copies were verified byte-identical. Do not copy the files into a public repository or upload them to a service. `.gitignore` keeps the corpus private; this README keeps the directory present in source archives even when the data is absent.
+
+```
+test-input/
+  maintext/gen.txt
+  maintext/isa.txt
+  apparatus/gen.txt
+  apparatus/isa.txt
+```
+
+| Relative path | SHA-256 of archived original |
+| --- | --- |
+| `maintext/gen.txt` | `36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba` |
+| `apparatus/gen.txt` | `4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13` |
+| `maintext/isa.txt` | `5184799c4881c354e897276f70115f93c897d35a3b0e27c6d096cd24d2ab5aab` |
+| `apparatus/isa.txt` | `c6605753293a74b89e1f91a8f88b35eab9526f053633d51d243dc117c196c59d` |
+
+Main texts cover the books; apparatuses are samples. Preserve the exact bytes (including line endings). The original edition, transcription provenance and licensing are discussed in `docs/research/SHAREPOINT_AUDIT.md` (private research material). Access for local testing is not a redistribution license. The server intentionally returns 404 for this directory; load the files using the browser's file picker.
+
+Run `npm run test:corpus` after installing the originals. It requires all four files and verifies their hashes, so a missing or changed corpus fails explicitly. `npm run check` remains independently runnable without the private corpus. Run both before subsequent parser passes where these files are available. Isaiah is tested only for lossless ingestion, lexical preservation and document organization with a separate test-only profile identity; no Isaiah semantic profile is established.

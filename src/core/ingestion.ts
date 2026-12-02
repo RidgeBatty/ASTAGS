@@ -59,6 +59,7 @@ function snapshotMetadata(metadata: SourceMetadata): SourceMetadata {
   return {
     id: { ...metadata.id, edition: { ...metadata.id.edition } }, role: metadata.role,
     provenance: { ...metadata.provenance },
+    ...(metadata.parentSpan?{parentSpan:{...metadata.parentSpan,source:{...metadata.parentSpan.source,edition:{...metadata.parentSpan.source.edition}}}}:{}),
     formatting: metadata.formatting.status === 'provided'
       ? { status: 'provided', runs: metadata.formatting.runs.map(run => ({ ...run })) }
       : { status: 'not-provided' },

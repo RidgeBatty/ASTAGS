@@ -10,6 +10,8 @@ export interface SourceDocument {
   readonly id: QualifiedId;
   readonly role: 'main-text' | 'apparatus';
   readonly text: string;
+  /** Original document coordinates when this is a contiguous excerpt. */
+  readonly parentSpan?: SourceSpan;
   readonly provenance: Provenance;
   readonly formatting: { readonly status: 'not-provided' } | { readonly status: 'provided'; readonly runs: readonly FormatRun[] };
 }
