@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASTAGS · Parser workbench</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><strong>ASTAGS</strong><span>Critical apparatus parser</span></div><span class="version">M01 · P03 preview</span></header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">DEVELOPMENT WORKBENCH</p><h1>Parse &amp; inspect</h1><p>Explore the structure of a small critical apparatus excerpt. All processing stays in this browser.</p></div><button id="example" class="secondary" type="button" disabled>Load synthetic example</button></div>
+    <section class="panel config" aria-labelledby="config-heading">
+      <h2 id="config-heading">1. Configuration</h2>
+      <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis · draft 0.3</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div><label>Passage / source locator (optional)<input id="locator" type="text" placeholder="e.g. Genesis 20:4"></label></div>
+      <p class="hint" id="profile-status" role="status">Loading profile…</p>
+      <label class="confirm"><input id="framing" type="checkbox"> <span id="framing-text">I confirm the input follows the profile's excerpt boundary convention.</span></label>
+    </section>
+    <section class="panel" aria-labelledby="input-heading"><h2 id="input-heading">2. Source input</h2>
+      <p class="hint">Paste plain text or load a UTF-8 file. Typography is not supplied. File input preserves the original bytes; browser text fields may normalize line endings before ingestion.</p>
+      <div class="sources">
+        <div class="source"><label for="main-text">Main text</label><textarea id="main-text" rows="6" spellcheck="false" placeholder="Associated main text"></textarea><div class="file-actions"><label class="file-label">Load UTF-8 file<input type="file" id="main-file" accept=".txt,text/plain"></label><button id="main-clear" class="text-button" type="button" disabled>Detach file</button></div><p class="hint" id="main-info"></p></div>
+        <div class="source"><label for="apparatus">Apparatus excerpt</label><textarea id="apparatus" rows="6" spellcheck="false" placeholder="Explicit lemma and readings"></textarea><div class="file-actions"><label class="file-label">Load UTF-8 file<input type="file" id="app-file" accept=".txt,text/plain"></label><button id="app-clear" class="text-button" type="button" disabled>Detach file</button></div><p class="hint" id="app-info"></p></div>
+      </div>
+      <div class="actions"><button id="parse" type="button" disabled>Parse apparatus</button><span class="hint">Syntax only · no witness identification or lemma alignment</span></div>
+      <p id="input-status" role="status" class="hint"></p>
+    </section>
+    <section class="panel" aria-labelledby="result-heading"><div class="section-title"><h2 id="result-heading">3. Results</h2><span id="run-status" class="status" role="status">Not run</span></div>
+      <p id="summary" class="hint">Run the parser to inspect tokens, syntax candidates and diagnostics.</p>
+      <div id="result" hidden>
+        <div class="result-grid"><div><h3>Apparatus source</h3><pre id="raw-app" class="raw"></pre></div><div><h3>Main text source</h3><pre id="raw-main" class="raw"></pre></div></div>
+        <h3>Syntax fragments</h3><p class="hint">Select a fragment to inspect its exact source and every complete candidate. A matched fragment is not a verified semantic interpretation.</p><div id="fragments" class="fragments"></div>
+        <div id="selected" class="inspection" hidden><h3 id="fragment-title"></h3><pre id="fragment-raw" class="raw"></pre><div id="trees"></div></div>
+        <h3>Diagnostics</h3><div id="diagnostics"></div>
+        <details><summary>Raw apparatus tokens <span id="app-count"></span></summary><div id="app-tokens" class="table-scroll"></div></details>
+        <details><summary>Raw main-text tokens <span id="main-count"></span></summary><div id="main-tokens" class="table-scroll"></div></details>
+      </div>
+    </section>
+    <footer>ASTAGS · Local engineering preview · Draft profile, not scholarly validation · JSON export and semantic resolution are planned.</footer>
+  </main>
+</body>
+</html>

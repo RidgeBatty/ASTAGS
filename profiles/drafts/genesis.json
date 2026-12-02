@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.2",
+  "version": "0.3",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -315,30 +315,210 @@
         "alternatives": [
           [
             {
-              "kind": "token",
-              "tokenKind": "word"
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
             },
             {
               "kind": "token",
               "tokenKind": "separator",
-              "literal": "]"
+              "ruleId": "lemma-delimiter"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "readings"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "padding",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            }
+          ],
+          []
+        ]
+      },
+      {
+        "name": "lemma",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "greek-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "greek-words",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
             },
             {
               "kind": "token",
-              "tokenKind": "word"
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "greek-words"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "readings",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "reading"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
             },
             {
               "kind": "token",
-              "tokenKind": "whitespace"
+              "tokenKind": "punctuation",
+              "ruleId": "reading-punctuation"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "readings"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "reading",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
             },
             {
               "kind": "token",
-              "tokenKind": "number"
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "numeric-attestations"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "variant",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "greek-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "numeric-attestations",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "numeric-attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "numeric-attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "numeric-attestation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "numeric-attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
             }
           ]
         ]
       }
-    ]
+    ],
+    "framing": {
+      "boundaryRuleId": "vertical-bar",
+      "guardPairs": [
+        {
+          "openRuleId": "open-paren",
+          "closeRuleId": "close-paren"
+        },
+        {
+          "openRuleId": "open-square",
+          "closeRuleId": "lemma-delimiter",
+          "allowUnpairedClose": true
+        }
+      ],
+      "paddingRuleIds": [
+        "space"
+      ]
+    }
   },
   "references": [
     {

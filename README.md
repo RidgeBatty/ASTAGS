@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P02 lossless lexical layer implemented.** Strict UTF-8 and pasted-text ingestion, lexical profile validation, profile-driven tokenization, comparison normalization, source reconstruction and regression tests build on P01. Scholarly review and clean dependency installation remain pending; see P02 verification for browser status. No production grammar parser, webapp or release exists yet. The historical implementation remains reference material.
+**M01-P03 first syntax parser and local web workbench implemented (engineering preview).** The draft Genesis 0.3 profile recognizes isolated explicit-lemma entries, Greek variant words, numeric attestation notation and multiple readings/entries. The workbench imports local text/UTF-8 files, validates the selected profile, displays source, tokens, syntax candidates and diagnostics. It does not resolve witness identities, link lemmas to main text, interpret operators or export data. Scholarly review, clean dependency installation and browser acceptance remain outstanding; see [P03](docs/milestones/M01-P03.md).
 
-The next engineering objective (P03) is a small, well-tested parser and browser workbench capable of producing a structured interpretation of representative Göttingen apparatus entries. Broader coverage, lemma and witness resolution, researcher-facing tools and support for additional editions will follow in validated increments.
+The next planned engineering objective is P04, contextual grammar and minimal semantic resolution. The browser and scholarly acceptance gates for P03 must be addressed before treating its supported syntax as validated.
 
 ## Development setup
 
@@ -43,13 +43,30 @@ npm ci
 npm run check
 ```
 
-The check runs strict type checks, compilation and the native test suite. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up. For the browser smoke test, run `npm run build`, serve the repository root locally (for example `python -m http.server 8765 --bind 127.0.0.1` with Python installed), and open `http://127.0.0.1:8765/tests/browser-smoke.html`. Expect `PASS` if the compiled ES modules load and helpers work. This verifies core helpers, strict ingestion and lossless tokenization; it is only a smoke test, not the webapp. Do not expose private research directories on a public server.
+The check runs strict type checks, compilation, native engine and local HTTP server tests. Dependency installation was not verified in the reconstruction environment; see [P01 verification](docs/milestones/M01-P01.md) for lockfile integrity follow-up.
+
+### Start the local workbench
+
+```sh
+npm start
+```
+
+Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only; stop it with Ctrl+C. `PORT` may be set to change the port. No external service, account or data upload is required. Do not expose this engineering preview to a public network.
+
+1. Click **Load synthetic example** (or paste/load your own main text and apparatus excerpt).
+2. Confirm the excerpt framing convention shown for the selected profile. For Genesis 0.3 this means top-level `|` is an entry boundary, not a line-break/editorial sign. Only isolated excerpts within this convention are supported.
+3. Click **Parse apparatus**, then inspect syntax fragments, their candidate trees, raw tokens and diagnostics. A syntax match does not assert scholarly correctness.
+
+Use UTF-8 file loading when original bytes/line endings matter; browser text fields may normalize line endings. A file preview is read-only until detached. Local inputs are not persisted across reloads. See [P03 browser acceptance checklist](docs/milestones/M01-P03.md#local-browser-acceptance-checklist) for expected results and known limitations.
+
+The old core helper smoke page is still available via a separate local static server if desired (`npm run build`, then `python -m http.server 8766 --bind 127.0.0.1`, open `/tests/browser-smoke.html`). The workbench server does not expose this page or arbitrary repository files. Avoid serving private research material.
 
 ## Documentation
 
 - [Project description and goals](docs/PROJECT.md) — scientific objectives, architecture, research workflows, requirements, scope and development roadmap.
 - [Development and agent instructions](AGENTS.md) — mandatory working principles for contributors and coding agents.
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
+- [P03 syntax parser and local workbench](docs/milestones/M01-P03.md) — implemented slice, tests and browser acceptance gate.
 - [P02 lexical layer and verification](docs/milestones/M01-P02.md) — implemented API, supported notation, tests and limitations.
 - [P01 foundation and verification](docs/milestones/M01-P01.md) — implementation status and outstanding gates.
 - [Architecture decisions](docs/architecture/DECISIONS.md) and [core contracts](docs/architecture/CONTRACTS.md) — selected stack, configuration boundary and data contracts.

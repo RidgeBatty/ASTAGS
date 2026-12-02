@@ -1,0 +1,115 @@
+import { validateSyntaxProfile } from './grammar-profile.js';
+import { tokenize, type LexicalToken } from './tokenizer.js';
+import { makeSpan, type SourceDocument, type SourceSpan, type VersionRef } from './source.js';
+import type { Diagnostic, SyntaxItem, SyntaxNode } from './interpretation.js';
+import type { GrammarDefinition } from './profile.js';
+
+export interface ParseLimits { readonly maxSteps: number; readonly maxDepth: number; readonly maxStates: number; readonly maxTokens: number }
+export const DEFAULT_PARSE_LIMITS: Readonly<ParseLimits> = Object.freeze({maxSteps:100000,maxDepth:64,maxStates:64,maxTokens:4000});
+export interface SyntaxFragment {
+  readonly status: 'matched' | 'ambiguous' | 'unmatched' | 'incomplete' | 'boundary' | 'padding';
+  readonly span: SourceSpan;
+  /** Half-open indices into the original lexical token array. */
+  readonly tokenStart: number; readonly tokenEnd: number;
+  readonly candidates: readonly SyntaxNode[];
+}
+export interface SyntaxParseResult {
+  readonly status: 'complete' | 'partial' | 'failed'; readonly source: SourceDocument;
+  readonly profile?: VersionRef; readonly tokens: readonly LexicalToken[];
+  readonly fragments: readonly SyntaxFragment[]; readonly diagnostics: readonly Diagnostic[];
+  readonly steps: number;
+}
+class BudgetExceeded extends Error {}
+
+/** Match all full-fragment alternatives. Never select a candidate after truncating search. */
+function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken[], start: number, end: number, span: (a:number,b:number)=>SourceSpan, limits: ParseLimits, tick: ()=>void): SyntaxNode[] {
+  const rules = new Map(grammar.rules.map(r=>[r.name,r.alternatives]));
+  type State = {end:number;children:SyntaxItem[]};
+  type Match = {end:number;node:SyntaxNode};
+  function push<T>(out:T[], item:T) { tick(); if (out.length >= limits.maxStates) throw new BudgetExceeded('state limit'); out.push(item); }
+  function match(name:string,pos:number,depth:number): Match[] {
+    tick(); if (depth > limits.maxDepth) throw new BudgetExceeded('depth limit');
+    const out: Match[] = [];
+    for (const alt of rules.get(name)!) {
+      tick(); let states: State[] = [{end:pos,children:[]}];
+      for (const symbol of alt) {
+        const next: State[] = [];
+        for (const state of states) {
+          tick();
+          if (symbol.kind === 'rule') {
+            for (const m of match(symbol.name,state.end,depth+1)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}]});
+          } else {
+            const token = state.end < end ? tokens[state.end] : undefined;
+            if (token && token.kind === symbol.tokenKind && (symbol.literal === undefined || symbol.literal === token.raw) && (symbol.ruleId === undefined || symbol.ruleId === token.ruleId)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}]});
+          }
+        }
+        states = next;
+        if (!states.length) break;
+      }
+      for (const state of states) push(out,{end:state.end,node:{rule:name,span:span(pos,state.end),children:state.children}});
+    }
+    return out;
+  }
+  return match(grammar.start,start,0).filter(m=>m.end===end).map(m=>m.node);
+}
+
+/** Parse a declared, already isolated apparatus excerpt, not an arbitrary edition page. */
+export function parseSyntax(source: SourceDocument, inputProfile: unknown, requested: Partial<ParseLimits> = {}): SyntaxParseResult {
+  const lexical = tokenize(source,inputProfile);
+  const diagnostics: Diagnostic[] = [...lexical.diagnostics];
+  const tokens = lexical.tokens, fragments: SyntaxFragment[] = [];
+  let steps = 0;
+  const span = (a:number,b:number) => makeSpan(source,tokens[a]?.span.start ?? source.text.length,b===a ? (tokens[a]?.span.start ?? source.text.length) : tokens[b-1]!.span.end);
+  const add = (status:SyntaxFragment['status'],a:number,b:number,candidates:readonly SyntaxNode[]=[]) => fragments.push({status,span:span(a,b),tokenStart:a,tokenEnd:b,candidates});
+  const result = (status:SyntaxParseResult['status']): SyntaxParseResult => ({status,source,tokens,fragments,diagnostics,steps,...(lexical.status !== 'failed' ? {profile:lexical.profile} : {})});
+  const fatal = (code:string,message:string) => {diagnostics.push({code,severity:'error',message}); if(tokens.length) add('incomplete',0,tokens.length); return result('failed');};
+  if (lexical.status === 'failed') return result('failed');
+  if (source.role !== 'apparatus') return fatal('PARSE_ROLE','Only apparatus sources are accepted by the syntax parser');
+  const validated = validateSyntaxProfile(inputProfile);
+  if (validated.status === 'failed') { diagnostics.push(...validated.diagnostics); if(tokens.length) add('incomplete',0,tokens.length); return result('failed'); }
+  const limits = {...DEFAULT_PARSE_LIMITS,...requested};
+  if ((Object.keys(DEFAULT_PARSE_LIMITS) as (keyof ParseLimits)[]).some(k=>!Number.isSafeInteger(limits[k]) || limits[k]<1 || limits[k]>DEFAULT_PARSE_LIMITS[k])) return fatal('PARSE_LIMIT_CONFIG','Parse limits must be positive integers at or below the supported ceilings');
+  if (tokens.length > limits.maxTokens) return fatal('PARSE_TOKEN_LIMIT',`Excerpt exceeds the ${limits.maxTokens}-token syntax limit; original tokens retained`);
+  const grammar = validated.profile.grammar;
+  const tick = () => { if (steps >= limits.maxSteps) throw new BudgetExceeded('step limit'); steps++; };
+  let stopped = false, entries = 0;
+  const segment = (a:number,b:number) => {
+    entries++;
+    if (stopped) { add('incomplete',a,b); return; }
+    try {
+      const candidates = matchFragment(grammar,tokens,a,b,span,limits,tick);
+      if (candidates.length===1) add('matched',a,b,candidates);
+      else if(candidates.length>1) { add('ambiguous',a,b,candidates); diagnostics.push({code:'PARSE_AMBIGUOUS',severity:'warning',message:`${candidates.length} full syntax alternatives; none selected`,span:span(a,b)}); }
+      else { add('unmatched',a,b); diagnostics.push({code:'PARSE_UNSUPPORTED',severity:'warning',message:'No complete grammar match for this fragment; original tokens retained',span:span(a,b)}); }
+    } catch (e) {
+      if (!(e instanceof BudgetExceeded)) throw e;
+      stopped = true; add('incomplete',a,b); diagnostics.push({code:'PARSE_BUDGET',severity:'error',message:`Search stopped at ${e.message}; no candidate selected for this or later fragments`,span:span(a,b)});
+    }
+  };
+  const framing = grammar.framing;
+  const guards: string[] = [];
+  const open = new Map(framing?.guardPairs.map(p=>[p.openRuleId,p.closeRuleId]));
+  const closers = new Map(framing?.guardPairs.map(p=>[p.closeRuleId,p]));
+  let start=0, guardUncertain=false;
+  for(let i=0;i<tokens.length;i++) {
+    const id=tokens[i]!.ruleId;
+    if (!id || !framing) continue;
+    const close=open.get(id);
+    if(close) guards.push(close);
+    else if(closers.has(id)) {
+      if(guards.at(-1)===id) guards.pop();
+      else if(guards.length || !closers.get(id)!.allowUnpairedClose) guardUncertain=true;
+    }
+    // Only an explicitly allowed unpaired closer can also act as a structural delimiter.
+    if(id===framing.boundaryRuleId && guards.length===0 && !guardUncertain) { segment(start,i); add('boundary',i,i+1); start=i+1; }
+  }
+  if (guards.length || guardUncertain) diagnostics.push({code:'PARSE_FRAMING_GUARD',severity:'warning',message:'Unbalanced or conflicting guarded notation; no recovery within remaining fragment',span:span(start,tokens.length)});
+  const padding = framing && tokens.slice(start).every(t=>t.ruleId!==undefined && framing.paddingRuleIds.includes(t.ruleId));
+  if (start>0 && padding) { if(start<tokens.length) add('padding',start,tokens.length); }
+  else if (start<tokens.length) {
+    if (guards.length || guardUncertain) { entries++; add('unmatched',start,tokens.length); }
+    else segment(start,tokens.length);
+  }
+  if (!entries) diagnostics.push({code:'PARSE_EMPTY',severity:'warning',message:'No apparatus entry supplied',span:span(0,0)});
+  return result(!entries || diagnostics.length || fragments.some(f=>!['matched','boundary','padding'].includes(f.status)) ? 'partial' : 'complete');
+}

@@ -133,7 +133,7 @@ For example, in `ἐποίησεν] επλασεν 664; εκτισεν Ios I 27
 
 A grammar defines permitted arrangements, nesting, delimiters, alternatives and optional or repeated constructs. The parser creates a structured representation of entries, including any ambiguities and unexpected input. The edition profile defines which structures apply; the parser engine provides reusable mechanisms for recognizing them.
 
-The initial grammar experiment uses bounded declarative recursive interpretation (ADR-003); the production formalism remains open. Candidate approaches include recursive descent with explicit grammar rules, parser combinators, or a declarative parser supporting ambiguity and controlled backtracking. Evaluate them against real apparatus examples, including nested witness groups and implicit lemmas. Do not use a first-match regex classifier as the semantic engine. Make rule priority intentional, document ambiguity handling, and bound worst-case search to avoid nonterminating or unresponsive parsing.
+The P01 grammar experiment (ADR-003) has been developed into the bounded declarative recursive syntax parser for the limited P03 slice (ADR-007); the long-term formalism remains open. Candidate approaches include recursive descent with explicit grammar rules, parser combinators, or a declarative parser supporting ambiguity and controlled backtracking. Evaluate them against real apparatus examples, including nested witness groups and implicit lemmas. Do not use a first-match regex classifier as the semantic engine. Make rule priority intentional, document ambiguity handling, and bound worst-case search to avoid nonterminating or unresponsive parsing.
 
 A lossless concrete syntax representation (or equivalent source-linked structure) should preserve notation. A semantic representation should express the interpreted information independently of XML. A parser may return multiple candidate structures, not just a single guessed tree.
 
@@ -189,7 +189,7 @@ Deployment, authentication, collaboration and storage are open decisions. Begin 
 
 ## 9. Technology direction
 
-M01-P01 selects TypeScript 5.8.3 and Node.js 22.16.0 for the initial domain contracts and tooling. M01-P02 implements strict ingestion and configurable lossless lexical recognition; see [P02](milestones/M01-P02.md). A common language across core and web layers reduces integration complexity. The core uses ES modules and no runtime-specific APIs. See [architecture decisions](architecture/DECISIONS.md).
+M01-P01 selects TypeScript 5.8.3 and Node.js 22.16.0 for the initial domain contracts and tooling. M01-P02 implements strict ingestion and configurable lossless lexical recognition; see [P02](milestones/M01-P02.md). M01-P03 adds a bounded syntax parser and framework-free local browser workbench; see [P03](milestones/M01-P03.md) and ADR-007/008. Browser and scholarly acceptance remain open. A common language across core and web layers reduces integration complexity. The core uses ES modules and no runtime-specific APIs. See [architecture decisions](architecture/DECISIONS.md).
 
 This does not mean a Node.js backend is mandatory, or that the browser must perform all parsing. Keep the core independent of deployment choices, with serializable results and explicit interfaces. Evaluate whether browser-side execution, workers, a server-side Node.js process or a separate service is appropriate for realistic document sizes, validation needs and privacy constraints.
 

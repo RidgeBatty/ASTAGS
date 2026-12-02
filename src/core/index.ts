@@ -5,3 +5,6 @@ export * from './run.js';
 export * from './ingestion.js';
 export * from './lexical-profile.js';
 export * from './tokenizer.js';
+export * from './grammar-profile.js';
+export * from './parser.js';
+export * from './workbench.js';
