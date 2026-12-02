@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.3",
+  "version": "0.4",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -5265,6 +5265,1165 @@
       },
       "status": "draft",
       "source": "Genesis introduction A I, manuscript catalogue entry 997; identity candidate only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "15´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "15´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "17´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "17´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "72´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "72´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "135´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "135´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "376´",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "376´"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "C’",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "C’"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "C´’",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "C´’"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "cI'",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "group",
+          "localId": "cI'"
+        },
+        "kind": "group"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I, group definitions and D group summary; exact siglum only, no expansion or availability",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "BoK",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "BoK"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5b, p. 48, Bohairic witnesses/editions; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "BoL",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "BoL"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5b, p. 48, Bohairic witnesses/editions; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "BoW",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "BoW"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5b, p. 48, Bohairic witnesses/editions; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "BoM",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "BoM"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5b, p. 48, Bohairic witnesses/editions; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "BoTattam",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "BoTattam"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5b, p. 48, Bohairic witnesses/editions; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa1",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa1"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa2",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa2"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa3",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa3"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa4",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa4"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa5",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa5"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa6",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa6"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa7",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa7"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa8",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa8"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa9",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa9"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa10",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa10"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa11",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa11"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa12",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa12"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa13",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa13"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa14",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa14"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa15",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa15"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa16",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa16"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa17",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa17"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa18",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa18"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa19",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa19"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Sa20",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Sa20"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 5d, Sahidic witness list; identity only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "AethRa",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "AethRa"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 2, p. 44; revision of Ethiopic witness R",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "508Gr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "508"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I manuscript 508, Greek text in Latin transcription; identity candidate, not an independent manuscript",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "508Lat",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "manuscript",
+          "localId": "508"
+        },
+        "kind": "manuscript"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I manuscript 508, Latin text; identity candidate, not an independent manuscript",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "DialAZ",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "DialAZ"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors, Conybeare dialogues; cited source rather than asserted personal author",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "DialTA",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "DialTA"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A I, Greek authors, Conybeare dialogues; cited source rather than asserted personal author",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ambr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Ambr"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatAmbr",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Ambr"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Aug",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Aug"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatAug",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Aug"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Hi",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Hi"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatHi",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Hi"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Ruf",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Ruf"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatRuf",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Ruf"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Tert",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Tert"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatTert",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Tert"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "GregIl",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "GregIl"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatGregIl",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "GregIl"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Prisc",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Prisc"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatPrisc",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Prisc"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "MarVic",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "MarVic"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatMarVic",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "MarVic"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Max",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Max"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatMax",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Max"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "VigilTh",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "VigilTh"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatVigilTh",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "VigilTh"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Quodv",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Quodv"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "LatQuodv",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "Quodv"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B III (Lat introduces Latin Fathers), A II 1 author abbreviations; flattened prefix and author retained as one lexical token",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "Armap",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "version",
+          "localId": "Armap"
+        },
+        "kind": "version"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 4, Zohrab apparatus variants, not identified individual Armenian manuscripts",
       "scope": {
         "kind": "unknown"
       }

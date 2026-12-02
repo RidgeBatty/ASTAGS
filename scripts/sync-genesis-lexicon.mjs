@@ -5,24 +5,36 @@ const profilePath=new URL('../profiles/drafts/genesis.json',import.meta.url);
 const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'));
 const profile=JSON.parse(readFileSync(profilePath,'utf8'));
 if(!profile.references.some(r=>r.id===refs.id&&r.version===refs.version)||JSON.stringify(profile.edition)!==JSON.stringify(refs.edition))throw Error('Mismatched Genesis registry');
-const plain=s=>/^[A-Za-z]+$/.test(s); // Only project whole Latin lexical tokens; no apparatus parsing.
+const plain=s=>/^[A-Za-z]+$/.test(s); // Whole lexical tokens only; no apparatus parsing.
 const names=(kinds,filter=plain)=>[...new Set(refs.assertions.filter(a=>kinds.includes(a.witness.kind)&&filter(a.siglum)).map(a=>a.siglum))].sort();
-const sets={
- 'named-siglum': names(['manuscript','version','printed-edition']),
- 'citation-author': names(['patristic-source']),
- 'group-siglum': names(['group']),
- 'agreement-target': names(['printed-edition']),
-};
+const rule=n=>{const r=profile.grammar.rules.find(r=>r.name===n);if(!r)throw Error(`Missing rule ${n}`);return r;};
+const lex=new Map(profile.lexicalRules.map(l=>[l.id,l]));
+const token=(ruleId,values)=>({kind:'token',tokenKind:lex.get(ruleId).tokenKind,ruleId,literals:values});
 let changed=false;
-function update(rule,alternative,index,values){
- const symbol=profile.grammar.rules.find(r=>r.name===rule)?.alternatives[alternative]?.[index];
- if(symbol?.kind!=='token'||!Array.isArray(symbol.literals)||!values.length)throw Error(`Missing exact terminal set: ${rule}`);
- if(JSON.stringify(symbol.literals)!==JSON.stringify(values)){changed=true;symbol.literals=values;}
+function replace(n,alternatives){const r=rule(n);if(JSON.stringify(r.alternatives)!==JSON.stringify(alternatives)){r.alternatives=alternatives;changed=true;}}
+function setOf(n){const values=rule(n).alternatives[0]?.[0]?.literals;if(!Array.isArray(values)||!values.length)throw Error(`Missing exact terminal set: ${n}`);return values;}
+// Tokenize registry sigla only, not apparatus strings. Exact multi-token alternatives preserve
+// the existing maximal-munch token boundaries; never accept arbitrary combinations of suffixes.
+const pieces=s=>{const chunks=s.match(/[A-Za-z]+|[0-9]+|[´’'′]/gu)??[];if(chunks.join('')!==s)throw Error(`Unsupported registry siglum ${s}`);return chunks.map(raw=>({raw,ruleId:plain(raw)?'latin':/^\d+$/.test(raw)?'integer':profile.lexicalRules.find(l=>l.match.kind==='literal'&&l.match.value===raw)?.id}));};
+function sigla(n,kinds,include){
+ const grouped=new Map();
+ for(const sig of names(kinds,include)){
+  const ts=pieces(sig);if(ts.some(t=>!t.ruleId))throw Error(`No lexical matcher for ${sig}`);
+  // Group only the first token of alternatives with identical literal tails. This cannot generate a cross-product of unseen sigla.
+  const key=JSON.stringify([ts[0].ruleId,ts.slice(1)]);const g=grouped.get(key)??{first:ts[0].ruleId,values:[],tail:ts.slice(1)};g.values.push(ts[0].raw);grouped.set(key,g);
+ }
+ replace(n,[...grouped.values()].map(g=>[token(g.first,g.values),...g.tail.map(t=>({kind:'token',tokenKind:lex.get(t.ruleId).tokenKind,ruleId:t.ruleId,literal:t.raw}))]));
 }
-for(const [rule,values] of Object.entries(sets))update(rule,0,0,values);
-update('group-siglum',1,0,names(['group'],s=>/^[A-Za-z]+´$/.test(s)).map(s=>s.slice(0,-1)).sort());
-update('group-siglum',2,0,names(['group'],s=>/^[0-9]+´$/.test(s)).map(s=>s.slice(0,-1)).sort());
-const single=profile.grammar.rules.find(r=>r.name==='single-citation-author')?.alternatives[0]?.[0]?.literals;
-if(!Array.isArray(single)||!single.length||single.some(s=>!sets['citation-author'].includes(s)))throw Error('Single-locator author subset not in registry');
+// Pure numeric manuscript IDs already use the numeric-attestation rule.
+sigla('named-siglum',['manuscript','version','printed-edition'],s=>!/^\d+$/.test(s));
+sigla('group-siglum',['group'],()=>true);
+const allAuthors=names(['patristic-source']);
+const c=profile.semantics.citation;
+const subsets=[c.singleAuthorRule,c.continuedAuthorRule,c.continuedSingleAuthorRule,...(c.additionalAuthorRules??[])].filter(Boolean);
+for(const n of subsets)if(setOf(n).some(s=>!allAuthors.includes(s)))throw Error(`Citation author subset not in registry: ${n}`);
+// Work-only authors and continuation-only two-part authors are not admitted by the ordinary author rule.
+const excluded=new Set([...setOf(c.continuedAuthorRule),...(c.additionalAuthorRules??[]).filter(n=>n.startsWith('work-author-')).flatMap(n=>setOf(n)).filter(s=>!['Iust','Chr'].includes(s))]);
+replace('citation-author',[[token('latin',allAuthors.filter(s=>!excluded.has(s)))]]);
+const agreement=rule('agreement-target').alternatives;replace('agreement-target',[[token('latin',names(['printed-edition']))],...agreement.slice(1)]);
 if(process.argv.includes('--check')){if(changed)throw Error('Genesis terminal sets out of sync; regenerate and review profile version');}
 else if(changed)writeFileSync(profilePath,JSON.stringify(profile,null,2)+'\n');

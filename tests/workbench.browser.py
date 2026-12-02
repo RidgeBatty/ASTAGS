@@ -160,6 +160,9 @@ with sync_playwright() as pw:
     expect(el('#parse')).to_be_disabled()
     el('#custom').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
     expect(el('#edition-name')).to_have_text('Invalid profile')
+    el('#custom').set_input_files({'name':'too-big.json','mimeType':'application/json','buffer':b' ' * (256 * 1024 + 1)})
+    expect(el('#profile-status')).to_contain_text('Profile exceeds 262144 bytes')
+    expect(el('#parse')).to_be_disabled()
     el('#custom').set_input_files(ROOT/'profiles/drafts/genesis.json')
     expect(el('#profile-status')).to_contain_text('draft profile')
     el('#apparatus').fill('λόγος] ῥῆμα 11')
@@ -229,6 +232,22 @@ with sync_playwright() as pw:
     assert e['lemma']['target']['state'] == 'unresolved'
     assert e['readings'][0]['omissionCause']['selected']['value'] == 'homoioteleuton'
     assert e['readings'][0]['agreements'][0]['scope']['state'] == 'unresolved'
+    # P06d: citation work details and qualifications stay within the interpretation card.
+    el('#workspace-input-tab').click()
+    el('#main-text').fill('λόγος')
+    el('#apparatus').fill('λόγος] β BoK Eus VIII 1.383 2.67 Tht I 1992te IV 465 LatAug Gen ad litt III 18')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    expect(el('#semantic-entry')).to_contain_text('Cited work/edition · Gen ad litt · identity unresolved')
+    expect(el('#semantic-entry')).to_contain_text('Citation qualification · te')
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    citations = result['run']['semantics']['entries'][0]['readings'][0]['citations']
+    assert [x['value'] for x in citations[0]['ranges']] == ['VIII','1.383','2.67']
+    assert [x['value'] for x in citations[1]['ranges']] == ['I','1992','IV','465']
+    assert citations[1]['qualifications'][0]['meaning']['selected']['value'] == 'printed-text-reading'
+    assert citations[2]['work']['state'] == 'unresolved'
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
