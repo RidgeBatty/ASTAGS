@@ -30,9 +30,9 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M01-P06e scoped counter-attestations and contextual reading expressions implemented (engineering preview).** Genesis profile 0.10 / reference dataset 0.5 separate counter and lemma-side evidence from positive variant evidence, recognize selected citation extents and Latin codex aliases, and preserve suffix/abbreviated variants and transposition operands without inventing full readings or alignment. Generic syntax parser and fixed benchmark algorithm unchanged. See [P06e](docs/milestones/M01-P06e.md).
+**M01-P06f nested readings and contextual notation implemented; numerical legacy coverage target reached (engineering preview).** Genesis profile 0.11 / reference dataset 0.6 preserve separately scoped nested suffix alternatives, repeated works, cross-references, elision and exact version-local exclusion notation. Generic FIRST-token lookahead reduces repeated search work without raising the parse ceilings. No full-word reconstruction or dictionary dependency. See [P06f](docs/milestones/M01-P06f.md).
 
-Fixed-cohort character coverage is now 72.84% (4601/6317), versus 58.29% (3682/6317) in P06d and 83.47% for the legacy prototype. Complete-group proxy: 180/248 versus legacy 108/248; agreement on jointly classified characters 3480/3914 (88.91%). This does not establish parity or scholarly correctness. Next: P06f, nested alternatives, cross-reference/comment notation, version-local expressions and remaining high-impact constructions. Scholarly review and validation remain outstanding.
+Fixed-cohort character coverage is now 84.76% (5354/6317), versus 72.84% (4601/6317) in P06e and 83.47% for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. Next: targeted disagreement review and P07 validation/export/integration; review and release gates remain outstanding.
 
 ## Development setup
 
@@ -68,7 +68,7 @@ Open **http://127.0.0.1:8765/** in a browser. The server binds to loopback only;
 2. Alternatively, switch to **Manual excerpt** and paste/load excerpts, or click **Load synthetic example**. Manual and document selections are separate; switching modes invalidates the displayed result without overwriting the other input. The optional locator belongs only to manual input.
 3. The app switches to **Results**, opening **Interpretation** first. Use the Syntax, Diagnostics, Tokens and Source tabs for technical inspection. Click **Export diagnostic JSON** to download the complete run, including failed engine runs and partial results, with both local and original coordinates. Return to **Input** to select another passage; changing the input invalidates the previous result. Custom profiles are available under **Edition & advanced settings**; the built-in profile loads the draft reference dataset, while custom profiles currently run without browser-loaded reference datasets.
 
-Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.10, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
+Framing follows the selected profile automatically; no confirmation checkbox. For Genesis 0.11, a single top-level `|` flanked by profile whitespace or excerpt edges is a provisional structural boundary; inline/one-sided candidates remain intact and diagnosed. Guarded and double bars are not split. This is not a full contextual interpretation of bars.
 
 Full files up to 8 MiB each are indexed in memory; only the selected record and matching single-verse main text are parsed. Headers, sections and continuation candidates remain in the index. Multi-verse records are not automatically joined. The server does not expose the private directory or reference sources. Custom profile JSON files have a separate 256 KiB limit; manual excerpt files have a 64 KiB limit; selected/manual text has a 16,000 UTF-16 code unit preview limit. Use UTF-8 file loading for exact bytes and line endings. File previews are read-only until detached. Local inputs are not persisted across reloads. See [P04 acceptance](docs/milestones/M01-P04.md#local-acceptance).
 
@@ -81,6 +81,7 @@ The old core helper smoke page is still available via a separate local static se
 - [Milestone 1 — First working webapp](docs/milestones/M01.md) — proposed v0.1.0 scope, development passes and release criteria.
 - [P06 attestation expansion](docs/milestones/M01-P06.md) — registry-backed grammar, linked sigla and updated scores.
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
+- [P06f nested readings and numerical parity](docs/milestones/M01-P06f.md) — nested suffix alternatives, repeated works, cross-references, version-local exclusion, FIRST lookahead.
 - [P06d composite attestations and citations](docs/milestones/M01-P06d.md) — exact sigla, compound qualifiers, ordered citation locators and named works.
 - [P06c contextual notation](docs/milestones/M01-P06c.md) — arc omissions, boundary/abbreviation syntax, prepend, agreement, citation forms and bounded search.
 - [P06b contextual lemma forms](docs/milestones/M01-P06b.md) — ordinals, ranges, standalone omissions, implicit readings and updated benchmark.

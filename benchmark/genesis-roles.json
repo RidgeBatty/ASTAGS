@@ -57,5 +57,16 @@
   "suffix-marker": "notation",
   "transposition-sign": "operator",
   "transposition-target": "lemma",
-  "transposition-join": "notation"
+  "transposition-join": "notation",
+  "cross-reference": "note",
+  "editorial-comment": "note",
+  "version-exclusion-base": "witness",
+  "version-exclusion-member": "version-member",
+  "work-author-firmmat": "citation-author",
+  "work-author-psmar": "citation-author",
+  "work-author-or": "citation-author",
+  "work-title-firmmat": "citation-work",
+  "work-title-psmar": "citation-work",
+  "work-title-or": "citation-work",
+  "suffix-variant": "variant"
 }

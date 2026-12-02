@@ -135,12 +135,18 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
       for(const part of link.parts){group.append(interpretationLine(`Siglum · ${sourceText(app,part.span)}`,part.witness,witness));for(const q of part.qualifications)group.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));}
       parent.append(group);
     }
+    for(const x of evidence.versionExclusions??[]){
+      const d=element('details');d.append(element('summary',`Version exclusion · ${sourceText(app,x.span)} · member identity unresolved`));
+      d.append(interpretationLine(`Version · ${sourceText(app,x.version.span)}`,x.version.witness,witness),interpretationLine(`Excluded member · ${sourceText(app,x.member)}`,x.memberIdentity),interpretationLine('Meaning of notation',x.meaning));parent.append(d);
+    }
     for(const c of evidence.citations){
       const b=element('div',undefined,'citation');b.append(interpretationLine(`Citation · ${sourceText(app,c.span)}`,c.author,witness));
       if(c.ranges.length)b.append(element('p',c.ranges.map(x=>`${x.unit==='other'?'unverified locator':x.unit}: ${x.value}`).join(' · '),'hint'));
       if(c.extentNotation)b.append(element('p',`Citation extent · ${sourceText(app,c.extentNotation)} · exact locations unresolved`,'hint'));
       if(c.workNotation?.length)b.append(element('p',`Cited work/edition · ${c.workNotation.map(s=>sourceText(app,s)).join(' ')} · identity unresolved`,'hint'));
-      for(const q of c.qualifications??[])b.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));parent.append(b);
+      for(const q of c.qualifications??[])b.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));
+      if(c.workContinuations?.length){const d=element('details');d.append(element('summary','Repeated work notation · inherited scope unresolved'));for(const x of c.workContinuations){d.append(element('p',sourceText(app,x.span)),interpretationLine('Inherited author candidate',x.authorScope,witness));if(x.ranges.length)d.append(element('p',x.ranges.map(v=>`unverified locator: ${v.value}`).join(' · '),'hint'));for(const q of x.qualifications)d.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));}b.append(d);}
+      parent.append(b);
     }
   }
   function display(index){
@@ -149,11 +155,12 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
     if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):locationText(main,t.anchor)));
     if(e.lemmaEvidence){const d=element('details');d.append(element('summary','Lemma-side evidence · separate from variants'));appendEvidence(d,e.lemmaEvidence);heading.append(d);}
     container.append(heading);
-    for(const [i,r] of e.readings.entries()){
+    function renderReading(r,label){
       const box=element('article',undefined,'reading-card');const header=element('div',undefined,'reading-heading');
-      header.append(element('span',`Reading ${i+1}${r.variantNotation?' · notation only':''}`,'hint'),element('strong',r.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no variant text)'));
+      header.append(element('span',`${label}${r.variantNotation?' · notation only':''}`,'hint'),element('strong',r.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no variant text)'));
       box.append(header,interpretationLine('Operation',r.operation));
       if(r.variantNotation)box.append(interpretationLine('Full variant expansion',r.variantNotation.expansion));
+      if(r.nestedScope)box.append(interpretationLine('Attachment scope',r.nestedScope));
       if(r.transpositionOperands?.length)box.append(element('p',`Transposition operands · ${r.transpositionOperands.map(s=>sourceText(app,s)).join(' / ')} · resulting order unresolved`,'hint'));
       if(r.placement)box.append(interpretationLine('Placement',r.placement));if(r.omissionCause)box.append(interpretationLine('Omission cause',r.omissionCause));
       for(const a of r.agreements??[]){const d=element('details');d.append(element('summary',`Agreement · ${sourceText(app,a.span)} · scope unresolved`),interpretationLine('Scope',a.scope));box.append(d);}
@@ -164,8 +171,11 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
         if(c.locatorNotation.length)d.append(element('p',`Counter-citation locators · ${c.locatorNotation.map(s=>sourceText(app,s)).join(' · ')} · inherited scope unresolved`,'hint'));
         appendEvidence(d,c);box.append(d);
       }
-      for(const n of r.contextualNotes)box.append(interpretationLine(`Notation · ${sourceText(app,n.span)}`,n.meaning));container.append(box);
+      for(const n of r.contextualNotes)box.append(interpretationLine(`Notation · ${sourceText(app,n.span)}`,n.meaning));
+      if(r.subreadings?.length){const d=element('details');d.append(element('summary',`Nested alternatives · ${r.subreadings.length} · attachment unresolved`));for(const [i,child] of r.subreadings.entries())d.append(renderReading(child,`Alternative ${i+1}`));box.append(d);}
+      return box;
     }
+    for(const [i,r] of e.readings.entries())container.append(renderReading(r,`Reading ${i+1}`));
     if(e.unsupported.length){const box=element('div',undefined,'unsupported-readings');box.append(element('h3','Unsupported readings'));for(const s of e.unsupported)box.append(element('pre',sourceText(app,s),'raw'));container.append(box);}if(e.syntax==='partial')container.append(element('p','Recovered portions only. The original fragment has no complete syntax match.','hint'));
   }
   select.onchange=()=>display(Number(select.value));display(0);

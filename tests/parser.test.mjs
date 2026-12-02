@@ -54,3 +54,15 @@ test('memoized rule results preserve distinct derivations, depth limits and boun
   const rules=[{name:'entry',alternatives:[[ref('n0'),token]]},...Array.from({length:18},(_,i)=>({name:`n${i}`,alternatives:[[ref(`n${i+1}`),ref(`n${i+1}`)]]})),{name:'n18',alternatives:[[]]}];
   const large=parse('α',{...alpha,grammar:{start:'entry',rules}},{maxSteps:1000});assert.equal(large.fragments[0].status,'incomplete');assert.equal(large.fragments[0].candidates.length,0);assert.ok(large.diagnostics.some(x=>x.code==='PARSE_BUDGET'));coverage(large);
 });
+
+test('FIRST-token pruning respects nullable prefixes, distinct derivations and literal constraints',()=>{
+  const literal=value=>({...token,literal:value});
+  const p={...alpha,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[ref('prefix'),literal('β')],[ref('other'),literal('β')],[literal('γ')]]},{name:'prefix',alternatives:[[],[literal('α')]]},{name:'other',alternatives:[[ref('empty')]]},{name:'empty',alternatives:[[]]}]}};
+  for(const [text,status,count] of [['β','ambiguous',2],['αβ','unmatched',0],['γ','matched',1],['δ','unmatched',0]]){const r=parse(text,p);assert.equal(r.fragments[0].status,status);assert.equal(r.fragments[0].candidates.length,count);coverage(r);}
+  // A nullable prefix can consume a token, or allow the following symbol to begin the match.
+  const spaced={...alpha,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[ref('prefix'),literal('β')]]},{name:'prefix',alternatives:[[],[literal('α'),{kind:'token',tokenKind:'whitespace',ruleId:'space'}]]}]}};
+  for(const text of ['β','α β']){const r=parse(text,spaced);assert.equal(r.fragments[0].status,'matched');coverage(r);}
+});
+test('grammar rule-count limit accommodates larger profiles while staying bounded',()=>{
+ const rules=Array.from({length:256},(_,i)=>({name:`r${i}`,alternatives:[[token]]}));const p={...alpha,grammar:{start:'r0',rules}};assert.equal(validateSyntaxProfile(p).status,'complete');assert.equal(validateSyntaxProfile({...p,grammar:{...p.grammar,rules:[...rules,{name:'overflow',alternatives:[[token]]}]}}).status,'failed');
+});

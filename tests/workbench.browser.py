@@ -273,6 +273,33 @@ with sync_playwright() as pw:
     el('#parse').click()
     expect(el('#semantic-entry')).to_contain_text('notation only')
     expect(el('#semantic-entry')).to_contain_text('Full variant expansion')
+    # P06f: nested readings, repeated work notation and version exclusions are collapsed.
+    el('#workspace-input-tab').click()
+    el('#apparatus').fill('λόγος] + β (-ον 125; -οι Ios I 27) γ A Aug Gen c Man I 24 Gen ad litt III 1 12 Aeth-P: cf 18')
+    el('#parse').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    nested = el('#semantic-entry details').filter(has_text='Nested alternatives').first
+    repeated = el('#semantic-entry details').filter(has_text='Repeated work notation').first
+    exclusion = el('#semantic-entry details').filter(has_text='Version exclusion').first
+    assert nested.get_attribute('open') is None and repeated.get_attribute('open') is None and exclusion.get_attribute('open') is None
+    nested.locator('summary').click()
+    expect(nested).to_contain_text('Alternative 1')
+    expect(nested).to_contain_text('Attachment scope')
+    expect(nested).to_contain_text('Ios I 27')
+    repeated.locator('summary').click()
+    expect(repeated).to_contain_text('Gen ad litt III 1 12')
+    exclusion.locator('summary').click()
+    expect(exclusion).to_contain_text('Excluded member · P')
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    r = result['run']['semantics']['entries'][0]['readings'][0]
+    assert len(r['attestations']) == 1 and len(r['subreadings']) == 2
+    assert len(r['subreadings'][0]['attestations']) == 1 and len(r['subreadings'][1]['citations']) == 1
+    assert len(r['citations'][0]['workContinuations']) == 1 and r['versionExclusions'][0]['memberIdentity']['state'] == 'unresolved'
+    assert r['contextualNotes'][0]['reference']['state'] == 'unresolved'
+    # Collapse details before narrow viewport check.
+    nested.locator('summary').click(); repeated.locator('summary').click(); exclusion.locator('summary').click()
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

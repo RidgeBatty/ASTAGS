@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.5",
+  "version": "0.6",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -6614,6 +6614,44 @@
       },
       "status": "draft",
       "source": "Genesis introduction A II 1 p. 35: Latin codex 111 = 508Lat; D cod(d) = codex; B III flattened Lat prefix; identity only, not Greek manuscript 111",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "FirmMat",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "FirmMat"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1 p. 39; Consult attribution disputed, source siglum only",
+      "scope": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "siglum": "PsMar",
+      "witness": {
+        "id": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "kind": "patristic-source",
+          "localId": "PsMar"
+        },
+        "kind": "patristic-source"
+      },
+      "status": "draft",
+      "source": "Genesis introduction A II 1 p. 42; Pseudo-Marius Victorinus, De verbis scripturae",
       "scope": {
         "kind": "unknown"
       }

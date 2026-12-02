@@ -2,7 +2,7 @@ import { validateSyntaxProfile } from './grammar-profile.js';
 import { tokenize, type LexicalToken } from './tokenizer.js';
 import { makeSpan, type SourceDocument, type SourceSpan, type VersionRef } from './source.js';
 import type { Diagnostic, SyntaxItem, SyntaxNode } from './interpretation.js';
-import type { GrammarDefinition } from './profile.js';
+import type { GrammarDefinition, GrammarSymbol } from './profile.js';
 
 export interface ParseLimits { readonly maxSteps: number; readonly maxDepth: number; readonly maxStates: number; readonly maxTokens: number }
 export const DEFAULT_PARSE_LIMITS: Readonly<ParseLimits> = Object.freeze({maxSteps:100000,maxDepth:64,maxStates:64,maxTokens:4000});
@@ -26,6 +26,28 @@ class BudgetExceeded extends Error {}
 /** Match all full-fragment alternatives. Never select a candidate after truncating search. */
 function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken[], start: number, end: number, span: (a:number,b:number)=>SourceSpan, limits: ParseLimits, tick: ()=>void, startRule=grammar.start): SyntaxNode[] {
   const rules = new Map(grammar.rules.map(r=>[r.name,r.alternatives]));
+  // Conservative FIRST-token lookahead. The validated grammar has no non-consuming
+  // recursion, so checking the nullable-prefix graph terminates. Only impossible
+  // alternatives are skipped; competing viable derivations are still explored.
+  const nullable=new Set<string>();
+  for(let changed=true;changed;){changed=false;for(const [name,alts] of rules)if(!nullable.has(name)&&alts.some(a=>a.every(s=>s.kind==='rule'&&nullable.has(s.name)))){nullable.add(name);changed=true;}}
+  const terminalMatches=(s:Extract<GrammarSymbol,{kind:'token'}>,pos:number)=>{
+    const t=pos<end?tokens[pos]:undefined;
+    return !!t&&t.kind===s.tokenKind&&(s.literal===undefined||s.literal===t.raw)&&(s.literals===undefined||s.literals.includes(t.raw))&&(s.ruleId===undefined||s.ruleId===t.ruleId);
+  };
+  const firstMemo=new Map<string,boolean>();
+  function starts(name:string,pos:number):boolean {
+    const key=JSON.stringify([name,pos]);const hit=firstMemo.get(key);if(hit!==undefined)return hit;
+    tick();const found=rules.get(name)!.some(a=>{tick();return possible(a,pos,false);});firstMemo.set(key,found);return found;
+  }
+  function possible(alt:readonly GrammarSymbol[],pos:number,allowEmpty:boolean):boolean {
+    for(const s of alt){
+      if(s.kind==='token')return terminalMatches(s,pos);
+      if(starts(s.name,pos))return true;
+      if(!nullable.has(s.name))return false;
+    }
+    return allowEmpty;
+  }
   type State = {end:number;children:SyntaxItem[];expanded:number};
   type Match = {end:number;node:SyntaxNode;expanded:number};
   function push<T extends {expanded:number}>(out:T[], item:T) { tick(); if(item.expanded>limits.maxSteps)throw new BudgetExceeded('expanded tree limit'); if (out.length >= limits.maxStates) throw new BudgetExceeded('state limit'); out.push(item); }
@@ -39,7 +61,7 @@ function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken
     const cached=memo.get(key);if(cached!==undefined)return cached;
     const out: Match[] = [];
     for (const alt of rules.get(name)!) {
-      tick(); let states: State[] = [{end:pos,children:[],expanded:0}];
+      tick(); if(!possible(alt,pos,true))continue; let states: State[] = [{end:pos,children:[],expanded:0}];
       for (const symbol of alt) {
         const next: State[] = [];
         for (const state of states) {
@@ -48,7 +70,7 @@ function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken
             for (const m of match(symbol.name,state.end,depth+1)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}],expanded:state.expanded+1+m.expanded});
           } else {
             const token = state.end < end ? tokens[state.end] : undefined;
-            if (token && token.kind === symbol.tokenKind && (symbol.literal === undefined || symbol.literal === token.raw) && (symbol.literals === undefined || symbol.literals.includes(token.raw)) && (symbol.ruleId === undefined || symbol.ruleId === token.ruleId)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}],expanded:state.expanded+1});
+            if (token && terminalMatches(symbol,state.end)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}],expanded:state.expanded+1});
           }
         }
         states = next;

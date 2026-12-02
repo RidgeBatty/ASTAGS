@@ -14,7 +14,7 @@ export function validateSyntaxProfile(input: unknown): GrammarProfileResult {
   const lexical = validateLexicalProfile(input);
   if (lexical.status === 'failed') return { status: 'failed', diagnostics: lexical.diagnostics };
   const g = (input as Record<string, unknown>).grammar;
-  if (!record(g) || !keys(g, ['start','rules','framing','recovery']) || !name(g.start) || !Array.isArray(g.rules) || g.rules.length === 0 || g.rules.length > 128) return fail('Expected a named start rule and 1–128 grammar rules');
+  if (!record(g) || !keys(g, ['start','rules','framing','recovery']) || !name(g.start) || !Array.isArray(g.rules) || g.rules.length === 0 || g.rules.length > 256) return fail('Expected a named start rule and 1–256 grammar rules');
   const lex = new Map(lexical.profile.lexicalRules.map(r => [r.id, r]));
   const rules = new Map<string, GrammarRule>();
   for (const r of g.rules) {
