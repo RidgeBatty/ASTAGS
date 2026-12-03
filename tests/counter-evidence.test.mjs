@@ -38,8 +38,8 @@ test('abbreviated and suffix variants preserve notation but do not assert expand
  const [r,e,a]=matched('λόγος] -ον 125; β. γ 664');assert.equal(raw(r,a.textSpans[0]),'-ον');assert.equal(a.variantNotation.expansion.state,'unresolved');assert.deepEqual(a.variantNotation.spans.map(x=>raw(r,x)),['-ον']);assert.equal(e.readings[1].variantNotation.expansion.state,'unresolved');assert.equal(raw(r,e.readings[1].variantNotation.spans[0]),'β.');assert.equal(r.semantics.status,'partial');
  for(const a of ['- 125','β XYZ. 125','--ον 125'])unsupported('λόγος] '+a);
 });
-test('transposition operands recognized without reconstructing the order or inventing a target',()=>{
- const [r,e,a]=matched('tr λόγος et φωνή 125');assert.equal(a.operation.selected.value,'transposition');assert.deepEqual(a.transpositionOperands.map(x=>raw(r,x)),['λόγος','φωνή']);assert.equal(e.lemma.target.state,'unresolved');assert.deepEqual(a.textSpans,[]);assert.equal(r.semantics.status,'partial');unsupported('tr λόγος 125');
+test('explicit transposition has two aligned operands without inventing variant text',()=>{
+ const [r,e,a]=matched('tr λόγος et φωνή 125');assert.equal(a.operation.selected.value,'transposition');assert.deepEqual(a.transpositionOperands.map(x=>raw(r,x)),['λόγος','φωνή']);assert.equal(e.lemma.target.state,'resolved');assert.deepEqual(e.lemma.target.selected.value.segments.map(s=>sourceText(r.syntax.mainText,s)),['λόγος','φωνή']);assert.deepEqual(a.target,e.lemma.target);assert.deepEqual(a.textSpans,[]);assert.equal(r.semantics.status,'partial');unsupported('tr λόγος 125');
 });
 test('counter and transposition notation are profile-owned; invalid role configurations fail closed',()=>{
  const p=structuredClone(profile);p.grammar.rules.find(r=>r.name==='counter-marker').alternatives[0][0].literal='but';p.grammar.rules.find(r=>r.name==='counter-marker').alternatives[0][2].literal='has';

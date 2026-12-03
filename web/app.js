@@ -231,7 +231,7 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   function display(index){
     container.replaceChildren();const e=entries[index];if(!e){container.append(element('p','No interpretable entry. Open Syntax or Diagnostics to inspect the retained source.','hint'));return;}
     const heading=element('div',undefined,'semantic-lemma');heading.append(element('span',e.lemma?.notation==='implicit'?'Implicit lemma':'Explicit lemma','hint'),element('h3',e.lemma?.notation==='implicit'?(e.lemma.target.state==='resolved'?'Inferred main-text target':'Target not established'):sourceText(app,e.lemma?.span??e.span)));
-    if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):locationText(main,t.anchor)));
+    if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):`Insertion · ${locationText(main,t.anchor)}`));
     if(e.lemmaEvidence){const d=element('details');d.append(element('summary','Lemma-side evidence · separate from variants'));appendEvidence(d,e.lemmaEvidence);heading.append(d);}
     container.append(heading);
     function renderReading(r,label){
@@ -240,7 +240,8 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
       box.append(header,interpretationLine('Operation',r.operation));
       if(r.variantNotation)box.append(interpretationLine('Full variant expansion',r.variantNotation.expansion));
       if(r.nestedScope)box.append(interpretationLine('Attachment scope',r.nestedScope));
-      if(r.transpositionOperands?.length)box.append(element('p',`Transposition operands · ${r.transpositionOperands.map(s=>sourceText(app,s)).join(' / ')} · resulting order unresolved`,'hint'));
+      if(r.transpositionOperands?.length)box.append(element('p',`Transposition operands · ${r.transpositionOperands.map(s=>sourceText(app,s)).join(' / ')} · ${r.target?.state==='resolved'?'two aligned operands swap (draft)':'resulting order unresolved'}`,'hint'));
+      if(r.target)box.append(interpretationLine('Operation target',r.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):`Insertion · ${locationText(main,t.anchor)}`));
       if(r.placement)box.append(interpretationLine('Placement',r.placement));if(r.omissionCause)box.append(interpretationLine('Omission cause',r.omissionCause));
       for(const a of r.agreements??[]){const d=element('details');d.append(element('summary',`Agreement · ${sourceText(app,a.span)} · scope unresolved`),interpretationLine('Scope',a.scope));box.append(d);}
       appendEvidence(box,r);
@@ -275,7 +276,7 @@ $('parse').addEventListener('click',()=>{
     if(inputs.some(r=>r.source.text.length>MAX_TEXT)){text($('input-status'),`Preview limit: ${MAX_TEXT} UTF-16 code units per source. Original inputs unchanged.`);return;}
     const r=mode==='documents'?corpus.selection.record:null;
     const context={mode,locator:mode==='documents'?corpus.selection.locator:$('locator').value,...(r?{passage:{edition:profile.edition,work:profile.documentLayout.work,chapter:r.chapter,verse:r.verse},page:r.page,section:r.section,association:r.association,...(r.kopfleiste?{kopfleiste:{span:r.kopfleiste,text:sourceText(corpus.app.index.source,r.kopfleiste)}}:{})}:{})};
-    const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section);
+    const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context);
     text($('result-locator'),context.locator||'Manual excerpt');render(run);

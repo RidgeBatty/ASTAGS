@@ -30,7 +30,7 @@ for(const [id,r] of a.records.entries()){
  if(r.section!==1||!['passage','continuation'].includes(r.kind))continue;
  if(!r.chapter||!r.verse||r.throughVerse){skipped.push({id,reason:'not-selectable-single-verse',start:r.content.start,end:r.content.end});continue;}
  let s;try{s=selectPassage(m,a,id);}catch(e){skipped.push({id,reason:e.message,start:r.content.start,end:r.content.end});continue;}
- const {mainText,apparatus}=s;const run=runSemanticWorkbench(mainText,apparatus,profile,[refs],{edition:profile.edition,work:a.work,chapter:r.chapter,verse:r.verse},undefined,1);const parse=run.syntax.apparatus;
+ const {mainText,apparatus}=s;const run=runSemanticWorkbench(mainText,apparatus,profile,[refs],r.association==='explicit'?{edition:profile.edition,work:a.work,chapter:r.chapter,verse:r.verse}:undefined,undefined,1,r.association==='explicit'?'complete-passage':undefined);const parse=run.syntax.apparatus;
  if(reconstructSource(apparatus,parse.tokens)!==apparatus.text||reconstructSource(mainText,run.syntax.mainTokens.tokens)!==mainText.text)throw Error(`Source reconstruction failed at record ${id}`);
  if(parse.fragments.map(f=>apparatus.text.slice(f.span.start,f.span.end)).join('')!==apparatus.text)throw Error(`Fragment coverage failed at record ${id}`);
  const roles=currentRoles(parse,ruleRoles);runs.set(id,{s,run,roles});records.push({id,chapter:r.chapter,verse:r.verse,page:r.page,association:r.association,start:r.content.start,end:r.content.end,text:apparatus.text});

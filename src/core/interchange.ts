@@ -314,6 +314,8 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
         const p = checked.profile, c = readSemanticRules(p.semantics, p);
         need(c && c.version === run.semantics.ruleVersion, '$.profile', 'Semantic profile version mismatch');
         need(context.section === undefined || c.sections.includes(context.section), '$.context.section', 'Semantic rules do not cover the claimed section');
+        const completePassage=run.semantics.completeMainTextPassage;
+        if(completePassage)need(context.passage&&sameVersion(context.passage.edition,completePassage.edition)&&context.passage.work===completePassage.work&&context.passage.chapter===completePassage.chapter&&context.passage.verse===completePassage.verse&&(context.mode!=='documents'||context.association==='explicit'),'$.context.passage','Complete main-text passage scope disagrees with export context');
         need(sameVersion(p, run.syntax.mainTokens.profile) && run.syntax.apparatus.profile && sameVersion(p, run.syntax.apparatus.profile), '$.profile', 'Syntax profile version mismatch');
         need(JSON.stringify(run.diagnostics) === JSON.stringify([...run.syntax.diagnostics, ...run.semantics.diagnostics]), '$.run.diagnostics', 'Run diagnostics disagree with stage diagnostics');
         const main = run.syntax.mainText, app = run.syntax.apparatus.source;

@@ -5,6 +5,7 @@ import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type
 import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading } from './interpretation.js';
 import type { ReferenceDataset } from './profile.js';
 import { alignLemma } from './alignment.js';
+import { resolveAdvancedOperations } from './advanced-operations.js';
 import { contextualAlignment } from './contextual-alignment.js';
 import type { ParseLimits } from './parser.js';
 
@@ -18,7 +19,7 @@ export interface SemanticEvidence { readonly versionExclusions?:readonly Version
 export interface CounterEvidence extends SemanticEvidence { readonly span:SourceSpan; readonly preceding:SourceSpan; readonly meaning:Interpretation<'lemma-support'>; readonly relation:Interpretation<string>; readonly locatorNotation:readonly SourceSpan[] }
 export interface SemanticReading extends Reading { readonly subreadings:readonly SemanticReading[]; readonly versionExclusions?:readonly VersionExclusion[]; readonly nestedScope?:Interpretation<string>; readonly counterEvidence?:readonly CounterEvidence[]; readonly variantNotation?:{readonly spans:readonly SourceSpan[];readonly expansion:Interpretation<string>}; readonly transpositionOperands?:readonly SourceSpan[]; readonly placement?:Interpretation<'before'|'after'>; readonly omissionCause?:Interpretation<'homoioteleuton'>; readonly agreements?:readonly SemanticAgreement[]; readonly linkedAttestations?:readonly LinkedAttestation[]; readonly contextualNotes:readonly SemanticNote[]; readonly citations:readonly SemanticCitation[] }
 export interface SemanticEntry { readonly span:SourceSpan; readonly syntax:'matched'|'partial'; readonly lemma?:Lemma; readonly lemmaEvidence?:SemanticEvidence & {readonly span:SourceSpan}; readonly readings:readonly SemanticReading[]; readonly unsupported:readonly SourceSpan[] }
-export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
+export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly completeMainTextPassage?:PassageRef; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
 export interface SemanticWorkbenchResult { readonly syntax:WorkbenchResult; readonly semantics:SemanticResult; readonly diagnostics:readonly Diagnostic[] }
 const missing=<T>(reason:string,candidates:readonly Candidate<T>[]=[]):Interpretation<T>=>({state:'unresolved',reason,candidates});
 function choose<T>(candidates:Candidate<T>[],reason:string):Interpretation<T>{
@@ -31,10 +32,10 @@ function scopedNodes(node:SyntaxNode,rule:string,stop:ReadonlySet<string>):Synta
 
 const candidate=<T>(value:T,description:string,span:SourceSpan,authority?:VersionRef):Candidate<T>=>({value,evidence:[{kind:authority?'reference':'rule',description,span,...(authority?{authority}:{})}]});
 /** Semantic projection is opt-in via explicit profile role mappings. No inference from ambiguous syntax. */
-export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, inputProfile:unknown, datasets:readonly unknown[]=[], at?:PassageRef, limits?:Partial<ParseLimits>, section?:number):SemanticWorkbenchResult {
+export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, inputProfile:unknown, datasets:readonly unknown[]=[], at?:PassageRef, limits?:Partial<ParseLimits>, section?:number, mainTextScope?:'complete-passage'):SemanticWorkbenchResult {
   const syntax=runWorkbench(main,app,inputProfile,limits), diagnostics:Diagnostic[]=[], entries:SemanticEntry[]=[];
-  let refs:ReferenceDataset[]=[], config:SemanticRules|undefined;
-  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
+  let refs:ReferenceDataset[]=[], config:SemanticRules|undefined,completeMainTextPassage:PassageRef|undefined;
+  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{}),...(completeMainTextPassage?{completeMainTextPassage}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
   if(syntax.status==='failed')return result('failed');
   const p=validateSyntaxProfile(inputProfile);if(p.status==='failed')return result('failed');
   try{config=readSemanticRules(p.profile.semantics,p.profile);if(!config)return result('not-configured');const declarations=readReferenceDeclarations(p.profile.references??[]);refs=datasets.map(d=>validateReferenceDataset(d,p.profile.edition,declarations));if(new Set(refs.map(d=>d.id)).size!==refs.length)throw Error('Duplicate supplied dataset');if(declarations.some(d=>!refs.some(r=>r.id===d.id&&r.version===d.version)))diagnostics.push({code:'SEM_REFERENCE_MISSING',severity:'warning',message:'One or more declared reference datasets were not supplied'});}
@@ -175,6 +176,20 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       if(d.code==='SEM_LEMMA_UNRESOLVED'||d.code==='SEM_OPERATION_UNRESOLVED'&&entries.some(e=>e.lemma?.notation==='implicit'&&e.readings.some(r=>r.operation.state==='resolved'&&r.span.start===d.span?.start&&r.span.end===d.span?.end)))diagnostics.splice(i,1);
     }
     for(const e of entries)if(e.lemma&&e.lemma.target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',e.lemma.target.reason,e.lemma.span);
+  }
+  if(c.advancedOperations){
+    // Only an explicit caller assertion of complete passage scope permits init/fin.
+    completeMainTextPassage=mainTextScope==='complete-passage'&&!!at&&at.edition?.id===main.id.edition.id&&at.edition?.version===main.id.edition.version&&typeof at.work==='string'&&!!at.work&&(!p.profile.documentLayout||at.work===p.profile.documentLayout.work)&&[at.chapter,at.verse].every(x=>typeof x==='string'&&/^\d+$/.test(x)&&Number.isSafeInteger(Number(x))&&Number(x)>0)?at:undefined;
+    const matched=new Map(syntax.apparatus.fragments.filter(f=>f.status==='matched').map(f=>[`${f.span.start}:${f.span.end}`,f.candidates[0]!]));
+    for(let i=0;i<entries.length;i++){
+      const e=entries[i]!,head=matched.get(`${e.span.start}:${e.span.end}`);if(!head)continue;
+      const next=resolveAdvancedOperations(e,head,main,syntax.mainTokens.tokens,app,syntax.apparatus.tokens,c,completeMainTextPassage);
+      entries[i]=next;
+      if(next.lemma?.target!==e.lemma?.target&&next.lemma){
+        for(let j=diagnostics.length-1;j>=0;j--){const d=diagnostics[j]!;if(d.code==='SEM_LEMMA_UNRESOLVED'&&d.span?.start===next.lemma.span.start&&d.span.end===next.lemma.span.end)diagnostics.splice(j,1);}
+        if(next.lemma.target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',next.lemma.target.reason,next.lemma.span);
+      }
+    }
   }
   const unresolved=entries.some(e=>e.lemma?.target.state!=='resolved'||e.readings.some(r=>r.operation.state!=='resolved'||!!r.linkedAttestations?.length||r.agreements?.some(a=>a.scope.state!=='resolved')||r.attestations.some(a=>a.witness.state!=='resolved'||a.availability.state!=='resolved'||a.qualifications.some(q=>q.meaning.state!=='resolved'))||r.citations.some(q=>q.author.state!=='resolved'||q.work&&q.work.state!=='resolved'||q.qualifications?.some(x=>x.meaning.state!=='resolved')||q.ranges.some(x=>x.unit==='other'))||r.contextualNotes.some(n=>n.meaning.state!=='resolved')));
   return result(syntax.status!=='complete'||diagnostics.length||unresolved||!entries.length?'partial':'complete');

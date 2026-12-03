@@ -1,0 +1,719 @@
+{
+  "version": "1",
+  "status": "synthetic-engineering-expectations-not-scholarly-gold",
+  "cases": [
+    {
+      "id": "arc-two-anchors",
+      "main": "α β α",
+      "apparatus": "α 1o◠2o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              0,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "arc-adjacent",
+      "main": "α α",
+      "apparatus": "α 1o◠2o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "arc-skip-occurrence",
+      "main": "α β α γ α",
+      "apparatus": "α 1o◠3o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              8,
+              9
+            ]
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              0,
+              7
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "arc-punctuation",
+      "main": "α β, α",
+      "apparatus": "α 1o◠2o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              0,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "arc-reversed",
+      "main": "α β α",
+      "apparatus": "α 2o◠1o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "arc-same-occurrence",
+      "main": "α β α",
+      "apparatus": "α 1o◠1o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "arc-out-of-range",
+      "main": "α β α",
+      "apparatus": "α 1o◠3o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "arc-ordinal-disagreement",
+      "main": "καὶ καί καί",
+      "apparatus": "καί 1o◠2o 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "arc-cross-verse",
+      "main": "α β α",
+      "apparatus": "α 1o◠(2)1o 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "arc-cross-verse-unqualified",
+      "main": "α β α",
+      "apparatus": "α ◠ (2) 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "swap-discontiguous",
+      "main": "α β γ",
+      "apparatus": "tr α et γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "swap-reversed-notation",
+      "main": "α β γ",
+      "apparatus": "tr γ et α 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "swap-multiword",
+      "main": "α β γ δ ε",
+      "apparatus": "tr α β et δ ε 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              0,
+              3
+            ],
+            [
+              6,
+              9
+            ]
+          ]
+        ],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              [
+                0,
+                3
+              ],
+              [
+                6,
+                9
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "swap-ordinal",
+      "main": "α β α γ",
+      "apparatus": "tr α 2o et γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        ],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              [
+                4,
+                5
+              ],
+              [
+                6,
+                7
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "swap-ambiguous",
+      "main": "α β α γ",
+      "apparatus": "tr α et γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "swap-overlapping",
+      "main": "α β γ",
+      "apparatus": "tr α β et β γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "swap-missing",
+      "main": "α β γ",
+      "apparatus": "tr α et δ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "swap-identical",
+      "main": "α β γ",
+      "apparatus": "tr α et α 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "transposition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "boundary-initial-insertion",
+      "main": "¶ α β.\n",
+      "apparatus": "init] pr γ 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          {
+            "anchor": 2
+          }
+        ],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            {
+              "anchor": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundary-final-insertion",
+      "main": "α β.\n",
+      "apparatus": "fin] + γ 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          {
+            "anchor": 3
+          }
+        ],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            {
+              "anchor": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundary-manual-excerpt",
+      "main": "α β",
+      "apparatus": "fin] + γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "boundary-initial-omission",
+      "main": "α β γ",
+      "apparatus": "om init — β 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            0,
+            3
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              0,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundary-final-omission",
+      "main": "α β γ.",
+      "apparatus": "om β — fin 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            2,
+            5
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              2,
+              5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundary-single-word-range",
+      "main": "α β",
+      "apparatus": "om β — fin 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            2,
+            3
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "boundary-ambiguous-range",
+      "main": "α β α",
+      "apparatus": "om α — fin 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "boundary-conflicting-placement",
+      "main": "α β",
+      "apparatus": "fin] pr γ 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "boundary-unknown-edge",
+      "main": "α β _",
+      "apparatus": "fin] + γ 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "boundary-not-addition",
+      "main": "α β",
+      "apparatus": "init] γ 125",
+      "entryIndex": 0,
+      "completePassage": true,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "substitution",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "ordinary-prepend",
+      "main": "α β",
+      "apparatus": "β] pr γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            2,
+            3
+          ]
+        ],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "resolved",
+          "spans": [
+            {
+              "anchor": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ordinary-plus-unspecified",
+      "main": "α β",
+      "apparatus": "β] + γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            2,
+            3
+          ]
+        ],
+        "operation": "addition",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    },
+    {
+      "id": "ordinary-omission-unchanged",
+      "main": "α β γ",
+      "apparatus": "om α — γ 125",
+      "entryIndex": 0,
+      "completePassage": false,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            0,
+            5
+          ]
+        ],
+        "operation": "omission",
+        "operationTarget": {
+          "state": "not-projected",
+          "spans": []
+        }
+      }
+    }
+  ]
+}

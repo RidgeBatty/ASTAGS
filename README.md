@@ -30,7 +30,7 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
-**M02-P02 — abbreviations and contextual lemma inference (engineering preview, not a public or scholarly release).** The numerical legacy coverage objective, structured parser, source-linked semantics, validation, versioned interchange and local corpus chooser are implemented. The user confirmed the local Windows corpus workflow and successful interchange validation at M01; P02 has not yet been verified on Windows. Genesis profile 0.14 (semantic rules 0.9), reference dataset 0.7 and interchange 0.1 remain draft/preview contracts. P02 adds marked prefix expansion, non-cascading contextual alignment and implicit transposition/candidate inference. The same 228 projected entries now have 134 resolved targets versus P01 123 and M01 105; all 123 P01 resolutions are unchanged. These are coverage observations, not scholarly accuracy. See [M02-P02](docs/milestones/M02-P02.md), [M02-P01](docs/milestones/M02-P01.md) and [M01 acceptance and remaining gates](docs/milestones/M01-P07d.md).
+**M02-P03 — advanced textual operations (engineering preview, not a public or scholarly release).** The user confirmed the P02 CLI results on Windows. The numerical legacy coverage objective, structured parser, source-linked semantics, validation, versioned interchange and local corpus chooser remain implemented. Genesis profile 0.15 (semantic rules 0.10), reference dataset 0.7 and interchange 0.1 remain draft/preview contracts. P03 adds same-excerpt repeated-anchor/deletion alignment, explicit two-operand swaps, passage-boundary insertions/ranges with complete-passage scope and explicit prepend targets. The same 228 projected entries now have 147 resolved targets versus P02 134, P01 123 and M01 105; all 134 P02 resolutions are unchanged. These are coverage observations, not scholarly accuracy. See [M02-P03](docs/milestones/M02-P03.md), [M02-P02](docs/milestones/M02-P02.md), [M02-P01](docs/milestones/M02-P01.md) and [M01 acceptance and remaining gates](docs/milestones/M01-P07d.md).
 
 Fixed-cohort character coverage is 84.76% (5354/6317), versus 83.47% (5273/6317) for the legacy prototype. Complete-group proxy: 195/248 versus legacy 108/248; agreement on jointly classified characters 3852/4540 (84.85%), 688 disagreements. This meets the numerical target on the fixed Genesis cohort, not scholarly correctness or full-edition coverage. P07a adds the targeted draft disagreement review; P07b adds semantic invariant validation and interchange JSON; P07c-UI adds paired corpus loading. Independent scholarly review, clean dependency installation and rights/license clearance remain outstanding.
 
@@ -51,16 +51,17 @@ The check runs strict type checks, compilation, native engine and local HTTP ser
 npm run check:m02
 ```
 
-Runs strict compilation and standard tests, registry synchronization, the full private corpus suite, deterministic benchmark tests, a fresh benchmark/review, M01 structural snapshot regression on the successor, and the M02-P02 semantic snapshot/determinism gate. `npm run check:m01` remains the structural regression gate; the exact original M01 candidate metadata is archived in ASTAGS-22. Requires the four original text files, frozen Genesis XML and Python 3 (for the historical XML adapter). Missing or changed inputs fail the command; there is no silent skip or substitute corpus. The normal `npm run check` remains available without private inputs. Reports remain in ignored `benchmark-results/`; the final test prints engineering acceptance and the outstanding scholarly/public-release gates. This command does not install dependencies, run the optional browser harness, or claim scholarly correctness. For browser acceptance and the scope of the snapshot see [P07d](docs/milestones/M01-P07d.md).
+Runs strict compilation and standard tests, registry synchronization, the full private corpus suite, deterministic benchmark tests, a fresh benchmark/review, M01 structural snapshot regression on the successor, and the M02-P03 semantic and operation-target snapshot/determinism gate. `npm run check:m01` remains the structural regression gate; the exact original M01 candidate metadata is archived in ASTAGS-22. Requires the four original text files, frozen Genesis XML and Python 3 (for the historical XML adapter). Missing or changed inputs fail the command; there is no silent skip or substitute corpus. The normal `npm run check` remains available without private inputs. Reports remain in ignored `benchmark-results/`; the final test prints engineering acceptance and the outstanding scholarly/public-release gates. This command does not install dependencies, run the optional browser harness, or claim scholarly correctness. For browser acceptance and the scope of the snapshot see [P07d](docs/milestones/M01-P07d.md).
 
 ### Semantic benchmark (CLI)
 
 ```sh
-npm run benchmark:semantic -- --synthetic-only
+npm run build
+node benchmark/semantic.mjs --synthetic-only
 npm run benchmark:semantic
 ```
 
-Synthetic mode runs without private inputs; the full run needs the original Genesis main text and apparatus. Results remain local under `benchmark-results/`. See [semantic benchmark details](benchmark/README.md#m02-p01--semantic-benchmark-v1) for comparisons, scoring and limitations.
+Use the direct Node invocation for parameterized benchmark commands, avoiding PowerShell/npm argument-forwarding issues. Synthetic mode runs without private inputs; the full run needs the original Genesis main text and apparatus. Results remain local under `benchmark-results/`. See [semantic benchmark details](benchmark/README.md#m02-p01--semantic-benchmark-v1) for comparisons, scoring and limitations.
 
 ### Legacy benchmark (CLI)
 
@@ -125,6 +126,7 @@ The library is a local read-only convenience, not a public file server. No corpu
 - [P06e scoped counter evidence](docs/milestones/M01-P06e.md) — lemma-side and counter evidence, citation extent, notation-only variants, transposition operands.
 - [M02-P01 semantic benchmark and alignment](docs/milestones/M02-P01.md) — configurable explicit alignment and state/span evaluation.
 - [M02-P02 abbreviations and contextual lemma inference](docs/milestones/M02-P02.md) — marked prefixes, neighbouring anchors and implicit candidates/operations.
+- [M02-P03 advanced textual operations](docs/milestones/M02-P03.md) — repeated anchors and deletions, explicit swaps, complete-passage boundaries and operation-target evaluation.
 - [P07d integration and acceptance](docs/milestones/M01-P07d.md) — engineering release candidate, reproducible acceptance gate and remaining release blockers.
 - [P07c-UI local corpus chooser](docs/milestones/M01-P07c-UI.md) — in-app paired loading and constrained local library.
 - [P07b semantic validation and interchange](docs/milestones/M01-P07b.md) — versioned research export, runtime validation, structural schema and CLI.

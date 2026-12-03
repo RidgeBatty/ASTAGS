@@ -21,6 +21,14 @@ test('comparison rejects mismatched cohorts and distinguishes changed target fro
  const c=compareCorpora(a,b);assert.equal(c.priorResolved,1);assert.equal(c.unchangedResolved,0);assert.equal(c.changes.length,1);
  b.corpus.entryCohortHash='wrong';assert.throws(()=>compareCorpora(a,b));
 });
-test('semantic synthetic CLI works without private inputs and matches all P01 and P02 engineering expectations',()=>{
- const path='benchmark-results/semantic-test-synthetic.json';try{const p=spawnSync(process.execPath,['benchmark/semantic.mjs','--synthetic-only','--out','semantic-test-synthetic.json'],{cwd:root,encoding:'utf8'});assert.equal(p.status,0,p.stderr);const r=json(path);assert.equal(r.corpus,undefined);assert.equal(r.synthetic.counts.fullMatches,r.synthetic.counts.cases);assert.equal(r.synthetic.counts.falseResolved,0);assert.deepEqual(r.synthetic.counts,json('benchmark/semantic-baseline.json').m02p01.synthetic.counts);const c=r.contextualSynthetic;assert.deepEqual(c.counts,json('benchmark/semantic-baseline.json').m02p02.contextualSynthetic.counts);assert.equal(c.counts.fullMatches,c.counts.cases);assert.equal(c.counts.falseResolved,0);assert.equal(c.operationMatches,c.operationCases);}finally{rmSync(new URL(path,root),{force:true});}
+test('semantic synthetic CLI works without private inputs and matches all P01, P02 and P03 engineering expectations',()=>{
+ const path='benchmark-results/semantic-test-synthetic.json';try{const p=spawnSync(process.execPath,['benchmark/semantic.mjs','--synthetic-only','--out','semantic-test-synthetic.json'],{cwd:root,encoding:'utf8'});assert.equal(p.status,0,p.stderr);const r=json(path);assert.equal(r.corpus,undefined);assert.equal(r.synthetic.counts.fullMatches,r.synthetic.counts.cases);assert.equal(r.synthetic.counts.falseResolved,0);assert.deepEqual(r.synthetic.counts,json('benchmark/semantic-baseline.json').m02p01.synthetic.counts);const c=r.contextualSynthetic;assert.deepEqual(c.counts,json('benchmark/semantic-baseline.json').m02p02.contextualSynthetic.counts);assert.equal(c.counts.fullMatches,c.counts.cases);assert.equal(c.counts.falseResolved,0);assert.equal(c.operationMatches,c.operationCases);const a=r.operationsSynthetic;assert.deepEqual(a.counts,json('benchmark/semantic-baseline.json').m02p03.operationsSynthetic.counts);assert.equal(a.counts.fullMatches,a.operationCases);assert.equal(a.operationMatches,a.operationCases);assert.equal(a.targetCounts.fullMatches,a.operationCases);assert.equal(a.targetCounts.falseResolved,0);}finally{rmSync(new URL(path,root),{force:true});}
+});
+
+test('semantic observations preserve ordered discontiguous targets and insertion anchors; invalid candidate shapes fail',()=>{
+ const m=json('benchmark/operations-cases.json');validateCases(m);
+ for(const spans of [[[[4,5],[0,1]]],[[[0,3],[2,4]]],[{anchor:99}],[{anchor:0,extra:1}],[[0,0]],[null]]){const bad=structuredClone(m);bad.cases[0].expected.spans=spans;assert.throws(()=>validateCases(bad));}
+ const target=value=>({state:'resolved',selected:{value}});
+ assert.deepEqual(targetObservation(target({kind:'insertion',anchor:{start:3,end:3}})),{state:'resolved',spans:[{anchor:3}]});
+ assert.deepEqual(targetObservation(target({kind:'segments',segments:[{start:0,end:1},{start:4,end:5}]})),{state:'resolved',spans:[[[0,1],[4,5]]]});
 });

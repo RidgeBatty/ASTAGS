@@ -22,7 +22,17 @@ export interface ContextualAlignmentPolicy {
   readonly implicitComparison:'accentless-permutation-and-edit-candidates';
   readonly source:string;
 }
+export interface AdvancedOperationsPolicy {
+  readonly arcVerseRule:string;
+  readonly arcDeletion:'before-second-occurrence';
+  readonly transposition:'swap-two-operands';
+  readonly boundaryStartLiteral:string;
+  readonly boundaryEndLiteral:string;
+  readonly edgeRuleIds:readonly string[];
+  readonly source:string;
+}
 export interface SemanticRules {
+  readonly advancedOperations?:AdvancedOperationsPolicy;
   readonly contextualAlignment?:ContextualAlignmentPolicy;
   readonly alignment?:AlignmentPolicy;
   readonly lemmaForms?:LemmaForms;
@@ -73,6 +83,10 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   if(Object.hasOwn(value,'contextualAlignment')){
     const a=value.contextualAlignment, f=value.lemmaForms;
     if(!rec(a)||!rec(f)||!rule(f.abbreviationRule)||!value.alignment||typeof a.orderedStarts!=='boolean'||a.implicitComparison!=='accentless-permutation-and-edit-candidates'||!str(a.source)||!syntax.lexicalRules.some(r=>r.id===a.abbreviationMarkerRuleId&&r.tokenKind==='punctuation'&&r.match.kind==='literal')||(value.wordRuleIds as string[]).includes(a.abbreviationMarkerRuleId as string)||(value.gapRuleIds as string[]).includes(a.abbreviationMarkerRuleId as string))throw Error('Invalid contextual alignment policy');
+  }
+  if(Object.hasOwn(value,'advancedOperations')){
+    const a=value.advancedOperations,f=value.lemmaForms;
+    if(!rec(a)||!rec(f)||!rule(f.boundaryRule)||!value.arcOmission||!value.transposition||!rule(a.arcVerseRule)||a.arcDeletion!=='before-second-occurrence'||a.transposition!=='swap-two-operands'||!str(a.boundaryStartLiteral)||!str(a.boundaryEndLiteral)||a.boundaryStartLiteral===a.boundaryEndLiteral||!strings(a.edgeRuleIds)||!unique(a.edgeRuleIds)||!a.edgeRuleIds.every(id=>syntax.lexicalRules.some(r=>r.id===id&&['punctuation','format-character'].includes(r.tokenKind)&&r.match.kind==='literal')&&!(value.wordRuleIds as string[]).includes(id)&&!(value.gapRuleIds as string[]).includes(id))||!str(a.source))throw Error('Invalid advanced operation policy');
   }
   if(Object.hasOwn(value,'arcOmission')){const a=value.arcOmission;if(!rec(a)||![a.entryRule,a.lemmaRule,a.markerRule].every(rule)||!str(a.source))throw Error('Invalid arc omission mapping');}
   if(Object.hasOwn(value,'agreement')){const a=value.agreement;if(!rec(a)||![a.rule,a.targetRule].every(rule)||!str(a.source))throw Error('Invalid agreement mapping');}

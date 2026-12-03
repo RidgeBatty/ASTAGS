@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.14",
+  "version": "0.15",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -5521,7 +5521,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.9",
+    "version": "0.10",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -5536,6 +5536,15 @@
       "orderedStarts": true,
       "implicitComparison": "accentless-permutation-and-edit-candidates",
       "source": "Draft engineering policy: SBL 2019 contextual lemma discussion and TEI-SVTG 0.82 H2.4; Genesis marked abbreviations in private corpus; not independently reviewed"
+    },
+    "advancedOperations": {
+      "arcVerseRule": "arc-verse",
+      "arcDeletion": "before-second-occurrence",
+      "transposition": "swap-two-operands",
+      "boundaryStartLiteral": "init",
+      "boundaryEndLiteral": "fin",
+      "edgeRuleIds": ["period", "comma", "paragraph-marker"],
+      "source": "Draft M02-P03: Genesis introduction D (arc, tr, init, fin, pr); historical TEI-SVTG 0.82 skeleton H2.4 CTI-4 homtel and transposition notation; word-boundary coordinates, scholarly review pending"
     },
     "alignment": {
       "comparison": "case-and-acute-grave",

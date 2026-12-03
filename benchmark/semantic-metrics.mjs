@@ -1,9 +1,10 @@
 // A target's state and exact UTF-16 spans are evaluated separately from structural coverage.
-// This P01 cohort contains only single contiguous target candidates.
+// Preserve the P01 contiguous representation for cross-version comparison. P03 adds
+// nested span pairs for discontiguous candidates and an explicit insertion anchor.
 export function targetObservation(target){
  if(!target)return {state:'not-projected',spans:[]};
  const candidates=target.state==='resolved'?[target.selected]:target.candidates;
- return {state:target.state,spans:candidates.map(c=>c.value.kind==='segments'&&c.value.segments.length===1?[c.value.segments[0].start,c.value.segments[0].end]:null)};
+ return {state:target.state,spans:candidates.map(c=>c.value.kind==='insertion'?{anchor:c.value.anchor.start}:c.value.segments.length===1?[c.value.segments[0].start,c.value.segments[0].end]:c.value.segments.map(s=>[s.start,s.end]))};
 }
 export function scoreCases(rows){
  const counts={cases:rows.length,expectedResolved:0,resolved:0,correctResolved:0,falseResolved:0,missedResolved:0,expectedNonResolved:0,correctNonResolved:0,stateMatches:0,spanCases:0,spanMatches:0,fullMatches:0};
@@ -27,8 +28,15 @@ export function validateCases(manifest){
  for(const c of manifest.cases){
   const e=c.expected;
   if(typeof c.id!=='string'||!c.id||typeof c.main!=='string'||typeof c.apparatus!=='string'||!e||!['resolved','ambiguous','unresolved','invalid','not-projected'].includes(e.state))throw Error('Invalid synthetic case');
-  if(e.spans!==undefined&&(!Array.isArray(e.spans)||e.spans.some(s=>!Array.isArray(s)||s.length!==2||!s.every(n=>boundary(c.main,n))||s[0]>=s[1])||new Set(e.spans.map(s=>JSON.stringify(s))).size!==e.spans.length))throw Error(`Invalid expected spans: ${c.id}`);
-  if(e.state==='resolved'&&e.spans?.length!==1||e.state==='ambiguous'&&!(e.spans?.length>=2)||e.state==='not-projected'&&e.spans?.length!==0)throw Error(`Invalid expected state/span combination: ${c.id}`);
+  const pair=s=>Array.isArray(s)&&s.length===2&&s.every(n=>boundary(c.main,n))&&s[0]<s[1];
+  const candidate=s=>pair(s)||Array.isArray(s)&&s.length>=2&&s.every(pair)&&s.every((p,i)=>i===0||s[i-1][1]<=p[0])||s!==null&&typeof s==='object'&&!Array.isArray(s)&&Object.keys(s).length===1&&boundary(c.main,s.anchor);
+  function checkTarget(t){
+   if(!t||!['resolved','ambiguous','unresolved','invalid','not-projected'].includes(t.state))throw Error(`Invalid expected target: ${c.id}`);
+   if(t.spans!==undefined&&(!Array.isArray(t.spans)||t.spans.some(s=>!candidate(s))||new Set(t.spans.map(s=>JSON.stringify(s))).size!==t.spans.length))throw Error(`Invalid expected spans: ${c.id}`);
+   if(t.state==='resolved'&&t.spans?.length!==1||t.state==='ambiguous'&&!(t.spans?.length>=2)||t.state==='not-projected'&&t.spans?.length!==0)throw Error(`Invalid expected state/span combination: ${c.id}`);
+  }
+  checkTarget(e);
+  if(e.operationTarget!==undefined)checkTarget(e.operationTarget);
  }
 }
 

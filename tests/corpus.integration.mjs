@@ -93,7 +93,7 @@ test('Genesis original: counter-attestations, lemma-side evidence, suffix notati
  const arc=get('2','καί 2o◠3o 414');assert.deepEqual(arc.rd.counterEvidence[0].locatorNotation.map(x=>sourceText(arc.s.apparatus,x)),['LIX','3']);assert.deepEqual(arc.rd.attestations.map(x=>sourceText(arc.s.apparatus,x.span)),['414']);assert.equal(arc.rd.omissionCause.selected.value,'homoioteleuton');
  const lemma=get('2','τοῦ ὕδατος La]');assert.equal(sourceText(lemma.s.apparatus,lemma.e.lemma.span),'τοῦ ὕδατος');assert.equal(sourceText(lemma.s.apparatus,lemma.e.lemmaEvidence.attestations[0].span),'La');assert.deepEqual(lemma.rd.attestations.map(x=>sourceText(lemma.s.apparatus,x.span)),['La','Bo']);
  const suffix=get('12','ἐξήνεγκεν] -ηγαγεν');assert.equal(suffix.rd.variantNotation.expansion.state,'unresolved');assert.equal(sourceText(suffix.s.apparatus,suffix.rd.textSpans[0]),'-ηγαγεν');
- const tr=get('4','tr φωτός et σκότους');assert.equal(tr.rd.operation.selected.value,'transposition');assert.deepEqual(tr.rd.transpositionOperands.map(x=>sourceText(tr.s.apparatus,x)),['φωτός','σκότους']);assert.equal(tr.e.lemma.target.state,'unresolved');
+ const tr=get('4','tr φωτός et σκότους');assert.equal(tr.rd.operation.selected.value,'transposition');assert.deepEqual(tr.rd.transpositionOperands.map(x=>sourceText(tr.s.apparatus,x)),['φωτός','σκότους']);assert.equal(tr.e.lemma.target.state,'resolved');assert.deepEqual(tr.e.lemma.target.selected.value.segments.map(s=>sourceText(tr.s.mainText,s)),['φωτὸς','σκότους']);assert.deepEqual(tr.rd.target,tr.e.lemma.target);
  const cod=get('26','fin] + και εγενετο');assert.equal(cod.rd.attestations.find(x=>sourceText(cod.s.apparatus,x.span)==='Latcod 111').witness.candidates[0].value.id.localId,'508');
 });
 

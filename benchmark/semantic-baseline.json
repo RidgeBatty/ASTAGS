@@ -209,5 +209,158 @@
       "operationCases": 11,
       "operationMatches": 9
     }
+  },
+  "m02p03": {
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p03"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.15",
+      "semanticVersion": "0.10",
+      "sha256": "c050a5bd28b149e75d3515571627a9ebd5d631063d575fedf3664e6c6a7ace60"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.7",
+      "sha256": "7279e3a78b636318453f795d36c3d7fc0aadb9cbaadbb19c15d1de493a86c5ae"
+    },
+    "synthetic": {
+      "sha256": "aeb4a3c8a7c0c276194fc9fb08cf7a5e5ac515311203447cb4ad08f2c3f6693e",
+      "counts": {
+        "cases": 19,
+        "expectedResolved": 8,
+        "resolved": 8,
+        "correctResolved": 8,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 11,
+        "correctNonResolved": 11,
+        "stateMatches": 19,
+        "spanCases": 18,
+        "spanMatches": 18,
+        "fullMatches": 19
+      }
+    },
+    "contextualSynthetic": {
+      "sha256": "139ad7e23092650ebf6250a953905ffb9815aaaa8be2320cda4657c86d29e633",
+      "counts": {
+        "cases": 25,
+        "expectedResolved": 9,
+        "resolved": 9,
+        "correctResolved": 9,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 16,
+        "correctNonResolved": 16,
+        "stateMatches": 25,
+        "spanCases": 24,
+        "spanMatches": 24,
+        "fullMatches": 25
+      },
+      "operationCases": 11,
+      "operationMatches": 11
+    },
+    "operationsSynthetic": {
+      "sha256": "cbec3e30cab40efc87b442118ecc10d152212ac7bae068f08d3230c1f743a831",
+      "counts": {
+        "cases": 31,
+        "expectedResolved": 16,
+        "resolved": 16,
+        "correctResolved": 16,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 15,
+        "correctNonResolved": 15,
+        "stateMatches": 31,
+        "spanCases": 31,
+        "spanMatches": 31,
+        "fullMatches": 31
+      },
+      "operationCases": 31,
+      "operationMatches": 31,
+      "targetCounts": {
+        "cases": 31,
+        "expectedResolved": 14,
+        "resolved": 14,
+        "correctResolved": 14,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 17,
+        "correctNonResolved": 17,
+        "stateMatches": 31,
+        "spanCases": 31,
+        "spanMatches": 31,
+        "fullMatches": 31
+      }
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "ecd095e8abe646d173e091afb7d5315bc7b3318af9989181af4e1fdaf009bd16",
+      "recordCount": 37,
+      "entryCount": 228,
+      "states": {
+        "explicit:resolved": 145,
+        "implicit:unresolved": 27,
+        "explicit:unresolved": 54,
+        "implicit:resolved": 2
+      },
+      "observationHash": "ca7cbd87fb7ba778adf413ba2e4f158ac9a4123748174186f560ae6969c06cf6",
+      "operationTargets": {
+        "transposition:resolved": 5,
+        "omission:resolved": 6,
+        "unknown:unresolved": 3,
+        "addition:resolved": 4
+      },
+      "operationObservationHash": "9d954bea2cdd9c8299846678393d41c292e4acf4ce53d1c3fb26a92c5ba7a2dc"
+    },
+    "comparisonToP02": {
+      "priorResolved": 134,
+      "unchangedResolved": 134,
+      "transitions": {
+        "resolved->resolved": 134,
+        "unresolved->unresolved": 81,
+        "unresolved->resolved": 13
+      }
+    },
+    "operationsP02Comparison": {
+      "sha256": "cbec3e30cab40efc87b442118ecc10d152212ac7bae068f08d3230c1f743a831",
+      "counts": {
+        "cases": 31,
+        "expectedResolved": 16,
+        "resolved": 3,
+        "correctResolved": 3,
+        "falseResolved": 0,
+        "missedResolved": 13,
+        "expectedNonResolved": 15,
+        "correctNonResolved": 15,
+        "stateMatches": 18,
+        "spanCases": 31,
+        "spanMatches": 18,
+        "fullMatches": 18
+      },
+      "operationCases": 31,
+      "operationMatches": 31,
+      "targetCounts": {
+        "cases": 31,
+        "expectedResolved": 14,
+        "resolved": 0,
+        "correctResolved": 0,
+        "falseResolved": 0,
+        "missedResolved": 14,
+        "expectedNonResolved": 17,
+        "correctNonResolved": 17,
+        "stateMatches": 17,
+        "spanCases": 31,
+        "spanMatches": 17,
+        "fullMatches": 17
+      }
+    }
   }
 }

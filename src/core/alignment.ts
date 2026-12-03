@@ -82,39 +82,9 @@ export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readon
   for(const endpoint of endpoints){
     const words=nodes(endpoint,forms.wordsRule),markers=nodes(endpoint,forms.occurrenceRule);
     if(words.length!==1||markers.length>1)return missing('Lemma words or occurrence marker not unique');
-    const target=scan(words[0]!,main,mainTokens,appTokens,config,mode);
-    if(target.status==='limited')return missing(target.reason);
-    let candidates=target.candidates;
-    if(markers.length){
-      const marker=markers[0]!,raw=sourceText(app,marker.span),ts=within(appTokens,marker.span);
-      const requested=ts.length===2&&ts[0]!.ruleId===forms.ordinalNumberRuleId&&ts[1]!.raw===forms.ordinalSuffix?Number(ts[0]!.raw):NaN;
-      const last=raw===forms.lastLiteral;
-      if(!last&&(!Number.isSafeInteger(requested)||requested<1))return missing('Occurrence marker invalid');
-      const pick=(cs:Candidate<LemmaTarget>[])=>cs[(last?cs.length:requested)-1];
-      let selected=pick(candidates);
-      if(config.alignment||forms.comparisonCheck==='case-and-acute-grave'){
-        const exact=config.alignment?scan(words[0]!,main,mainTokens,appTokens,config,'exact'):target;
-        const possible=config.alignment?target:scan(words[0]!,main,mainTokens,appTokens,config,'legacy-guard');
-        if(exact.status==='limited')return missing(exact.reason);if(possible.status==='limited')return missing(possible.reason);
-        const a=pick(exact.candidates),b=pick(possible.candidates);
-        if(JSON.stringify(a?.value)!==JSON.stringify(b?.value)){
-          const uncertain=[a,b].filter((x):x is Candidate<LemmaTarget>=>x!==undefined);
-          return missing('Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established',ranges.length?[]:uncertain);
-        }
-        // If a profile retains the legacy guard alongside its new comparison mode,
-        // it must not be weakened by an exact-only policy.
-        if(config.alignment&&forms.comparisonCheck==='case-and-acute-grave'&&config.alignment.comparison==='exact'){
-          const guard=scan(words[0]!,main,mainTokens,appTokens,config,'legacy-guard');
-          if(guard.status==='limited')return missing(guard.reason);
-          const g=pick(guard.candidates);
-          if(JSON.stringify(a?.value)!==JSON.stringify(g?.value))return missing('Occurrence count may change under case/accent comparison; exact ordinal not established',ranges.length?[]:[a,g].filter((x):x is Candidate<LemmaTarget>=>x!==undefined));
-        }
-        selected=b;
-      }
-      if(!selected)return missing('Occurrence marker unavailable in supplied main text');
-      candidates=[{value:selected.value,evidence:[...selected.evidence,{kind:'rule',description:`Explicit occurrence selection (${raw}); ${forms.source}`,span:marker.span}]}];
-    }
-    if(!candidates.length)return missing(forms.abbreviationRule&&nodes(words[0]!,forms.abbreviationRule).length?'Abbreviated lemma: no matching strict word-prefix expansion':'No matching main-text occurrence for a lemma endpoint');
+    const target=alignWordOccurrence(words[0]!,markers[0],main,mainTokens,app,appTokens,config);
+    if(target.state==='unresolved'||target.state==='invalid')return ranges.length?missing(target.reason):target;
+    const candidates=target.state==='resolved'?[target.selected]:[...target.candidates];
     sets.push(candidates);
   }
   if(!ranges.length)return choose(sets[0]!,'Multiple main-text occurrences; no occurrence inferred');
@@ -127,4 +97,44 @@ export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readon
     result.push({value:{kind:'segments',segments:[makeSpan(main,a.start,b.end)]},evidence:[{kind:'rule',description:'Ordered endpoints of an inclusive same-passage range',span:ranges[0]!.span},...left.evidence,...right.evidence]});
   }
   return choose(result,result.length?'Multiple ordered range targets':'No ordered nonoverlapping range endpoints');
+}
+
+/** Shared explicit word/ordinal resolution for advanced operations. */
+export function alignWordOccurrence(words:SyntaxNode,marker:SyntaxNode|undefined,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules):Interpretation<LemmaTarget>{
+    const forms=config.lemmaForms; if(!forms)return missing('Lemma form mapping missing');
+    const mode=config.alignment?'configured':'exact';
+    const target=scan(words,main,mainTokens,appTokens,config,mode);
+    if(target.status==='limited')return missing(target.reason);
+    let candidates=target.candidates;
+    if(marker!==undefined){
+      const raw=sourceText(app,marker.span),ts=within(appTokens,marker.span);
+      const requested=ts.length===2&&ts[0]!.ruleId===forms.ordinalNumberRuleId&&ts[1]!.raw===forms.ordinalSuffix?Number(ts[0]!.raw):NaN;
+      const last=raw===forms.lastLiteral;
+      if(!last&&(!Number.isSafeInteger(requested)||requested<1))return missing('Occurrence marker invalid');
+      const pick=(cs:Candidate<LemmaTarget>[])=>cs[(last?cs.length:requested)-1];
+      let selected=pick(candidates);
+      if(config.alignment||forms.comparisonCheck==='case-and-acute-grave'){
+        const exact=config.alignment?scan(words,main,mainTokens,appTokens,config,'exact'):target;
+        const possible=config.alignment?target:scan(words,main,mainTokens,appTokens,config,'legacy-guard');
+        if(exact.status==='limited')return missing(exact.reason);if(possible.status==='limited')return missing(possible.reason);
+        const a=pick(exact.candidates),b=pick(possible.candidates);
+        if(JSON.stringify(a?.value)!==JSON.stringify(b?.value)){
+          const uncertain=[a,b].filter((x):x is Candidate<LemmaTarget>=>x!==undefined);
+          return missing('Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established',uncertain);
+        }
+        // If a profile retains the legacy guard alongside its new comparison mode,
+        // it must not be weakened by an exact-only policy.
+        if(config.alignment&&forms.comparisonCheck==='case-and-acute-grave'&&config.alignment.comparison==='exact'){
+          const guard=scan(words,main,mainTokens,appTokens,config,'legacy-guard');
+          if(guard.status==='limited')return missing(guard.reason);
+          const g=pick(guard.candidates);
+          if(JSON.stringify(a?.value)!==JSON.stringify(g?.value))return missing('Occurrence count may change under case/accent comparison; exact ordinal not established',[a,g].filter((x):x is Candidate<LemmaTarget>=>x!==undefined));
+        }
+        selected=b;
+      }
+      if(!selected)return missing('Occurrence marker unavailable in supplied main text');
+      candidates=[{value:selected.value,evidence:[...selected.evidence,{kind:'rule',description:`Explicit occurrence selection (${raw}); ${forms.source}`,span:marker.span}]}];
+    }
+    if(!candidates.length)return missing(forms.abbreviationRule&&nodes(words,forms.abbreviationRule).length?'Abbreviated lemma: no matching strict word-prefix expansion':'No matching main-text occurrence for a lemma endpoint');
+    return choose(candidates,'Multiple main-text occurrences; no occurrence inferred');
 }

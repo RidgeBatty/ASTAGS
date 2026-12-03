@@ -315,14 +315,15 @@ with sync_playwright() as pw:
     expect(el('#semantic-entry')).to_contain_text('Inferred main-text target')
     expect(el('#semantic-entry')).to_contain_text('β γ')
     expect(el('#semantic-entry')).to_contain_text('transposition')
-    # P06c: contextual notation stays in the existing interpretation card.
+    # M02-P03: repeated anchors and the actual deletion stay in the existing interpretation card.
     el('#workspace-input-tab').click()
     el('#main-text').fill('α β α')
     el('#apparatus').fill('α 1o◠2o 125 = 𝔐')
     el('#parse').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#semantic-entry')).to_contain_text('homoioteleuton')
-    expect(el('#semantic-entry')).to_contain_text('exact deletion boundaries')
+    expect(el('#semantic-entry')).to_contain_text('Operation target')
+    expect(el('#semantic-entry')).to_contain_text('α β')
     agreement = el('#semantic-entry details').filter(has_text='Agreement').first
     expect(agreement.locator('summary')).to_contain_text('scope unresolved')
     assert agreement.get_attribute('open') is None
@@ -330,7 +331,9 @@ with sync_playwright() as pw:
         el('#export-run').click()
     arc = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
     e = arc['run']['semantics']['entries'][0]
-    assert e['lemma']['target']['state'] == 'unresolved'
+    assert e['lemma']['target']['state'] == 'resolved'
+    assert [(s['start'],s['end']) for s in e['lemma']['target']['selected']['value']['segments']] == [(0,1),(4,5)]
+    assert [(s['start'],s['end']) for s in e['readings'][0]['target']['selected']['value']['segments']] == [(0,3)]
     assert e['readings'][0]['omissionCause']['selected']['value'] == 'homoioteleuton'
     assert e['readings'][0]['agreements'][0]['scope']['state'] == 'unresolved'
     # P06d: citation work details and qualifications stay within the interpretation card.

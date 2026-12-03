@@ -11,8 +11,8 @@ const reading=r=>entry(r).readings[0];
 const raw=(r,s)=>sourceText(r.syntax.apparatus.source,s);
 const matched=r=>assert.equal(r.syntax.apparatus.fragments[0].status,'matched');
 const unresolved=x=>{assert.equal(x.state,'unresolved');assert.ok(!('selected' in x));};
-test('homoioteleuton is an omission with distinct cause and unresolved deletion scope, not an inclusive range',()=>{
- for(const a of ['α 1o◠2o 125','α 1o ◠ 2o 125','α 1o◠(2)1o 125','α ◠ (2) 125']){const r=run('α β α',a);matched(r);unresolved(entry(r).lemma.target);assert.equal(reading(r).operation.selected.value,'omission');assert.equal(reading(r).omissionCause.selected.value,'homoioteleuton');assert.equal(raw(r,reading(r).omissionCause.selected.evidence[0].span),'◠');assert.deepEqual(reading(r).textSpans,[]);assert.equal(reading(r).attestations.length,1);}
+test('homoioteleuton is an omission with separate repeated anchors and deletion scope; cross-verse targets remain unresolved',()=>{
+ for(const a of ['α 1o◠2o 125','α 1o ◠ 2o 125','α 1o◠(2)1o 125','α ◠ (2) 125']){const r=run('α β α',a);matched(r);if(a.includes('('))unresolved(entry(r).lemma.target);else{assert.deepEqual(entry(r).lemma.target.selected.value.segments.map(s=>[s.start,s.end]),[[0,1],[4,5]]);assert.deepEqual(reading(r).target.selected.value.segments.map(s=>[s.start,s.end]),[[0,3]]);}assert.equal(reading(r).operation.selected.value,'omission');assert.equal(reading(r).omissionCause.selected.value,'homoioteleuton');assert.equal(raw(r,reading(r).omissionCause.selected.evidence[0].span),'◠');assert.deepEqual(reading(r).textSpans,[]);assert.equal(reading(r).attestations.length,1);}
  for(const a of ['α 1o◠ 125','init ◠ (2) 125','α 1o◠(2 125','α 1o◠2o XYZ'])assert.notEqual(run('α β α',a).syntax.apparatus.fragments[0].status,'matched');
  const ordinary=run('α β γ','om α — γ 125');assert.equal(entry(ordinary).lemma.target.state,'resolved');assert.equal(reading(ordinary).omissionCause,undefined);
 });
