@@ -1,0 +1,393 @@
+{
+  "version": "1",
+  "status": "synthetic-engineering-expectations-not-scholarly-gold",
+  "cases": [
+    {
+      "id": "prefix-unique",
+      "main": "αβγ δ",
+      "apparatus": "αβ.] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            0,
+            3
+          ]
+        ],
+        "operation": "substitution"
+      }
+    },
+    {
+      "id": "prefix-ambiguous",
+      "main": "αβγ αβδ",
+      "apparatus": "αβ.] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            0,
+            3
+          ],
+          [
+            4,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "prefix-no-unmarked-expansion",
+      "main": "αβγ",
+      "apparatus": "αβ] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "unresolved",
+        "spans": []
+      }
+    },
+    {
+      "id": "prefix-no-whole-word",
+      "main": "αβ",
+      "apparatus": "αβ.] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "unresolved",
+        "spans": []
+      }
+    },
+    {
+      "id": "prefix-multiword",
+      "main": "αβγ δ ε",
+      "apparatus": "αβ. δ] ζ 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            0,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "prefix-range",
+      "main": "αβγ δ εζη",
+      "apparatus": "om αβ. — εζ. 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            0,
+            9
+          ]
+        ],
+        "operation": "omission"
+      }
+    },
+    {
+      "id": "prefix-ordinal",
+      "main": "αβγ αβδ",
+      "apparatus": "αβ. 2o] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            4,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "prefix-unavailable",
+      "main": "αβγ αβδ",
+      "apparatus": "αβ. 3o] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "unresolved",
+        "spans": []
+      }
+    },
+    {
+      "id": "prefix-ordinal-disagreement",
+      "main": "Καβ καγ",
+      "apparatus": "κα. 1o] ε 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "unresolved"
+      }
+    },
+    {
+      "id": "prefix-context",
+      "main": "αβγ β γ αβδ δ",
+      "apparatus": "γ] ε 125 | αβ.] ζ 125 | δ] η 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            8,
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "id": "context-explicit",
+      "main": "α β γ α δ",
+      "apparatus": "γ] ε 125 | α] ζ 125 | δ] η 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            6,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "context-overlap",
+      "main": "α β γ α",
+      "apparatus": "α β] ε 125 | α] ζ 125 | β γ] η 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "context-conflict",
+      "main": "α β γ α",
+      "apparatus": "β] ε 125 | α] ζ 125 | γ] η 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "context-reversed-anchors",
+      "main": "α β γ α δ",
+      "apparatus": "δ] ε 125 | α] ζ 125 | β] η 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "context-single-anchor",
+      "main": "α β γ α",
+      "apparatus": "γ] ε 125 | α] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "context-unmatched-barrier",
+      "main": "α β γ α δ",
+      "apparatus": "γ] ε 125 | XYZ | α] ζ 125 | δ] η 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "implicit-overlap",
+      "main": "α β γ δ",
+      "apparatus": "α] ε 125 | γ β 125 | γ δ] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            2,
+            5
+          ]
+        ],
+        "operation": "transposition"
+      }
+    },
+    {
+      "id": "implicit-relaxed",
+      "main": "λόγος ἀγαθὸς ἄνθρωπος καί",
+      "apparatus": "λόγος] α 125 | ανθρωπος αγαθος 500 | ἄνθρωπος καί] β 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "resolved",
+        "spans": [
+          [
+            6,
+            21
+          ]
+        ],
+        "operation": "transposition"
+      }
+    },
+    {
+      "id": "implicit-no-anchor",
+      "main": "α β γ δ",
+      "apparatus": "γ β 125",
+      "entryIndex": 0,
+      "expected": {
+        "state": "unresolved",
+        "spans": [
+          [
+            2,
+            5
+          ]
+        ],
+        "operation": "unresolved"
+      }
+    },
+    {
+      "id": "implicit-two-permutations",
+      "main": "α β γ β γ δ",
+      "apparatus": "α] ε 125 | γ β 125 | δ] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            2,
+            5
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            6,
+            9
+          ]
+        ],
+        "operation": "unresolved"
+      }
+    },
+    {
+      "id": "implicit-competing-identical",
+      "main": "α β γ γ β δ",
+      "apparatus": "α] ε 125 | γ β 125 | δ] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "ambiguous",
+        "spans": [
+          [
+            2,
+            5
+          ],
+          [
+            6,
+            9
+          ]
+        ],
+        "operation": "unresolved"
+      }
+    },
+    {
+      "id": "implicit-fuzzy",
+      "main": "α λόγος β",
+      "apparatus": "α] ε 125 | λογον 125 | β] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "unresolved",
+        "spans": [
+          [
+            2,
+            7
+          ]
+        ],
+        "operation": "unresolved"
+      }
+    },
+    {
+      "id": "implicit-identical",
+      "main": "α β γ δ",
+      "apparatus": "α] ε 125 | β γ 125 | δ] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "unresolved",
+        "spans": [
+          [
+            2,
+            5
+          ]
+        ],
+        "operation": "unresolved"
+      }
+    },
+    {
+      "id": "implicit-punctuation-barrier",
+      "main": "α β ¶ γ δ",
+      "apparatus": "α] ε 125 | γ β 125 | δ] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "unresolved"
+      }
+    },
+    {
+      "id": "implicit-variant-notation",
+      "main": "α β γ δ",
+      "apparatus": "α] ε 125 | γ. β 125 | δ] ζ 125",
+      "entryIndex": 1,
+      "expected": {
+        "state": "unresolved",
+        "spans": [],
+        "operation": "unresolved"
+      }
+    }
+  ]
+}

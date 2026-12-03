@@ -16,7 +16,7 @@ test('homoioteleuton is an omission with distinct cause and unresolved deletion 
  for(const a of ['α 1o◠ 125','init ◠ (2) 125','α 1o◠(2 125','α 1o◠2o XYZ'])assert.notEqual(run('α β α',a).syntax.apparatus.fragments[0].status,'matched');
  const ordinary=run('α β γ','om α — γ 125');assert.equal(entry(ordinary).lemma.target.state,'resolved');assert.equal(reading(ordinary).omissionCause,undefined);
 });
-test('boundary and abbreviated lemmas remain explicit but do not manufacture target spans',()=>{
+test('boundary and unexpandable abbreviated lemmas remain explicit without manufactured targets',()=>{
  for(const a of ['init] pr β 125','fin] + β 125','om init — γ 125','om α — fin 125','α. γ] β 125','om α — γ. 125']){const r=run('α β γ',a);matched(r);assert.equal(entry(r).lemma.notation,'explicit');unresolved(entry(r).lemma.target);}
  const r=run('α β γ','α. γ] β 125');assert.match(entry(r).lemma.target.reason,/Abbreviated/);assert.equal(raw(r,entry(r).lemma.span),'α. γ');
 });

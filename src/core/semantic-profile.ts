@@ -16,7 +16,14 @@ export interface AlignmentPolicy {
   readonly mainTextPunctuationRuleIds:readonly string[];
   readonly source:string;
 }
+export interface ContextualAlignmentPolicy {
+  readonly abbreviationMarkerRuleId:string;
+  readonly orderedStarts:boolean;
+  readonly implicitComparison:'accentless-permutation-and-edit-candidates';
+  readonly source:string;
+}
 export interface SemanticRules {
+  readonly contextualAlignment?:ContextualAlignmentPolicy;
   readonly alignment?:AlignmentPolicy;
   readonly lemmaForms?:LemmaForms;
   readonly nestedReading?:{readonly blockRule:string;readonly readingRule:string;readonly variantRule:string;readonly childVariantRule:string;readonly source:string};
@@ -63,6 +70,10 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
     if(!rec(f)||![f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule].every(rule)||!str(f.ordinalNumberRuleId)||!lex.has(f.ordinalNumberRuleId)||!str(f.ordinalSuffix)||!str(f.lastLiteral)||f.ordinalSuffix===f.lastLiteral||!str(f.source)||(Object.hasOwn(f,'comparisonCheck')&&f.comparisonCheck!=='case-and-acute-grave')||!unique([f.endpointRule,f.wordsRule,f.rangeRule,f.occurrenceRule,f.standaloneOmissionRule,f.implicitReadingRule] as string[]))throw Error('Invalid lemma form mapping');
   }
   if(value.lemmaForms && rec(value.lemmaForms) && ['boundaryRule','abbreviationRule'].some(k=>Object.hasOwn(value.lemmaForms as object,k)&&!rule((value.lemmaForms as Record<string,unknown>)[k])))throw Error('Invalid contextual lemma role');
+  if(Object.hasOwn(value,'contextualAlignment')){
+    const a=value.contextualAlignment, f=value.lemmaForms;
+    if(!rec(a)||!rec(f)||!rule(f.abbreviationRule)||!value.alignment||typeof a.orderedStarts!=='boolean'||a.implicitComparison!=='accentless-permutation-and-edit-candidates'||!str(a.source)||!syntax.lexicalRules.some(r=>r.id===a.abbreviationMarkerRuleId&&r.tokenKind==='punctuation'&&r.match.kind==='literal')||(value.wordRuleIds as string[]).includes(a.abbreviationMarkerRuleId as string)||(value.gapRuleIds as string[]).includes(a.abbreviationMarkerRuleId as string))throw Error('Invalid contextual alignment policy');
+  }
   if(Object.hasOwn(value,'arcOmission')){const a=value.arcOmission;if(!rec(a)||![a.entryRule,a.lemmaRule,a.markerRule].every(rule)||!str(a.source))throw Error('Invalid arc omission mapping');}
   if(Object.hasOwn(value,'agreement')){const a=value.agreement;if(!rec(a)||![a.rule,a.targetRule].every(rule)||!str(a.source))throw Error('Invalid agreement mapping');}
   if(Object.hasOwn(value,'counterEvidence')){const a=value.counterEvidence;if(!rec(a)||!strings(a.attachments)||!a.attachments.length||!a.attachments.every(rule)||!strings(a.clauses)||!a.clauses.length||!a.clauses.every(rule)||!rule(a.locatorClause)||!a.clauses.includes(a.locatorClause)||!str(a.source)||!unique([...a.attachments,...a.clauses]))throw Error('Invalid counter-evidence mapping');}

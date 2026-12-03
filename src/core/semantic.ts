@@ -5,6 +5,7 @@ import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type
 import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading } from './interpretation.js';
 import type { ReferenceDataset } from './profile.js';
 import { alignLemma } from './alignment.js';
+import { contextualAlignment } from './contextual-alignment.js';
 import type { ParseLimits } from './parser.js';
 
 export interface SemanticNote { readonly span:SourceSpan; readonly meaning:Interpretation<string>; readonly targetNotation?:SourceSpan; readonly reference?:Interpretation<PassageRef> }
@@ -160,6 +161,20 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     const lemmaEvidence=lemmaEvidenceNodes.length===1?{span:lemmaEvidenceNodes[0]!.span,...evidence(lemmaEvidenceNodes[0]!)}:undefined;
     if(lemmaEvidence)warn('SEM_LEMMA_EVIDENCE_SCOPE_UNRESOLVED','Explicit lemma-side evidence retained separately; passage availability not established',lemmaEvidenceNodes[0]!.span);
     entries.push({span:f.span,...(lemmaEvidence?{lemmaEvidence}:{}),syntax:f.status==='matched'?'matched':'partial',lemma:{notation:'explicit',span:l.span,target},readings:(omissions.length===1?omissions:readingNodes).map(n=>reading(n)),unsupported});
+  }
+  if(c.contextualAlignment){
+    const bySpan=new Map(entries.map(e=>[`${e.span.start}:${e.span.end}`,e]));
+    const slots=syntax.apparatus.fragments.filter(f=>f.status!=='boundary'&&f.status!=='padding').map(f=>{
+      const entry=bySpan.get(`${f.span.start}:${f.span.end}`);
+      return {...(entry?{entry}:{}),barrier:f.status!=='matched'||!entry};
+    });
+    const aligned=contextualAlignment(slots,main,syntax.mainTokens.tokens,syntax.apparatus.tokens,c);
+    entries.splice(0,entries.length,...aligned.flatMap(s=>s.entry?[s.entry]:[]));
+    // Replace only the preliminary lemma/implicit operation diagnostics from this pass.
+    for(let i=diagnostics.length-1;i>=0;i--){const d=diagnostics[i]!;
+      if(d.code==='SEM_LEMMA_UNRESOLVED'||d.code==='SEM_OPERATION_UNRESOLVED'&&entries.some(e=>e.lemma?.notation==='implicit'&&e.readings.some(r=>r.operation.state==='resolved'&&r.span.start===d.span?.start&&r.span.end===d.span?.end)))diagnostics.splice(i,1);
+    }
+    for(const e of entries)if(e.lemma&&e.lemma.target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',e.lemma.target.reason,e.lemma.span);
   }
   const unresolved=entries.some(e=>e.lemma?.target.state!=='resolved'||e.readings.some(r=>r.operation.state!=='resolved'||!!r.linkedAttestations?.length||r.agreements?.some(a=>a.scope.state!=='resolved')||r.attestations.some(a=>a.witness.state!=='resolved'||a.availability.state!=='resolved'||a.qualifications.some(q=>q.meaning.state!=='resolved'))||r.citations.some(q=>q.author.state!=='resolved'||q.work&&q.work.state!=='resolved'||q.qualifications?.some(x=>x.meaning.state!=='resolved')||q.ranges.some(x=>x.unit==='other'))||r.contextualNotes.some(n=>n.meaning.state!=='resolved')));
   return result(syntax.status!=='complete'||diagnostics.length||unresolved||!entries.length?'partial':'complete');

@@ -27,17 +27,25 @@ function scan(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalTok
   const words=new Set(config.wordRuleIds),gaps=new Set(config.gapRuleIds);
   const isWord=(t:LexicalToken)=>words.has(t.ruleId??'');
   const lemmaTokens=within(appTokens,node.span);
-  if(lemmaTokens.some(t=>!isWord(t)&&!gaps.has(t.ruleId??'')))return {status:'complete',candidates:[]};
+  const abbreviation=config.contextualAlignment&&config.lemmaForms?.abbreviationRule?nodes(node,config.lemmaForms.abbreviationRule):[];
+  const marked=new Set<number>(),markers=new Set<number>();
+  for(const a of abbreviation){
+    const ts=within(appTokens,a.span);
+    if(ts.length!==2||!isWord(ts[0]!)||ts[1]!.ruleId!==config.contextualAlignment!.abbreviationMarkerRuleId||ts[0]!.span.end!==ts[1]!.span.start)return {status:'complete',candidates:[]};
+    marked.add(ts[0]!.span.start);markers.add(ts[1]!.span.start);
+  }
+  if(lemmaTokens.some(t=>!isWord(t)&&!gaps.has(t.ruleId??'')&&!markers.has(t.span.start)))return {status:'complete',candidates:[]};
   const policy=mode==='configured'?config.alignment:undefined;
   const compareWord=policy?.comparison==='case-and-acute-grave'||mode==='legacy-guard'?folded:comparison;
-  const wanted=lemmaTokens.filter(isWord).map(compareWord);
+  const wanted=lemmaTokens.filter(isWord).map(t=>({key:compareWord(t),prefix:marked.has(t.span.start)}));
+  const matches=(key:string|undefined,w:{key:string;prefix:boolean})=>key!==undefined&&(w.prefix?key.startsWith(w.key)&&/^\p{L}/u.test(key.slice(w.key.length)):key===w.key);
   if(!wanted.length)return {status:'complete',candidates:[]};
   const punctuation=new Set(policy?.mainTextPunctuationRuleIds??[]);
   const keys=mainTokens.map(t=>isWord(t)?compareWord(t):undefined);
   const result:Candidate<LemmaTarget>[]=[];let steps=0;
   for(let i=0;i<mainTokens.length;i++){
     if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
-    if(keys[i]!==wanted[0])continue;
+    if(!matches(keys[i],wanted[0]!))continue;
     const first=mainTokens[i]!;let j=i,n=1;
     while(n<wanted.length){
       j++;
@@ -46,20 +54,20 @@ function scan(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalTok
         j++;
       }
       if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
-      if(keys[j]!==wanted[n])break;n++;
+      if(!matches(keys[j],wanted[n]!))break;n++;
     }
     if(n===wanted.length){
       if(result.length>=MAX_CANDIDATES)return {status:'limited',reason:'Alignment candidate budget exceeded; no candidate selected'};
       const span=makeSpan(main,first.span.start,mainTokens[j]!.span.end);
       const description=mode==='legacy-guard'?'Candidate only: canonical lowercasing and acute/grave equivalence':policy?`Configured word alignment (${policy.comparison}); ${policy.source}`:'Exact configured Unicode comparison of contiguous explicit lemma words';
-      result.push({value:{kind:'segments',segments:[span]},evidence:[{kind:'rule',description,span},{kind:'source',description:'Explicit apparatus lemma words',span:node.span},...mainTokens.slice(i,j+1).filter(t=>punctuation.has(t.ruleId??'')).map(t=>({kind:'rule' as const,description:'Configured intervening main-text punctuation retained in target span',span:t.span}))]});
+      result.push({value:{kind:'segments',segments:[span]},evidence:[{kind:'rule',description,span},{kind:'source',description:'Explicit apparatus lemma words',span:node.span},...abbreviation.map(a=>({kind:'rule' as const,description:`Marked strict word-prefix expansion; ${config.contextualAlignment!.source}`,span:a.span})),...mainTokens.slice(i,j+1).filter(t=>punctuation.has(t.ruleId??'')).map(t=>({kind:'rule' as const,description:'Configured intervening main-text punctuation retained in target span',span:t.span}))]});
     }
   }
   return {status:'complete',candidates:result};
 }
 
-/** Resolve explicit endpoints only; implied lemmas, abbreviations, and passage-boundary
- * notation remain outside P01. Occurrence counting retains the existing conservative guard:
+/** Resolve explicit endpoints and configured marked abbreviations; implied lemmas and passage-boundary
+ * notation are handled separately or deferred. Occurrence counting retains the existing conservative guard:
  * if exact and expanded comparisons select different targets, do not assert an ordinal.
  */
 export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules):Interpretation<LemmaTarget>{
@@ -67,7 +75,7 @@ export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readon
   const mode=config.alignment?'configured':'exact';
   if(!forms){const r=scan(node,main,mainTokens,appTokens,config,mode);return r.status==='limited'?missing(r.reason):choose(r.candidates,r.candidates.length?'Multiple main-text occurrences; no occurrence inferred':'No matching contiguous main-text occurrence');}
   if(forms.boundaryRule&&nodes(node,forms.boundaryRule).length)return missing('Passage boundary notation recognized; exact target or insertion anchor requires context');
-  if(forms.abbreviationRule&&nodes(node,forms.abbreviationRule).length)return missing('Abbreviated lemma recognized; expansion and main-text alignment not established');
+  if(!config.contextualAlignment&&forms.abbreviationRule&&nodes(node,forms.abbreviationRule).length)return missing('Abbreviated lemma recognized; expansion and main-text alignment not established');
   const endpoints=nodes(node,forms.endpointRule),ranges=nodes(node,forms.rangeRule);
   if(endpoints.length!==(ranges.length===1?2:1)||ranges.length>1)return missing('Lemma endpoint structure not established');
   const sets:Candidate<LemmaTarget>[][]=[];
@@ -106,7 +114,7 @@ export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readon
       if(!selected)return missing('Occurrence marker unavailable in supplied main text');
       candidates=[{value:selected.value,evidence:[...selected.evidence,{kind:'rule',description:`Explicit occurrence selection (${raw}); ${forms.source}`,span:marker.span}]}];
     }
-    if(!candidates.length)return missing('No matching main-text occurrence for a lemma endpoint');
+    if(!candidates.length)return missing(forms.abbreviationRule&&nodes(words[0]!,forms.abbreviationRule).length?'Abbreviated lemma: no matching strict word-prefix expansion':'No matching main-text occurrence for a lemma endpoint');
     sets.push(candidates);
   }
   if(!ranges.length)return choose(sets[0]!,'Multiple main-text occurrences; no occurrence inferred');

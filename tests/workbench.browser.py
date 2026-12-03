@@ -306,6 +306,15 @@ with sync_playwright() as pw:
     e = implicit['run']['semantics']['entries'][0]
     assert e['lemma']['notation'] == 'implicit' and e['lemma']['target']['state'] == 'unresolved'
     assert e['readings'][0]['operation']['state'] == 'unresolved'
+    # M02-P02: inferred target is not described as missing in the workbench.
+    el('#workspace-input-tab').click()
+    el('#main-text').fill('α β γ δ')
+    el('#apparatus').fill('α] ε 125 | γ β 125 | γ δ] ζ 125')
+    el('#parse').click()
+    el('#semantic-select').select_option('1')
+    expect(el('#semantic-entry')).to_contain_text('Inferred main-text target')
+    expect(el('#semantic-entry')).to_contain_text('β γ')
+    expect(el('#semantic-entry')).to_contain_text('transposition')
     # P06c: contextual notation stays in the existing interpretation card.
     el('#workspace-input-tab').click()
     el('#main-text').fill('α β α')

@@ -23,7 +23,7 @@ test('normalization preserves distinctions and original combining characters, no
 test('punctuation is a main-text-only, explicit opt-in; punctuation-separated duplicate sequences remain ambiguous',()=>{
  const r=run('α β α, β','α β] γ 125');assert.equal(target(r).state,'ambiguous');assert.deepEqual(raws(r),['α β','α, β']);
  for(const main of ['α; β','α. β','α ¶ β','α [β','α | β','α 1 β','α ξ β'])assert.equal(target(run(main,'α β] γ 125')).state,'unresolved');
- const p=structuredClone(profile);delete p.semantics.alignment;
+ const p=structuredClone(profile);delete p.semantics.alignment;delete p.semantics.contextualAlignment;
  assert.equal(target(run('Καὶ','καί] β 125',p)).state,'unresolved');assert.equal(target(run('α, β','α β] γ 125',p)).state,'unresolved');
  const alternate=structuredClone(profile);alternate.status='synthetic';alternate.semantics.alignment={comparison:'exact',mainTextPunctuationRuleIds:['colon'],source:'synthetic contrasting policy'};
  assert.equal(target(run('Καὶ','καί] β 125',alternate)).state,'unresolved');assert.equal(target(run('α, β','α β] γ 125',alternate)).state,'unresolved');assert.deepEqual(raws(run('α: β','α β] γ 125',alternate)),['α: β']);

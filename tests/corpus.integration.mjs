@@ -69,7 +69,7 @@ test('Genesis original: arc omissions, abbreviated/boundary lemmas, prepend and 
  const arc=get('8','καί 3o ◠4o');assert.equal(arc.rd.operation.selected.value,'omission');assert.equal(arc.rd.omissionCause.selected.value,'homoioteleuton');assert.equal(arc.e.lemma.target.state,'unresolved');assert.deepEqual(arc.rd.attestations.map(x=>sourceText(arc.s.apparatus,x.span)),['707','664']);
  const cross=get('7','στερέωμα ◠ (8)');assert.equal(cross.e.lemma.target.state,'unresolved');assert.equal(cross.rd.omissionCause.selected.value,'homoioteleuton');
  const bound=get('3','om καί 2o — fin');assert.equal(bound.rd.operation.selected.value,'omission');assert.equal(bound.e.lemma.target.state,'unresolved');
- const abbrev=get('9','om τὸ ὕδ. τὸ ὑποκ. 2o');assert.match(abbrev.e.lemma.target.reason,/Abbreviated/);
+ const abbrev=get('9','om τὸ ὕδ. τὸ ὑποκ. 2o');assert.equal(abbrev.e.lemma.target.state,'resolved');assert.equal(sourceText(abbrev.s.mainText,abbrev.e.lemma.target.selected.value.segments[0]),'τὸ ὕδωρ τὸ ὑποκάτω');
  const prepend=get('24','γένος 1o] pr το Procop 105');assert.equal(prepend.rd.placement.selected.value,'before');assert.equal(prepend.rd.citations[0].ranges[0].value,'105');assert.equal(prepend.rd.citations[0].ranges[0].unit,'other');
  const agree=get('12','om ἐπὶ τῆς γῆς LaC Syh = 𝔐');assert.deepEqual(agree.rd.attestations.map(x=>sourceText(agree.s.apparatus,x.span)),['LaC','Syh']);assert.equal(sourceText(agree.s.apparatus,agree.rd.agreements[0].targets[0]),'𝔐');assert.equal(agree.rd.agreements[0].scope.state,'unresolved');
 });

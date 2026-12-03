@@ -110,5 +110,104 @@
       "unresolved->unresolved": 105,
       "unresolved->resolved": 18
     }
+  },
+  "m02p02": {
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p02"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.14",
+      "semanticVersion": "0.9",
+      "sha256": "3fa5b4f05b30a79de338eb2ac9c01c0c32767ee4c414c545b618e238c9fe1c24"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.7",
+      "sha256": "7279e3a78b636318453f795d36c3d7fc0aadb9cbaadbb19c15d1de493a86c5ae"
+    },
+    "synthetic": {
+      "sha256": "aeb4a3c8a7c0c276194fc9fb08cf7a5e5ac515311203447cb4ad08f2c3f6693e",
+      "counts": {
+        "cases": 19,
+        "expectedResolved": 8,
+        "resolved": 8,
+        "correctResolved": 8,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 11,
+        "correctNonResolved": 11,
+        "stateMatches": 19,
+        "spanCases": 18,
+        "spanMatches": 18,
+        "fullMatches": 19
+      }
+    },
+    "contextualSynthetic": {
+      "sha256": "139ad7e23092650ebf6250a953905ffb9815aaaa8be2320cda4657c86d29e633",
+      "counts": {
+        "cases": 25,
+        "expectedResolved": 9,
+        "resolved": 9,
+        "correctResolved": 9,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 16,
+        "correctNonResolved": 16,
+        "stateMatches": 25,
+        "spanCases": 24,
+        "spanMatches": 24,
+        "fullMatches": 25
+      },
+      "operationCases": 11,
+      "operationMatches": 11
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "ecd095e8abe646d173e091afb7d5315bc7b3318af9989181af4e1fdaf009bd16",
+      "recordCount": 37,
+      "entryCount": 228,
+      "states": {
+        "explicit:resolved": 132,
+        "implicit:unresolved": 27,
+        "explicit:unresolved": 67,
+        "implicit:resolved": 2
+      },
+      "observationHash": "9a51fe2d777ea2488d5ed994d82d01b7d74cba6919a38702e117a97ac839ac80"
+    },
+    "comparisonToP01": {
+      "priorResolved": 123,
+      "unchangedResolved": 123,
+      "transitions": {
+        "resolved->resolved": 123,
+        "unresolved->unresolved": 94,
+        "unresolved->resolved": 11
+      }
+    },
+    "contextualP01Comparison": {
+      "sha256": "139ad7e23092650ebf6250a953905ffb9815aaaa8be2320cda4657c86d29e633",
+      "counts": {
+        "cases": 25,
+        "expectedResolved": 9,
+        "resolved": 0,
+        "correctResolved": 0,
+        "falseResolved": 0,
+        "missedResolved": 9,
+        "expectedNonResolved": 16,
+        "correctNonResolved": 13,
+        "stateMatches": 13,
+        "spanCases": 24,
+        "spanMatches": 9,
+        "fullMatches": 10
+      },
+      "operationCases": 11,
+      "operationMatches": 9
+    }
   }
 }

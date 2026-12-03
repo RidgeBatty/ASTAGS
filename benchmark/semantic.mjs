@@ -26,6 +26,16 @@ const rows=cases.cases.map(c=>{
  return {id:c.id,expected:c.expected,actual:targetObservation(r.semantics.entries[0]?.lemma?.target)};
 });
 const report={format:'astags-semantic-benchmark',version:'1',engine:ENGINE_VERSION,profile:{id:profile.id,version:profile.version,semanticVersion:profile.semantics.version,sha256:hash(read(profilePath))},references:{id:refs.id,version:refs.version,sha256:hash(read(refsPath))},limits:DEFAULT_PARSE_LIMITS,coordinateUnit:'UTF-16 half-open excerpt spans',synthetic:{status:cases.status,sha256:hash(read(casesPath)),counts:scoreCases(rows),rows}};
+const contextualPath='benchmark/contextual-cases.json',contextual=json(contextualPath);
+validateCases(contextual);
+const contextualRows=contextual.cases.map(c=>{
+ if(!Number.isSafeInteger(c.entryIndex)||c.entryIndex<0||c.expected.operation!==undefined&&!['substitution','addition','omission','transposition','unresolved'].includes(c.expected.operation))throw Error(`Invalid contextual expectation: ${c.id}`);
+ const r=run(doc(c.main,'main-text',`${c.id}:main`),doc(c.apparatus,'apparatus',`${c.id}:app`)),e=r.semantics.entries[c.entryIndex];
+ if(!e)throw Error(`Missing contextual entry: ${c.id}`);
+ const op=e.readings[0]?.operation;
+ return {id:c.id,expected:c.expected,actual:targetObservation(e.lemma?.target),actualOperation:op?.state==='resolved'?op.selected.value:op?.state??'not-projected'};
+});
+report.contextualSynthetic={status:contextual.status,sha256:hash(read(contextualPath)),counts:scoreCases(contextualRows),operationCases:contextualRows.filter(r=>r.expected.operation!==undefined).length,operationMatches:contextualRows.filter(r=>r.expected.operation!==undefined&&r.expected.operation===r.actualOperation).length,rows:contextualRows};
 if(!syntheticOnly){
  const inputs={};function pinned(p){const b=read(p);if(hash(b)!==manifest.hashes[p])throw Error(`Changed private input ${p}`);inputs[p]=hash(b);return b;}
  const mp='test-input/maintext/gen.txt',ap='test-input/apparatus/gen.txt';
@@ -51,10 +61,11 @@ if(!syntheticOnly){
   }
  }
  const cohortHash=hash(JSON.stringify(records));if(cohortHash!==manifest.recordCohortHash)throw Error(`Record cohort changed: ${cohortHash}`);
- report.corpus={status:'engine-observations-not-accuracy',inputs,cohortHash,recordCount:records.length,entryCount:entries.length,entryCohortHash:hash(JSON.stringify(entries.map(({record,start,end,notation})=>({record,start,end,notation})))),states,reasons,operations,directReadingWitnessIdentities:witnesses,readingCitationAuthors:citations,skipped,records:coordinates,entries};
+ report.corpus={status:'engine-observations-not-accuracy',inputs,cohortHash,recordCount:records.length,entryCount:entries.length,entryCohortHash:hash(JSON.stringify(entries.map(({record,start,end,notation})=>({record,start,end,notation})))),states,observationHash:hash(JSON.stringify(entries.map(e=>e.actual))),reasons,operations,directReadingWitnessIdentities:witnesses,readingCitationAuthors:citations,skipped,records:coordinates,entries};
  if(compare)report.comparison=compareCorpora(json(`benchmark-results/${compare}`),report);
 }
 mkdirSync(new URL('benchmark-results/',root),{recursive:true});writeFileSync(new URL(`benchmark-results/${out}`,root),JSON.stringify(report,null,2)+'\n');
 console.log(`Synthetic engineering expectations: ${report.synthetic.counts.fullMatches}/${rows.length}; false resolutions: ${report.synthetic.counts.falseResolved}. Not independent scholarly accuracy.`);
+console.log(`Contextual engineering expectations: ${report.contextualSynthetic.counts.fullMatches}/${contextualRows.length}; operation matches: ${report.contextualSynthetic.operationMatches}/${report.contextualSynthetic.operationCases}.`);
 if(report.corpus)console.log(`Private Genesis: ${report.corpus.recordCount} records, ${report.corpus.entryCount} entries; ${JSON.stringify(report.corpus.states)}. Coverage only.`);
 console.log(`Report: benchmark-results/${out}`);

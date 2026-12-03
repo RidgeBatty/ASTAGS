@@ -230,7 +230,7 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   }
   function display(index){
     container.replaceChildren();const e=entries[index];if(!e){container.append(element('p','No interpretable entry. Open Syntax or Diagnostics to inspect the retained source.','hint'));return;}
-    const heading=element('div',undefined,'semantic-lemma');heading.append(element('span',e.lemma?.notation==='implicit'?'Implicit lemma':'Explicit lemma','hint'),element('h3',e.lemma?.notation==='implicit'?'Target not established':sourceText(app,e.lemma?.span??e.span)));
+    const heading=element('div',undefined,'semantic-lemma');heading.append(element('span',e.lemma?.notation==='implicit'?'Implicit lemma':'Explicit lemma','hint'),element('h3',e.lemma?.notation==='implicit'?(e.lemma.target.state==='resolved'?'Inferred main-text target':'Target not established'):sourceText(app,e.lemma?.span??e.span)));
     if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):locationText(main,t.anchor)));
     if(e.lemmaEvidence){const d=element('details');d.append(element('summary','Lemma-side evidence · separate from variants'));appendEvidence(d,e.lemmaEvidence);heading.append(d);}
     container.append(heading);
