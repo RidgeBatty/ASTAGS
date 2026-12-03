@@ -256,3 +256,6 @@ Automate interpretations justified by the available evidence, expose those that 
 3. Purho, Job. ASTAGS Python prototype, archive `astags-master.zip`, snapshot 30 May 2020, commit `8199637c1f55789e230de4eb3cc71acb97ba477d`. See `docs/vaatimusmaarittely.md`, `docs/ongelmat.md`, `docs/todo.md`, and the `astags/domain/` modules. Repository: https://github.com/jobpurho/astags.
 
 The architectural decomposition, web application workflows, preferred language direction, roadmap and quality strategy are proposals for the successor, not claims that the historical project already implements them.
+
+
+**M02-P04 update:** P02 contextual inference and P03 advanced operation targets have been implemented (ADR-028/029). P04 adds a scoped reference resolver and author-qualified bibliographic data with review status (ADR-030; [milestone report](milestones/M02-P04.md)). The reference suite now evaluates identity and locator interpretations independently of lemma coverage. All real Genesis witness, author and work assertions remain draft; group membership, Kopfleiste, availability and complement semantics are P05 work. The P03 lemma and operation target snapshots remain unchanged.

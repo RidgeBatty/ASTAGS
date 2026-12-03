@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {ingestText,ingestUtf8,indexDocument,selectPassage,runSemanticWorkbench,reconstructSource,createInterchange,ENGINE_VERSION,DEFAULT_PARSE_LIMITS} from '../dist/core/index.js';
+import {evaluateReferenceCases,referenceObservation} from './reference-metrics.mjs';
 import {scoreCases,targetObservation,compareCorpora,validateCases} from './semantic-metrics.mjs';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -47,13 +48,30 @@ const operationRows=advanced.cases.map(c=>{
  return {id:c.id,expected:c.expected,actual:targetObservation(e.lemma?.target),actualOperation:op?.state==='resolved'?op.selected.value:op?.state??'not-projected',actualOperationTarget:targetObservation(rd?.target)};
 });
 report.operationsSynthetic={status:advanced.status,sha256:hash(read(operationPath)),counts:scoreCases(operationRows),operationCases:operationRows.length,operationMatches:operationRows.filter(r=>r.expected.operation===r.actualOperation).length,targetCounts:scoreCases(operationRows.map(r=>({expected:r.expected.operationTarget,actual:r.actualOperationTarget}))),rows:operationRows};
+const referencePath='benchmark/reference-cases.json',referenceCases=json(referencePath);
+report.referenceSynthetic={status:referenceCases.status,sha256:hash(read(referencePath)),...evaluateReferenceCases(referenceCases,profile)};
 if(!syntheticOnly){
  const inputs={};function pinned(p){const b=read(p);if(hash(b)!==manifest.hashes[p])throw Error(`Changed private input ${p}`);inputs[p]=hash(b);return b;}
  const mp='test-input/maintext/gen.txt',ap='test-input/apparatus/gen.txt';
  const m=indexDocument(doc(pinned(mp),'main-text',mp,true),profile),a=indexDocument(doc(pinned(ap),'apparatus',ap,true),profile);
- const records=[],entries=[],coordinates=[],skipped=[],states={},reasons={},operations={},operationTargets={},witnesses={},citations={};
+ const records=[],entries=[],coordinates=[],skipped=[],states={},reasons={},operations={},operationTargets={},witnesses={},citations={},referenceCounts={},referenceRows=[];
  const add=(o,k)=>o[k]=(o[k]??0)+1;
  function reading(r){add(operations,r.operation.state);if(r.target)add(operationTargets,`${r.operation.state==='resolved'?r.operation.selected.value:'unknown'}:${r.target.state}`);for(const w of r.attestations)add(witnesses,w.witness.state);for(const c of r.citations)add(citations,c.author.state);for(const s of r.subreadings)reading(s);}
+ // Traverse every semantic evidence scope, including nested readings and counter/lemma-side evidence.
+ // Exact source offsets and candidate IDs make the local report a review queue rather than a gold label set.
+ function referenceRowsFor(value,record,base){
+  if(!value||typeof value!=='object')return;
+  if(Array.isArray(value)){for(const x of value)referenceRowsFor(x,record,base);return;}
+  for(const [role,target] of [['witness',value.witness],['author',value.author],['work',value.work],['inherited-author',value.authorScope],['version-member',value.memberIdentity]]){
+   if(!target||!value.span||typeof target.state!=='string')continue;
+   const observed=referenceObservation(target);add(referenceCounts,`${role}:${observed[0]}`);if(observed.length>1)add(referenceCounts,`${role}:with-candidates`);
+   referenceRows.push({record,role,start:base+value.span.start,end:base+value.span.end,actual:observed});
+  }
+  for(const q of value.qualifications??[]){const observed=referenceObservation(q.meaning);add(referenceCounts,`qualification:${observed[0]}`);if(observed.length>1)add(referenceCounts,'qualification:with-candidates');referenceRows.push({record,role:'qualification',start:base+q.span.start,end:base+q.span.end,actual:observed});}
+  if(value.author&&Array.isArray(value.ranges))for(const range of value.ranges)add(referenceCounts,`citation-locator:${range.unit}`);
+  if(value.authorScope&&Array.isArray(value.ranges))for(const range of value.ranges)add(referenceCounts,`citation-locator:${range.unit}`);
+  for(const k of ['readings','subreadings','lemmaEvidence','attestations','linkedAttestations','parts','versionExclusions','version','citations','workContinuations','counterEvidence','exclusions'])referenceRowsFor(value[k],record,base);
+ }
  for(const [id,r] of a.records.entries()){
   if(r.section!==1||!['passage','continuation'].includes(r.kind))continue;
   if(!r.chapter||!r.verse||r.throughVerse){skipped.push({id,reason:'not-selectable-single-verse'});continue;}
@@ -69,15 +87,17 @@ if(!syntheticOnly){
    if(t&&t.state!=='resolved')add(reasons,t.reason);
    entries.push({record:id,start:s.apparatus.parentSpan.start+e.span.start,end:s.apparatus.parentSpan.start+e.span.end,notation,actual,readingTargets:e.readings.map(rd=>targetObservation(rd.target)),...(t&&t.state!=='resolved'?{reason:t.reason}:{})});
    for(const rd of e.readings)reading(rd);
+   referenceRowsFor(e,id,s.apparatus.parentSpan.start);
   }
  }
  const cohortHash=hash(JSON.stringify(records));if(cohortHash!==manifest.recordCohortHash)throw Error(`Record cohort changed: ${cohortHash}`);
- report.corpus={status:'engine-observations-not-accuracy',inputs,cohortHash,recordCount:records.length,entryCount:entries.length,entryCohortHash:hash(JSON.stringify(entries.map(({record,start,end,notation})=>({record,start,end,notation})))),states,observationHash:hash(JSON.stringify(entries.map(e=>e.actual))),reasons,operations,operationTargets,operationObservationHash:hash(JSON.stringify(entries.map(e=>e.readingTargets))),directReadingWitnessIdentities:witnesses,readingCitationAuthors:citations,skipped,records:coordinates,entries};
+ report.corpus={status:'engine-observations-not-accuracy',inputs,cohortHash,recordCount:records.length,entryCount:entries.length,entryCohortHash:hash(JSON.stringify(entries.map(({record,start,end,notation})=>({record,start,end,notation})))),states,observationHash:hash(JSON.stringify(entries.map(e=>e.actual))),reasons,operations,operationTargets,operationObservationHash:hash(JSON.stringify(entries.map(e=>e.readingTargets))),directReadingWitnessIdentities:witnesses,readingCitationAuthors:citations,referenceObservations:{status:'engine-observations-not-accuracy',counts:referenceCounts,observationHash:hash(JSON.stringify(referenceRows)),rows:referenceRows},skipped,records:coordinates,entries};
  if(compare)report.comparison=compareCorpora(json(`benchmark-results/${compare}`),report);
 }
 mkdirSync(new URL('benchmark-results/',root),{recursive:true});writeFileSync(new URL(`benchmark-results/${out}`,root),JSON.stringify(report,null,2)+'\n');
 console.log(`Synthetic engineering expectations: ${report.synthetic.counts.fullMatches}/${rows.length}; false resolutions: ${report.synthetic.counts.falseResolved}. Not independent scholarly accuracy.`);
 console.log(`Contextual engineering expectations: ${report.contextualSynthetic.counts.fullMatches}/${contextualRows.length}; operation matches: ${report.contextualSynthetic.operationMatches}/${report.contextualSynthetic.operationCases}.`);
 console.log(`Advanced operation engineering expectations: ${report.operationsSynthetic.counts.fullMatches}/${operationRows.length}; operation matches: ${report.operationsSynthetic.operationMatches}/${operationRows.length}; operation targets: ${report.operationsSynthetic.targetCounts.fullMatches}/${operationRows.length}.`);
+console.log(`Reference engineering expectations: ${report.referenceSynthetic.counts.fullMatches}/${report.referenceSynthetic.counts.cases}; observations: ${report.referenceSynthetic.counts.observationMatches}/${report.referenceSynthetic.counts.observations}; false resolutions: ${report.referenceSynthetic.counts.falseResolutions}.`);
 if(report.corpus)console.log(`Private Genesis: ${report.corpus.recordCount} records, ${report.corpus.entryCount} entries; ${JSON.stringify(report.corpus.states)}. Coverage only.`);
 console.log(`Report: benchmark-results/${out}`);

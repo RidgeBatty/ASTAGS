@@ -30,7 +30,7 @@ test('same candidate lookup accepts profile-specific meaning for A; no implicit 
 test('draft Genesis assertions remain draft and fixture sets are separate', () => {
   const p=read('../profiles/drafts/genesis.json'), d=read('../profiles/drafts/genesis-references.json');
   assert.equal(p.status,'draft');
-  assert.ok(d.assertions.every(a=>a.status==='draft' && a.scope.kind==='unknown'));
+  assert.ok(d.assertions.every(a=>a.status==='draft' && ['unknown','edition-wide'].includes(a.scope.kind)));
   assert.equal(lookupReferenceCandidates(p,d,'Ios')[0].status,'draft');
   const dev=read('./fixtures/development.json'), held=read('./fixtures/held-out.json');
   assert.equal(dev.length,16); assert.equal(held.length,4);

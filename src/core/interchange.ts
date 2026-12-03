@@ -2,10 +2,11 @@ import { idKey, makeSpan, sourceText, type SourceDocument, type SourceSpan, type
 import { invalidUtf16Offset } from './ingestion.js';
 import { ENGINE_VERSION, type DiagnosticContext } from './diagnostic-export.js';
 import { validateSyntaxProfile } from './grammar-profile.js';
-import { assertionApplies, readReferenceDeclarations, readSemanticRules, validateReferenceDataset } from './semantic-profile.js';
+import { readReferenceDeclarations, readSemanticRules, validateReferenceDataset } from './semantic-profile.js';
+import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, citationRangeUnits, citationRanges, citationLocalNodes, type ReferenceContext } from './reference-resolution.js';
 import type { ReviewStatus } from './profile.js';
 import type { SemanticEntry, SemanticWorkbenchResult } from './semantic.js';
-import type { Diagnostic, SyntaxNode, Lemma } from './interpretation.js';
+import type { Diagnostic, SyntaxNode, Lemma, Interpretation, WitnessRef, Qualification } from './interpretation.js';
 import { DEFAULT_PARSE_LIMITS, type SyntaxFragment } from './parser.js';
 export const INTERCHANGE_VERSION = '0.1' as const;
 export interface InterchangeFragment {
@@ -219,7 +220,7 @@ function validate(value: unknown): Extract<ValidationResult, {
     function citation(v: unknown, p: string, outer: SourceSpan): SourceSpan {
         const o = fields(v, p, 'span author ranges', 'work workContinuations rangeEvidence workNotation qualifications extentNotation'), s = span(o.span, p + '.span', outer);
         interpretation(o.author, p + '.author', (v, p) => witness(v, p, true), s);
-        opt(o, 'work', p, (v, p) => interpretation(v, p, (v, p) => { need(sameVersion(qualified(v, p).edition, edition), p, 'Foreign work identity'); }));
+        opt(o, 'work', p, (v, p) => interpretation(v, p, (v, p) => { need(sameVersion(qualified(v, p).edition, edition), p, 'Foreign work identity'); }, s));
         ranges(o.ranges, p + '.ranges', s);
         opt(o, 'rangeEvidence', p, (v, p) => { str(v, p); });
         opt(o, 'workNotation', p, (v, p) => { listSpans(v, p, s); });
@@ -399,36 +400,61 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
             return validation;
         // A selected witness/author must actually be supported by an applicable non-draft assertion.
         const at = context.association === 'explicit' || context.mode === 'api' ? context.passage : undefined;
+        const referenceContext:ReferenceContext={datasets:refs,declarations,profileStatus:p.status,passage:at};
+        const citationNodes=new Map<string,SyntaxNode>();
+        for(const f of run.syntax.apparatus.fragments){
+            const roots=f.status==='matched'&&f.candidates.length===1?f.candidates:f.recovery?.flatMap(r=>r.candidates.length===1?r.candidates:[])??[];
+            for(const root of roots)for(const n of nodes(root,c.citation.rule))citationNodes.set(`${n.span.start}:${n.span.end}`,n);
+        }
         function checkIdentities(v: unknown, pth: string): void {
-            if (!v || typeof v !== 'object')
-                return;
-            if (Array.isArray(v)) {
-                v.forEach((x, i) => checkIdentities(x, `${pth}[${i}]`));
-                return;
+            if (!v || typeof v !== 'object') return;
+            if (Array.isArray(v)) {v.forEach((x,i)=>checkIdentities(x,`${pth}[${i}]`));return;}
+            const o=v as Obj;
+            function checkCandidate(candidateValue:unknown,selected:boolean,path:string):void {
+                const candidate=object(candidateValue,path),val=candidate.value;
+                if(!val||typeof val!=='object'||Array.isArray(val)||!Object.hasOwn(val,'id')||!Object.hasOwn(val,'kind'))return;
+                const w=object(val,path+'.value'),id=qualified(w.id,path),evidence=array(candidate.evidence,path);
+                need(evidence.length>0&&evidence.some(e=>{
+                    const x=object(e,path);
+                    if(x.kind!=='reference'||!x.authority||!x.span)return false;
+                    const s=rawSpan(x.span,path);
+                    if(idKey(s.source)!==idKey(app.id))return false;
+                    const resolved=resolveReferenceIdentity(sourceText(app,s),s,w.kind==='patristic-source'?'author':'witness',referenceContext);
+                    const candidates=resolved.state==='resolved'?[resolved.selected]:resolved.candidates;
+                    return (!selected||resolved.state==='resolved')&&candidates.some(c=>idKey(c.value.id)===idKey(id)&&JSON.stringify(c)===JSON.stringify(candidate));
+                }),path,selected?'Selected identity lacks unique applicable non-draft reference assertion':'Identity candidate lacks matching reference assertion');
             }
-            const o = v as Obj;
-            function checkCandidate(candidateValue: unknown, selected: boolean, path: string): void {
-                const candidate = object(candidateValue, path), val = candidate.value;
-                if (!val || typeof val !== 'object' || Array.isArray(val) || !Object.hasOwn(val, 'id') || !Object.hasOwn(val, 'kind'))
-                    return;
-                const w = object(val, path + '.value'), id = qualified(w.id, path), evidence = array(candidate.evidence, path);
-                need(evidence.some(e => {
-                    const x = object(e, path);
-                    if (x.kind !== 'reference' || !x.authority || !x.span)
-                        return false;
-                    const authority = version(x.authority, path), s = rawSpan(x.span, path);
-                    if (idKey(s.source) !== idKey(app.id))
-                        return false;
-                    const siglum = sourceText(app, s), matches = refs.flatMap(r => r.assertions.filter(a => a.siglum === siglum && (w.kind === 'patristic-source' ? a.witness.kind === 'patristic-source' : a.witness.kind !== 'patristic-source')).map(a => ({ a, r })));
-                    return (!selected || matches.length === 1) && matches.some(({ a, r }) => sameVersion(r, authority) && idKey(a.witness.id) === idKey(id) && a.witness.kind === w.kind && (!selected || (a.status !== 'draft' && (a.status !== 'synthetic' || p.status === 'synthetic') && assertionApplies(a, at))));
-                }), path, selected ? 'Selected identity lacks unique applicable non-draft reference assertion' : 'Identity candidate lacks matching reference assertion');
+            // Work and locator assertions must match the actual uniquely parsed citation, not only the serialized fields.
+            if(o.author&&Array.isArray(o.ranges)&&o.span){
+                const s=rawSpan(o.span,pth),node=citationNodes.get(`${s.start}:${s.end}`),cfg=c!.citation;
+                need(node,pth,'Citation lacks unique syntax');
+                const author=o.author as Interpretation<WitnessRef>;
+                const roles=[cfg.authorRule,cfg.singleAuthorRule,cfg.continuedAuthorRule,cfg.continuedSingleAuthorRule,...(cfg.additionalAuthorRules??[])].filter((r):r is string=>r!==undefined);
+                const authors=roles.flatMap(role=>citationLocalNodes(node,role,cfg));
+                if(authors.length===1){const a=authors[0]!.span;need(JSON.stringify(author)===JSON.stringify(resolveReferenceIdentity(sourceText(app,a),a,'author',referenceContext)),pth,'Citation author differs from scoped reference interpretation');}
+                else need(author.state==='unresolved'&&!author.candidates.length,pth,'Citation author not uniquely established in syntax');
+                const workSpans=(cfg.workRules??[]).flatMap(role=>citationLocalNodes(node,role,cfg)).map(n=>n.span).sort((a,b)=>a.start-b.start);
+                const workSpan=workSpans.length===1?workSpans[0]:undefined;
+                need(JSON.stringify(o.workNotation??[])===JSON.stringify(workSpans),pth,'Work notation differs from syntax');
+                const workResult=authors.length===1&&(workSpan||!workSpans.length)?resolveCitationWork(author,workSpan?sourceText(app,workSpan):undefined,workSpan??authors[0]!.span,referenceContext):undefined;
+                const expected=workResult?.work;
+                const present=workSpans.length>0||expected?.state==='resolved'||!!expected?.candidates?.length;
+                need(!!o.work===present,pth,'Work projection missing or unsupported');
+                if(o.work&&expected)need(JSON.stringify(o.work)===JSON.stringify(expected),pth+'.work','Work identity lacks applicable author-specific assertion');
+                else if(o.work){const w=object(o.work,pth);need(w.state==='unresolved'&&!array(w.candidates,pth).length,pth,'Unsupported work interpretation');}
+                const units=citationRangeUnits(workResult,workSpans.length>0,author,authors.length===1?sourceText(app,authors[0]!.span):'',cfg);
+                need(o.rangeEvidence===units?.source&&JSON.stringify(o.ranges)===JSON.stringify(citationRanges(node,app,cfg,(o.qualifications??[]) as readonly Qualification[],units)),pth,'Citation locator mapping differs from applicable convention');
+                const continuations=(cfg.workContinuationRules??[]).flatMap(role=>nodes(node,role)).sort((a,b)=>a.span.start-b.span.start);
+                const exported=array(o.workContinuations??[],pth);need(exported.length===continuations.length,pth,'Missing work continuation');
+                for(const [i,n] of continuations.entries()){const x=object(exported[i],pth);need(sameSpan(rawSpan(x.span,pth),n.span)&&JSON.stringify(x.ranges)===JSON.stringify(citationRanges(n,app,cfg,x.qualifications as readonly Qualification[])),pth,'Continuation locators differ from syntax or lack reviewed convention');}
             }
-            if (o.state === 'resolved')
-                checkCandidate(o.selected, true, pth + '.selected');
-            if (['resolved', 'ambiguous', 'unresolved'].includes(String(o.state)) && Array.isArray(o.candidates))
-                o.candidates.forEach((x, i) => checkCandidate(x, false, `${pth}.candidates[${i}]`));
-            for (const [k, x] of Object.entries(o))
-                checkIdentities(x, `${pth}.${k}`);
+            if(o.meaning&&o.span&&pth.includes('.qualifications[')){
+                const s=rawSpan(o.span,pth),expected=resolveQualificationMeaning(sourceText(app,s),s,c!.qualificationMeanings,p.status);
+                need(JSON.stringify(o.meaning)===JSON.stringify(expected),pth,'Qualification meaning lacks matching mapping/review evidence');
+            }
+            if(o.state==='resolved')checkCandidate(o.selected,true,pth+'.selected');
+            if(['resolved','ambiguous','unresolved'].includes(String(o.state))&&Array.isArray(o.candidates))o.candidates.forEach((x,i)=>checkCandidate(x,false,`${pth}.candidates[${i}]`));
+            for(const [k,x] of Object.entries(o))checkIdentities(x,`${pth}.${k}`);
         }
         checkIdentities(snapshot.entries, '$.entries');
         return { status: 'valid', document: snapshot, validation, json };

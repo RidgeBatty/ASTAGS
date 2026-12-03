@@ -132,3 +132,23 @@ node benchmark/semantic.mjs --out semantic-p03.json --compare semantic-p02.json
 ```
 
 The direct Node invocation avoids the PowerShell/npm argument-forwarding issue seen by the user. Both structural and semantic benchmark callers now supply complete-passage scope only for explicit indexed single-verse associations; inherited candidates do not authorize passage-boundary resolution or passage-specific references. The P03 baseline pins all three synthetic suites, the same source/entry cohorts, the ordered lemma and reading-target observation hashes and the operation-target state counts. See [M02-P03](../docs/milestones/M02-P03.md).
+
+### M02-P04 — Reference resolution and review observations
+
+`reference-cases.json` and `reference-metrics.mjs` add 27 synthetic cases with 51 explicit state/identity/unit/qualification expectations; `referenceSynthetic` includes ordered observations, counts and case manifest hash. The P03 replay matches 13/27 cases, 34/51 observations with three false-resolution observations. P04 matches 27/27 and 51/51, zero false resolutions. This is not a scholarly gold standard. The synthetic reviewer string is only fixture data. The corpus `referenceObservations` includes occurrence counts and ordered absolute apparatus offsets/roles/candidate IDs across all projected scopes, including counter-evidence, linked parts, nested readings and lemma-side evidence. The observation hash and counts are pinned; reports remain private and are a review queue, not approved assertions. Direct reading identity counters are unchanged in meaning. All 147 P03 lemma targets and reading-target observation hash are retained; character coverage remains 84.76%. See [M02-P04](../docs/milestones/M02-P04.md).
+
+ASTAGS-27's archived default report is P02 despite containing P03 code. Regenerate the named P03 report on the **unmodified** P03 tree before applying P04, if not already present:
+
+```powershell
+npm run build
+node benchmark/semantic.mjs --out semantic-p03.json
+```
+
+After applying P04:
+
+```powershell
+npm run check:m02
+node benchmark/semantic.mjs --out semantic-p04.json --compare semantic-p03.json
+```
+
+Expected lemma transitions: 147 resolved unchanged, 81 unresolved unchanged; no changed spans. The existing comparison is intentionally a lemma-target comparison; reference and operation observations have their own acceptance snapshots. Do not compare stale report filenames as though they identify actual engine versions.

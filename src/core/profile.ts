@@ -1,12 +1,20 @@
-import type { EditionId, PassageRef, VersionRef } from './source.js';
+import type { EditionId, PassageRef, VersionRef, QualifiedId } from './source.js';
 import type { WitnessRef } from './interpretation.js';
 export type ReviewStatus = 'draft' | 'reviewed' | 'synthetic';
+export type ReferenceScope = { readonly kind: 'edition-wide' } | { readonly kind: 'interval'; readonly from: PassageRef; readonly through: PassageRef } | { readonly kind: 'unknown' };
 export interface ReferenceAssertion {
   readonly siglum: string; readonly witness: WitnessRef;
   readonly status: ReviewStatus; readonly source: string; readonly reviewer?: string;
-  readonly scope: { readonly kind: 'edition-wide' } | { readonly kind: 'interval'; readonly from: PassageRef; readonly through: PassageRef } | { readonly kind: 'unknown' };
+  readonly scope: ReferenceScope;
 }
-export interface ReferenceDataset extends VersionRef { readonly edition: EditionId; readonly assertions: readonly ReferenceAssertion[] }
+/** Edition-specific bibliography, not a witness or evidence of its availability. */
+export interface WorkAssertion {
+  readonly author: QualifiedId; readonly notation?: string; readonly work: QualifiedId;
+  readonly title: string; readonly source: string; readonly status: ReviewStatus; readonly reviewer?: string;
+  readonly scope: ReferenceScope;
+  readonly rangeUnits?: { readonly first: 'volume'|'page'|'section'|'other'; readonly second: 'volume'|'page'|'section'|'other' };
+}
+export interface ReferenceDataset extends VersionRef { readonly edition: EditionId; readonly assertions: readonly ReferenceAssertion[]; readonly works?: readonly WorkAssertion[] }
 export type LexicalMatcher = { readonly kind: 'literal'; readonly value: string } | { readonly kind: 'class'; readonly value: 'greek' | 'latin' | 'decimal' | 'whitespace' | 'combining-mark' };
 export interface LexicalRule { readonly id: string; readonly tokenKind: string; readonly match: LexicalMatcher }
 export type GrammarSymbol = { readonly kind: 'token'; readonly tokenKind: string; readonly literal?: string; readonly literals?: readonly string[]; readonly ruleId?: string } | { readonly kind: 'rule'; readonly name: string };

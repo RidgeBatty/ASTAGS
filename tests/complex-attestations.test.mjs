@@ -24,7 +24,7 @@ test('compound and guarded correction expressions preserve witness identity and 
  const [r,a]=matched('λόγος] β 46s* 125c1 664c2 75mg* 127 (vid) 508✱(c pr m)');
  assert.deepEqual(a.attestations.map(x=>x.witness.candidates[0].value.id.localId),['46','125','664','75','127','508']);
  assert.deepEqual(a.attestations.map(x=>raw(r,x.qualifications[0])),['s*','c1','c2','mg*',' (vid)','✱(c pr m)']);
- assert.deepEqual(a.attestations.slice(0,5).map(x=>x.qualifications[0].meaning.selected.value),['original-hand-of-supplement','first-corrector','second-corrector','original-hand-marginal-reading','uncertain-reading']);
+ assert.deepEqual(a.attestations.slice(0,5).map(x=>x.qualifications[0].meaning.candidates[0].value),['original-hand-of-supplement','first-corrector','second-corrector','original-hand-marginal-reading','uncertain-reading']);
  assert.equal(a.attestations[5].qualifications[0].meaning.state,'unresolved'); // heavy star role not established
  for(const a of ['125c3','664**','75mg**','508✱(c pr)','125 (xyz)'])unsupported('λόγος] β '+a);
 });
@@ -34,7 +34,7 @@ test('citation continuations retain ordered source spans and never promote their
  assert.deepEqual(a.citations.map(x=>raw(r,x)),['Eus VIII 1.383 2.67','Tht I 1992te IV 465']);
  assert.deepEqual(a.citations[0].ranges.map(x=>x.value),['VIII','1.383','2.67']);assert.ok(a.citations[0].ranges.every(x=>x.unit==='other'));
  assert.deepEqual(a.citations[1].ranges.map(x=>x.value),['I','1992','IV','465']);assert.deepEqual(a.citations[1].ranges.map(x=>x.unit),['volume','page','volume','page']);
- assert.equal(raw(r,a.citations[1].qualifications[0]),'te');assert.equal(a.citations[1].qualifications[0].meaning.selected.value,'printed-text-reading');
+ assert.equal(raw(r,a.citations[1].qualifications[0]),'te');assert.equal(a.citations[1].qualifications[0].meaning.candidates[0].value,'printed-text-reading');
  for(const c of a.citations)assert.ok(c.ranges.every((x,i)=>raw(r,x)===x.value&&(!i||c.ranges[i-1].span.end<=x.span.start)));
  for(const a of ['Hipp I 27 72','Procop 64 125','Eus VIII','Eus VIII 1.383 XYZ','Tht I 3x'])unsupported('λόγος] β '+a);
 });

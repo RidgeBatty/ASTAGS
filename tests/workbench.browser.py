@@ -342,7 +342,7 @@ with sync_playwright() as pw:
     el('#apparatus').fill('λόγος] β BoK Eus VIII 1.383 2.67 Tht I 1992te IV 465 LatAug Gen ad litt III 18')
     el('#parse').click()
     expect(el('#summary')).to_contain_text('1 matched')
-    expect(el('#semantic-entry')).to_contain_text('Cited work/edition · Gen ad litt · identity unresolved')
+    expect(el('#semantic-entry')).to_contain_text('Cited work/edition · Gen ad litt')
     expect(el('#semantic-entry')).to_contain_text('Citation qualification · te')
     with page.expect_download() as downloaded:
         el('#export-run').click()
@@ -350,7 +350,7 @@ with sync_playwright() as pw:
     citations = result['run']['semantics']['entries'][0]['readings'][0]['citations']
     assert [x['value'] for x in citations[0]['ranges']] == ['VIII','1.383','2.67']
     assert [x['value'] for x in citations[1]['ranges']] == ['I','1992','IV','465']
-    assert citations[1]['qualifications'][0]['meaning']['selected']['value'] == 'printed-text-reading'
+    assert citations[1]['qualifications'][0]['meaning']['candidates'][0]['value'] == 'printed-text-reading'
     assert citations[2]['work']['state'] == 'unresolved'
     # P06e: lemma and counter evidence remain separate, collapsed, and exportable.
     el('#workspace-input-tab').click()

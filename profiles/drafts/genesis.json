@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.15",
+  "version": "0.16",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -5511,7 +5511,7 @@
   "references": [
     {
       "id": "svtg-genesis-1974-references",
-      "version": "0.7"
+      "version": "0.8"
     }
   ],
   "documentLayout": {
@@ -5521,7 +5521,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.10",
+    "version": "0.11",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -5543,12 +5543,18 @@
       "transposition": "swap-two-operands",
       "boundaryStartLiteral": "init",
       "boundaryEndLiteral": "fin",
-      "edgeRuleIds": ["period", "comma", "paragraph-marker"],
+      "edgeRuleIds": [
+        "period",
+        "comma",
+        "paragraph-marker"
+      ],
       "source": "Draft M02-P03: Genesis introduction D (arc, tr, init, fin, pr); historical TEI-SVTG 0.82 skeleton H2.4 CTI-4 homtel and transposition notation; word-boundary coordinates, scholarly review pending"
     },
     "alignment": {
       "comparison": "case-and-acute-grave",
-      "mainTextPunctuationRuleIds": ["comma"],
+      "mainTextPunctuationRuleIds": [
+        "comma"
+      ],
       "source": "M02-P01 draft engineering policy: canonical case and acute/grave equivalence; comma is transparent only between explicit lemma words; occurrence disagreements remain unresolved; scholarly review pending"
     },
     "witnessRules": [
@@ -5561,122 +5567,146 @@
       {
         "notation": "*",
         "meaning": "original-hand",
-        "source": "Genesis introduction D, p. 65"
+        "source": "Genesis introduction D, p. 65",
+        "status": "draft"
       },
       {
         "notation": "c",
         "meaning": "later-correction",
-        "source": "Genesis introduction D, p. 65"
+        "source": "Genesis introduction D, p. 65",
+        "status": "draft"
       },
       {
         "notation": "(mg)",
         "meaning": "marginal-reading-with-no-corresponding-text",
-        "source": "Genesis introduction D, p. 65"
+        "source": "Genesis introduction D, p. 65",
+        "status": "draft"
       },
       {
         "notation": "mg",
         "meaning": "marginal-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "txt",
         "meaning": "text-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "s",
         "meaning": "supplement-or-restoration",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "vid",
         "meaning": "uncertain-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "(vid)",
         "meaning": "uncertain-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "lem",
         "meaning": "catena-lemma-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "cat",
         "meaning": "catena-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "te",
         "meaning": "printed-text-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "ap",
         "meaning": "printed-apparatus-reading",
-        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping"
+        "source": "Genesis introduction D, pp. 65–66; draft contextual mapping",
+        "status": "draft"
       },
       {
         "notation": "(c pr m)",
         "meaning": "first-hand-correction",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "c pr m",
         "meaning": "first-hand-correction",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "c1",
         "meaning": "first-corrector",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "c2",
         "meaning": "second-corrector",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "txt*",
         "meaning": "original-hand-text-reading",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "mg*",
         "meaning": "original-hand-marginal-reading",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "s*",
         "meaning": "original-hand-of-supplement",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "* (vid)",
         "meaning": "uncertain-hand-status",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "*vid",
         "meaning": "uncertain-hand-status",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "txtc",
         "meaning": "corrected-text-reading",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": "mgc",
         "meaning": "corrected-marginal-reading",
-        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review"
+        "source": "Genesis introduction D pp. 65–66; compound notation, scope and typography require review",
+        "status": "draft"
       },
       {
         "notation": " (vid)",
         "meaning": "uncertain-reading",
-        "source": "Genesis introduction D pp. 65–66, vid; separated notation in archived source"
+        "source": "Genesis introduction D pp. 65–66, vid; separated notation in archived source",
+        "status": "draft"
       }
     ],
     "operations": [

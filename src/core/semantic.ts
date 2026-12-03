@@ -1,9 +1,10 @@
 import { runWorkbench, type WorkbenchResult } from './workbench.js';
 import { validateSyntaxProfile } from './grammar-profile.js';
-import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset, assertionApplies, type SemanticRules } from './semantic-profile.js';
+import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset, type SemanticRules } from './semantic-profile.js';
 import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type PassageRef, type VersionRef } from './source.js';
 import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading } from './interpretation.js';
 import type { ReferenceDataset } from './profile.js';
+import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
 import { alignLemma } from './alignment.js';
 import { resolveAdvancedOperations } from './advanced-operations.js';
 import { contextualAlignment } from './contextual-alignment.js';
@@ -43,13 +44,14 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
   const c=config, profileStatus=p.profile.status;
   if(section!==undefined&&!c.sections.includes(section)){diagnostics.push({code:'SEM_SECTION_UNSUPPORTED',severity:'warning',message:'Semantic rules do not cover the selected apparatus section'});return result('not-configured');}
   const warn=(code:string,message:string,span:SourceSpan)=>diagnostics.push({code,severity:'warning',message,span});
+  const referenceContext:ReferenceContext={datasets:refs,declarations:readReferenceDeclarations(p.profile.references??[]),profileStatus,passage:at};
   function identity(raw:string,span:SourceSpan,kind:'witness'|'author'):Interpretation<WitnessRef>{
-    const matches=refs.flatMap(dataset=>dataset.assertions.filter(a=>a.siglum===raw&&(kind==='author'?a.witness.kind==='patristic-source':a.witness.kind!=='patristic-source')).map(a=>({a,dataset})));
-    const candidates=matches.map(({a,dataset})=>candidate(a.witness,`${a.source} · ${a.status} · ${a.scope.kind}`,span,{id:dataset.id,version:dataset.version}));
-    // Draft/unknown-scope matches remain evidence, never selected. Conflicting records are retained.
-    if(matches.length===1&&matches[0]!.a.status!=='draft'&&assertionApplies(matches[0]!.a,at)&&(matches[0]!.a.status!=='synthetic'||profileStatus==='synthetic'))return choose(candidates,'');
-    const reason=matches.length>1?'Multiple reference assertions; no unique identity selected':matches.length?'Reference assertion is draft or not established for this passage':'No applicable reference assertion';
-    warn('SEM_REFERENCE_UNRESOLVED',`${raw}: ${reason}`,span);return matches.length>1?choose(candidates,reason):missing(reason,candidates);
+    const value=resolveReferenceIdentity(raw,span,kind,referenceContext);
+    if(value.state!=='resolved')warn('SEM_REFERENCE_UNRESOLVED',`${raw}: ${value.reason}`,span);
+    return value;
+  }
+  function qualification(span:SourceSpan):Qualification {
+    return {span,meaning:resolveQualificationMeaning(sourceText(app,span),span,c.qualificationMeanings,profileStatus)};
   }
   const contains=(outer:SyntaxNode,inner:SyntaxNode)=>outer.span.start<=inner.span.start&&outer.span.end>=inner.span.end;
   // Scoped traversal: evidence attached to a counter-clause must never be projected as evidence for the variant.
@@ -59,7 +61,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     function attestation(w:SyntaxNode):Attestation {
       const qs=nodes(w,c.qualificationRule);
       const sigSpan=makeSpan(app,w.span.start,qs[0]?.span.start??w.span.end),raw=sourceText(app,sigSpan);
-      const qualifications:Qualification[]=qs.map(q=>{const notation=sourceText(app,q.span),def=c.qualificationMeanings.find(x=>x.notation===notation);return {span:q.span,meaning:def?{state:'resolved',selected:candidate(def.meaning,def.source,q.span)}:missing('Qualification notation not mapped')};});
+      const qualifications=qs.map(q=>qualification(q.span));
       return {span:w.span,basis:'explicit',witness:identity(raw,sigSpan,'witness'),qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved')};
     }
     const witnessNodes=c.witnessRules.flatMap(rule=>scoped(n,rule)).sort((a,b)=>a.span.start-b.span.start);
@@ -87,12 +89,13 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const author=authors.length===1?sourceText(app,authors[0]!.span):'';
       const authorIdentity=authors.length===1?identity(author,authors[0]!.span,'author'):missing<WitnessRef>('Citation author not uniquely established');
       // A different cited work/edition does not automatically inherit locator units from the author alone.
-      const units=workNotation.length?undefined:c.citation.rangeUnits.find(x=>x.author===author);
-      const qualificationsFor=(root:SyntaxNode)=>(c.citation.qualificationRule?local(root,c.citation.qualificationRule):[]).map(v=>{const def=c.qualificationMeanings.find(x=>x.notation===sourceText(app,v.span));return {span:v.span,meaning:def?choose([candidate(def.meaning,def.source,v.span)],''):missing<string>('Citation qualification notation not mapped')};});
-      const rangesFor=(root:SyntaxNode,qualifications:readonly Qualification[],unitMapping?:typeof units):Citation['ranges']=>{
-        const first=local(root,c.citation.volumeRule),second=local(root,c.citation.pageRule),other=(c.citation.additionalLocatorRules??[]).flatMap(role=>local(root,role));
-        return [...first.map(v=>({span:v.span,value:sourceText(app,v.span),unit:unitMapping?.first??'other' as const})),...second.map(v=>{const qualification=qualifications.find(q=>q.span.start>=v.span.start&&q.span.end===v.span.end);const span=qualification?makeSpan(app,v.span.start,qualification.span.start):v.span;return {span,value:sourceText(app,span),unit:unitMapping?.second??'other' as const};}),...other.map(v=>({span:v.span,value:sourceText(app,v.span),unit:'other' as const}))].sort((a,b)=>a.span.start-b.span.start);
-      };
+      const workSpan=workNotation.length===1?workNotation[0]:undefined;
+      const workResult=authors.length===1&&(workSpan||!workNotation.length)?resolveCitationWork(authorIdentity,workSpan?sourceText(app,workSpan):undefined,workSpan??authors[0]!.span,referenceContext):undefined;
+      const work=workResult?.work;
+      // A named work must not inherit generic author-only locator rules.
+      const units=citationRangeUnits(workResult,workNotation.length>0,authorIdentity,author,c.citation);
+      const qualificationsFor=(root:SyntaxNode)=>(c.citation.qualificationRule?local(root,c.citation.qualificationRule):[]).map(v=>qualification(v.span));
+      const rangesFor=(root:SyntaxNode,qualifications:readonly Qualification[],unitMapping?:typeof units):Citation['ranges']=>citationRanges(root,app,c.citation,qualifications,unitMapping);
       const citationQualifications=qualificationsFor(q),ranges=rangesFor(q,citationQualifications,units);
       const workContinuations:WorkContinuation[]=[...continuationRules].flatMap(role=>nodes(q,role)).sort((a,b)=>a.span.start-b.span.start).map(x=>{
         const qualifications=qualificationsFor(x);
@@ -100,10 +103,10 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
         return {span:x.span,workNotation:workSpans(x),ranges:rangesFor(x,qualifications),qualifications,authorScope:missing('Repeated work follows a configured author; inherited identity and exact scope not established',authorIdentity.state==='resolved'?[authorIdentity.selected]:authorIdentity.candidates)};
       });
       if(ranges.some(x=>x.unit==='other'))warn('SEM_CITATION_UNITS_UNRESOLVED','Bibliographic numbers recognized; exact locator units require verification',q.span);
-      if(workNotation.length)warn('SEM_CITATION_WORK_UNRESOLVED','Cited work/edition notation recognized; bibliographic identity not established',q.span);
+      if((workNotation.length||work?.state==='ambiguous'||work?.state==='unresolved'&&work.candidates.length)&&work?.state!=='resolved')warn('SEM_CITATION_WORK_UNRESOLVED','Cited work/edition notation recognized; bibliographic identity not established',q.span);
       const extents=c.citation.extentRule?nodes(q,c.citation.extentRule):[];
       if(extents.length)warn('SEM_CITATION_EXTENT_UNRESOLVED','Citation extent notation recognized; exact locations not established',q.span);
-      return {span:q.span,...(workContinuations.length?{workContinuations}:{}),...(extents.length===1?{extentNotation:extents[0]!.span}:{}),...(units?{rangeEvidence:units.source}:{}),...(workNotation.length?{workNotation,work:missing('Cited work/edition identity not independently established')}:{}),...(citationQualifications.length?{qualifications:citationQualifications}:{}),author:authorIdentity,ranges};
+      return {span:q.span,...(workContinuations.length?{workContinuations}:{}),...(extents.length===1?{extentNotation:extents[0]!.span}:{}),...(units?{rangeEvidence:units.source}:{}),...(workNotation.length?{workNotation}:{}),...(workNotation.length||work?.state==='resolved'||work?.candidates?.length?{work:work??missing('Cited work/edition identity not independently established')}:{}),...(citationQualifications.length?{qualifications:citationQualifications}:{}),author:authorIdentity,ranges};
     });
     return {attestations,...(versionExclusions.length?{versionExclusions}:{}),...(linkedAttestations.length?{linkedAttestations}:{}),citations};
   }

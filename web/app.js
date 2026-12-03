@@ -222,7 +222,8 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
       const b=element('div',undefined,'citation');b.append(interpretationLine(`Citation · ${sourceText(app,c.span)}`,c.author,witness));
       if(c.ranges.length)b.append(element('p',c.ranges.map(x=>`${x.unit==='other'?'unverified locator':x.unit}: ${x.value}`).join(' · '),'hint'));
       if(c.extentNotation)b.append(element('p',`Citation extent · ${sourceText(app,c.extentNotation)} · exact locations unresolved`,'hint'));
-      if(c.workNotation?.length)b.append(element('p',`Cited work/edition · ${c.workNotation.map(s=>sourceText(app,s)).join(' ')} · identity unresolved`,'hint'));
+      if(c.work)b.append(interpretationLine(`Cited work/edition · ${c.workNotation?.length?c.workNotation.map(s=>sourceText(app,s)).join(' '):'default citation context'}`,c.work,w=>w.localId));
+      if(c.work){const candidates=c.work.state==='resolved'?[c.work.selected]:c.work.candidates;for(const x of candidates??[])for(const e of x.evidence)b.append(element('p',e.description,'hint'));}
       for(const q of c.qualifications??[])b.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));
       if(c.workContinuations?.length){const d=element('details');d.append(element('summary','Repeated work notation · inherited scope unresolved'));for(const x of c.workContinuations){d.append(element('p',sourceText(app,x.span)),interpretationLine('Inherited author candidate',x.authorScope,witness));if(x.ranges.length)d.append(element('p',x.ranges.map(v=>`unverified locator: ${v.value}`).join(' · '),'hint'));for(const q of x.qualifications)d.append(interpretationLine(`Citation qualification · ${sourceText(app,q.span)}`,q.meaning));}b.append(d);}
       parent.append(b);

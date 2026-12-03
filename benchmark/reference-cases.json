@@ -1,0 +1,33 @@
+{
+  "version": "1",
+  "status": "synthetic-engineering-expectations-not-scholarly-gold",
+  "cases": [
+    {"id":"reviewed-identity","assertions":[["A","one","reviewed","all"]],"expected":{"identity":["resolved","one"]}},
+    {"id":"draft-identity","assertions":[["A","one","draft","all"]],"expected":{"identity":["unresolved","one"]}},
+    {"id":"unknown-scope","assertions":[["A","one","reviewed","unknown"]],"expected":{"identity":["unresolved","one"]}},
+    {"id":"interval-first","verse":"1","assertions":[["A","one","reviewed","first"],["A","two","reviewed","second"]],"expected":{"identity":["resolved","one"]}},
+    {"id":"interval-second","verse":"2","assertions":[["A","one","reviewed","first"],["A","two","reviewed","second"]],"expected":{"identity":["resolved","two"]}},
+    {"id":"interval-outside","verse":"3","assertions":[["A","one","reviewed","first"],["A","two","reviewed","second"]],"expected":{"identity":["unresolved","one","two"]}},
+    {"id":"interval-without-passage","assertions":[["A","one","reviewed","first"],["A","two","reviewed","second"]],"expected":{"identity":["ambiguous","one","two"]}},
+    {"id":"duplicate-corroboration","assertions":[["A","one","reviewed","all"],["A","one","draft","unknown"]],"expected":{"identity":["resolved","one"],"identityEvidence":2}},
+    {"id":"unknown-conflict","assertions":[["A","one","reviewed","all"],["A","two","draft","unknown"]],"expected":{"identity":["ambiguous","one","two"]}},
+    {"id":"applicable-conflict","assertions":[["A","one","reviewed","all"],["A","two","reviewed","all"]],"expected":{"identity":["ambiguous","one","two"]}},
+    {"id":"missing-dataset","missingDataset":true,"assertions":[["A","one","reviewed","all"]],"expected":{"identity":["unresolved","one"]}},
+    {"id":"unknown-siglum","assertions":[],"expected":{"identity":["unresolved"]}},
+    {"id":"synthetic-only-policy","profileStatus":"draft","assertions":[["A","one","synthetic","all"]],"expected":{"identity":["unresolved","one"]}},
+    {"id":"synthetic-profile","assertions":[["A","one","synthetic","all"]],"expected":{"identity":["resolved","one"]}},
+    {"id":"author-role-not-manuscript","apparatus":"α] β Tht I 72","assertions":[["Tht","manu","reviewed","all","manuscript"],["Tht","author","reviewed","all","patristic-source"]],"expected":{"identity":["resolved","author"],"units":["volume","page"],"attestations":0}},
+    {"id":"witness-role-not-author","assertions":[["A","author","reviewed","all","patristic-source"],["A","one","reviewed","all"]],"expected":{"identity":["resolved","one"]}},
+    {"id":"named-work-reviewed","apparatus":"α] β Aug Gen c Man I 24","assertions":[["Aug","author","reviewed","all","patristic-source"]],"works":[["author","Gen c Man","work-one","reviewed","all","volume","section"]],"expected":{"identity":["resolved","author"],"work":["resolved","work-one"],"units":["volume","section"],"attestations":0}},
+    {"id":"named-work-draft","apparatus":"α] β Aug Gen c Man I 24","assertions":[["Aug","author","reviewed","all","patristic-source"]],"works":[["author","Gen c Man","work-one","draft","all","volume","section"]],"expected":{"identity":["resolved","author"],"work":["unresolved","work-one"],"units":["other","other"]}},
+    {"id":"draft-author-blocks-work","apparatus":"α] β Aug Gen c Man I 24","assertions":[["Aug","author","draft","all","patristic-source"]],"works":[["author","Gen c Man","work-one","reviewed","all","volume","section"]],"expected":{"identity":["unresolved","author"],"work":["unresolved","work-one"],"units":["other","other"]}},
+    {"id":"work-author-alias","apparatus":"α] β LatAug Gen c Man I 24","assertions":[["LatAug","author","reviewed","all","patristic-source"]],"works":[["author","Gen c Man","work-one","reviewed","all","volume","section"]],"expected":{"identity":["resolved","author"],"work":["resolved","work-one"],"units":["volume","section"]}},
+    {"id":"same-title-different-author","apparatus":"α] β Aug Gen c Man I 24","assertions":[["Aug","author","reviewed","all","patristic-source"]],"works":[["other-author","Gen c Man","other-work","reviewed","all","volume","section"]],"expected":{"identity":["resolved","author"],"work":["unresolved"],"units":["other","other"]}},
+    {"id":"work-conflict","apparatus":"α] β Aug Gen c Man I 24","assertions":[["Aug","author","reviewed","all","patristic-source"]],"works":[["author","Gen c Man","work-one","reviewed","all","volume","section"],["author","Gen c Man","work-two","draft","unknown","volume","page"]],"expected":{"identity":["resolved","author"],"work":["ambiguous","work-one","work-two"],"units":["other","other"]}},
+    {"id":"locator-conflict-same-work","apparatus":"α] β Aug Gen c Man I 24","assertions":[["Aug","author","reviewed","all","patristic-source"]],"works":[["author","Gen c Man","work-one","reviewed","all","volume","section"],["author","Gen c Man","work-one","reviewed","all","volume","page"]],"expected":{"identity":["resolved","author"],"work":["resolved","work-one"],"units":["other","other"]}},
+    {"id":"default-work","apparatus":"α] β Tht I 72","assertions":[["Tht","author","reviewed","all","patristic-source"]],"works":[["author",null,"work-one","reviewed","all","volume","page"]],"expected":{"identity":["resolved","author"],"work":["resolved","work-one"],"units":["volume","page"],"attestations":0}},
+    {"id":"qualification-draft","apparatus":"α] β A*","assertions":[["A","one","reviewed","all"]],"qualificationStatus":"draft","expected":{"identity":["resolved","one"],"qualification":["unresolved","original-hand"]}},
+    {"id":"qualification-reviewed","apparatus":"α] β A*","assertions":[["A","one","reviewed","all"]],"qualificationStatus":"reviewed","expected":{"identity":["resolved","one"],"qualification":["resolved","original-hand"]}},
+    {"id":"qualification-synthetic-in-draft-profile","apparatus":"α] β A*","profileStatus":"draft","assertions":[["A","one","reviewed","all"]],"qualificationStatus":"synthetic","expected":{"identity":["resolved","one"],"qualification":["unresolved","original-hand"]}}
+  ]
+}

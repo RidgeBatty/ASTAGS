@@ -1,6 +1,6 @@
 import type { SyntaxProfile } from './grammar-profile.js';
 import type { EditionId, PassageRef, VersionRef } from './source.js';
-import type { ReferenceDataset, ReferenceAssertion } from './profile.js';
+import type { ReferenceDataset, ReferenceAssertion, ReferenceScope, ReviewStatus } from './profile.js';
 import { duplicateKey } from './lexical-profile.js';
 import type { WitnessKind } from './interpretation.js';
 
@@ -48,7 +48,7 @@ export interface SemanticRules {
   readonly version:string; readonly sections:readonly number[]; readonly lemmaRule:string; readonly readingRule:string; readonly variantRule:string;
   readonly wordRuleIds:readonly string[]; readonly gapRuleIds:readonly string[];
   readonly witnessRules:readonly string[]; readonly linkedWitnessRule?:string; readonly qualificationRule:string;
-  readonly qualificationMeanings:readonly {notation:string;meaning:string;source:string}[];
+  readonly qualificationMeanings:readonly {notation:string;meaning:string;source:string;status?:ReviewStatus;reviewer?:string}[];
   readonly defaultOperation:{readonly meaning:'substitution'|'addition'|'omission';readonly source:string};
   readonly operations:readonly {rule:string;meaning:'addition'|'omission'|'transposition';source:string;placement?:'before'|'after'}[];
   readonly citation:{rule:string;authorRule:string;singleAuthorRule?:string;continuedAuthorRule?:string;continuedSingleAuthorRule?:string;additionalAuthorRules?:readonly string[];additionalLocatorRules?:readonly string[];workRules?:readonly string[];workContinuationRules?:readonly string[];qualificationRule?:string;extentRule?:string;volumeRule:string;pageRule:string;rangeUnits:readonly {author:string;first:'volume'|'page'|'section'|'other';second:'volume'|'page'|'section'|'other';source:string}[]};
@@ -62,6 +62,7 @@ const same=(a:EditionId,b:EditionId)=>a.id===b.id&&a.version===b.version;
 const unique=(values:string[])=>new Set(values).size===values.length;
 const unit=(v:unknown)=>typeof v==='string'&&['volume','page','section','other'].includes(v);
 const positiveIntegerString=(v:unknown):v is string=>typeof v==='string'&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0;
+const review=(x:Record<string,unknown>)=>typeof x.status==='string'&&['draft','reviewed','synthetic'].includes(x.status)&&(x.status!=='reviewed'||str(x.reviewer));
 const kinds:WitnessKind[]=['manuscript','group','version','printed-edition','patristic-source'];
 const passage=(v:unknown):v is PassageRef=>rec(v)&&version(v.edition)&&str(v.work)&&positiveIntegerString(v.chapter)&&positiveIntegerString(v.verse);
 const scope=(v:unknown,edition:EditionId):boolean=>rec(v)&&(v.kind==='unknown'||v.kind==='edition-wide'||(v.kind==='interval'&&passage(v.from)&&passage(v.through)&&same(v.from.edition,edition)&&same(v.through.edition,edition)&&v.from.work===v.through.work&&(Number(v.from.chapter)<Number(v.through.chapter)||(Number(v.from.chapter)===Number(v.through.chapter)&&Number(v.from.verse)<=Number(v.through.verse)))));
@@ -98,7 +99,7 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   if(Object.hasOwn(value,'variantNotationRules')&&(!strings(value.variantNotationRules)||!value.variantNotationRules.every(rule)))throw Error('Invalid variant notation mapping');
   if(Object.hasOwn(value,'transposition')){const a=value.transposition;if(!rec(a)||![a.entryRule,a.targetRule,a.operandRule].every(rule)||!unique([a.entryRule,a.targetRule,a.operandRule] as string[])||!str(a.source))throw Error('Invalid transposition mapping');}
   if(Object.hasOwn(value,'linkedWitnessRule')&&!rule(value.linkedWitnessRule))throw Error('Invalid linked witness role');
-  if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission','transposition'].includes(x.meaning)&&str(x.source)&&(!Object.hasOwn(x,'placement')||(x.meaning==='addition'&&(x.placement==='before'||x.placement==='after'))))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
+  if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source)&&(!Object.hasOwn(x,'status')||review(x)))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission','transposition'].includes(x.meaning)&&str(x.source)&&(!Object.hasOwn(x,'placement')||(x.meaning==='addition'&&(x.placement==='before'||x.placement==='after'))))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
   const c=value.citation;
   if(!rec(c)||![c.rule,c.authorRule,c.volumeRule,c.pageRule].every(rule)||(['singleAuthorRule','continuedAuthorRule','continuedSingleAuthorRule','qualificationRule','extentRule'].some(k=>Object.hasOwn(c,k)&&!rule(c[k])))||(['additionalAuthorRules','additionalLocatorRules','workRules','workContinuationRules'].some(k=>Object.hasOwn(c,k)&&(!strings(c[k])||!(c[k] as string[]).every(rule))))||!arr(c.rangeUnits,x=>rec(x)&&str(x.author)&&unit(x.first)&&unit(x.second)&&str(x.source)))throw Error('Invalid citation mapping');
   const result=value as unknown as SemanticRules;
@@ -115,16 +116,27 @@ export function validateReferenceDataset(value:unknown, edition:EditionId, decla
   for(const a of value.assertions){
     if(!rec(a)||!str(a.siglum)||!str(a.source)||(typeof a.status!=='string'||!['draft','reviewed','synthetic'].includes(a.status))||(a.status==='reviewed'&&!str(a.reviewer))||!rec(a.witness)||!kinds.includes(a.witness.kind as WitnessKind)||!rec(a.witness.id)||!version(a.witness.id.edition)||!same(a.witness.id.edition,edition)||a.witness.id.kind!==a.witness.kind||!str(a.witness.id.localId)||!scope(a.scope,edition))throw Error('Invalid reference assertion');
   }
+  if(Object.hasOwn(value,'works')){
+    const qualified=(x:unknown,kind:string):boolean=>rec(x)&&version(x.edition)&&same(x.edition,edition)&&x.kind===kind&&str(x.localId);
+    if(!Array.isArray(value.works)||value.works.length>10000)throw Error('Invalid work assertions');
+    for(const w of value.works){
+      if(!rec(w)||!qualified(w.author,'patristic-source')||!qualified(w.work,'bibliographic-work')||!str(w.title)||!str(w.source)||!review(w)||!scope(w.scope,edition)||Object.hasOwn(w,'notation')&&!str(w.notation)||Object.hasOwn(w,'rangeUnits')&&(!rec(w.rangeUnits)||!unit(w.rangeUnits.first)||!unit(w.rangeUnits.second)))throw Error('Invalid bibliographic work assertion');
+    }
+  }
   return value as unknown as ReferenceDataset;
 }
 export function loadReferenceDataset(json:string,edition:EditionId,declarations:readonly VersionRef[]):ReferenceDataset {
   const value:unknown=JSON.parse(json);if(duplicateKey(json)!==undefined)throw Error('Duplicate key in reference JSON');return validateReferenceDataset(value,edition,declarations);
 }
-export function assertionApplies(a:ReferenceAssertion, at?:PassageRef):boolean {
-  // An explicitly supplied but malformed or foreign passage must not authorize an assertion.
-  if(at!==undefined&&(!passage(at)||!same(at.edition,a.witness.id.edition)))return false;
-  if(a.scope.kind==='edition-wide')return true;
-  if(a.scope.kind!=='interval'||!at||!same(at.edition,a.scope.from.edition)||at.work!==a.scope.from.work)return false;
+/** Unknown scope and missing passage are not negative evidence. */
+export function referenceScope(scope:ReferenceScope,edition:EditionId,at?:PassageRef):'applicable'|'outside'|'unknown' {
+  if(at!==undefined&&(!passage(at)||!same(at.edition,edition)))return 'outside';
+  if(scope.kind==='edition-wide')return 'applicable';
+  if(scope.kind==='unknown'||!at)return 'unknown';
+  if(!same(at.edition,scope.from.edition)||at.work!==scope.from.work)return 'outside';
   const cmp=(x:PassageRef,y:PassageRef)=>Number(x.chapter)-Number(y.chapter)||Number(x.verse)-Number(y.verse);
-  return cmp(at,a.scope.from)>=0&&cmp(at,a.scope.through)<=0;
+  return cmp(at,scope.from)>=0&&cmp(at,scope.through)<=0?'applicable':'outside';
+}
+export function assertionApplies(a:ReferenceAssertion, at?:PassageRef):boolean {
+  return referenceScope(a.scope,a.witness.id.edition,at)==='applicable';
 }

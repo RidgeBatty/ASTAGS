@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.7",
+  "version": "0.8",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -20,9 +20,9 @@
         "kind": "manuscript"
       },
       "status": "draft",
-      "source": "Genesis introduction A I (uncials), A; HeXML witnesses ID 104 corroborates identity only",
+      "source": "Genesis introduction A I (uncials), A; HeXML witnesses ID 104 corroborates identity only; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -39,9 +39,9 @@
         "kind": "manuscript"
       },
       "status": "draft",
-      "source": "Genesis introduction A I (minuscules), entry 664; identity only; passage availability not established",
+      "source": "Genesis introduction A I (minuscules), entry 664; identity only; passage availability not established; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -58,9 +58,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A I, p. 32, Ios = Iosephus, Flavius (B. Niese, Opera); draft citation pattern",
+      "source": "Genesis introduction A I, p. 32, Ios = Iosephus, Flavius (B. Niese, Opera); draft citation pattern; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -77,9 +77,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A I, Tht = Theodoretus Cyrensis; 2019 SBL manuscript Gen 20:4/6; identity candidate only",
+      "source": "Genesis introduction A I, Tht = Theodoretus Cyrensis; 2019 SBL manuscript Gen 20:4/6; identity candidate only; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -96,9 +96,9 @@
         "kind": "manuscript"
       },
       "status": "draft",
-      "source": "Genesis introduction A I (minuscules), entry 125; HeXML witnesses ID 145 corroborates identity only",
+      "source": "Genesis introduction A I (minuscules), entry 125; HeXML witnesses ID 145 corroborates identity only; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -115,9 +115,9 @@
         "kind": "manuscript"
       },
       "status": "draft",
-      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry B; identity candidate only",
+      "source": "Genesis introduction A I, uncials and supplements; DG is Grabe collation of D; entry B; identity candidate only; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -4447,9 +4447,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A I, Greek authors; entry Chr; identity candidate only",
+      "source": "Genesis introduction A I, Greek authors; entry Chr; identity candidate only; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -4827,9 +4827,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A I, Greek authors; entry Phil; identity candidate only",
+      "source": "Genesis introduction A I, Greek authors; entry Phil; identity candidate only; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6005,9 +6005,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6043,9 +6043,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6081,9 +6081,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6119,9 +6119,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6157,9 +6157,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6195,9 +6195,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6233,9 +6233,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6271,9 +6271,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6309,9 +6309,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6347,9 +6347,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6385,9 +6385,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity",
+      "source": "Genesis introduction A II 1, pp. 36–43, Latin citation abbreviations; draft identity; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6651,9 +6651,9 @@
         "kind": "patristic-source"
       },
       "status": "draft",
-      "source": "Genesis introduction A II 1 p. 42; Pseudo-Marius Victorinus, De verbis scripturae",
+      "source": "Genesis introduction A II 1 p. 42; Pseudo-Marius Victorinus, De verbis scripturae; edition-wide identifier only, not attestation or availability (P04 draft)",
       "scope": {
-        "kind": "unknown"
+        "kind": "edition-wide"
       }
     },
     {
@@ -6692,6 +6692,780 @@
       "source": "Genesis introduction A I, papyrus 912 catalogue entry: 9122 designates the Aquila text on the same papyrus; flattened superscript, physical identity candidate only, not a separate manuscript",
       "scope": {
         "kind": "unknown"
+      }
+    }
+  ],
+  "works": [
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "theodoret"
+      },
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "theodoret-pg"
+      },
+      "title": "Theodoretus Cyrensis, PG 80–84, 75",
+      "source": "Genesis introduction A I, p. 32; bibliography only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "josephus"
+      },
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "josephus-niese"
+      },
+      "title": "Flavius Josephus, Opera (B. Niese)",
+      "source": "Genesis introduction A I, p. 32; bibliography only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Phil"
+      },
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "philo-cohn-wendland"
+      },
+      "title": "Philo, Opera (Cohn and Wendland)",
+      "source": "Genesis introduction A I, p. 32; bibliography only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Chr"
+      },
+      "notation": "F",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "chrysostom-field"
+      },
+      "title": "Chrysostomus, Interpretatio Omnium Epistularum Paulinarum (F. Field)",
+      "source": "Genesis introduction A I, p. 31; bibliography only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Chr"
+      },
+      "notation": "M",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "chrysostom-malingrey"
+      },
+      "title": "Chrysostomus, SC 79 (Malingrey)",
+      "source": "Genesis introduction A I, p. 31; bibliography only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ambr"
+      },
+      "notation": "Noe",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "ambrose-noe"
+      },
+      "title": "De Noe",
+      "source": "Genesis introduction A II, p. 36; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ambr"
+      },
+      "notation": "Sacr",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "ambrose-sacr"
+      },
+      "title": "De sacramentis",
+      "source": "Genesis introduction A II, p. 36; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ambr"
+      },
+      "notation": "Off min",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "ambrose-off-min"
+      },
+      "title": "De officiis ministrorum",
+      "source": "Genesis introduction A II, p. 36; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ambr"
+      },
+      "notation": "Exam",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "ambrose-exam"
+      },
+      "title": "Exameron",
+      "source": "Genesis introduction A II, p. 36; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ambr"
+      },
+      "notation": "Ps duod",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "ambrose-ps-duod"
+      },
+      "title": "Explanatio super Psalmos XII",
+      "source": "Genesis introduction A II, p. 36; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "Serm",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-serm"
+      },
+      "title": "Sermones",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "Serm",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-serm-denis"
+      },
+      "title": "Sermones (M. Denis collection)",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "Gen ad litt",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-gen-ad-litt"
+      },
+      "title": "De Genesi ad litteram",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "Gen c Man",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-gen-c-man"
+      },
+      "title": "De Genesi contra Manichaeos",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "Loc in hept",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-loc-in-hept"
+      },
+      "title": "Locutionum in Heptateuchum libri 7",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "C Adim",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-c-adim"
+      },
+      "title": "Contra Adimantum",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Aug"
+      },
+      "notation": "Ep",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "augustine-ep"
+      },
+      "title": "Epistulae",
+      "source": "Genesis introduction A II, p. 37; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Hi"
+      },
+      "notation": "Eph",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "jerome-eph"
+      },
+      "title": "Commentarii in epistulam ad Ephesios libri 3",
+      "source": "Genesis introduction A II, p. 39; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Hi"
+      },
+      "notation": "Is",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "jerome-is"
+      },
+      "title": "Commentariorum in Esaiam libri 18",
+      "source": "Genesis introduction A II, p. 39; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Hi"
+      },
+      "notation": "Ep",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "jerome-ep"
+      },
+      "title": "Epistulae",
+      "source": "Genesis introduction A II, p. 39; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Hi"
+      },
+      "notation": "Or in Is hom",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "jerome-or-is-hom"
+      },
+      "title": "Origenis in Isaiam homiliae",
+      "source": "Genesis introduction A II, p. 39; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ruf"
+      },
+      "notation": "Gen",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "rufinus-or-gen"
+      },
+      "title": "Origenis in Gn homiliae",
+      "source": "Genesis introduction A II, p. 42; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Ruf"
+      },
+      "notation": "Om S Bas",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "rufinus-om-bas"
+      },
+      "title": "Omeliae S. Basilii",
+      "source": "Genesis introduction A II, p. 42; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Tert"
+      },
+      "notation": "Adv Herm",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "tertullian-adv-herm"
+      },
+      "title": "Adversus Hermogenem",
+      "source": "Genesis introduction A II, p. 42; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "GregIl"
+      },
+      "notation": "Tr",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "gregory-elvira-tr"
+      },
+      "title": "Tractatus Origenis",
+      "source": "Genesis introduction A II, p. 39; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Prisc"
+      },
+      "notation": "Tr",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "priscillian-tr"
+      },
+      "title": "Tractatus",
+      "source": "Genesis introduction A II, p. 41; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "MarVic"
+      },
+      "notation": "C Ar",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "marius-victorinus-c-ar"
+      },
+      "title": "Adversus Arium",
+      "source": "Genesis introduction A II, p. 40; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Max"
+      },
+      "notation": "Collat",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "maximinus-collat"
+      },
+      "title": "Collatio S. Augustini cum Maximino Avianorum episcopo",
+      "source": "Genesis introduction A II, p. 40; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "VigilTh"
+      },
+      "notation": "C Arian",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "vigilius-c-arian"
+      },
+      "title": "Contra Arianos Sabellianos et Photinianos dialogus",
+      "source": "Genesis introduction A II, p. 43; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "Quodv"
+      },
+      "notation": "Serm",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "quodvultdeus-serm"
+      },
+      "title": "Sermones",
+      "source": "Genesis introduction A II, p. 42; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
+      }
+    },
+    {
+      "author": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "patristic-source",
+        "localId": "PsMar"
+      },
+      "notation": "De Verbis",
+      "work": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "bibliographic-work",
+        "localId": "pseudo-marius-de-verbis"
+      },
+      "title": "De verbis scripturae",
+      "source": "Genesis introduction A II, p. 41; work abbreviation only",
+      "status": "draft",
+      "scope": {
+        "kind": "edition-wide"
       }
     }
   ]
