@@ -1,0 +1,77 @@
+// Presentation only: roles are projections of the semantic model, never a second parser.
+export const roles = {
+  lemma:'Lemma', variant:'Variant', witness:'Witness notation', citation:'Citation',
+  operator:'Operator', qualification:'Qualification', note:'Note / reference',
+  relation:'Evidence relationship', unsupported:'Uninterpreted source'
+};
+const key = id => JSON.stringify([id.edition.id,id.edition.version,id.kind,id.localId]);
+function valid(doc,span){
+  const boundary=n=>Number.isSafeInteger(n)&&n>=0&&n<=doc.text.length&&!(n>0&&n<doc.text.length&&/[\uD800-\uDBFF]/.test(doc.text[n-1])&&/[\uDC00-\uDFFF]/.test(doc.text[n]));
+  return span?.source&&key(span.source)===key(doc.id)&&boundary(span.start)&&boundary(span.end)&&span.start<span.end;
+}
+const priority = {unsupported:0,relation:1,operator:2,lemma:3,variant:4,witness:5,citation:6,note:7,qualification:8};
+// Split at every annotation boundary. Overlapping roles remain selectable, without
+// nesting interactive elements or duplicating source. Whitespace and punctuation survive.
+export function partition(doc,annotations){
+  const starts=new Map(),ends=new Map(),points=new Set([0,doc.text.length]);
+  for(const a of annotations){if(!valid(doc,a.span))continue;const {start,end}=a.span;points.add(start);points.add(end);if(!starts.has(start))starts.set(start,[]);if(!ends.has(end))ends.set(end,[]);starts.get(start).push(a);ends.get(end).push(a);}
+  const boundaries=[...points].sort((a,b)=>a-b),active=new Set(),parts=[];
+  for(let i=0;i<boundaries.length-1;i++){const start=boundaries[i],end=boundaries[i+1];for(const a of ends.get(start)??[])active.delete(a);for(const a of starts.get(start)??[])active.add(a);const tags=[...active].sort((a,b)=>(a.span.end-a.span.start)-(b.span.end-b.span.start)||priority[b.role]-priority[a.role]||a.id-b.id);parts.push({text:doc.text.slice(start,end),tags});}
+  return parts;
+}
+export function collectAnnotations(result){
+  const app=result.syntax.apparatus.source,main=result.syntax.mainText,apparatus=[],mainText=[];let serial=0;
+  function add(doc,output,span,role,entry,details=[],reading,extra={}){if(!valid(doc,span))return;output.push({id:++serial,span,role,entry,details,reading,...extra});}
+  const a=(span,role,entry,details,reading,extra)=>add(app,apparatus,span,role,entry,details,reading,extra);
+  const state=(label,value)=>({label,value});
+  function quals(list,entry,reading){for(const q of list??[])a(q.span,'qualification',entry,[state('Meaning',q.meaning)],reading);}
+  function attestation(w,entry,reading){a(w.span,'witness',entry,[state('Identity',w.witness),state('Passage availability',w.availability),state('Membership (not attestation)',w.witnessSet),state('Expansion',w.expansion)],reading);quals(w.qualifications,entry,reading);for(const x of w.exclusions??[])attestation(x,entry,reading);}
+  function evidence(ev,entry,reading){
+    for(const w of ev.attestations??[])attestation(w,entry,reading);
+    for(const link of ev.linkedAttestations??[]){a(link.span,'relation',entry,[state('Linked relationship',link.relation),state('Membership (not attestation)',link.witnessSet)],reading);for(const w of link.parts)attestation(w,entry,reading);}
+    for(const x of ev.versionExclusions??[]){a(x.span,'relation',entry,[state('Exclusion meaning',x.meaning)],reading);attestation(x.version,entry,reading);a(x.member,'witness',entry,[state('Excluded member identity',x.memberIdentity)],reading);}
+    for(const c of ev.citations??[]){a(c.span,'citation',entry,[state('Author identity',c.author),state('Work / edition',c.work),{label:'Locator notation',text:c.ranges.map(r=>`${r.value} (${r.unit==='other'?'unit unverified':r.unit})`).join(' · ')},{label:'Locator evidence',text:c.rangeEvidence}],reading);quals(c.qualifications,entry,reading);for(const x of c.workContinuations??[]){a(x.span,'citation',entry,[state('Inherited author scope',x.authorScope),{label:'Locator notation',text:x.ranges.map(r=>r.value).join(' · ')}],reading);quals(x.qualifications,entry,reading);}}
+  }
+  function read(r,entry){
+    const details=[state('Operation',r.operation),state('Operation target',r.target),state('Variant expansion',r.variantNotation?.expansion),state('Attachment scope',r.nestedScope),state('Placement',r.placement),state('Omission cause',r.omissionCause)];
+    for(const s of r.textSpans)a(s,'variant',entry,details,r);
+    // Operation evidence may point at a variant rather than a written operator.
+    // Only show a separate operator when its rule evidence is inside the reading
+    // and does not overlap a written variant. The explicit arc can be nested in a lemma.
+    const overlaps=(x,y)=>x.start<y.end&&y.start<x.end;
+    for(const e of r.operation.selected?.evidence??[]){
+      const s=e.span;
+      if(s&&s.start>=r.span.start&&s.end<=r.span.end&&!r.textSpans.some(v=>overlaps(v,s))&&e.kind==='rule'&&r.operation.selected.evidence.length===1)a(s,'operator',entry,details,r);
+    }
+    // Contextually inferred operations with multiple evidence anchors have no
+    // independent written operator; their meanings remain in the reading details.
+    evidence(r,entry,r);
+    for(const n of r.contextualNotes??[])a(n.span,'note',entry,[state('Meaning',n.meaning),state('Reference',n.reference)],r);
+    for(const x of r.agreements??[])a(x.span,'relation',entry,[state('Agreement',x.meaning),state('Scope',x.scope)],r);
+    for(const x of r.counterEvidence??[]){a(x.span,'relation',entry,[state('Counter-evidence',x.meaning),state('Relation / scope',x.relation)],r);evidence(x,entry,r);}
+    for(const child of r.subreadings??[])read(child,entry);
+  }
+  result.semantics.entries.forEach((e,i)=>{
+    const l=e.lemma;
+    if(l){const details=[state('Main-text alignment',l.target),{label:'Lemma notation',text:l.notation}];if(l.notation==='explicit')a(l.span,'lemma',i,details);if(l.target.state==='resolved'&&l.target.selected.value.kind==='segments')for(const s of l.target.selected.value.segments)add(main,mainText,s,'lemma',i,details,undefined,{linked:true});}
+    if(e.lemmaEvidence)evidence(e.lemmaEvidence,i);
+    for(const r of e.readings)read(r,i);
+    for(const s of e.unsupported)a(s,'unsupported',i,[{label:'Status',text:'No complete interpretation for this portion.'}]);
+  });
+  if(result.semantics.status!=='not-configured')for(const f of result.syntax.apparatus.fragments){if(['unmatched','ambiguous','incomplete'].includes(f.status)&&!result.semantics.entries.some(e=>e.span.start===f.span.start&&e.span.end===f.span.end))a(f.span,'unsupported',null,[{label:'Syntax status',text:f.status}],undefined);}
+  return {apparatus,mainText};
+}
+
+// Human-readable values for the inspector. Preserve the underlying values in exports.
+export function describeValue(value,docs){
+  if(value===null||typeof value!=='object')return String(value);
+  if(Array.isArray(value))return value.map(v=>describeValue(v,docs)).join('; ')||'(empty)';
+  if(value.kind==='segments')return value.segments.map(s=>docs.find(d=>valid(d,s))?.text.slice(s.start,s.end)??'Source segment unavailable').join(' … ');
+  if(value.kind==='insertion')return 'Insertion boundary (see coordinates in Structured view)';
+  if(value.members)return `${value.complete?'Complete candidate set':'Incomplete candidate set'}: ${describeValue(value.members,docs)}`;
+  if(value.witness)return `${describeValue(value.witness,docs)}${value.qualification?' · '+value.qualification:''}`;
+  if(value.id?.localId)return `${value.kind??value.id.kind}: ${value.id.localId}`;
+  if(value.localId)return value.localId;
+  if(value.work&&value.chapter&&value.verse)return `${value.work} ${value.chapter}:${value.verse}`;
+  return JSON.stringify(value);
+}

@@ -1,3 +1,4 @@
+import { roles, partition, collectAnnotations, describeValue } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 256 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
@@ -6,13 +7,14 @@ const fields = [
   {role:'main-text', text:$('main-text'), file:$('main-file'), clear:$('main-clear'), info:$('main-info'), bytes:null, name:'', epoch:0, synthetic:false},
   {role:'apparatus', text:$('apparatus'), file:$('app-file'), clear:$('app-clear'), info:$('app-info'), bytes:null, name:'', epoch:0, synthetic:false}
 ];
-const corpus = {epoch:0, serial:0, main:null, app:null, selection:null, pending:new Set(), errors:{}, records:[], title:null};
+let preferredSection=1, documentView='tagged-tab';
+const corpus = {epoch:0, serial:0, main:null, app:null, selection:null, pending:new Set(), errors:{}, records:[], eligible:[], title:null};
 const text = (el,value) => { el.textContent = value; };
 function element(tag,value,cls){const node=document.createElement(tag);if(value!==undefined) text(node,value);if(cls)node.className=cls;return node;}
 function describe(d){return `${d.severity.toUpperCase()} · ${d.code}: ${d.message}${d.span?` · ${d.span.source.localId} [${d.span.start}, ${d.span.end})`:''}${d.byteOffset!==undefined?` (byte ${d.byteOffset})`:''}${d.utf16Offset!==undefined?` (UTF-16 ${d.utf16Offset})`:''}`;}
 function tabs(id){const buttons=[...$(id).querySelectorAll('[role=tab]')];function select(button,focus=false){if(button.disabled)return;for(const b of buttons){const active=b===button;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}if(focus)button.focus();}buttons.forEach(b=>{b.addEventListener('click',()=>select(b));b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.disabled),i=available.indexOf(b);let next;if(e.key==='ArrowRight')next=available[(i+1)%available.length];else if(e.key==='ArrowLeft')next=available[(i-1+available.length)%available.length];else if(e.key==='Home')next=available[0];else if(e.key==='End')next=available.at(-1);if(next){e.preventDefault();select(next,true);}});});return key=>select($(key));}
 const showWorkspace=tabs('workspace-tabs'), showResult=tabs('result-tabs');
-function invalidate(){currentExport=null;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
+function invalidate(){currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -20,7 +22,7 @@ function canParse(){
 function setMode(next){
   mode=next; $('mode-documents').checked=next==='documents'; $('mode-manual').checked=next==='manual';
   $('corpus-panel').hidden=next!=='documents'; $('manual-panel').hidden=next!=='manual';
-  invalidate(); canParse();
+  invalidate(); canParse();syncNavigation();if(next==='documents'&&corpus.selection&&!$('parse').disabled)parseCurrent();
 }
 for(const next of ['documents','manual']) $('mode-'+next).addEventListener('change',()=>setMode(next));
 function metadata(field,revision){return {id:{edition:profile.edition,kind:'source',localId:`${revision}:${field.role}`},role:field.role,provenance:{origin:field.bytes?`local file: ${field.name}`:field.synthetic?'bundled synthetic example':'browser text field',rights:field.synthetic?'synthetic':'unknown',...($('locator').value?{locator:$('locator').value}:{})},formatting:{status:'not-provided'}};}
@@ -49,9 +51,9 @@ function options(id,values,placeholder='Choose…'){
   const select=$(id);select.replaceChildren(new Option(placeholder,''));
   for(const [value,label] of values)select.add(new Option(label,value));select.disabled=!values.length;return select;
 }
-function resetCorpus(){corpus.epoch++;corpus.title=null;corpus.main=null;corpus.app=null;corpus.pending.clear();corpus.errors={};$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();}
+function resetCorpus(){preferredSection=1;corpus.epoch++;corpus.title=null;corpus.main=null;corpus.app=null;corpus.pending.clear();corpus.errors={};$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();}
 function refreshCorpus(){
-  clearSelection();corpus.records=[];options('corpus-chapter',[]);options('corpus-verse',[]);options('corpus-record',[]);
+  clearSelection();corpus.records=[];corpus.eligible=[];$('apparatus-sections').replaceChildren();$('record-choice').hidden=true;syncNavigation();options('corpus-chapter',[]);options('corpus-verse',[]);options('corpus-record',[]);
   for(const key of ['main','app']){const d=corpus[key];text($(`corpus-${key}-info`),corpus.errors[key]??(corpus.pending.has(key)?'Reading…':d?`${d.name} · ${d.bytes.length} bytes retained`:'No file selected'));}
   const available=!!profile?.documentLayout;$('corpus-main').disabled=!available;$('corpus-app').disabled=!available;$('open-corpus').disabled=!available;
   text($('corpus-title'),corpus.title??(corpus.main&&corpus.app?'Custom source pair':'No corpus open'));
@@ -64,8 +66,10 @@ function refreshCorpus(){
   const errors=[...main.index.diagnostics,...app.index.diagnostics].filter(d=>d.severity==='error');if(errors.length){text($('corpus-status'),errors.map(describe).join('; '));return;}
   corpus.records=app.index.records.map((r,i)=>({r,i})).filter(({r})=>r.chapter&&r.verse&&['passage','continuation'].includes(r.kind));
   const selectable=corpus.records.filter(({r})=>!r.throughVerse);
-  const chapters=[...new Set(selectable.map(({r})=>r.chapter))].sort((a,b)=>Number(a)-Number(b));options('corpus-chapter',chapters.map(c=>[c,c]));
-  text($('corpus-status'),`${selectable.length} single-verse records · ${corpus.records.length-selectable.length} range records not selectable · ${main.index.diagnostics.length+app.index.diagnostics.length} document diagnostics`);
+  const mainCounts=new Map();for(const r of main.index.records)if(r.kind==='passage'){const key=`${r.chapter}:${r.verse}`;mainCounts.set(key,(mainCounts.get(key)??0)+1);}
+  corpus.eligible=selectable.filter(({r})=>mainCounts.get(`${r.chapter}:${r.verse}`)===1);
+  const chapters=[...new Set(corpus.eligible.map(({r})=>r.chapter))].sort((a,b)=>Number(a)-Number(b));options('corpus-chapter',chapters.map(c=>[c,c]));
+  text($('corpus-status'),`${selectable.length} single-verse records · ${corpus.records.length-selectable.length} range records not selectable · ${main.index.diagnostics.length+app.index.diagnostics.length} document diagnostics${selectable.length!==corpus.eligible.length?' · '+(selectable.length-corpus.eligible.length)+' records lack a unique main-text passage':''}`);syncNavigation();
 }
 for(const [key,role] of [['main','main-text'],['app','apparatus']]){
   let request=0;const id='corpus-'+key;
@@ -78,29 +82,64 @@ for(const [key,role] of [['main','main-text'],['app','apparatus']]){
       const bytes=new Uint8Array(await file.arrayBuffer());if(epoch!==corpus.epoch||seq!==request)return;
       corpus[key]=indexFullDocument(file.name,bytes,role);
     }catch(e){if(epoch===corpus.epoch&&seq===request){corpus.errors[key]=`Cannot index ${file.name}: ${e.message}`;$(id).value='';}}
-    finally{if(epoch===corpus.epoch&&seq===request){corpus.pending.delete(key);refreshCorpus();}}
+    finally{if(epoch===corpus.epoch&&seq===request){corpus.pending.delete(key);refreshCorpus();if(corpus.eligible.length){const first=corpus.eligible.find(({r})=>r.section===1&&r.association==='explicit')??corpus.eligible[0];if(first)navigate(first.r.chapter,first.r.verse,first.i);}}}
   });
 }
-$('corpus-chapter').addEventListener('change',()=>{
-  clearSelection();options('corpus-record',[]);
-  const verses=[...new Set(corpus.records.filter(({r})=>!r.throughVerse&&r.chapter===$('corpus-chapter').value).map(({r})=>r.verse))].sort((a,b)=>Number(a)-Number(b));
-  options('corpus-verse',verses.map(v=>[v,v]));
-});
-$('corpus-verse').addEventListener('change',()=>{
-  clearSelection();const records=corpus.records.filter(({r})=>!r.throughVerse&&r.chapter===$('corpus-chapter').value&&r.verse===$('corpus-verse').value);
-  const select=options('corpus-record',records.map(({r,i})=>[String(i),`${r.section===2?'II':'I'} · p. ${r.page??'?'} · ${r.association==='inherited'?'continuation candidate':'explicit'} · offset ${r.span.start}`]));
-  if(records.length===1){select.value=String(records[0].i);chooseRecord();}
+// Navigation remains outside both workspaces. Record identity and offsets stay internal.
+function availablePassages(){
+  const unique=new Map();for(const {r} of corpus.eligible)unique.set(`${r.chapter}:${r.verse}`,{chapter:r.chapter,verse:r.verse});
+  return [...unique.values()].sort((a,b)=>Number(a.chapter)-Number(b.chapter)||Number(a.verse)-Number(b.verse));
+}
+function syncNavigation(){
+  const passages=availablePassages(),index=passages.findIndex(p=>p.chapter===$('corpus-chapter').value&&p.verse===$('corpus-verse').value);
+  $('passage-navigation').hidden=mode!=='documents'||!passages.length;
+  text($('navigation-book'),profile?.documentLayout?.work??'');
+  $('previous-passage').disabled=index<=0;$('next-passage').disabled=index<0||index>=passages.length-1;
+  const ranges=corpus.records.filter(({r})=>r.throughVerse).length,unpaired=corpus.records.length-ranges-corpus.eligible.length;
+  text($('navigation-status'),passages.length?`${passages.length} indexed passages · ${ranges?ranges+' range records not yet selectable · ':''}${unpaired?unpaired+' unpaired records · ':''}Navigate available apparatus passages`:'');
+}
+function populateVerses(){
+  const verses=availablePassages().filter(p=>p.chapter===$('corpus-chapter').value).map(p=>p.verse);
+  return options('corpus-verse',verses.map(v=>[v,v]));
+}
+function populateRecords(preferredIndex,requestedSection){
+  clearSelection();
+  const records=corpus.eligible.filter(({r})=>r.chapter===$('corpus-chapter').value&&r.verse===$('corpus-verse').value);
+  const sections=[...new Set(records.map(({r})=>r.section))].sort((a,b)=>a-b);
+  const choose=list=>list.find(({r})=>r.association==='explicit')??list[0];
+  const chosen=records.find(({i})=>i===preferredIndex)??choose(records.filter(({r})=>r.section===(requestedSection??preferredSection)))??choose(records);
+  const currentSection=chosen?.r.section,parts=records.filter(({r})=>r.section===currentSection);
+  const select=options('corpus-record',parts.map(({r,i},n)=>[String(i),`Part ${n+1} of ${parts.length} · p. ${r.page??'?'}${r.association==='inherited'?' · continuation candidate':''}`]));
+  $('record-choice').hidden=parts.length<2;
+  const nav=$('apparatus-sections');nav.replaceChildren();
+  for(const section of sections){
+    const supported=Array.isArray(profile?.semantics?.sections)&&profile.semantics.sections.includes(section);
+    const label=`Apparatus ${section===2?'II':'I'}${supported?'':' · source only'}`;
+    const b=element('button',label,'secondary apparatus-section-button');b.type='button';b.dataset.section=String(section);b.setAttribute('aria-pressed',String(section===currentSection));
+    b.addEventListener('click',()=>{preferredSection=section;populateRecords(undefined,section);nav.querySelector(`[data-section="${section}"]`)?.focus();});nav.append(b);
+  }
+  syncNavigation();if(chosen){select.value=String(chosen.i);chooseRecord();}
+}
+function navigate(chapter,verse,recordIndex){
+  $('corpus-chapter').value=chapter;populateVerses();$('corpus-verse').value=verse;populateRecords(recordIndex);
+}
+$('corpus-chapter').addEventListener('change',()=>{clearSelection();const select=populateVerses();select.value=select.options[1]?.value??'';populateRecords();});
+$('corpus-verse').addEventListener('change',()=>populateRecords());
+for(const [id,delta] of [['previous-passage',-1],['next-passage',1]])$(id).addEventListener('click',()=>{
+  const passages=availablePassages(),i=passages.findIndex(p=>p.chapter===$('corpus-chapter').value&&p.verse===$('corpus-verse').value),next=passages[i+delta];if(next)navigate(next.chapter,next.verse);
 });
 function chooseRecord(){
   clearSelection();const value=$('corpus-record').value;if(!value||!corpus.main||!corpus.app)return;
   try{const chosen=selectPassage(corpus.main.index,corpus.app.index,Number(value));corpus.selection=chosen;
     const r=chosen.record,header=r.kopfleiste?sourceText(corpus.app.index.source,r.kopfleiste):'No Kopfleiste recorded on this page';
-    text($('selection-status'),`${chosen.locator} · page ${r.page??'?'} · ready to parse`);
+    text($('selection-status'),`${chosen.locator} · page ${r.page??'?'}${r.association==='inherited'?' · association unverified':''}`);
     text($('document-main'),chosen.mainText.text);text($('document-app'),chosen.apparatus.text);
     text($('corpus-context'),`${chosen.locator} · page ${r.page??'?'}\n${header}\nMain text source span: [${chosen.mainText.parentSpan.start}, ${chosen.mainText.parentSpan.end})\nApparatus source span: [${chosen.apparatus.parentSpan.start}, ${chosen.apparatus.parentSpan.end})`);$('document-preview').hidden=false;
-  }catch(e){text($('selection-status'),e.message);}canParse();
+  }catch(e){text($('selection-status'),e.message);text($('navigation-status'),e.message);}
+  canParse();if(mode==='documents'&&!$('parse').disabled)parseCurrent();
 }
-$('corpus-record').addEventListener('change',chooseRecord);
+$('corpus-record').addEventListener('change',()=>{const r=corpus.records.find(({i})=>String(i)===$('corpus-record').value)?.r;if(r)preferredSection=r.section;chooseRecord();});
+$('navigation-open').addEventListener('click',()=>$('open-corpus').click());
 // A pair is indexed and checked in isolation before committing either document.
 function indexFullDocument(name,bytes,role){
   if(bytes.length>MAX_CORPUS_BYTES)throw Error('Full document exceeds 8 MiB');
@@ -165,10 +204,9 @@ async function loadLibraryPair(){
     if(!first)throw Error('No matching single-verse passages for the active edition profile. Check the source pair.');
     const initial=selectPassage(main.index,app.index,first.i);
     corpus.epoch++;corpus.pending.clear();corpus.errors={};corpus.main=main;corpus.app=app;corpus.title=bookLabel(book.stem);$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();
-    $('corpus-chapter').value=initial.record.chapter;$('corpus-chapter').dispatchEvent(new Event('change'));
-    $('corpus-verse').value=initial.record.verse;$('corpus-verse').dispatchEvent(new Event('change'));
-    $('corpus-record').value=String(first.i);chooseRecord();
-    closeLibrary();$('parse').focus();
+    preferredSection=1;documentView='tagged-tab';closeLibrary();navigate(initial.record.chapter,initial.record.verse,first.i);
+    if(!$('result').hidden)$('result-heading').focus();
+
   }catch(e){if(epoch===libraryEpoch&&libraryDialog.open)text($('library-status'),`${e.message} Previous corpus unchanged.`);}
   finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
 }
@@ -263,15 +301,60 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   }
   select.onchange=()=>display(Number(select.value));display(0);
 }
-function render(result){const run=result.syntax,a=run.apparatus; $('result').hidden=false;text($('run-status'),result.semantics.status==='failed'||run.status==='failed'?'Failed':result.semantics.status==='complete'?'Interpretation complete':result.semantics.status==='not-configured'?'Syntax only':'Partial interpretation');$('run-status').dataset.state=result.semantics.status==='complete'?'complete':result.semantics.status==='failed'||run.status==='failed'?'failed':'partial';const counts={matched:0,ambiguous:0,unmatched:0,incomplete:0};for(const f of a.fragments)if(Object.hasOwn(counts,f.status))counts[f.status]++;text($('summary'),`${counts.matched} matched · ${counts.ambiguous} ambiguous · ${counts.unmatched} unsupported · ${counts.incomplete} incomplete`);text($('syntax-stats'),`${a.steps} search steps · ${a.fragments.filter(f=>f.recovery).length} fragments with hierarchical recovery`);text($('raw-app'),a.source.text);text($('raw-main'),run.mainText.text);const container=$('fragments');container.replaceChildren();$('selected').hidden=true;const buttons=[];
+function renderTagged(result,context){
+  const {apparatus,mainText}=collectAnnotations(result),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
+  const inspector=$('inspector-content'),clear=$('clear-inspector'),buttons=[];
+  const legend=$('tag-legend');legend.replaceChildren();
+  for(const [role,label] of Object.entries(roles))if([...apparatus,...mainText].some(a=>a.role===role)){const item=element('span',label,'tag-key');item.dataset.role=role;legend.append(item);}
+  if(apparatus.length||mainText.length)legend.append(element('span','Dashed underline: interpretation needs review','hint'));
+  const uncertain=a=>a.role==='unsupported'||a.details.some(d=>d.value&&d.value.state!=='resolved');
+  function reset(){inspector.replaceChildren(element('p','Select a tagged element or a linked word in the main text to inspect its meaning and evidence.','hint'));clear.disabled=true;for(const {button} of buttons){button.setAttribute('aria-pressed','false');button.classList.remove('related');}}
+  function showInterpretation(parent,d){
+    if(!d.value){if(d.text){parent.append(element('h4',d.label),element('p',d.text));}return;}
+    const v=d.value,title=element('h4',`${d.label} · ${v.state}`);title.dataset.state=v.state;parent.append(title);
+    if(v.reason)parent.append(element('p',v.reason,'hint'));
+    const candidates=v.state==='resolved'?[v.selected]:v.candidates??[];
+    for(const c of candidates){const detail=element('details',undefined,'inspector-evidence');detail.append(element('summary',describeValue(c.value,docs)));for(const e of c.evidence??[])detail.append(element('p',`${e.description}${e.authority?' · '+e.authority.id+' '+e.authority.version:''}`,'hint'));parent.append(detail);}
+  }
+  function select(tags){
+    const entries=[...new Set(tags.map(a=>a.entry).filter(e=>e!==null))];inspector.replaceChildren();clear.disabled=false;
+    for(const {button,tags:other} of buttons){const exact=other.some(x=>tags.some(t=>t.id===x.id));button.setAttribute('aria-pressed',String(exact));button.classList.toggle('related',!exact&&other.some(a=>entries.includes(a.entry)));}
+    for(const [index,a] of tags.entries()){
+      const doc=a.linked?main:app,section=element('section',undefined,'inspector-item');
+      section.append(element('p',`${roles[a.role]}${a.linked?' · main text link':''}${a.entry!==null?' · variation unit '+(a.entry+1):''}`,'hint'),element('h3',sourceText(doc,a.span),'inspector-raw'));
+      if(a.reading){const reading=a.reading;section.append(element('p',`Reading: ${reading.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no written variant)'}`,'hint'));}
+      if(a.entry!==null){const lemma=result.semantics.entries[a.entry]?.lemma;if(lemma?.notation==='explicit'&&a.role!=='lemma')section.append(element('p',`Lemma: ${sourceText(app,lemma.span)}`,'hint'));if(lemma?.target.state!=='resolved'&&lemma&&a.role!=='lemma')showInterpretation(section,{label:'Lemma alignment',value:lemma.target});}
+      for(const d of a.details)showInterpretation(section,d);
+      const diagnostics=result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(a.span.source)&&d.span.start<a.span.end&&d.span.end>a.span.start);
+      if(diagnostics.length){const d=element('details');d.append(element('summary',`${diagnostics.length} overlapping diagnostics`));for(const x of diagnostics)d.append(element('p',x.message,'hint'));section.append(d);}
+      const technical=element('details');technical.append(element('summary','Source coordinates'),element('p',locationText(doc,a.span),'hint'));section.append(technical);
+      if(index===0)inspector.append(section);else{const more=element('details');more.append(element('summary',`Overlapping tag · ${roles[a.role]}`),section);inspector.append(more);}
+    }
+    for(const entry of entries){const go=element('button',`View structured variation unit ${entry+1}`,'secondary');go.type='button';go.addEventListener('click',()=>{$('semantic-select').value=String(entry);$('semantic-select').dispatchEvent(new Event('change'));showResult('interpretation-tab');if(mode==='documents')documentView='interpretation-tab';$('interpretation-tab').focus();});inspector.append(go);}
+  }
+  function renderSource(target,doc,annotations){
+    target.replaceChildren();for(const part of partition(doc,annotations)){
+      if(!part.tags.length){target.append(document.createTextNode(part.text));continue;}
+      const a=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${roles[a.role]}: ${part.text}${part.tags.some(uncertain)?' · review needed':''}`);button.title=button.getAttribute('aria-label');button.addEventListener('click',()=>select(part.tags));buttons.push({button,tags:part.tags});target.append(button);
+    }
+  }
+  renderSource($('tagged-main'),main,mainText);renderSource($('tagged-app'),app,apparatus);reset();clear.onclick=reset;
+  text($('tagged-app-title'),context.section?`Apparatus ${context.section===2?'II':'I'}`:'Critical apparatus');
+  const units=result.semantics.entries.length,links=new Set(mainText.map(a=>a.entry)).size;
+  text($('tagged-coverage'),`${units} interpreted unit${units===1?'':'s'} · ${links} linked lemma${links===1?'':'s'}`);
+  text($('tagged-notice'),result.semantics.status==='not-configured'?'Source only · semantic tagging is not configured for this section. Syntax and diagnostics remain available.':result.semantics.status==='failed'?'Semantic processing failed. The original source is retained.':context.association==='inherited'?'Continuation candidate · passage association is not confirmed. Tags are draft interpretations.':'Tags identify roles, not scholarly approval. Uncolored text retains original notation; uninterpreted portions are marked where reported.');
+  const header=result.semantics.kopfleiste;$('tagged-header').hidden=!context.kopfleiste;$('tagged-header').open=false;text($('tagged-header-text'),context.kopfleiste?.text??'');text($('tagged-header-state'),header?`${header.syntax} notation · ${header.universe.state} availability. No inference from absent terms.`:'Original header only · availability not interpreted for this selection.');
+}
+
+function render(result,context){const run=result.syntax,a=run.apparatus; $('result').hidden=false;text($('run-status'),result.semantics.status==='failed'||run.status==='failed'?'Failed':result.semantics.status==='complete'?'Interpretation complete':result.semantics.status==='not-configured'?'Syntax only':'Partial interpretation');$('run-status').dataset.state=result.semantics.status==='complete'?'complete':result.semantics.status==='failed'||run.status==='failed'?'failed':'partial';const counts={matched:0,ambiguous:0,unmatched:0,incomplete:0};for(const f of a.fragments)if(Object.hasOwn(counts,f.status))counts[f.status]++;text($('summary'),`${counts.matched} matched · ${counts.ambiguous} ambiguous · ${counts.unmatched} unsupported · ${counts.incomplete} incomplete`);text($('syntax-stats'),`${a.steps} search steps · ${a.fragments.filter(f=>f.recovery).length} fragments with hierarchical recovery`);text($('raw-app'),a.source.text);text($('raw-main'),run.mainText.text);const container=$('fragments');container.replaceChildren();$('selected').hidden=true;const buttons=[];
   function inspect(f,index){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));$('selected').hidden=false;text($('fragment-title'),`Fragment ${index+1} · ${f.status} · ${locationText(a.source,f.span)}`);text($('fragment-raw'),sourceText(a.source,f.span));const trees=$('trees');trees.replaceChildren();function showCandidate(candidate,label){const box=element('div',undefined,'candidate');box.append(element('strong',label));const ul=element('ul',undefined,'tree');ul.append(tree(candidate,a.source));box.append(ul);trees.append(box);}if(!f.candidates.length)trees.append(element('p','No complete syntax tree. Original source and raw tokens are retained.','hint'));f.candidates.forEach((candidate,i)=>showCandidate(candidate,`Candidate ${i+1} of ${f.candidates.length}`));if(f.recovery){trees.append(element('h3','Hierarchical recovery (partial)'));for(const part of f.recovery){if(part.role==='separator')continue;trees.append(element('p',`${part.role}: ${sourceText(a.source,part.span)} · ${part.candidates.length} candidate(s)`,'hint'));part.candidates.forEach((c,i)=>showCandidate(c,`Recovered ${part.role} ${i+1}`));}}}
   a.fragments.forEach((f,i)=>{const b=element('button',undefined,'fragment');b.type='button';b.dataset.state=f.status;b.setAttribute('aria-pressed','false');b.append(element('span',f.status,'state'),element('span',sourceText(a.source,f.span)||'(empty)'));b.addEventListener('click',()=>inspect(f,i));buttons.push(b);container.append(b);});const first=a.fragments.findIndex(f=>!['boundary','padding'].includes(f.status));if(first>=0)inspect(a.fragments[first],first);else if(a.fragments.length)inspect(a.fragments[0],0);else container.append(element('p','No syntax fragments.','hint'));
-  const diags=$('diagnostics');diags.replaceChildren();if(!result.diagnostics.length)diags.append(element('p','No recorded diagnostics.','hint'));for(const d of result.diagnostics){const doc=d.span&&[a.source,run.mainText].find(s=>idKey(s.id)===idKey(d.span.source));diags.append(element('div',`${describe(d)}${doc?.parentSpan?` · ${locationText(doc,d.span)}`:''}`,`diagnostic ${d.severity}`));}text($('app-count'),`(${a.tokens.length})`);text($('main-count'),`(${run.mainTokens.tokens.length})`);prepareTable($('app-tokens'),a.tokens,a.source);prepareTable($('main-tokens'),run.mainTokens.tokens,run.mainText);renderSemantics(result);text($('diagnostic-count'),`(${result.diagnostics.length})`);$('workspace-results-tab').disabled=false;showResult('interpretation-tab');showWorkspace('workspace-results-tab');$('workspace-results-tab').focus();
+  const diags=$('diagnostics');diags.replaceChildren();if(!result.diagnostics.length)diags.append(element('p','No recorded diagnostics.','hint'));for(const d of result.diagnostics){const doc=d.span&&[a.source,run.mainText].find(s=>idKey(s.id)===idKey(d.span.source));diags.append(element('div',`${describe(d)}${doc?.parentSpan?` · ${locationText(doc,d.span)}`:''}`,`diagnostic ${d.severity}`));}text($('app-count'),`(${a.tokens.length})`);text($('main-count'),`(${run.mainTokens.tokens.length})`);prepareTable($('app-tokens'),a.tokens,a.source);prepareTable($('main-tokens'),run.mainTokens.tokens,run.mainText);renderSemantics(result);renderTagged(result,context);text($('diagnostic-count'),`(${result.diagnostics.length})`);$('workspace-results-tab').disabled=false;showResult(mode==='documents'?documentView:'tagged-tab');showWorkspace('workspace-results-tab');
 }
 function downloadJson(json,filename){const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));const a=element('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export-run').addEventListener('click',()=>{if(currentExport)downloadJson(currentExport.json,currentExport.filename);});
 $('export-interchange').addEventListener('click',()=>{if(currentExport?.interchange?.status==='valid')downloadJson(currentExport.interchange.json,currentExport.filename.replace(/\.json$/,'-interchange.json'));});
-$('parse').addEventListener('click',()=>{
+function parseCurrent(){
   if($('parse').disabled||!profile)return;invalidate();const revision=`browser-run-${++runNumber}`;
   try{
     const inputs=mode==='documents'?[{status:'complete',source:corpus.selection.mainText},{status:'complete',source:corpus.selection.apparatus}]:fields.map(f=>ingest(f,revision));
@@ -282,7 +365,7 @@ $('parse').addEventListener('click',()=>{
     const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context);
-    text($('result-locator'),context.locator||'Manual excerpt');render(run);
+    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);$('export-run').disabled=false;
     const interchange=currentExport.interchange;
     $('export-interchange').disabled=interchange.status!=='valid';
     if(interchange.status==='valid'){
@@ -296,5 +379,9 @@ $('parse').addEventListener('click',()=>{
     text($('run-metadata'),[`${profile.id} · ${profile.version}`, ...(mode==='documents'?[`Apparatus page: ${corpus.selection.record.page??'unknown'}`,...(context.kopfleiste?[`Kopfleiste: ${context.kopfleiste.text}`]:[])]:[]), ...inputs.map(({source:s})=>`${s.role}: ${s.provenance.origin}${s.provenance.locator?' · '+s.provenance.locator:''}${s.parentSpan?' · parent span ['+s.parentSpan.start+', '+s.parentSpan.end+')':''}`)].join('\n'));
 
   }catch(e){invalidate();text($('input-status'),`Unexpected processing error: ${e.message}`);text($('run-status'),'Failed');$('run-status').dataset.state='failed';}
-});
+}
+$('parse').addEventListener('click',()=>{parseCurrent();if(!$('result').hidden)$('result-heading').focus();});
+$('reparse').addEventListener('click',()=>{parseCurrent();if(!$('result').hidden)$('reparse').focus();});
+$('result-tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b&&mode==='documents')documentView=b.id;});
+$('result-tabs').addEventListener('keydown',()=>{if(mode==='documents')documentView=$('result-tabs').querySelector('[aria-selected=true]').id;});
 fields.forEach(updateFile);setMode('documents');builtin();

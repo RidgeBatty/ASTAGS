@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runSemanticWorkbench, ingestText, makeSpan, sourceText} from '../dist/core/index.js';
+import {collectAnnotations, partition, describeValue} from '../web/annotations.js';
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
+const profile=read('../profiles/drafts/genesis.json'),refs=read('../profiles/drafts/genesis-references.json');
+const src=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic UI regression',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+const run=(main,app,section)=>runSemanticWorkbench(src(main,'main-text'),src(app,'apparatus'),profile,[refs],undefined,undefined,section);
+const segments=(r,side='apparatus')=>{const doc=side==='apparatus'?r.syntax.apparatus.source:r.syntax.mainText;const tags=collectAnnotations(r)[side];const parts=partition(doc,tags);assert.equal(parts.map(p=>p.text).join(''),doc.text);return parts;};
+const primary=(r,role,side='apparatus')=>segments(r,side).filter(p=>p.tags[0]?.role===role).map(p=>p.text);
+
+test('semantic presentation uses contextual roles and preserves raw punctuation, spacing and Unicode',()=>{
+  const r=run('¶ α\tβ','α] γ 664; δ Ios I 27 ↓\r\n');
+  assert.deepEqual(primary(r,'lemma'),['α']);assert.deepEqual(primary(r,'variant'),['γ','δ']);
+  assert.deepEqual(primary(r,'witness'),['664']);assert.deepEqual(primary(r,'citation'),['Ios I 27']);assert.deepEqual(primary(r,'note'),['↓']);
+  assert.deepEqual(primary(r,'lemma','mainText'),['α']);
+  const citation=collectAnnotations(r).apparatus.find(a=>a.role==='citation');
+  assert.equal(citation.details.find(d=>d.label==='Author identity').value.state,'unresolved');
+  assert.match(citation.details.find(d=>d.label==='Locator notation').text,/27 \(unit unverified\)/);
+  assert.equal(collectAnnotations(r).apparatus.find(a=>a.role==='note').details[0].value.state,'ambiguous');
+});
+test('nested roles preserve both witness and qualification, written operators and reading context',()=>{
+  const r=run('λόγος','λόγος] + β 664(mg); > 125*');
+  assert.deepEqual(primary(r,'operator'),['+','>']);assert.deepEqual(primary(r,'qualification'),['(mg)','*']);
+  const q=segments(r).find(p=>p.text==='(mg)');assert.deepEqual(q.tags.map(t=>t.role),['qualification','witness']);
+  assert.equal(q.tags[0].details[0].value.state,'unresolved');
+  const arc=run('α β α','α 1o◠2o 125 = 𝔐');
+  const arcTag=segments(arc).find(p=>p.text==='◠');assert.deepEqual(arcTag.tags.map(t=>t.role),['operator','lemma']);
+  assert.deepEqual(primary(arc,'lemma','mainText'),['α','α']);
+});
+test('source-only and ambiguous results do not acquire semantic links',()=>{
+  const r=run('λόγος λόγος','λόγος] β 664');assert.equal(r.semantics.entries[0].lemma.target.state,'ambiguous');assert.equal(collectAnnotations(r).mainText.length,0);
+  const unsupported=run('α','α] β 664',2);assert.equal(unsupported.semantics.status,'not-configured');assert.deepEqual(collectAnnotations(unsupported),{apparatus:[],mainText:[]});
+  const partial=run('λόγος','λόγος] β 664; γ Ios I 27 72; δ 125');
+  assert.deepEqual(primary(partial,'variant'),['β','δ']);assert.match(primary(partial,'unsupported').join(''),/Ios I 27 72/);assert.ok(!primary(partial,'unsupported').join('').includes('664'));
+});
+test('partition rejects foreign and invalid spans, retains overlapping annotations and surrogate pairs',()=>{
+  const doc=src('a𝔐β\r\n','apparatus'),other=src(doc.text,'main-text');
+  const make=(id,role,span)=>({id,role,span,entry:0,details:[]});
+  const wide=make(1,'lemma',makeSpan(doc,0,4)),inner=make(2,'note',makeSpan(doc,1,3)),foreign=make(3,'witness',makeSpan(other,0,1)),broken=make(4,'witness',{...inner.span,end:2});
+  const pieces=partition(doc,[wide,inner,foreign,broken]);assert.equal(pieces.map(p=>p.text).join(''),doc.text);
+  assert.deepEqual(pieces.find(p=>p.text==='𝔐').tags.map(t=>t.id),[2,1]);assert.ok(pieces.every(p=>p.tags.every(t=>t.id<3)));
+  assert.equal(describeValue({kind:'segments',segments:[inner.span]},[doc]),'𝔐');assert.equal(sourceText(doc,inner.span),'𝔐');
+});

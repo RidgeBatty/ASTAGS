@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         local_app = ROOT/'test-input/apparatus/gen.txt'
         pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
                 'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-        page.evaluate('''async ({modules, app, profile, references, pair}) => {
+        page.evaluate('''async ({modules, app, annotations, profile, references, pair}) => {
           const urls = new Map();
           function moduleUrl(name) {
             if (urls.has(name)) return urls.get(name);
@@ -48,9 +48,10 @@ with sync_playwright() as pw:
             if(path.startsWith('/api/corpus?')){const params=new URLSearchParams(path.split('?')[1]);if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
             throw Error('Unexpected offline request: '+path);
           };
-          const code = app.replace('../dist/core/index.js', moduleUrl('index.js'));
+          const annotationUrl = URL.createObjectURL(new Blob([annotations], {type:'text/javascript'}));
+          const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl);
           await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}})
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}})
     else:
         page.goto(args.url)
     el = page.locator
@@ -65,8 +66,14 @@ with sync_playwright() as pw:
     expect(el('#summary')).to_contain_text('2 matched')
     expect(el('#run-metadata')).to_contain_text('bundled synthetic example')
     expect(el('#workspace-input')).to_be_hidden()
-    expect(el('#interpretation-view')).to_be_visible()
+    expect(el('#tagged-view')).to_be_visible()
     expect(el('#syntax-view')).to_be_hidden()
+    assert el('#tagged-app').text_content() == el('#raw-app').text_content()
+    el('#tagged-main .semantic-tag').first.click()
+    expect(el('#inspector-content')).to_contain_text('Main-text alignment · resolved')
+    expect(el('#tagged-app .semantic-tag.related').first).to_be_visible()
+    el('#clear-inspector').click()
+    assert el('#tagged-app .semantic-tag.related').count() == 0
     el('#workspace-input-tab').click()
     el('#apparatus').fill('βιβ|βλος γενεσεως')
     expect(el('#result')).to_be_hidden()
@@ -118,50 +125,63 @@ with sync_playwright() as pw:
         expect(el('#corpus-title')).to_have_text('Genesis')
         expect(el('#corpus-chapter')).to_have_value('1')
         expect(el('#corpus-verse')).to_have_value('1')
-        expect(el('#selection-status')).to_contain_text('apparatus I')
-        expect(el('#parse')).to_be_enabled()
-        el('#parse').click();expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('#result-heading')).to_have_text('Genesis 1:1')
+        expect(el('#tagged-view')).to_be_visible()
+        expect(el('#summary')).to_contain_text('1 matched')
         expect(el('#export-interchange')).to_be_enabled()
-        el('#workspace-input-tab').click()
+        assert 'offset' not in el('#corpus-record').inner_text()
         if args.offline:
-            before=el('#document-app').inner_text();page.evaluate('globalThis.failCorpusRead=true')
-            el('#open-corpus').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
+            before=el('#tagged-app').text_content();page.evaluate('globalThis.failCorpusRead=true')
+            el('#navigation-open').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
             expect(el('#library-status')).to_contain_text('Previous corpus unchanged')
-            el('#corpus-dialog').press('Escape');expect(el('#corpus-dialog')).to_be_hidden();expect(el('#parse')).to_be_enabled()
-            assert el('#document-app').inner_text()==before
+            el('#corpus-dialog').press('Escape');expect(el('#corpus-dialog')).to_be_hidden()
+            expect(el('#tagged-view')).to_be_visible()
+            assert el('#tagged-app').text_content()==before
             page.evaluate('globalThis.failCorpusRead=false')
-        page.set_viewport_size({'width':390,'height':844});el('#open-corpus').click();expect(el('#library-load')).to_be_enabled()
+        page.set_viewport_size({'width':390,'height':844});el('#navigation-open').click();expect(el('#library-load')).to_be_enabled()
         assert el('#corpus-dialog').bounding_box()['width']<=390
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         el('#library-close').click();page.set_viewport_size({'width':1280,'height':900})
-    el('#individual-files summary').click()
-    # Single-record selection fills the preview without a second action.
+    el('#workspace-input-tab').click()
+    if el('#individual-files').get_attribute('open') is None: el('#individual-files summary').click()
+    # Individual files also auto-open the first paired passage.
     el('#corpus-main').set_input_files({'name':'main.txt','mimeType':'text/plain','buffer':'Gen. 1:1 λόγος\n'.encode()})
     el('#corpus-app').set_input_files({'name':'app.txt','mimeType':'text/plain','buffer':'[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()})
     expect(el('#corpus-status')).to_contain_text('1 single-verse records')
-    el('#corpus-chapter').select_option('1')
-    el('#corpus-verse').select_option('1')
-    expect(el('#document-preview')).to_be_visible()
-    expect(el('#parse')).to_be_enabled()
-    el('#parse').click()
+    expect(el('#result-heading')).to_have_text('Genesis 1:1')
     expect(el('#summary')).to_contain_text('1 matched')
+    expect(el('#next-passage')).to_be_disabled()
     el('#workspace-input-tab').click()
     # Actual private files if installed, no data is sent to any server.
     corpus = ROOT / 'test-input'
     if (corpus/'maintext/gen.txt').is_file() and (corpus/'apparatus/gen.txt').is_file():
         el('#corpus-main').set_input_files(corpus/'maintext/gen.txt')
+        # Replacement of one file may immediately select the compatible passage.
+        el('#workspace-input-tab').click()
         el('#corpus-app').set_input_files(corpus/'apparatus/gen.txt')
         expect(el('#corpus-status')).to_contain_text('62 single-verse records')
-        el('#corpus-chapter').select_option('1')
-        el('#corpus-verse').select_option('1')
-        first_record = el('#corpus-record option').filter(has_text='I · p. 75 · explicit').first.get_attribute('value')
-        el('#corpus-record').select_option(first_record)
-        el('#parse').click()
+        expect(el('#result-heading')).to_have_text('Genesis 1:1')
         expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('#tagged-view')).to_be_visible()
+        assert el('#tagged-app').text_content() == el('#raw-app').text_content()
+        assert el('#tagged-main').text_content() == el('#raw-main').text_content()
+        expect(el('#tagged-app [data-role=citation]')).to_have_text('Ios I 27')
+        expect(el('#tagged-app [data-role=witness]')).to_have_text('664')
+        el('#tagged-app [data-role=citation]').click()
+        expect(el('#inspector-content')).to_contain_text('Author identity · unresolved')
+        expect(el('#inspector-content')).to_contain_text('27 (unit unverified)')
+        expect(el('#tagged-main .semantic-tag.related')).to_have_count(1)
+        el('#tagged-app [data-role=note]').click()
+        expect(el('#inspector-content')).to_contain_text('Meaning · ambiguous')
+        el('#tagged-main .semantic-tag').click()
+        expect(el('#tagged-app [data-role=lemma].related')).to_have_count(1)
+        el('#inspector-content button').click()
+        expect(el('#interpretation-view')).to_be_visible()
         expect(el('#semantic-entry')).to_contain_text('josephus')
         expect(el('#semantic-entry')).to_contain_text('664')
         expect(el('#semantic-entry')).to_contain_text('original [20, 28)')
         expect(el('#semantic-entry')).to_contain_text('ambiguous')
+        el('.export-menu summary').click()
         with page.expect_download() as downloaded:
             el('#export-run').click()
         export = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -180,6 +200,7 @@ with sync_playwright() as pw:
         assert interchange['entries'] == export['run']['semantics']['entries']
         assert interchange['sources'][1]['parentSpan']['start'] == 1474
         assert 'run' not in interchange
+        el('.export-menu summary').click()
         el('#syntax-tab').click()
         expect(el('#syntax-view')).to_be_visible()
         expect(el('#interpretation-view')).to_be_hidden()
@@ -191,51 +212,69 @@ with sync_playwright() as pw:
         expect(el('#app-tokens')).to_contain_text('original [1474, 1482)')
         el('#source-tab').click()
         expect(el('#raw-app')).to_contain_text('Ios I 27')
-        el('#workspace-input-tab').click()
-        el('#corpus-verse').select_option('2')
-        record = el('#corpus-record option').filter(has_text='I · p. 75 · explicit').first.get_attribute('value')
-        el('#corpus-record').select_option(record)
-        expect(el('#document-preview')).to_be_visible()
-        expect(el('#document-app')).to_contain_text('τῆς] του 125')
-        expect(el('#parse')).to_be_enabled()
-        el('#parse').click()
-        expect(el('.fragment[data-state=matched]').filter(has_text='τῆς] του 125')).to_have_count(1)
-        expect(el('#run-metadata')).to_contain_text('parent span')
-        # Changing a selector invalidates the run and preview immediately.
-        el('#workspace-input-tab').click()
-        el('#corpus-verse').select_option('')
-        expect(el('#parse')).to_be_disabled()
-        expect(el('#document-preview')).to_be_hidden()
-        expect(el('#result')).to_be_hidden()
-        expect(el('#export-interchange')).to_be_disabled()
+        # Navigation stays in the Original view; no extra parse click.
+        el('#next-passage').click()
+        expect(el('#corpus-verse')).to_have_value('2')
+        expect(el('#result-heading')).to_have_text('Genesis 1:2')
+        expect(el('#source-view')).to_be_visible()
+        expect(el('#raw-app')).to_contain_text('τῆς] του 125')
+        el('#previous-passage').click()
+        expect(el('#source-view')).to_be_visible()
+        expect(el('#result-heading')).to_have_text('Genesis 1:1')
+        el('#tagged-tab').click()
         # Syntax-only Apparatus II remains diagnostic-only, with an explicit reason.
-        el('#corpus-verse').select_option('1')
-        second_record = el('#corpus-record option').filter(has_text='II · p. 75 · explicit').first.get_attribute('value')
-        el('#corpus-record').select_option(second_record)
-        el('#parse').click()
+        expect(el('#apparatus-sections [data-section="2"]')).to_contain_text('source only')
+        el('#apparatus-sections [data-section="2"]').click()
         expect(el('#run-status')).to_have_text('Syntax only')
+        expect(el('#tagged-notice')).to_contain_text('Source only')
+        assert el('#tagged-app .semantic-tag').count() == 0
         expect(el('#export-interchange')).to_be_disabled()
         expect(el('#export-run')).to_be_enabled()
         expect(el('#interchange-status')).to_contain_text('Interchange unavailable')
         el('#diagnostics-tab').click()
         expect(el('#diagnostics')).to_contain_text('diagnostic-only')
-        el('#workspace-input-tab').click()
-        # Recover selection then reject an incompatible replacement file.
+        # A blank selector and invalid replacement must clear stale results.
+        el('#corpus-verse').select_option('')
+        expect(el('#parse')).to_be_disabled()
+        expect(el('#document-preview')).to_be_hidden()
+        expect(el('#result')).to_be_hidden()
+        expect(el('#export-interchange')).to_be_disabled()
         el('#corpus-verse').select_option('2')
-        el('#corpus-record').select_option(record)
+        el('#workspace-input-tab').click()
         el('#corpus-app').set_input_files({'name':'invalid.txt','mimeType':'text/plain','buffer':b'\xff'})
         expect(el('#corpus-app-info')).to_contain_text('INGEST_INVALID_UTF8')
         expect(el('#parse')).to_be_disabled()
         expect(el('#document-preview')).to_be_hidden()
-        print('PASS: real Genesis passage selection, original spans, invalid replacement')
+        print('PASS: auto navigation, tags, source links, Original view persistence, exports and invalid replacement')
     else:
         print('SKIP: private Genesis files absent')
+    # Multiple records of one section are separate source parts, including
+    # inherited continuation candidates. Missing verses are not fabricated.
+    if el('#workspace-input').is_hidden(): el('#workspace-input-tab').click()
+    if el('#individual-files').get_attribute('open') is None: el('#individual-files summary').click()
+    el('#corpus-main').set_input_files({'name':'parts-main.txt','mimeType':'text/plain','buffer':'Gen. 1:1 α β\nGen. 1:3 γ\nGen. 2:1 δ\n'.encode()})
+    if el('#workspace-input').is_hidden(): el('#workspace-input-tab').click()
+    el('#corpus-app').set_input_files({'name':'parts-app.txt','mimeType':'text/plain','buffer':'[Vol. I, p. 75]\n#1 #1 α] ε 125\nβ] ζ 125\n#3 γ] η 125\n#2 #1 δ] θ 125\n'.encode()})
+    expect(el('#result-heading')).to_have_text('Genesis 1:1')
+    expect(el('#record-choice')).to_be_visible()
+    expect(el('#corpus-record option').nth(1)).to_contain_text('Part 1 of 2')
+    expect(el('#corpus-record option').nth(2)).to_contain_text('continuation candidate')
+    el('#corpus-record').select_option(index=2)
+    expect(el('#result-locator')).to_contain_text('Continuation candidate')
+    expect(el('#raw-app')).to_contain_text('β] ζ 125')
+    el('#next-passage').click();expect(el('#result-heading')).to_have_text('Genesis 1:3')
+    expect(el('#record-choice')).to_be_hidden()
+    el('#next-passage').click();expect(el('#result-heading')).to_have_text('Genesis 2:1')
+    expect(el('#next-passage')).to_be_disabled()
+    el('#corpus-chapter').select_option('1');expect(el('#result-heading')).to_have_text('Genesis 1:1')
+    el('#workspace-input-tab').click()
     el('#mode-manual').check()
     expect(el('#apparatus')).to_have_value('βιβ|βλος γενεσεως')
     expect(el('#parse')).to_be_enabled()
     el('#app-file').set_input_files({'name':'excerpt.txt','mimeType':'text/plain','buffer':'λόγος] ῥῆμα 11\r\n'.encode()})
     expect(el('#apparatus')).to_have_attribute('readonly','')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#run-metadata')).to_contain_text('local file: excerpt.txt')
     el('#workspace-input-tab').click()
@@ -254,19 +293,23 @@ with sync_playwright() as pw:
     el('#apparatus').fill('λόγος] ῥῆμα 11')
     expect(el('#parse')).to_be_enabled()
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     # Partial parse export and result invalidation.
     el('#workspace-input-tab').click()
     el('#apparatus').fill('λόγος] ῥῆμα 11; φωνή XYZ')
     expect(el('#workspace-results-tab')).to_be_disabled()
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#semantic-entry')).to_contain_text('Unsupported readings')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     partial = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
     assert partial['run']['syntax']['apparatus']['fragments'][0]['status'] == 'unmatched'
     assert len(partial['run']['semantics']['entries'][0]['readings']) == 1
     expect(el('#export-interchange')).to_be_enabled()
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-interchange').click()
     interchange = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -276,6 +319,7 @@ with sync_playwright() as pw:
     el('#workspace-input-tab').click()
     el('#apparatus').fill('λόγος] ῥῆμα C-25 72-82 125')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     linked = el('#semantic-entry details').filter(has_text='Linked witnesses').first
     expect(linked.locator(':scope > summary')).to_contain_text('C-25')
@@ -283,6 +327,7 @@ with sync_playwright() as pw:
     linked.locator(':scope > summary').click()
     expect(linked).to_contain_text('Siglum · C')
     expect(linked).to_contain_text('Membership / linked set')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     exported = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -293,14 +338,17 @@ with sync_playwright() as pw:
     el('#workspace-input-tab').click()
     el('#apparatus').fill('om λόγος 125')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#semantic-entry')).to_contain_text('omission')
     expect(el('#semantic-entry')).to_contain_text('(no variant text)')
     el('#workspace-input-tab').click()
     el('#apparatus').fill('ῥῆμα 125')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#semantic-entry')).to_contain_text('Implicit lemma')
     expect(el('#semantic-entry')).to_contain_text('Target not established')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     implicit = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -312,6 +360,7 @@ with sync_playwright() as pw:
     el('#main-text').fill('α β γ δ')
     el('#apparatus').fill('α] ε 125 | γ β 125 | γ δ] ζ 125')
     el('#parse').click()
+    el('#interpretation-tab').click()
     el('#semantic-select').select_option('1')
     expect(el('#semantic-entry')).to_contain_text('Inferred main-text target')
     expect(el('#semantic-entry')).to_contain_text('β γ')
@@ -321,6 +370,7 @@ with sync_playwright() as pw:
     el('#main-text').fill('α β α')
     el('#apparatus').fill('α 1o◠2o 125 = 𝔐')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#semantic-entry')).to_contain_text('homoioteleuton')
     expect(el('#semantic-entry')).to_contain_text('Operation target')
@@ -328,6 +378,7 @@ with sync_playwright() as pw:
     agreement = el('#semantic-entry details').filter(has_text='Agreement').first
     expect(agreement.locator('summary')).to_contain_text('scope unresolved')
     assert agreement.get_attribute('open') is None
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     arc = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -342,9 +393,11 @@ with sync_playwright() as pw:
     el('#main-text').fill('λόγος')
     el('#apparatus').fill('λόγος] β BoK Eus VIII 1.383 2.67 Tht I 1992te IV 465 LatAug Gen ad litt III 18')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#semantic-entry')).to_contain_text('Cited work/edition · Gen ad litt')
     expect(el('#semantic-entry')).to_contain_text('Citation qualification · te')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -357,6 +410,7 @@ with sync_playwright() as pw:
     el('#workspace-input-tab').click()
     el('#apparatus').fill('λόγος A] β La (sed hab Ambr passim ) Bo')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     lemma = el('#semantic-entry details').filter(has_text='Lemma-side evidence').first
     counter = el('#semantic-entry details').filter(has_text='Counter-attestation').first
@@ -364,6 +418,7 @@ with sync_playwright() as pw:
     counter.locator('summary').click()
     expect(counter).to_contain_text('Exception to preceding evidence · La')
     expect(counter).to_contain_text('Citation extent · passim')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
@@ -376,12 +431,14 @@ with sync_playwright() as pw:
     el('#workspace-input-tab').click()
     el('#apparatus').fill('λόγος] -ον 125')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#semantic-entry')).to_contain_text('notation only')
     expect(el('#semantic-entry')).to_contain_text('Full variant expansion')
     # P06f: nested readings, repeated work notation and version exclusions are collapsed.
     el('#workspace-input-tab').click()
     el('#apparatus').fill('λόγος] + β (-ον 125; -οι Ios I 27) γ A Aug Gen c Man I 24 Gen ad litt III 1 12 Aeth-P: cf 18')
     el('#parse').click()
+    el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     nested = el('#semantic-entry details').filter(has_text='Nested alternatives').first
     repeated = el('#semantic-entry details').filter(has_text='Repeated work notation').first
@@ -395,6 +452,7 @@ with sync_playwright() as pw:
     expect(repeated).to_contain_text('Gen ad litt III 1 12')
     exclusion.locator('summary').click()
     expect(exclusion).to_contain_text('Excluded member · P')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
     result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
