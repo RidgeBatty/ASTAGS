@@ -1,0 +1,592 @@
+{
+  "version": "1",
+  "status": "synthetic-engineering-expectations-not-scholarly-gold",
+  "cases": [
+    {
+      "id": "nested-union",
+      "group": "z",
+      "expected": {
+        "group": [
+          "resolved",
+          [
+            true,
+            [
+              "125",
+              "25",
+              "72"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "first-interval",
+      "group": "C",
+      "groups": [
+        [
+          "C",
+          [
+            "25"
+          ],
+          "1"
+        ],
+        [
+          "C",
+          [
+            "72"
+          ],
+          "2"
+        ]
+      ],
+      "expected": {
+        "group": [
+          "resolved",
+          [
+            true,
+            [
+              "25"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "second-interval",
+      "group": "C",
+      "verse": "2",
+      "groups": [
+        [
+          "C",
+          [
+            "25"
+          ],
+          "1"
+        ],
+        [
+          "C",
+          [
+            "72"
+          ],
+          "2"
+        ]
+      ],
+      "expected": {
+        "group": [
+          "resolved",
+          [
+            true,
+            [
+              "72"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unknown-passage",
+      "group": "C",
+      "noPassage": true,
+      "groups": [
+        [
+          "C",
+          [
+            "25"
+          ],
+          "1"
+        ],
+        [
+          "C",
+          [
+            "72"
+          ],
+          "2"
+        ]
+      ],
+      "expected": {
+        "group": [
+          "ambiguous",
+          [
+            true,
+            [
+              "25"
+            ]
+          ],
+          [
+            true,
+            [
+              "72"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cycle",
+      "group": "C",
+      "groups": [
+        [
+          "C",
+          [
+            "25",
+            "z"
+          ]
+        ],
+        [
+          "z",
+          [
+            "C"
+          ]
+        ]
+      ],
+      "expected": {
+        "group": [
+          "unresolved",
+          [
+            false,
+            [
+              "25"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "incomplete-definition",
+      "group": "C",
+      "groups": [
+        [
+          "C",
+          [
+            "25"
+          ],
+          null,
+          "synthetic",
+          false
+        ]
+      ],
+      "expected": {
+        "group": [
+          "unresolved",
+          [
+            false,
+            [
+              "25"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "missing-member",
+      "group": "C",
+      "omit": [
+        "72"
+      ],
+      "expected": {
+        "group": [
+          "unresolved",
+          [
+            false,
+            [
+              "25"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "draft-group",
+      "group": "C",
+      "groups": [
+        [
+          "C",
+          [
+            "25"
+          ],
+          null,
+          "draft"
+        ]
+      ],
+      "expected": {
+        "group": [
+          "unresolved",
+          [
+            true,
+            [
+              "25"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "draft-identity",
+      "group": "C",
+      "draftIdentity": "72",
+      "expected": {
+        "group": [
+          "unresolved",
+          [
+            true,
+            [
+              "25",
+              "72"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "missing-dataset",
+      "group": "C",
+      "missing": true,
+      "expected": {
+        "group": [
+          "unresolved",
+          [
+            true,
+            [
+              "25",
+              "72"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "exclusion",
+      "app": "C-25",
+      "expected": {
+        "linked": [
+          "resolved",
+          [
+            true,
+            [
+              "72"
+            ]
+          ]
+        ],
+        "relation": [
+          "resolved",
+          "exclusion"
+        ]
+      }
+    },
+    {
+      "id": "qualified-exclusion",
+      "app": "C-25c",
+      "expected": {
+        "linked": [
+          "resolved",
+          [
+            true,
+            [
+              "25(original-hand)",
+              "72"
+            ]
+          ]
+        ],
+        "relation": [
+          "resolved",
+          "exclusion"
+        ]
+      }
+    },
+    {
+      "id": "no-complement",
+      "app": "C-25c",
+      "noComplement": true,
+      "expected": {
+        "linked": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "outside-exclusion",
+      "app": "C-125",
+      "expected": {
+        "linked": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "conjunction",
+      "app": "25-72",
+      "expected": {
+        "linked": [
+          "resolved",
+          [
+            true,
+            [
+              "25",
+              "72"
+            ]
+          ]
+        ],
+        "relation": [
+          "resolved",
+          "conjunction"
+        ]
+      }
+    },
+    {
+      "id": "draft-policy",
+      "app": "C-25",
+      "draftPolicy": true,
+      "expected": {
+        "linked": [
+          "unresolved",
+          [
+            true,
+            [
+              "72"
+            ]
+          ]
+        ],
+        "relation": [
+          "unresolved",
+          "exclusion"
+        ]
+      }
+    },
+    {
+      "id": "qualified-alias",
+      "group": "n",
+      "expected": {
+        "group": [
+          "resolved",
+          [
+            true,
+            [
+              "25",
+              "B(supplement-or-restoration)"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unrelated-qualified-member",
+      "app": "n-25",
+      "expected": {
+        "linked": [
+          "resolved",
+          [
+            true,
+            [
+              "B(supplement-or-restoration)"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "header-compact",
+      "header": "H: AM",
+      "expected": {
+        "header": [
+          "complete",
+          true,
+          "resolved",
+          [
+            "A:available",
+            "M:available"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "header-ambiguous-compact",
+      "header": "H: AM",
+      "extra": [
+        "AM"
+      ],
+      "expected": {
+        "header": [
+          "partial",
+          false,
+          "unresolved",
+          []
+        ]
+      }
+    },
+    {
+      "id": "header-group-exclusion",
+      "header": "H: C~25",
+      "app": "25",
+      "expected": {
+        "header": [
+          "complete",
+          true,
+          "resolved",
+          [
+            "25:unavailable",
+            "72:available"
+          ]
+        ],
+        "availability": [
+          "resolved",
+          "unavailable"
+        ]
+      }
+    },
+    {
+      "id": "header-fragmentary",
+      "header": "H: [16] 25",
+      "app": "16",
+      "expected": {
+        "header": [
+          "complete",
+          true,
+          "resolved",
+          [
+            "16:fragmentary",
+            "25:available"
+          ]
+        ],
+        "availability": [
+          "resolved",
+          "fragmentary"
+        ]
+      }
+    },
+    {
+      "id": "header-absence",
+      "header": "H: C",
+      "app": "125",
+      "expected": {
+        "availability": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "header-opaque",
+      "header": "H: 25 rest",
+      "app": "25",
+      "expected": {
+        "header": [
+          "complete",
+          false,
+          "unresolved",
+          [
+            "25:available"
+          ]
+        ],
+        "availability": [
+          "unresolved",
+          "available"
+        ]
+      }
+    },
+    {
+      "id": "header-conflict",
+      "header": "H: C~25 25",
+      "expected": {
+        "header": [
+          "complete",
+          false,
+          "unresolved",
+          [
+            "72:available"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "header-malformed",
+      "header": "H: [16",
+      "expected": {
+        "header": [
+          "partial",
+          false,
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "header-no-passage",
+      "header": "H: C",
+      "noPassage": true,
+      "expected": {
+        "header": [
+          "complete",
+          true,
+          "unresolved",
+          [
+            "25:available",
+            "72:available"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "header-qualified",
+      "header": "H: n",
+      "app": "B",
+      "expected": {
+        "header": [
+          "complete",
+          true,
+          "resolved",
+          [
+            "25:available",
+            "B(supplement-or-restoration):available"
+          ]
+        ],
+        "availability": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "remainder",
+      "header": "H: C",
+      "remainder": "25",
+      "expected": {
+        "remainder": [
+          "resolved",
+          [
+            true,
+            [
+              "72"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "remainder-incomplete-evidence",
+      "header": "H: C",
+      "remainder": "25",
+      "incompleteEvidence": true,
+      "expected": {
+        "remainder": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "remainder-fragmentary",
+      "header": "H: C [16]",
+      "remainder": "25",
+      "expected": {
+        "remainder": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "remainder-outside",
+      "header": "H: C",
+      "remainder": "125",
+      "expected": {
+        "remainder": [
+          "unresolved"
+        ]
+      }
+    }
+  ]
+}

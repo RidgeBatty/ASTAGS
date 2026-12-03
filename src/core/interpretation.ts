@@ -12,6 +12,9 @@ export type LemmaTarget = { readonly kind: 'segments'; readonly segments: readon
 export interface Lemma { readonly notation: 'explicit' | 'implicit'; readonly span: SourceSpan; readonly target: Interpretation<LemmaTarget> }
 export type WitnessKind = 'manuscript' | 'group' | 'version' | 'printed-edition' | 'patristic-source';
 export interface WitnessRef { readonly id: QualifiedId; readonly kind: WitnessKind }
+/** Membership is not attestation or availability. A qualification is a semantic meaning, not a siglum suffix. */
+export interface WitnessMember { readonly witness: WitnessRef; readonly qualification?: string }
+export interface WitnessSet { readonly members: readonly WitnessMember[]; readonly complete: boolean }
 export interface Qualification { readonly span: SourceSpan; readonly meaning: Interpretation<string> }
 export interface Attestation {
   readonly span: SourceSpan; readonly basis: 'explicit' | 'inferred';
@@ -20,6 +23,7 @@ export interface Attestation {
   readonly exclusions: readonly Attestation[];
   readonly availability: Interpretation<'available' | 'unavailable' | 'fragmentary'>;
   readonly expansion?: Interpretation<readonly WitnessRef[]>;
+  readonly witnessSet?: Interpretation<WitnessSet>;
 }
 export interface Citation { readonly span: SourceSpan; readonly author: Interpretation<WitnessRef>; readonly work?: Interpretation<QualifiedId>; readonly ranges: readonly { readonly unit: 'volume' | 'page' | 'section' | 'other'; readonly span: SourceSpan; readonly value: string }[] }
 export interface Note { readonly span: SourceSpan; readonly reference?: Interpretation<PassageRef> }

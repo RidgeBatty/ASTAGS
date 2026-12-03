@@ -8,7 +8,7 @@ export function referenceObservation(value){
 export function evaluateReferenceCases(manifest,baseProfile,{validate=true}={}){
  if(manifest.version!=='1'||manifest.status!=='synthetic-engineering-expectations-not-scholarly-gold'||!Array.isArray(manifest.cases)||!manifest.cases.length||new Set(manifest.cases.map(c=>c.id)).size!==manifest.cases.length)throw Error('Invalid reference benchmark manifest');
  const rows=manifest.cases.map(c=>{
-  const p=structuredClone(baseProfile);p.edition={id:'synthetic-reference-benchmark',version:'1'};p.status=c.profileStatus??'synthetic';p.references=[{id:'synthetic-references',version:'1'},...(c.missingDataset?[{id:'missing',version:'1'}]:[])];
+  const p=structuredClone(baseProfile);delete p.semantics.witnessSets;p.edition={id:'synthetic-reference-benchmark',version:'1'};p.status=c.profileStatus??'synthetic';p.references=[{id:'synthetic-references',version:'1'},...(c.missingDataset?[{id:'missing',version:'1'}]:[])];
   const at=v=>({edition:p.edition,work:'Genesis',chapter:'1',verse:v});
   const scope=s=>s==='all'?{kind:'edition-wide'}:s==='unknown'?{kind:'unknown'}:s==='first'||s==='second'?{kind:'interval',from:at(s==='first'?'1':'2'),through:at(s==='first'?'1':'2')}:(()=>{throw Error('Unknown fixture scope')})();
   const id=(kind,localId)=>({edition:p.edition,kind,localId});

@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.16",
+  "version": "0.17",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -5511,7 +5511,7 @@
   "references": [
     {
       "id": "svtg-genesis-1974-references",
-      "version": "0.8"
+      "version": "0.9"
     }
   ],
   "documentLayout": {
@@ -5521,7 +5521,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.11",
+    "version": "0.12",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -5908,6 +5908,62 @@
         "meaning": "editorial-comment",
         "source": "Genesis introduction D p. 66: homoiot, haplogr, dittogr; scope unresolved"
       }
-    ]
+    ],
+    "witnessSets": {
+      "source": "Genesis introduction B I pp. 56–59; C.3 pp. 63–64; D; Kauhanen & Kalavainen 2019 group exclusion example. Plain-text linked relationship remains draft because superscript evidence may be lost.",
+      "status": "draft",
+      "linked": {
+        "conjunction": true,
+        "groupExclusion": true
+      },
+      "complements": [
+        {
+          "excludedMeaning": "later-correction",
+          "remainingMeaning": "original-hand",
+          "kinds": [
+            "manuscript"
+          ],
+          "witnesses": [
+            {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "120"
+            }
+          ],
+          "groups": [
+            {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "z"
+            }
+          ],
+          "source": "Kauhanen & Kalavainen 2019, Gen 20:8 example z-120c only; no general complement asserted.",
+          "status": "draft"
+        }
+      ],
+      "header": {
+        "prefix": "MSS:",
+        "open": "(",
+        "close": ")",
+        "separator": "-",
+        "opaqueSigla": [
+          "al",
+          "verss"
+        ],
+        "availabilityKinds": [
+          "manuscript",
+          "version"
+        ]
+      },
+      "remainderKinds": [
+        "manuscript"
+      ]
+    }
   }
 }

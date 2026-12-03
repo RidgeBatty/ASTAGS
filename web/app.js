@@ -203,15 +203,17 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   text($('semantic-summary'),`${semantics.status==='not-configured'?'Semantic rules not configured for this input':semantics.status==='failed'?'Semantic processing failed':semantics.status==='complete'?'Supported interpretation complete':'Partial interpretation'} · ${entries.length} interpretable fragment${entries.length===1?'':'s'} · ${entries.reduce((n,e)=>n+e.readings.length,0)} readings · draft, not scholarly validation`);
   $('semantic-select-wrap').hidden=entries.length<=1;const select=$('semantic-select');select.replaceChildren();entries.forEach((e,i)=>select.add(new Option(`${i+1}. ${(e.lemma?.notation==='implicit'?'Implicit lemma':sourceText(app,e.lemma?.span??e.span))} · ${e.syntax}`,String(i))));
   const witness=w=>`${w.kind}: ${w.id.localId}`;
+  const memberSet=s=>`${s.complete?'Membership formula':'Incomplete membership formula'}: ${s.members.map(m=>`${witness(m.witness)}${m.qualification?' ('+m.qualification+')':''}`).join('; ')||'(empty)'}`;
+  function appendSet(parent,value){if(!value)return;const d=element('details');d.append(element('summary','Membership / linked set · '+value.state),interpretationLine('Membership (not passage availability)',value,memberSet));parent.append(d);}
   function appendEvidence(parent,evidence){
     for(const a of evidence.attestations){
       parent.append(interpretationLine(`Attestation · ${sourceText(app,a.span)}`,a.witness,witness));
       for(const q of a.qualifications)parent.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));
-      parent.append(element('p','Passage availability not established.','hint'));
+      appendSet(parent,a.witnessSet);parent.append(interpretationLine('Passage availability',a.availability));
     }
     for(const link of evidence.linkedAttestations??[]){
-      const group=element('details');group.append(element('summary',`Linked witnesses · ${sourceText(app,link.span)} · unresolved relationship`));
-      for(const part of link.parts){group.append(interpretationLine(`Siglum · ${sourceText(app,part.span)}`,part.witness,witness));for(const q of part.qualifications)group.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));}
+      const group=element('details');group.append(element('summary',`Linked witnesses · ${sourceText(app,link.span)} · ${link.relation.state} relationship`));
+      group.append(interpretationLine('Relationship',link.relation));appendSet(group,link.witnessSet);for(const part of link.parts){group.append(interpretationLine(`Siglum · ${sourceText(app,part.span)}`,part.witness,witness));for(const q of part.qualifications)group.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));appendSet(group,part.witnessSet);group.append(interpretationLine('Passage availability',part.availability));}
       parent.append(group);
     }
     for(const x of evidence.versionExclusions??[]){
@@ -230,7 +232,7 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
     }
   }
   function display(index){
-    container.replaceChildren();const e=entries[index];if(!e){container.append(element('p','No interpretable entry. Open Syntax or Diagnostics to inspect the retained source.','hint'));return;}
+    container.replaceChildren();if(semantics.kopfleiste){const h=semantics.kopfleiste,d=element('details');d.append(element('summary',`Kopfleiste · ${h.syntax} notation · ${h.universe.state} availability`),element('p',h.input.text,'raw-token'),element('p',h.complete?'All configured header membership terms interpreted.':'Incomplete header universe; no inference from absence.','hint'),interpretationLine('Header availability candidates',h.universe,members=>members.map(m=>`${witness(m.witness)}${m.qualification?` (${m.qualification})`:""}: ${m.availability}`).join('; ')||'(empty)'));for(const t of h.terms)d.append(element('p',`${t.raw} · ${t.notation} · ${t.witness.state}`,'hint'));container.append(d);}const e=entries[index];if(!e){container.append(element('p','No interpretable entry. Open Syntax or Diagnostics to inspect the retained source.','hint'));return;}
     const heading=element('div',undefined,'semantic-lemma');heading.append(element('span',e.lemma?.notation==='implicit'?'Implicit lemma':'Explicit lemma','hint'),element('h3',e.lemma?.notation==='implicit'?(e.lemma.target.state==='resolved'?'Inferred main-text target':'Target not established'):sourceText(app,e.lemma?.span??e.span)));
     if(e.lemma)heading.append(interpretationLine('Main-text alignment',e.lemma.target,t=>t.kind==='segments'?t.segments.map(s=>`${sourceText(main,s)} · ${locationText(main,s)}`).join('; '):`Insertion · ${locationText(main,t.anchor)}`));
     if(e.lemmaEvidence){const d=element('details');d.append(element('summary','Lemma-side evidence · separate from variants'));appendEvidence(d,e.lemmaEvidence);heading.append(d);}
@@ -277,7 +279,7 @@ $('parse').addEventListener('click',()=>{
     if(inputs.some(r=>r.source.text.length>MAX_TEXT)){text($('input-status'),`Preview limit: ${MAX_TEXT} UTF-16 code units per source. Original inputs unchanged.`);return;}
     const r=mode==='documents'?corpus.selection.record:null;
     const context={mode,locator:mode==='documents'?corpus.selection.locator:$('locator').value,...(r?{passage:{edition:profile.edition,work:profile.documentLayout.work,chapter:r.chapter,verse:r.verse},page:r.page,section:r.section,association:r.association,...(r.kopfleiste?{kopfleiste:{span:r.kopfleiste,text:sourceText(corpus.app.index.source,r.kopfleiste)}}:{})}:{})};
-    const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined);
+    const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context);
     text($('result-locator'),context.locator||'Manual excerpt');render(run);

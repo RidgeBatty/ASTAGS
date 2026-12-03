@@ -5,10 +5,11 @@ import { validateSyntaxProfile } from './grammar-profile.js';
 import { readReferenceDeclarations, readSemanticRules, validateReferenceDataset } from './semantic-profile.js';
 import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, citationRangeUnits, citationRanges, citationLocalNodes, type ReferenceContext } from './reference-resolution.js';
 import type { ReviewStatus } from './profile.js';
-import type { SemanticEntry, SemanticWorkbenchResult } from './semantic.js';
+import { runSemanticWorkbench, type SemanticEntry, type SemanticWorkbenchResult } from './semantic.js';
 import type { Diagnostic, SyntaxNode, Lemma, Interpretation, WitnessRef, Qualification } from './interpretation.js';
+import { validKopfleisteInput } from './witness-sets.js';
 import { DEFAULT_PARSE_LIMITS, type SyntaxFragment } from './parser.js';
-export const INTERCHANGE_VERSION = '0.1' as const;
+export const INTERCHANGE_VERSION = '0.2' as const;
 export interface InterchangeFragment {
     readonly span: SourceSpan;
     readonly status: SyntaxFragment['status'];
@@ -106,8 +107,9 @@ function validate(value: unknown): Extract<ValidationResult, {
     status: 'valid';
 }> {
     const d = fields(value, '$', 'format version coordinateUnit engine profile references context sources syntaxStatus semanticStatus fragments entries diagnostics');
-    need(d.format === 'astags-interchange' && d.version === INTERCHANGE_VERSION, '$', 'Unsupported interchange format/version');
+    need(d.format === 'astags-interchange' && (d.version === INTERCHANGE_VERSION || d.version === '0.1'), '$', 'Unsupported interchange format/version');
     need(d.coordinateUnit === 'UTF-16 code units; zero-based, half-open', '$.coordinateUnit', 'Unsupported coordinate system');
+    const extended=d.version===INTERCHANGE_VERSION;
     version(d.engine, '$.engine');
     const profile = fields(d.profile, '$.profile', 'id version status semanticVersion');
     str(profile.id, '$.profile.id');
@@ -155,6 +157,7 @@ function validate(value: unknown): Extract<ValidationResult, {
     const whole = makeSpan(app, 0, app.text.length);
     function passage(v: unknown, p: string) { const o = fields(v, p, 'edition work chapter verse'); need(sameVersion(version(o.edition, p + '.edition'), edition), p, 'Foreign edition'); str(o.work, p + '.work'); for (const k of ['chapter', 'verse'])
         need(/^\d+$/.test(str(o[k], p + '.' + k)) && Number.isSafeInteger(Number(o[k])) && Number(o[k]) > 0, p + '.' + k, 'Invalid passage coordinate'); }
+    let headerSpan:SourceSpan|undefined,headerText:string|undefined;
     const ctx = fields(d.context, '$.context', 'mode', 'locator passage page section association kopfleiste');
     one(ctx.mode, ['documents', 'manual', 'api'], '$.context.mode');
     for (const k of ['locator', 'page', 'association'])
@@ -165,9 +168,9 @@ function validate(value: unknown): Extract<ValidationResult, {
         one(ctx.association, ['explicit', 'inherited'], '$.context.association');
     }
     opt(ctx, 'section', '$.context', (v, p) => { integer(v, p); });
-    opt(ctx, 'kopfleiste', '$.context', (v, p) => { const o = fields(v, p, 'span text'), s = rawSpan(o.span, p + '.span'), t = str(o.text, p + '.text', true); need(app.parentSpan && idKey(s.source) === idKey(app.parentSpan.source) && s.end - s.start === t.length && invalidUtf16Offset(t) === undefined, p, 'Kopfleiste must reference original apparatus and preserve text length'); });
+    opt(ctx, 'kopfleiste', '$.context', (v, p) => { const o = fields(v, p, 'span text'), s = rawSpan(o.span, p + '.span'), t = str(o.text, p + '.text', true); need(app.parentSpan && idKey(s.source) === idKey(app.parentSpan.source) && (!extended || s.end <= app.parentSpan.start) && s.end - s.start === t.length && invalidUtf16Offset(t) === undefined, p, 'Kopfleiste must reference original apparatus and preserve text length'); headerSpan=s;headerText=t; });
     const counts = { resolved: 0, ambiguous: 0, unresolved: 0 };
-    function ev(v: unknown, p: string) { const o = fields(v, p, 'kind description', 'span authority'); one(o.kind, ['source', 'rule', 'reference', 'review'], p + '.kind'); str(o.description, p + '.description'); opt(o, 'span', p, (v, p) => { span(v, p); }); if (o.kind === 'reference')
+    function ev(v: unknown, p: string) { const o = fields(v, p, 'kind description', 'span authority'); one(o.kind, ['source', 'rule', 'reference', 'review'], p + '.kind'); str(o.description, p + '.description'); opt(o, 'span', p, (v, p) => { const s=rawSpan(v,p);if(extended&&p.includes('.availability.')&&headerSpan&&headerText!==undefined&&inside(s,headerSpan)){const relative={...s,start:s.start-headerSpan.start,end:s.end-headerSpan.start};makeSpan({id:s.source,text:headerText} as SourceDocument,relative.start,relative.end);}else span(v,p); }); if (o.kind === 'reference')
         need(Object.hasOwn(o, 'authority'), p, 'Reference evidence requires dataset authority'); opt(o, 'authority', p, (v, p) => { const ref = version(v, p); if (o.kind === 'reference')
         need(refs.some(r => sameVersion(r, ref)), p, 'Undeclared reference authority'); }); }
     function interpretation(v: unknown, p: string, check: (v: unknown, p: string) => void, referenceScope?: SourceSpan) {
@@ -215,7 +218,11 @@ function validate(value: unknown): Extract<ValidationResult, {
     } }
     const listSpans = (v: unknown, p: string, outer: SourceSpan) => { const result: SourceSpan[] = []; each(v, p, (v, p) => result.push(span(v, p, outer))); return result; };
     function qualification(v: unknown, p: string, outer: SourceSpan) { const o = fields(v, p, 'span meaning'); span(o.span, p + '.span', outer); meaning(o, 'meaning', p); }
-    function attestation(v: unknown, p: string, outer: SourceSpan): SourceSpan { const o = fields(v, p, 'span basis witness qualifications exclusions availability', 'expansion'), s = span(o.span, p + '.span', outer); one(o.basis, ['explicit', 'inferred'], p + '.basis'); interpretation(o.witness, p + '.witness', (v, p) => witness(v, p, false), s); each(o.qualifications, p + '.qualifications', (v, p) => qualification(v, p, s)); each(o.exclusions, p + '.exclusions', (v, p) => attestation(v, p, s)); meaning(o, 'availability', p, ['available', 'unavailable', 'fragmentary']); opt(o, 'expansion', p, (v, p) => interpretation(v, p, (v, p) => each(v, p, (v, p) => witness(v, p, false)))); return s; }
+    function witnessSet(v:unknown,p:string){
+        interpretation(v,p,(v,p)=>{const o=fields(v,p,'members complete');need(typeof o.complete==='boolean',p,'Invalid membership completeness');const ids=new Set<string>();each(o.members,p+'.members',(v,p)=>{const m=fields(v,p,'witness','qualification');witness(m.witness,p+'.witness',false);const w=object(m.witness,p);need(w.kind!=='group',p,'Expanded member must be a leaf witness');const id=idKey(qualified(w.id,p));need(!ids.has(id),p,'Duplicate or conflicting membership identity');ids.add(id);opt(m,'qualification',p,(v,p)=>{str(v,p);});});});
+        const o=object(v,p);if(o.state==='resolved')need(object(object(o.selected,p).value,p).complete===true,p,'Resolved membership must be complete');
+    }
+    function attestation(v: unknown, p: string, outer: SourceSpan): SourceSpan { const o = fields(v, p, 'span basis witness qualifications exclusions availability', 'expansion'+(extended?' witnessSet':'')), s = span(o.span, p + '.span', outer); one(o.basis, ['explicit', 'inferred'], p + '.basis'); interpretation(o.witness, p + '.witness', (v, p) => witness(v, p, false), s); each(o.qualifications, p + '.qualifications', (v, p) => qualification(v, p, s)); each(o.exclusions, p + '.exclusions', (v, p) => attestation(v, p, s)); meaning(o, 'availability', p, ['available', 'unavailable', 'fragmentary']); opt(o, 'expansion', p, (v, p) => interpretation(v, p, (v, p) => each(v, p, (v, p) => witness(v, p, false)))); opt(o,'witnessSet',p,witnessSet); return s; }
     function ranges(v: unknown, p: string, outer: SourceSpan) { let end = -1; each(v, p, (v, p) => { const o = fields(v, p, 'unit span value'), s = span(o.span, p + '.span', outer); one(o.unit, ['volume', 'page', 'section', 'other'], p + '.unit'); need(s.start >= end && s.start < s.end, p, 'Overlapping, empty or unordered locator'); end = s.end; need(str(o.value, p + '.value') === sourceText(app, s), p + '.value', 'Locator value differs from source'); }); }
     function citation(v: unknown, p: string, outer: SourceSpan): SourceSpan {
         const o = fields(v, p, 'span author ranges', 'work workContinuations rangeEvidence workNotation qualifications extentNotation'), s = span(o.span, p + '.span', outer);
@@ -231,7 +238,7 @@ function validate(value: unknown): Extract<ValidationResult, {
             need(!overlap(span(q, p, s), c), p, 'Continuation work leaks into parent citation'); }); });
         return s;
     }
-    function evidence(o: Obj, p: string, outer: SourceSpan): SourceSpan[] { const found: SourceSpan[] = []; each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation'), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity'), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); found.push(s); })); for (let i = 0; i < found.length; i++)
+    function evidence(o: Obj, p: string, outer: SourceSpan): SourceSpan[] { const found: SourceSpan[] = []; each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation',extended?'witnessSet':''), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); opt(x,'witnessSet',p,witnessSet); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity'), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); found.push(s); })); for (let i = 0; i < found.length; i++)
         for (let j = 0; j < i; j++)
             need(!overlap(found[i]!, found[j]!), p, 'Overlapping positive evidence or duplicate scope'); return found; }
     const readingIds = new Set<string>();
@@ -392,6 +399,15 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
             matchReadings(e.readings, expected);
             const lemmas = arcs.length === 1 ? nodes(arcs[0]!, c.arcOmission!.lemmaRule) : transpositions.length === 1 ? nodes(transpositions[0]!, c.transposition!.targetRule) : nodes(head, c.lemmaRule);
             need(e.lemma && (implicit.length === 1 ? e.lemma.notation === 'implicit' && sameSpan(e.lemma.span, makeSpan(app, implicit[0]!.span.start, implicit[0]!.span.start)) : e.lemma.notation === 'explicit' && lemmas.length === 1 && sameSpan(e.lemma.span, lemmas[0]!.span)), '$.entries', 'Semantic lemma span does not match syntax');
+        }
+        if(c.witnessSets){
+            // Re-evaluate the exact invocation before exporting new set/availability evidence.
+            // This also checks that link parts and qualifications have not been fabricated or moved across scopes.
+            const at=context.association==='explicit'||context.mode==='api'?context.passage:undefined;
+            const header=run.semantics.kopfleiste?.input;
+            if(header)need(at&&context.kopfleiste&&JSON.stringify(header)===JSON.stringify(context.kopfleiste)&&validKopfleisteInput(header,app),'$.context.kopfleiste','Header evidence differs from the original invocation');
+            const expected=runSemanticWorkbench(main,app,inputProfile,datasets,at,run.semantics.witnessSetLimits,context.section,completePassage?'complete-passage':undefined,header);
+            need(JSON.stringify(expected.semantics.entries)===JSON.stringify(run.semantics.entries)&&JSON.stringify(expected.semantics.kopfleiste)===JSON.stringify(run.semantics.kopfleiste),'$.entries','Semantic evidence differs from scoped parser/reference interpretation');
         }
         const document: InterchangeDocument = { format: 'astags-interchange', version: INTERCHANGE_VERSION, coordinateUnit: 'UTF-16 code units; zero-based, half-open', engine: ENGINE_VERSION, profile: { id: p.id, version: p.version, status: p.status, semanticVersion: c.version }, references: run.semantics.references, context, sources: [main, app], syntaxStatus: run.syntax.status, semanticStatus: run.semantics.status, fragments: run.syntax.apparatus.fragments.map(f => ({ span: f.span, status: f.status, candidateCount: f.candidates.length, ...(f.recovery ? { recovery: f.recovery.map(r => ({ span: r.span, role: r.role, candidateCount: r.candidates.length })) } : {}) })), entries: run.semantics.entries.map(e => { need(e.lemma, '$.entries', 'Semantic entry lacks lemma'); return { ...e, lemma: e.lemma }; }), diagnostics: run.diagnostics };
         // JSON round trip strips undefined optional fields (the diagnostic context may include them).

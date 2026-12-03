@@ -15,3 +15,4 @@ export * from './alignment.js';
 export * from './diagnostic-export.js';
 export * from './interchange.js';
 export * from './reference-resolution.js';
+export * from './witness-sets.js';

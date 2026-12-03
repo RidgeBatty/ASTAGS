@@ -1,13 +1,13 @@
-# ASTAGS interchange JSON 0.1
+# ASTAGS interchange JSON 0.2
 
-Status: versioned research-data preview, not a scholarly-approved data release. The structural schema is [astags-interchange-0.1.schema.json](../../schemas/astags-interchange-0.1.schema.json) (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. Unknown fields and versions are rejected by this version of the validator; use a version-specific reader or an explicit migration when the format changes.
+Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.2.schema.json](../../schemas/astags-interchange-0.2.schema.json); the original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) is retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1 and 0.2 and rejects unknown fields for each version. Old 0.1 readers cannot read the new 0.2 fields.
 
 ## Export types
 
 | | Interchange JSON | Diagnostic JSON |
 | --- | --- | --- |
 | Purpose | Research data for downstream consumers | Reproduce and inspect the engine's invocation |
-| Format/version | `astags-interchange` / `0.1` | `astags-diagnostic-run` / `0.1` |
+| Format/version | `astags-interchange` / `0.2` | `astags-diagnostic-run` / `0.1` |
 | Accepted runs | Internally consistent complete or partial semantic runs | Complete, partial, failed and syntax-only runs (provided the invocation itself can be serialized) |
 | Source | Exact selected main-text and apparatus excerpts, metadata, optional original span | Same plus detailed source coordinate index |
 | Grammar, tokens and syntax trees | Not included; fragment ledger retained | Complete snapshots and traces |
@@ -54,3 +54,7 @@ In the browser's existing Results workspace, **Export interchange JSON** downloa
 ### Reference resolution (M02-P04)
 
 The existing `Citation.work` now carries edition-qualified bibliographic-work candidates or a reviewed applicable selection; explicit `workNotation` is retained, and default collection candidates may use the author's original notation as reference evidence. `rangeEvidence` records the source of the applied locator convention. `createInterchange` rechecks candidate identity evidence using the scoped resolver, verifies author/work notation and locator role mapping against unique citation syntax, and checks qualification review state. Repeated work continuations remain locally scoped and unresolved. No new interchange properties or format version. Standalone validation cannot approve references without the external dataset snapshot. Draft source-backed candidates remain unresolved even when the notation is recognized.
+
+### Witness sets and header evidence (M02-P05)
+
+Optional `witnessSet` on an attestation or linked expression carries a normal interpretation of `{members, complete}`. Members are edition-qualified leaf witnesses with optional qualification; no duplicated physical identity within a candidate. `complete` describes candidate membership completeness, not scholarly approval. The existing optional `context.kopfleiste` retains original header text and span preceding the excerpt; availability evidence may refer to this context. Header syntax and universe details remain in diagnostic output; semantic interchange preserves scoped set and availability interpretations. At creation the engine rechecks the interpretation against the supplied source, passage, profile and reference datasets. The standalone reader cannot verify external original source bytes or the correctness of scholarly assertions.

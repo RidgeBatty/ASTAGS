@@ -1,5 +1,5 @@
 import type { SyntaxProfile } from './grammar-profile.js';
-import type { EditionId, PassageRef, VersionRef } from './source.js';
+import type { EditionId, PassageRef, VersionRef, QualifiedId } from './source.js';
 import type { ReferenceDataset, ReferenceAssertion, ReferenceScope, ReviewStatus } from './profile.js';
 import { duplicateKey } from './lexical-profile.js';
 import type { WitnessKind } from './interpretation.js';
@@ -31,7 +31,15 @@ export interface AdvancedOperationsPolicy {
   readonly edgeRuleIds:readonly string[];
   readonly source:string;
 }
+export interface WitnessSetPolicy {
+  readonly source:string; readonly status:ReviewStatus; readonly reviewer?:string;
+  readonly linked: {readonly conjunction:boolean;readonly groupExclusion:boolean};
+  readonly complements:readonly {readonly excludedMeaning:string;readonly remainingMeaning:string;readonly kinds:readonly WitnessKind[];readonly witnesses?:readonly QualifiedId[];readonly groups?:readonly QualifiedId[];readonly source:string;readonly status:ReviewStatus;readonly reviewer?:string}[];
+  readonly header:{readonly prefix:string;readonly open:string;readonly close:string;readonly separator:string;readonly opaqueSigla:readonly string[];readonly availabilityKinds:readonly WitnessKind[]};
+  readonly remainderKinds:readonly WitnessKind[];
+}
 export interface SemanticRules {
+  readonly witnessSets?:WitnessSetPolicy;
   readonly advancedOperations?:AdvancedOperationsPolicy;
   readonly contextualAlignment?:ContextualAlignmentPolicy;
   readonly alignment?:AlignmentPolicy;
@@ -102,6 +110,15 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   if(!rec(value.defaultOperation)||typeof value.defaultOperation.meaning!=='string'||!['substitution','addition','omission'].includes(value.defaultOperation.meaning)||!str(value.defaultOperation.source)||!arr(value.qualificationMeanings,x=>rec(x)&&str(x.notation)&&str(x.meaning)&&str(x.source)&&(!Object.hasOwn(x,'status')||review(x)))||!arr(value.operations,x=>rec(x)&&rule(x.rule)&&typeof x.meaning==='string'&&['addition','omission','transposition'].includes(x.meaning)&&str(x.source)&&(!Object.hasOwn(x,'placement')||(x.meaning==='addition'&&(x.placement==='before'||x.placement==='after'))))||!arr(value.noteMeanings,x=>rec(x)&&str(x.notation)&&strings(x.meanings)&&x.meanings.length>0&&str(x.source)))throw Error('Invalid semantic interpretation mappings');
   const c=value.citation;
   if(!rec(c)||![c.rule,c.authorRule,c.volumeRule,c.pageRule].every(rule)||(['singleAuthorRule','continuedAuthorRule','continuedSingleAuthorRule','qualificationRule','extentRule'].some(k=>Object.hasOwn(c,k)&&!rule(c[k])))||(['additionalAuthorRules','additionalLocatorRules','workRules','workContinuationRules'].some(k=>Object.hasOwn(c,k)&&(!strings(c[k])||!(c[k] as string[]).every(rule))))||!arr(c.rangeUnits,x=>rec(x)&&str(x.author)&&unit(x.first)&&unit(x.second)&&str(x.source)))throw Error('Invalid citation mapping');
+  if(Object.hasOwn(value,'witnessSets')){
+    const w=value.witnessSets;
+    const witnessKinds=(v:unknown):v is WitnessKind[]=>strings(v)&&v.length>0&&unique(v)&&v.every(k=>kinds.includes(k as WitnessKind)&&k!=='group'&&k!=='patristic-source');
+    if(!rec(w)||!str(w.source)||!review(w)||!rec(w.linked)||typeof w.linked.conjunction!=='boolean'||typeof w.linked.groupExclusion!=='boolean'||!rec(w.header)||![w.header.prefix,w.header.open,w.header.close,w.header.separator].every(str)||![w.header.open,w.header.close,w.header.separator].every(x=>typeof x==='string'&&x.length===1&&!/\s/u.test(x))||!unique([w.header.open,w.header.close,w.header.separator] as string[])||!strings(w.header.opaqueSigla)||!unique(w.header.opaqueSigla)||!witnessKinds(w.header.availabilityKinds)||!witnessKinds(w.remainderKinds)||!w.remainderKinds.every(k=>(w.header as {availabilityKinds:WitnessKind[]}).availabilityKinds.includes(k))||!arr(w.complements,x=>rec(x)&&str(x.excludedMeaning)&&str(x.remainingMeaning)&&x.excludedMeaning!==x.remainingMeaning&&witnessKinds(x.kinds)&&str(x.source)&&review(x)))throw Error('Invalid witness-set policy');
+    const ids=(v:unknown,allowed:readonly string[])=>Array.isArray(v)&&v.length>0&&v.length<=1000&&v.every(x=>rec(x)&&version(x.edition)&&same(x.edition,syntax.edition)&&typeof x.kind==='string'&&allowed.includes(x.kind)&&str(x.localId))&&unique(v.map(x=>JSON.stringify([x.kind,x.localId])));
+    if(!(w.complements as Record<string,unknown>[]).every(x=>(!Object.hasOwn(x,'witnesses')||ids(x.witnesses,x.kinds as string[]))&&(!Object.hasOwn(x,'groups')||ids(x.groups,['group']))))throw Error('Invalid qualification complement scope');
+    const policy=w as unknown as WitnessSetPolicy;
+    if(!unique(policy.complements.flatMap(x=>x.kinds.map(k=>JSON.stringify([k,x.excludedMeaning]))))||policy.complements.some(x=>![x.excludedMeaning,x.remainingMeaning].every(m=>(value.qualificationMeanings as {meaning:string}[]).some(q=>q.meaning===m))))throw Error('Invalid or overlapping qualification complement');
+  }
   const result=value as unknown as SemanticRules;
   if(!unique(result.qualificationMeanings.map(x=>x.notation))||!unique(result.operations.map(x=>x.rule))||!unique(result.noteMeanings.map(x=>x.notation))||!unique(result.citation.rangeUnits.map(x=>x.author))||!unique([result.lemmaRule,result.readingRule,result.variantRule,result.qualificationRule,result.noteRule,...result.witnessRules,...(result.linkedWitnessRule?[result.linkedWitnessRule]:[]),...result.operations.map(x=>x.rule),...(result.counterEvidence?[...result.counterEvidence.attachments,...result.counterEvidence.clauses]:[]),...(result.lemmaEvidenceRule?[result.lemmaEvidenceRule]:[]),...(result.variantNotationRules??[]),...(result.transposition?[result.transposition.entryRule,result.transposition.targetRule]:[]),...(result.citation.extentRule?[result.citation.extentRule]:[]),...(result.lemmaForms?[result.lemmaForms.endpointRule,result.lemmaForms.wordsRule,result.lemmaForms.rangeRule,result.lemmaForms.occurrenceRule,result.lemmaForms.standaloneOmissionRule,result.lemmaForms.implicitReadingRule]:[]),...(result.lemmaForms?.boundaryRule?[result.lemmaForms.boundaryRule]:[]),...(result.lemmaForms?.abbreviationRule?[result.lemmaForms.abbreviationRule]:[]),...(result.arcOmission?[result.arcOmission.entryRule,result.arcOmission.lemmaRule]:[]),...(result.agreement?[result.agreement.rule,result.agreement.targetRule]:[]),...(result.citation.singleAuthorRule?[result.citation.singleAuthorRule]:[]),...(result.citation.continuedAuthorRule?[result.citation.continuedAuthorRule]:[]),...(result.citation.continuedSingleAuthorRule?[result.citation.continuedSingleAuthorRule]:[]),...(result.citation.additionalAuthorRules??[]),...(result.citation.additionalLocatorRules??[]),...(result.citation.workRules??[]),...(result.citation.workContinuationRules??[]),...(result.nestedReading?[result.nestedReading.blockRule,result.nestedReading.readingRule,result.nestedReading.variantRule]:[]),...(result.versionExclusion?[result.versionExclusion.rule,result.versionExclusion.baseRule,result.versionExclusion.memberRule]:[]),...(result.structuredNotes??[]).map(x=>x.rule),...(result.citation.qualificationRule?[result.citation.qualificationRule]:[]),result.citation.rule,result.citation.authorRule,result.citation.volumeRule,result.citation.pageRule])||result.wordRuleIds.some(x=>result.gapRuleIds.includes(x)))throw Error('Duplicate semantic mapping');
   if(result.arcOmission&&!result.operations.some(o=>o.rule===result.arcOmission!.markerRule&&o.meaning==='omission'))throw Error('Arc marker must map to omission operation');
@@ -115,12 +132,20 @@ export function validateReferenceDataset(value:unknown, edition:EditionId, decla
   if(!rec(value)||!version(value)||!version(value.edition)||!same(value.edition,edition)||!declarations.some(d=>same(d,value))||!Array.isArray(value.assertions)||value.assertions.length>10000)throw Error('Reference dataset not declared for this edition or version');
   for(const a of value.assertions){
     if(!rec(a)||!str(a.siglum)||!str(a.source)||(typeof a.status!=='string'||!['draft','reviewed','synthetic'].includes(a.status))||(a.status==='reviewed'&&!str(a.reviewer))||!rec(a.witness)||!kinds.includes(a.witness.kind as WitnessKind)||!rec(a.witness.id)||!version(a.witness.id.edition)||!same(a.witness.id.edition,edition)||a.witness.id.kind!==a.witness.kind||!str(a.witness.id.localId)||!scope(a.scope,edition))throw Error('Invalid reference assertion');
+    if(Object.hasOwn(a,'setMember')&&(!rec(a.setMember)||!(a.setMember.kind==='identity-only'||a.setMember.kind==='qualified'&&str(a.setMember.qualification))||a.witness.kind==='group'||a.witness.kind==='patristic-source'))throw Error('Invalid set-member alias assertion');
   }
   if(Object.hasOwn(value,'works')){
     const qualified=(x:unknown,kind:string):boolean=>rec(x)&&version(x.edition)&&same(x.edition,edition)&&x.kind===kind&&str(x.localId);
     if(!Array.isArray(value.works)||value.works.length>10000)throw Error('Invalid work assertions');
     for(const w of value.works){
       if(!rec(w)||!qualified(w.author,'patristic-source')||!qualified(w.work,'bibliographic-work')||!str(w.title)||!str(w.source)||!review(w)||!scope(w.scope,edition)||Object.hasOwn(w,'notation')&&!str(w.notation)||Object.hasOwn(w,'rangeUnits')&&(!rec(w.rangeUnits)||!unit(w.rangeUnits.first)||!unit(w.rangeUnits.second)))throw Error('Invalid bibliographic work assertion');
+    }
+  }
+  if(Object.hasOwn(value,'groups')){
+    const qualified=(x:unknown,kind:string):boolean=>rec(x)&&version(x.edition)&&same(x.edition,edition)&&x.kind===kind&&str(x.localId);
+    if(!Array.isArray(value.groups)||value.groups.length>10000)throw Error('Invalid group assertions');
+    for(const g of value.groups){
+      if(!rec(g)||!qualified(g.group,'group')||!str(g.source)||!review(g)||!scope(g.scope,edition)||typeof g.complete!=='boolean'||!Array.isArray(g.members)||g.members.length>1000||!g.members.every(m=>rec(m)&&str(m.siglum)&&rec(m.witness)&&kinds.includes(m.witness.kind as WitnessKind)&&m.witness.kind!=='patristic-source'&&qualified(m.witness.id,m.witness.kind as string))||!unique(g.members.map(m=>m.siglum)))throw Error('Invalid group membership assertion');
     }
   }
   return value as unknown as ReferenceDataset;

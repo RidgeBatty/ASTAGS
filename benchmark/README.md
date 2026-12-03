@@ -152,3 +152,7 @@ node benchmark/semantic.mjs --out semantic-p04.json --compare semantic-p03.json
 ```
 
 Expected lemma transitions: 147 resolved unchanged, 81 unresolved unchanged; no changed spans. The existing comparison is intentionally a lemma-target comparison; reference and operation observations have their own acceptance snapshots. Do not compare stale report filenames as though they identify actual engine versions.
+
+### M02-P05 — Witness sets and Kopfleiste
+
+The 32 synthetic cases in `witness-set-cases.json` evaluate 40 observations (all match; zero false resolutions in these fixtures). `witnessSetSynthetic` records case results and manifest hash; `corpus.witnessSetObservations` records scoped group/linked membership and availability observations plus header terms, their coordinates and separate hashes. All previous cohorts and observation hashes remain unchanged. Candidate coverage is not accuracy. Reports remain private; the baseline contains aggregate counts/hashes only. Use `node benchmark/semantic.mjs --out semantic-p05.json --compare semantic-p04.json` after building, avoiding npm argument forwarding. See [M02-P05](../docs/milestones/M02-P05.md).

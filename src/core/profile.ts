@@ -6,6 +6,8 @@ export interface ReferenceAssertion {
   readonly siglum: string; readonly witness: WitnessRef;
   readonly status: ReviewStatus; readonly source: string; readonly reviewer?: string;
   readonly scope: ReferenceScope;
+  /** Physical identity can be shared by notations that cannot be treated as the same attestation. */
+  readonly setMember?: {readonly kind:'qualified';readonly qualification:string}|{readonly kind:'identity-only'};
 }
 /** Edition-specific bibliography, not a witness or evidence of its availability. */
 export interface WorkAssertion {
@@ -14,7 +16,13 @@ export interface WorkAssertion {
   readonly scope: ReferenceScope;
   readonly rangeUnits?: { readonly first: 'volume'|'page'|'section'|'other'; readonly second: 'volume'|'page'|'section'|'other' };
 }
-export interface ReferenceDataset extends VersionRef { readonly edition: EditionId; readonly assertions: readonly ReferenceAssertion[]; readonly works?: readonly WorkAssertion[] }
+/** One complete (or explicitly incomplete) membership assertion for a passage interval. */
+export interface GroupAssertion {
+  readonly group: QualifiedId; readonly members: readonly {readonly siglum:string;readonly witness:WitnessRef}[];
+  readonly complete: boolean; readonly scope: ReferenceScope;
+  readonly status: ReviewStatus; readonly source: string; readonly reviewer?: string;
+}
+export interface ReferenceDataset extends VersionRef { readonly edition: EditionId; readonly assertions: readonly ReferenceAssertion[]; readonly works?: readonly WorkAssertion[]; readonly groups?: readonly GroupAssertion[] }
 export type LexicalMatcher = { readonly kind: 'literal'; readonly value: string } | { readonly kind: 'class'; readonly value: 'greek' | 'latin' | 'decimal' | 'whitespace' | 'combining-mark' };
 export interface LexicalRule { readonly id: string; readonly tokenKind: string; readonly match: LexicalMatcher }
 export type GrammarSymbol = { readonly kind: 'token'; readonly tokenKind: string; readonly literal?: string; readonly literals?: readonly string[]; readonly ruleId?: string } | { readonly kind: 'rule'; readonly name: string };

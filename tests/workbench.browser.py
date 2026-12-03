@@ -278,10 +278,11 @@ with sync_playwright() as pw:
     el('#parse').click()
     expect(el('#summary')).to_contain_text('1 matched')
     linked = el('#semantic-entry details').filter(has_text='Linked witnesses').first
-    expect(linked.locator('summary')).to_contain_text('C-25')
+    expect(linked.locator(':scope > summary')).to_contain_text('C-25')
     assert linked.get_attribute('open') is None
-    linked.locator('summary').click()
+    linked.locator(':scope > summary').click()
     expect(linked).to_contain_text('Siglum · C')
+    expect(linked).to_contain_text('Membership / linked set')
     with page.expect_download() as downloaded:
         el('#export-run').click()
     exported = json.loads(downloaded.value.path().read_text(encoding='utf-8'))

@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-references",
-  "version": "0.8",
+  "version": "0.9",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -137,6 +137,10 @@
       "source": "Genesis introduction A I, B: Bs designates supplement or restoration of B, not an independent manuscript; exact hand/context not established",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "qualified",
+        "qualification": "supplement-or-restoration"
       }
     },
     {
@@ -175,6 +179,9 @@
       "source": "Genesis introduction A I, D: DG designates Grabe collation of D where direct evidence is unavailable; not an independent manuscript",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     },
     {
@@ -5932,6 +5939,9 @@
       "source": "Genesis introduction A I manuscript 508, Greek text in Latin transcription; identity candidate, not an independent manuscript",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     },
     {
@@ -5951,6 +5961,9 @@
       "source": "Genesis introduction A I manuscript 508, Latin text; identity candidate, not an independent manuscript",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     },
     {
@@ -6597,6 +6610,9 @@
       "source": "Genesis introduction A II 1 p. 35: Latin codex 111 = 508Lat; D cod(d) = codex; B III flattened Lat prefix; identity only, not Greek manuscript 111",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     },
     {
@@ -6616,6 +6632,9 @@
       "source": "Genesis introduction A II 1 p. 35: Latin codex 111 = 508Lat; D cod(d) = codex; B III flattened Lat prefix; identity only, not Greek manuscript 111",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     },
     {
@@ -6673,6 +6692,9 @@
       "source": "Genesis introduction A I, papyrus 912 catalogue entry: 9121 designates the Septuagint text on the same papyrus; flattened superscript, physical identity candidate only, not a separate manuscript",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     },
     {
@@ -6692,6 +6714,9 @@
       "source": "Genesis introduction A I, papyrus 912 catalogue entry: 9122 designates the Aquila text on the same papyrus; flattened superscript, physical identity candidate only, not a separate manuscript",
       "scope": {
         "kind": "unknown"
+      },
+      "setMember": {
+        "kind": "identity-only"
       }
     }
   ],
@@ -7467,6 +7492,5612 @@
       "scope": {
         "kind": "edition-wide"
       }
+    }
+  ],
+  "groups": [
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "O"
+      },
+      "members": [
+        {
+          "siglum": "G",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "G"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "15",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "15"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "17",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "17"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "29",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "29"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "58",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "58"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "72",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "72"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "82",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "82"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "135",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "135"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "376",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "376"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "400",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "400"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "426",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "426"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "Syh",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "version",
+              "localId": "Syh"
+            },
+            "kind": "version"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; 707 versus 707I not reconciled; known members only, including Syh"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "oI"
+      },
+      "members": [
+        {
+          "siglum": "64",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "64"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "381",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "381"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "618",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "618"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "708",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "708"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "36",
+          "verse": "7"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "oI"
+      },
+      "members": [
+        {
+          "siglum": "64",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "64"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "381",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "381"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "618",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "618"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "708",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "708"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "799",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "799"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "36",
+          "verse": "8"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "O´"
+      },
+      "members": [
+        {
+          "siglum": "O",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "O"
+            },
+            "kind": "group"
+          }
+        },
+        {
+          "siglum": "oI",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "oI"
+            },
+            "kind": "group"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "C"
+      },
+      "members": [
+        {
+          "siglum": "14",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "14"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "16",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "16"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "25",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "25"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "77",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "77"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "128",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "128"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "131",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "131"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "414",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "414"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "422",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "422"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "500",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "500"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "551",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "551"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "646",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "646"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "739",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "739"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "cI"
+      },
+      "members": [
+        {
+          "siglum": "57",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "57"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "73",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "73"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "78",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "78"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "413",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "413"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "550",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "550"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "cII"
+      },
+      "members": [
+        {
+          "siglum": "52",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "52"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "79",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "79"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "313",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "313"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "408",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "408"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "569",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "569"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "615",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "615"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "761",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "761"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "18",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "18"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "22",
+          "verse": "20"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "cII"
+      },
+      "members": [
+        {
+          "siglum": "52",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "52"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "79",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "79"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "313",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "313"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "408",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "408"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "569",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "569"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "615",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "615"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "761",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "761"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "18",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "18"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "54",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "54"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "22",
+          "verse": "21"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "14"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "cII"
+      },
+      "members": [
+        {
+          "siglum": "52",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "52"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "79",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "79"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "313",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "313"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "408",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "408"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "569",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "569"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "615",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "615"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "761",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "761"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "54",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "54"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "15"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "15"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; 18 boundary overlaps b in introduction"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "cII"
+      },
+      "members": [
+        {
+          "siglum": "52",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "52"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "79",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "79"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "313",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "313"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "408",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "408"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "569",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "569"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "615",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "615"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "761",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "761"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "54",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "54"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "16"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "C´"
+      },
+      "members": [
+        {
+          "siglum": "C",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "C"
+            },
+            "kind": "group"
+          }
+        },
+        {
+          "siglum": "cI",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "cI"
+            },
+            "kind": "group"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Preserve exact prime/apostrophe codepoints"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "C’"
+      },
+      "members": [
+        {
+          "siglum": "C",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "C"
+            },
+            "kind": "group"
+          }
+        },
+        {
+          "siglum": "cII",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "cII"
+            },
+            "kind": "group"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Preserve exact prime/apostrophe codepoints"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "C´’"
+      },
+      "members": [
+        {
+          "siglum": "C",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "C"
+            },
+            "kind": "group"
+          }
+        },
+        {
+          "siglum": "cI",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "cI"
+            },
+            "kind": "group"
+          }
+        },
+        {
+          "siglum": "cII",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "cII"
+            },
+            "kind": "group"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Preserve exact prime/apostrophe codepoints"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "cI'"
+      },
+      "members": [
+        {
+          "siglum": "cI",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "cI"
+            },
+            "kind": "group"
+          }
+        },
+        {
+          "siglum": "cII",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "group",
+              "localId": "cII"
+            },
+            "kind": "group"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Preserve exact prime/apostrophe codepoints"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "b"
+      },
+      "members": [
+        {
+          "siglum": "19",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "19"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "108",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "108"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "118",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "118"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "314",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "314"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "537",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "537"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "Bs",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "B"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "46",
+          "verse": "27"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "b"
+      },
+      "members": [
+        {
+          "siglum": "19",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "19"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "108",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "108"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "118",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "118"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "314",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "314"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "537",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "537"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "46",
+          "verse": "28"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "46",
+          "verse": "28"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability; Bs/B boundary not adjudicated"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "b"
+      },
+      "members": [
+        {
+          "siglum": "19",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "19"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "108",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "108"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "118",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "118"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "314",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "314"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "537",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "537"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "46",
+          "verse": "29"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "14"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "b"
+      },
+      "members": [
+        {
+          "siglum": "19",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "19"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "108",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "108"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "118",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "118"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "314",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "314"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "537",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "537"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "15"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "15"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability; 18 boundary overlaps cII in introduction"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "b"
+      },
+      "members": [
+        {
+          "siglum": "19",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "19"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "108",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "108"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "118",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "118"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "314",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "314"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "537",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "537"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "18",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "18"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "47",
+          "verse": "16"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "d"
+      },
+      "members": [
+        {
+          "siglum": "44",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "44"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "106",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "106"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "107",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "107"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "125",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "125"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "610",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "610"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "4"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 4, p. 57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "d"
+      },
+      "members": [
+        {
+          "siglum": "44",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "44"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "106",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "106"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "107",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "107"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "125",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "125"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "610",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "610"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "5"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "5"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 4, p. 57; draft membership formula only, not availability; 370 boundary overlaps t in introduction"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "d"
+      },
+      "members": [
+        {
+          "siglum": "44",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "44"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "106",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "106"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "107",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "107"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "125",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "125"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "610",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "610"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "370",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "370"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "6"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 4, p. 57; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "f"
+      },
+      "members": [
+        {
+          "siglum": "53",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "53"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "56",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "56"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "129",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "129"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "246",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "246"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "664",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "664"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 5, pp. 57–58; draft membership formula only, not availability; Printed ƒ transcribed as existing plain-text siglum f; verify typography"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "n"
+      },
+      "members": [
+        {
+          "siglum": "75",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "75"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "458",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "458"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 6, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "s"
+      },
+      "members": [
+        {
+          "siglum": "30",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "30"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "85",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "85"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "127",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "127"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "130",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "130"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "343",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "343"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "344",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "344"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "26",
+          "verse": "12"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 7, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "s"
+      },
+      "members": [
+        {
+          "siglum": "30",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "30"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "85",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "85"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "127",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "127"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "130",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "130"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "343",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "343"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "344",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "344"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "730",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "730"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "26",
+          "verse": "13"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 7, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "t"
+      },
+      "members": [
+        {
+          "siglum": "46",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "46"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "84",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "84"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "76",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "76"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "370",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "370"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "799",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "799"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "4"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "t"
+      },
+      "members": [
+        {
+          "siglum": "46",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "46"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "84",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "84"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "76",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "76"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "799",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "799"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "5"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "5"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability; 370 boundary overlaps d in introduction"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "t"
+      },
+      "members": [
+        {
+          "siglum": "46",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "46"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "84",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "84"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "76",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "76"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "799",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "799"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "25",
+          "verse": "6"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "36",
+          "verse": "7"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "t"
+      },
+      "members": [
+        {
+          "siglum": "46",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "46"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "84",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "84"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "76",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "76"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "36",
+          "verse": "8"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "41",
+          "verse": "57"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "t"
+      },
+      "members": [
+        {
+          "siglum": "46",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "46"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "84",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "84"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "42",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "42",
+          "verse": "1"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability; 76 boundary not adjudicated"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "t"
+      },
+      "members": [
+        {
+          "siglum": "46",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "46"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "84",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "84"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "42",
+          "verse": "2"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "y"
+      },
+      "members": [
+        {
+          "siglum": "71",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "71"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "121",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "121"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "318",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "318"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "346",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "346"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "392",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "392"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "424",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "424"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "527",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "527"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "619",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "619"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 9, pp. 58–59; draft membership formula only, not availability"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "z"
+      },
+      "members": [
+        {
+          "siglum": "31",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "31"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "120",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "120"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "122",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "122"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "407",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "407"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "Ald",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "printed-edition",
+              "localId": "Ald"
+            },
+            "kind": "printed-edition"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "1",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "49",
+          "verse": "33"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 10, p. 59; draft membership formula only, not availability; 68 associated but collated only in ch. 50; not part of the printed formula"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "z"
+      },
+      "members": [
+        {
+          "siglum": "31",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "31"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "120",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "120"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "122",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "122"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "407",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "407"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "Ald",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "printed-edition",
+              "localId": "Ald"
+            },
+            "kind": "printed-edition"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "interval",
+        "from": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "1"
+        },
+        "through": {
+          "edition": {
+            "id": "svtg-genesis-1974",
+            "version": "0.1"
+          },
+          "work": "Genesis",
+          "chapter": "50",
+          "verse": "26"
+        }
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 10, p. 59; draft membership formula only, not availability; 68 collated in ch. 50; precise notation scope needs review"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "15´"
+      },
+      "members": [
+        {
+          "siglum": "15",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "15"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "82",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "82"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "17´"
+      },
+      "members": [
+        {
+          "siglum": "17",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "17"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "400",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "400"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "135´"
+      },
+      "members": [
+        {
+          "siglum": "135",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "135"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "376",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "376"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "376´"
+      },
+      "members": [
+        {
+          "siglum": "376",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "376"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "426",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "426"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "64´"
+      },
+      "members": [
+        {
+          "siglum": "64",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "64"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "708",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "708"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "381´"
+      },
+      "members": [
+        {
+          "siglum": "381",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "381"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "618",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "618"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "14´"
+      },
+      "members": [
+        {
+          "siglum": "14",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "14"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "16",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "16"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "77´"
+      },
+      "members": [
+        {
+          "siglum": "77",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "77"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "131",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "131"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "128´"
+      },
+      "members": [
+        {
+          "siglum": "128",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "128"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "646",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "646"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "414´"
+      },
+      "members": [
+        {
+          "siglum": "414",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "414"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "422",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "422"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "422´"
+      },
+      "members": [
+        {
+          "siglum": "422",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "422"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "500",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "500"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "500´"
+      },
+      "members": [
+        {
+          "siglum": "500",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "500"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "739",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "739"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "551´"
+      },
+      "members": [
+        {
+          "siglum": "551",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "551"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "414",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "414"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "57´"
+      },
+      "members": [
+        {
+          "siglum": "57",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "57"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "413",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "413"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "73´"
+      },
+      "members": [
+        {
+          "siglum": "73",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "73"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "78",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "78"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "413´"
+      },
+      "members": [
+        {
+          "siglum": "413",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "413"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "550",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "550"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "52´"
+      },
+      "members": [
+        {
+          "siglum": "52",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "52"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "79",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "79"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "408´"
+      },
+      "members": [
+        {
+          "siglum": "408",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "408"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "569",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "569"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "615´"
+      },
+      "members": [
+        {
+          "siglum": "615",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "615"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "761",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "761"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 2, pp. 56–57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "19´"
+      },
+      "members": [
+        {
+          "siglum": "19",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "19"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "Bs",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "B"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "118´"
+      },
+      "members": [
+        {
+          "siglum": "118",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "118"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "314",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "314"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 3, p. 57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "44´"
+      },
+      "members": [
+        {
+          "siglum": "44",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "44"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "106",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "106"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 4, p. 57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "106´"
+      },
+      "members": [
+        {
+          "siglum": "106",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "106"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "125",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "125"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 4, p. 57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "107´"
+      },
+      "members": [
+        {
+          "siglum": "107",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "107"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "610",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "610"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 4, p. 57; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "53´"
+      },
+      "members": [
+        {
+          "siglum": "53",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "53"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "664",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "664"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 5, pp. 57–58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "56´"
+      },
+      "members": [
+        {
+          "siglum": "56",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "56"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "246",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "246"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 5, pp. 57–58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "30´"
+      },
+      "members": [
+        {
+          "siglum": "30",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "30"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "730",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "730"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 7, p. 58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "343´"
+      },
+      "members": [
+        {
+          "siglum": "343",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "343"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "130",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "130"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 7, p. 58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "344´"
+      },
+      "members": [
+        {
+          "siglum": "344",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "344"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "127",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "127"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 7, p. 58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "74´"
+      },
+      "members": [
+        {
+          "siglum": "74",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "74"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "134",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "134"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "76´"
+      },
+      "members": [
+        {
+          "siglum": "76",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "76"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "370",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "370"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 8, p. 58; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "71´"
+      },
+      "members": [
+        {
+          "siglum": "71",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "71"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "619",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "619"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 9, pp. 58–59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "318´"
+      },
+      "members": [
+        {
+          "siglum": "318",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "318"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "346",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "346"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 9, pp. 58–59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "346´"
+      },
+      "members": [
+        {
+          "siglum": "346",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "346"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "527",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "527"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 9, pp. 58–59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "392´"
+      },
+      "members": [
+        {
+          "siglum": "392",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "392"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "527",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "527"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 9, pp. 58–59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "424´"
+      },
+      "members": [
+        {
+          "siglum": "424",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "424"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "527",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "527"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 9, pp. 58–59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "31´"
+      },
+      "members": [
+        {
+          "siglum": "31",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "31"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "122",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "122"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 10, p. 59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "120´"
+      },
+      "members": [
+        {
+          "siglum": "120",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "120"
+            },
+            "kind": "manuscript"
+          }
+        },
+        {
+          "siglum": "407",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "407"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": true,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 10, p. 59; draft membership formula only, not availability; Printed prime-group formula; physical availability is separate"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "72´"
+      },
+      "members": [
+        {
+          "siglum": "72",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "72"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I 1, p. 56; draft membership formula only, not availability; Source text view uses 72’ and 707/707I; relation to registered 72´ requires review"
+    },
+    {
+      "group": {
+        "edition": {
+          "id": "svtg-genesis-1974",
+          "version": "0.1"
+        },
+        "kind": "group",
+        "localId": "59´"
+      },
+      "members": [
+        {
+          "siglum": "59",
+          "witness": {
+            "id": {
+              "edition": {
+                "id": "svtg-genesis-1974",
+                "version": "0.1"
+              },
+              "kind": "manuscript",
+              "localId": "59"
+            },
+            "kind": "manuscript"
+          }
+        }
+      ],
+      "complete": false,
+      "scope": {
+        "kind": "edition-wide"
+      },
+      "status": "draft",
+      "source": "Genesis introduction B I D, group list (p. 65 onward); draft membership formula only, not availability; Printed formula mentions 707II; registered identity not yet established"
     }
   ]
 }
