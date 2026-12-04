@@ -177,3 +177,21 @@ test('P06d: real Genesis foreign readings retain written text and unresolved equ
  }
  assert.ok(found.size>=5,`Recognized foreign forms: ${[...found].join(', ')}`);assert.ok(repeats>=1);
 });
+
+test('P06e: actual destination transpositions, reading-local omissions and punctuation notation retain distinct unresolved targets',()=>{
+ const refs=[JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)))];
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const found=new Set();
+ for(const [i,record] of a.records.entries()){
+  if(record.section!==1||record.chapter!=='1'||!['21','22','25','28'].includes(record.verse)||record.throughVerse)continue;
+  const s=selectPassage(m,a,i),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,refs,{edition:genesis.edition,work:'Genesis',chapter:record.chapter,verse:record.verse},undefined,1,'complete-passage');
+  for(const entry of r.semantics.entries)for(const reading of entry.readings){
+   if(reading.operation.state!=='resolved')continue;const written=sourceText(s.apparatus,reading.operation.selected.evidence[0].span);
+   if(written.startsWith('tr post ')){found.add('tr post');assert.equal(reading.operation.selected.value,'transposition');assert.equal(reading.target.state,'unresolved');assert.deepEqual(reading.textSpans,[]);assert.ok(reading.operation.selected.evidence.slice(1).every(x=>x.kind==='source'));}
+   if(record.verse==='22'&&written==='om ὕδατα'){found.add('local omission');assert.equal(reading.target.state,'unresolved');assert.equal(reading.operation.selected.value,'omission');assert.deepEqual(reading.textSpans,[]);}
+   if(written==='bis scr'){found.add('bis scr');assert.equal(reading.target.state,'unresolved');assert.equal(entry.lemma.target.state,'unresolved');}
+  }
+  assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
+ }
+ assert.deepEqual([...found].sort(),['bis scr','local omission','tr post']);
+});

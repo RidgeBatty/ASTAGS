@@ -851,11 +851,17 @@
   },
   "m02p06b": {
     "inherits": "m02p06",
-    "engine": {"id": "astags", "version": "0.1.0-alpha.1+m02p06b"}
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06b"
+    }
   },
   "m02p06c": {
     "inherits": "m02p06b",
-    "engine": {"id": "astags", "version": "0.1.0-alpha.1+m02p06c"}
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06c"
+    }
   },
   "m02p06d": {
     "inherits": "m02p06c",
@@ -932,6 +938,94 @@
           "group-set:ambiguous": 1
         },
         "observationHash": "a866496d6b956d5da1cc2af786846a69326c6040c70f40cd735c0a9e932c516d",
+        "headerObservationHash": "c2098afeb0b10ff8e9d95e8c580200cac397d5d07b81a1e8d16b6dfa63106875"
+      },
+      "remainderObservations": {
+        "counts": {
+          "unresolved": 1
+        },
+        "observationHash": "751c65f12a3569681b18c38e6163becf9e979b22673ae26b08f78a6bd2b6fb9e"
+      }
+    }
+  },
+  "m02p06e": {
+    "inherits": "m02p06d",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06e"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.20",
+      "semanticVersion": "0.15",
+      "sha256": "e744e825a8502dd426deb7466d612455780a58803665be1d9fc4e90ff5652932"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.9",
+      "sha256": "a86e6f497a49ef56a1eb628237b849812e43d6b8fa9fe626f651fcf4178c536d"
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "a5d97f5c1b2d073d8d8158e6298431e31014c6b1c8f0fd05cdfee8021d12b365",
+      "recordCount": 37,
+      "entryCount": 242,
+      "states": {
+        "explicit:resolved": 149,
+        "implicit:unresolved": 28,
+        "explicit:unresolved": 63,
+        "implicit:resolved": 2
+      },
+      "observationHash": "4ee91e2b5a0c122b468a1b16d75f34e5878242ed44ca152b0eff510630a64e60",
+      "operationTargets": {
+        "transposition:resolved": 5,
+        "omission:resolved": 6,
+        "other:unresolved": 3,
+        "transposition:unresolved": 5,
+        "unknown:unresolved": 3,
+        "addition:resolved": 4,
+        "omission:unresolved": 2,
+        "addition:unresolved": 1
+      },
+      "operationObservationHash": "8ba432d24bfbe49abbeb357de88ff777ef58cbaeb7b7b62b4655713bf189f915",
+      "referenceObservations": {
+        "counts": {
+          "witness:unresolved": 627,
+          "witness:with-candidates": 627,
+          "author:unresolved": 145,
+          "author:with-candidates": 145,
+          "work:unresolved": 55,
+          "work:with-candidates": 50,
+          "citation-locator:other": 263,
+          "qualification:unresolved": 64,
+          "qualification:with-candidates": 56,
+          "citation-locator:volume": 13,
+          "citation-locator:page": 14,
+          "inherited-author:unresolved": 6,
+          "inherited-author:with-candidates": 6,
+          "version-member:unresolved": 3,
+          "work:ambiguous": 2
+        },
+        "observationHash": "71eed7d7463156ec6ccea83f96ede0ac6b8a469908b109cac455f01d9b6fc64c"
+      },
+      "witnessSetObservations": {
+        "counts": {
+          "availability:unresolved": 627,
+          "availability:with-candidates": 308,
+          "group-set:unresolved": 63,
+          "group-set:with-candidates": 58,
+          "group-set:complete-candidate": 56,
+          "linked-set:unresolved": 64,
+          "linked-set:with-candidates": 50,
+          "linked-set:complete-candidate": 50,
+          "group-set:ambiguous": 1
+        },
+        "observationHash": "fa9904b9ffafd73eff5bf723e8e06f9e911dd1a1cf901f680435e3f67766e14e",
         "headerObservationHash": "c2098afeb0b10ff8e9d95e8c580200cac397d5d07b81a1e8d16b6dfa63106875"
       },
       "remainderObservations": {

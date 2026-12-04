@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.19",
+  "version": "0.20",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -434,6 +434,18 @@
               "kind": "rule",
               "name": "multiple-occurrence-lemma"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "punctuation-lemma"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "slash-lemma"
+            }
           ]
         ]
       },
@@ -829,6 +841,81 @@
             {
               "kind": "rule",
               "name": "foreign-attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "destination-transposition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "duplication-notation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "bare-transposition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "obelus-notation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
             }
           ]
         ]
@@ -1619,6 +1706,51 @@
               "kind": "token",
               "tokenKind": "punctuation",
               "ruleId": "double-vertical-bar"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "ind"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "mend"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
             },
             {
               "kind": "token",
@@ -3178,6 +3310,30 @@
               "kind": "rule",
               "name": "trailing-note"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "prepend"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
           ]
         ]
       },
@@ -3615,6 +3771,23 @@
               "tokenKind": "number",
               "ruleId": "integer"
             }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            }
           ]
         ]
       },
@@ -3782,6 +3955,14 @@
               "tokenKind": "word",
               "ruleId": "latin",
               "literal": "Ap"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Dial"
             }
           ]
         ]
@@ -5543,6 +5724,21 @@
               "kind": "rule",
               "name": "plain-attestations"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
           ]
         ]
       },
@@ -5649,6 +5845,30 @@
             {
               "kind": "rule",
               "name": "nested-variant-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant-block"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant"
             }
           ]
         ]
@@ -6581,6 +6801,260 @@
             }
           ]
         ]
+      },
+      {
+        "name": "reading-local-words",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "reading-local-omission",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "om"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "reading-local-operand"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "destination-transposition",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "tr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "post"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "duplication-notation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "bis"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "scr"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "punctuation-lemma",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "comma"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "slash-operand",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "range-dash"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "slash-lemma",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "slash-operand"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "slash"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "slash-operand"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "bare-transposition",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "tr"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "obelus-notation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "sub"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "division"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "reading-local-operand",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "range-dash"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "reading-local-words"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -6621,7 +7095,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.14",
+    "version": "0.15",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -6871,6 +7345,38 @@
         "rule": "transposition-sign",
         "meaning": "transposition",
         "source": "Genesis introduction D p. 67: tr = transposuit (-suerunt)"
+      },
+      {
+        "rule": "reading-local-omission",
+        "meaning": "omission",
+        "source": "Genesis D p. 66 (om); historical TEI-SVTG 0.82 H2.4 reading-local lemma",
+        "scope": "reading-local",
+        "operandRule": "reading-local-operand"
+      },
+      {
+        "rule": "destination-transposition",
+        "meaning": "transposition",
+        "source": "Genesis D p. 67 (tr); historical TEI-SVTG 0.82 H2.4 CTI-3 tr post with extralemma",
+        "scope": "reading-local",
+        "operandRule": "reading-local-words"
+      },
+      {
+        "rule": "duplication-notation",
+        "meaning": "other",
+        "source": "Genesis D p. 67 scr = scripsit; archived bis scr notation, exact duplication scope unresolved",
+        "scope": "reading-local"
+      },
+      {
+        "rule": "bare-transposition",
+        "meaning": "transposition",
+        "source": "Genesis D p. 67 tr; historical TEI-SVTG 0.82 H2.4 slash notation, exact operands and order not established",
+        "scope": "reading-local"
+      },
+      {
+        "rule": "obelus-notation",
+        "meaning": "other",
+        "source": "Genesis D p. 66 ÷ denotes obelus; archived sub ÷ notation, precise scope and resulting reading unresolved",
+        "scope": "reading-local"
       }
     ],
     "citation": {

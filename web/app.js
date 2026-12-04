@@ -280,6 +280,13 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
       const box=element('article',undefined,'reading-card');const header=element('div',undefined,'reading-heading');
       header.append(element('span',`${label}${r.variantNotation?' · notation only':''}`,'hint'),element('strong',r.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no variant text)'));
       box.append(header,interpretationLine('Operation',r.operation));
+      if(r.target?.state==='unresolved'&&r.operation.state==='resolved'&&!r.textSpans.length){
+        const evidence=r.operation.selected.evidence,first=evidence[0]?.span;
+        if(first&&idKey(first.source)===idKey(app.id)&&first.start>=r.span.start&&first.end<=r.span.end){
+          box.append(element('p',`Written operation · ${sourceText(app,first)}`,'hint'));
+          for(const e of evidence.slice(1))if(e.kind==='source'&&e.span&&idKey(e.span.source)===idKey(app.id)&&e.span.start>=first.start&&e.span.end<=first.end)box.append(element('p',`Written operand (not aligned) · ${sourceText(app,e.span)}`,'hint'));
+        }
+      }
       if(r.variantNotation)box.append(interpretationLine('Full variant expansion',r.variantNotation.expansion));
       if(r.nestedScope)box.append(interpretationLine('Attachment scope',r.nestedScope));
       if(r.transpositionOperands?.length)box.append(element('p',`Transposition operands · ${r.transpositionOperands.map(s=>sourceText(app,s)).join(' / ')} · ${r.target?.state==='resolved'?'two aligned operands swap (draft)':'resulting order unresolved'}`,'hint'));

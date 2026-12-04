@@ -72,5 +72,14 @@
   "remainder-attestation": "remainder",
   "bibliographic-cross-reference": "note",
   "foreign-variant": "variant",
-  "foreign-version-attestation": "witness"
+  "foreign-version-attestation": "witness",
+  "reading-local-omission": "operator",
+  "destination-transposition": "operator",
+  "duplication-notation": "operator",
+  "punctuation-lemma": "lemma",
+  "reading-local-words": "notation",
+  "slash-lemma": "lemma",
+  "slash-operand": "lemma",
+  "bare-transposition": "operator",
+  "obelus-notation": "operator"
 }

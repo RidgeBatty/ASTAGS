@@ -17,3 +17,8 @@ main:has(#workspace-results-tab[aria-selected=true]) .intro{display:none}.run-de
 
 /* Candidate roles are visually distinct from established semantic annotations. */
 .semantic-tag[data-provisional=true]{text-decoration:underline double;text-underline-offset:4px;text-decoration-thickness:1px}.semantic-tag[data-role=unsupported][data-provisional=true]{text-decoration:underline dotted}
+
+/* P06e: buttons are atomic inline boxes. Reserve vertical clearance for the
+   selected/related shadow and keyboard focus outline, including wrapped rows. */
+#tagged-app{line-height:2.15}
+#tagged-app .semantic-tag{line-height:1.5;margin-block:.3em;vertical-align:middle}

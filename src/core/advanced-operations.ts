@@ -75,7 +75,7 @@ export function resolveAdvancedOperations(entry:SemanticEntry,head:SyntaxNode,ma
       const x=a?segment(a):first.span,y=b?segment(b):last.span;
       if(!x||!y||x.start>y.start||x.end>y.end)return replace(missing('Passage boundary: ordered range endpoints not uniquely established'));
       const target=resolved(range(x.start,y.end),`Inclusive lemma range bounded by first/last word of ${scopeDescription}`,lemma.span,[...(a?selected(a):[]),...(b?selected(b):[])]);
-      return replace(target,entry.readings.map(r=>op(r,'omission')?{...r,target}:r));
+      return replace(target,entry.readings.map(r=>op(r,'omission')&&!r.target?{...r,target}:r));
     }
     return entry;
   }

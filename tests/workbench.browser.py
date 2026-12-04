@@ -96,6 +96,36 @@ with sync_playwright() as pw:
     expect(el('#inspector-content')).to_contain_text('Remainder attestation')
     expect(el('#inspector-content')).to_contain_text('Remaining witnesses · unresolved')
     expect(el('#export-interchange')).to_be_enabled()
+    # P06e: dense wrapped inline buttons must leave clearance for selection and
+    # keyboard focus decoration, without changing the displayed source text.
+    el('#workspace-input-tab').click()
+    dense = 'α] ' + '; '.join(['β 125', 'γ 664', 'tr post δ 72', 'om β 82'] * 4)
+    el('#main-text').fill('α β γ δ')
+    el('#apparatus').fill(dense)
+    el('#parse').click()
+    expect(el('#tagged-app')).to_have_text(dense)
+    for width in (1280, 390):
+        page.set_viewport_size({'width':width,'height':900})
+        tag=el('#tagged-app .semantic-tag').filter(has_text='tr post δ').first
+        tag.click()
+        expect(tag).to_have_attribute('aria-pressed','true')
+        expect(el('#inspector-content')).to_contain_text('Written operand (not aligned)')
+        tag.focus()
+        page.keyboard.press('Tab')
+        page.keyboard.press('Shift+Tab')
+        assert tag.evaluate("e => e.matches(':focus-visible')")
+        # Browser geometry, not CSS string matching: row rectangles include the
+        # native button border box. Leave at least 2+5 px for selected/focus rings.
+        gaps=el('#tagged-app').evaluate('''root => {
+          const rects=[...root.querySelectorAll('.semantic-tag')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top);
+          const rows=[];
+          for(const r of rects){let row=rows.at(-1);if(!row||Math.abs(r.top-row.top)>1){rows.push({top:r.top,bottom:r.bottom});}else row.bottom=Math.max(row.bottom,r.bottom);}
+          return rows.slice(1).map((r,i)=>r.top-rows[i].bottom);
+        }''')
+        assert len(gaps)>=1 and min(gaps)>=7, (width,gaps)
+        print(f'PASS: wrapped apparatus at {width}px, minimum row gap {min(gaps):.1f}px')
+        assert el('#tagged-app').text_content()==dense
+    page.set_viewport_size({'width':1280,'height':900})
     # Restore the original manual draft before testing document-mode persistence.
     el('#workspace-input-tab').click()
     el('#main-text').fill(previous_main)

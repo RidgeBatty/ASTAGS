@@ -40,10 +40,13 @@ export function collectAnnotations(result,semanticRules){
     // Only show a separate operator when its rule evidence is inside the reading
     // and does not overlap a written variant. The explicit arc can be nested in a lemma.
     const overlaps=(x,y)=>x.start<y.end&&y.start<x.end;
-    for(const e of r.operation.selected?.evidence??[]){
-      const s=e.span;
-      if(s&&s.start>=r.span.start&&s.end<=r.span.end&&!r.textSpans.some(v=>overlaps(v,s))&&e.kind==='rule'&&r.operation.selected.evidence.length===1)a(s,'operator',entry,details,r);
-    }
+    const operationEvidence=r.operation.selected?.evidence??[];
+    const first=operationEvidence[0],written=first?.span;
+    // An explicitly written local clause may carry an additional contained source
+    // operand. It is not a replacement variant or an aligned main-text segment.
+    const operands=operationEvidence.slice(1);
+    const localOperand=r.target?.state==='unresolved'&&!!written&&operands.length>0&&operands.every(e=>e.kind==='source'&&valid(app,e.span)&&e.span.start>=written.start&&e.span.end<=written.end);
+    if(first?.kind==='rule'&&valid(app,written)&&written.start>=r.span.start&&written.end<=r.span.end&&!r.textSpans.some(v=>overlaps(v,written))&&(operationEvidence.length===1||localOperand))a(written,'operator',entry,[...details,...(localOperand?[{label:'Written operand (not aligned)',text:operands.map(e=>app.text.slice(e.span.start,e.span.end)).join(' · ')}]:[])],r);
     // Contextually inferred operations with multiple evidence anchors have no
     // independent written operator; their meanings remain in the reading details.
     evidence(r,entry,r);
