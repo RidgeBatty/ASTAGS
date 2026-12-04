@@ -1,13 +1,13 @@
-# ASTAGS interchange JSON 0.2
+# ASTAGS interchange JSON 0.3
 
-Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.2.schema.json](../../schemas/astags-interchange-0.2.schema.json); the original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) is retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1 and 0.2 and rejects unknown fields for each version. Old 0.1 readers cannot read the new 0.2 fields.
+Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.3.schema.json](../../schemas/astags-interchange-0.3.schema.json); the [0.2 schema](../../schemas/astags-interchange-0.2.schema.json) and original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) are retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1, 0.2 and 0.3 and rejects unknown fields for each version. Older readers cannot read the new 0.3 contract.
 
 ## Export types
 
 | | Interchange JSON | Diagnostic JSON |
 | --- | --- | --- |
 | Purpose | Research data for downstream consumers | Reproduce and inspect the engine's invocation |
-| Format/version | `astags-interchange` / `0.2` | `astags-diagnostic-run` / `0.1` |
+| Format/version | `astags-interchange` / `0.3` | `astags-diagnostic-run` / `0.1` |
 | Accepted runs | Internally consistent complete or partial semantic runs | Complete, partial, failed and syntax-only runs (provided the invocation itself can be serialized) |
 | Source | Exact selected main-text and apparatus excerpts, metadata, optional original span | Same plus detailed source coordinate index |
 | Grammar, tokens and syntax trees | Not included; fragment ledger retained | Complete snapshots and traces |
@@ -58,3 +58,7 @@ The existing `Citation.work` now carries edition-qualified bibliographic-work ca
 ### Witness sets and header evidence (M02-P05)
 
 Optional `witnessSet` on an attestation or linked expression carries a normal interpretation of `{members, complete}`. Members are edition-qualified leaf witnesses with optional qualification; no duplicated physical identity within a candidate. `complete` describes candidate membership completeness, not scholarly approval. The existing optional `context.kopfleiste` retains original header text and span preceding the excerpt; availability evidence may refer to this context. Header syntax and universe details remain in diagnostic output; semantic interchange preserves scoped set and availability interpretations. At creation the engine rechecks the interpretation against the supplied source, passage, profile and reference datasets. The standalone reader cannot verify external original source bytes or the correctness of scholarly assertions.
+
+### Remainder evidence (M02-P06)
+
+Version 0.3 adds a reading-level `remainders` evidence collection when present in the semantic projection. Each expression preserves its source span, configured rule interpretation and unresolved `witnessSet` with no candidate members. Recognition is not complement calculation. The runtime validates span scope, disjoint evidence roles, the unresolved set invariant and projection consistency at export; downgrading a document carrying remainder evidence to an older version is rejected. Existing 0.1 and 0.2 exports remain readable. Diagnostic format 0.1 is unchanged.

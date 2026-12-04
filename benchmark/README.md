@@ -156,3 +156,7 @@ Expected lemma transitions: 147 resolved unchanged, 81 unresolved unchanged; no 
 ### M02-P05 — Witness sets and Kopfleiste
 
 The 32 synthetic cases in `witness-set-cases.json` evaluate 40 observations (all match; zero false resolutions in these fixtures). `witnessSetSynthetic` records case results and manifest hash; `corpus.witnessSetObservations` records scoped group/linked membership and availability observations plus header terms, their coordinates and separate hashes. All previous cohorts and observation hashes remain unchanged. Candidate coverage is not accuracy. Reports remain private; the baseline contains aggregate counts/hashes only. Use `node benchmark/semantic.mjs --out semantic-p05.json --compare semantic-p04.json` after building, avoiding npm argument forwarding. See [M02-P05](../docs/milestones/M02-P05.md).
+
+### M02-P06 — conservative recovery
+
+The fixed 37-record Genesis cohort and legacy baseline are unchanged. P06 classifies 5364/6317 fixed-cohort characters (84.91%, P05 5354/6317), with 198/248 complete groups (P05 195/248). Whole-record coverage is 6067/8365 (P05 6007/8365). Agreement on jointly classified characters is 3857/4550; disagreements 693. These are engineering comparisons, not accuracy. The semantic gate retains frozen P05 observations for the original 228 entries and all 147 resolved lemma targets, separately from the expanded 230-entry / 149-resolved-target projection. Remainder observations are counted separately from witness sets; one projected expression remains unresolved.

@@ -122,3 +122,20 @@ test('Genesis original: all selectable regular apparatus records export valid in
  for(const [i,record] of a.records.entries()){if(record.section!==1||!record.chapter||record.throughVerse)continue;const s=selectPassage(m,a,i),passage={edition:genesis.edition,work:'Genesis',chapter:record.chapter,verse:record.verse};const context={mode:'documents',association:record.association,passage,section:1,page:record.page,...(record.kopfleiste?{kopfleiste:{span:record.kopfleiste,text:sourceText(a.source,record.kopfleiste)}}:{})};const run=runSemanticWorkbench(s.mainText,s.apparatus,genesis,refs,record.association==='explicit'?passage:undefined,undefined,1,undefined,record.association==='explicit'?context.kopfleiste:undefined);const result=createInterchange(run,genesis,refs,context);assert.equal(result.status,'valid',`${record.chapter}:${record.verse} ${JSON.stringify(result.issues)}`);const repeated=runSemanticWorkbench(s.mainText,s.apparatus,genesis,refs,record.association==='explicit'?passage:undefined,undefined,1,undefined,record.association==='explicit'?context.kopfleiste:undefined);const second=createInterchange(repeated,genesis,refs,context);assert.equal(second.status,'valid');assert.equal(second.json,result.json,'Interchange must be byte-identical across independent runs');const doc=JSON.parse(result.json);assert.equal(validateInterchange(doc).status,'valid');assert.deepEqual(doc.entries,run.semantics.entries);assert.equal(doc.sources[0].text,s.mainText.text);assert.equal(doc.fragments.map(f=>sourceText(doc.sources[1],f.span)).join(''),s.apparatus.text);count++;}
  assert.equal(count,37);
 });
+
+test('P06 private corpus: remainder and compound-qualification recovery preserve all source and no inferred remainder membership',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ let remainder=0,compound=0,opaque=0;
+ for(const [i,record] of a.records.entries()){
+  if(record.section!==1||!['passage','continuation'].includes(record.kind)||!record.chapter||!record.verse||record.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,i);}catch{continue;}
+  const at={edition:genesis.edition,work:'Genesis',chapter:record.chapter,verse:record.verse},explicit=record.association==='explicit';
+  const header=explicit&&record.kopfleiste?{span:record.kopfleiste,text:sourceText(a.source,record.kopfleiste)}:undefined;
+  const r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],explicit?at:undefined,undefined,1,explicit?'complete-passage':undefined,header);
+  assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
+  for(const t of r.semantics.kopfleiste?.terms??[]){if(t.raw==='(-i)'){opaque++;assert.equal(t.notation,'opaque');assert.equal(sourceText(a.source,t.span),t.raw);assert.equal(t.membership,undefined);assert.notEqual(r.semantics.kopfleiste.universe.state,'resolved');}}
+  for(const e of r.semantics.entries)for(const rd of e.readings){for(const x of rd.remainders??[]){remainder++;assert.equal(sourceText(s.apparatus,x.span),'rell');assert.equal(x.witnessSet.state,'unresolved');assert.deepEqual(x.witnessSet.candidates,[]);assert.ok(!rd.attestations.length);}for(const w of rd.attestations)for(const q of w.qualifications){if(['txt (c pr m)','* (c pr m)'].includes(sourceText(s.apparatus,q.span))){compound++;assert.equal(q.meaning.state,'unresolved');}}}
+ }
+ assert.equal(remainder,1);assert.ok(compound>=2);assert.ok(opaque>0);
+});

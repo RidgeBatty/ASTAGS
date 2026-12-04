@@ -9,7 +9,7 @@ import { runSemanticWorkbench, type SemanticEntry, type SemanticWorkbenchResult 
 import type { Diagnostic, SyntaxNode, Lemma, Interpretation, WitnessRef, Qualification } from './interpretation.js';
 import { validKopfleisteInput } from './witness-sets.js';
 import { DEFAULT_PARSE_LIMITS, type SyntaxFragment } from './parser.js';
-export const INTERCHANGE_VERSION = '0.2' as const;
+export const INTERCHANGE_VERSION = '0.3' as const;
 export interface InterchangeFragment {
     readonly span: SourceSpan;
     readonly status: SyntaxFragment['status'];
@@ -107,9 +107,9 @@ function validate(value: unknown): Extract<ValidationResult, {
     status: 'valid';
 }> {
     const d = fields(value, '$', 'format version coordinateUnit engine profile references context sources syntaxStatus semanticStatus fragments entries diagnostics');
-    need(d.format === 'astags-interchange' && (d.version === INTERCHANGE_VERSION || d.version === '0.1'), '$', 'Unsupported interchange format/version');
+    need(d.format === 'astags-interchange' && (d.version === INTERCHANGE_VERSION || d.version === '0.2' || d.version === '0.1'), '$', 'Unsupported interchange format/version');
     need(d.coordinateUnit === 'UTF-16 code units; zero-based, half-open', '$.coordinateUnit', 'Unsupported coordinate system');
-    const extended=d.version===INTERCHANGE_VERSION;
+    const extended=d.version!=='0.1',remainderVersion=d.version===INTERCHANGE_VERSION;
     version(d.engine, '$.engine');
     const profile = fields(d.profile, '$.profile', 'id version status semanticVersion');
     str(profile.id, '$.profile.id');
@@ -238,12 +238,14 @@ function validate(value: unknown): Extract<ValidationResult, {
             need(!overlap(span(q, p, s), c), p, 'Continuation work leaks into parent citation'); }); });
         return s;
     }
-    function evidence(o: Obj, p: string, outer: SourceSpan): SourceSpan[] { const found: SourceSpan[] = []; each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation',extended?'witnessSet':''), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); opt(x,'witnessSet',p,witnessSet); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity'), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); found.push(s); })); for (let i = 0; i < found.length; i++)
+    function evidence(o: Obj, p: string, outer: SourceSpan): SourceSpan[] { const found: SourceSpan[] = [];
+        opt(o,'remainders',p,(v,p)=>each(v,p,(v,p)=>{const x=fields(v,p,'span meaning witnessSet'),s=span(x.span,p+'.span',outer);need(s.start<s.end,p,'Empty remainder notation');meaning(x,'meaning',p,['remainder']);witnessSet(x.witnessSet,p+'.witnessSet');const set=object(x.witnessSet,p);need(set.state==='unresolved'&&array(set.candidates,p).length===0,p,'Remainder membership is not supported in this interchange version');found.push(s);}));
+         each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation',extended?'witnessSet':''), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); opt(x,'witnessSet',p,witnessSet); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity'), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); found.push(s); })); for (let i = 0; i < found.length; i++)
         for (let j = 0; j < i; j++)
             need(!overlap(found[i]!, found[j]!), p, 'Overlapping positive evidence or duplicate scope'); return found; }
     const readingIds = new Set<string>();
     function reading(v: unknown, p: string, outer: SourceSpan): SourceSpan {
-        const o = fields(v, p, 'id span operation textSpans attestations citations notes contextualNotes subreadings', 'target versionExclusions nestedScope counterEvidence variantNotation transpositionOperands placement omissionCause agreements linkedAttestations'), s = span(o.span, p + '.span', outer), id = qualified(o.id, p + '.id');
+        const o = fields(v, p, 'id span operation textSpans attestations citations notes contextualNotes subreadings', 'target versionExclusions nestedScope counterEvidence variantNotation transpositionOperands placement omissionCause agreements linkedAttestations'+(remainderVersion?' remainders':'')), s = span(o.span, p + '.span', outer), id = qualified(o.id, p + '.id');
         need(id.kind === 'reading' && sameVersion(id.edition, edition) && !readingIds.has(idKey(id)), p + '.id', 'Invalid or duplicate reading identity');
         readingIds.add(idKey(id));
         meaning(o, 'operation', p, ['substitution', 'addition', 'omission', 'transposition', 'other']);
@@ -262,7 +264,7 @@ function validate(value: unknown): Extract<ValidationResult, {
         const positive = evidence(o, p, s), isolated: SourceSpan[] = [];
         need(!textSpans.some(t => positive.some(q => overlap(q, t))), p, 'Variant notation overlaps positive evidence');
         each(o.subreadings, p + '.subreadings', (v, p) => { const c = reading(v, p, s); need(!sameSpan(c, s), p, 'Nested reading must occupy a proper subspan'); isolated.push(c); });
-        opt(o, 'counterEvidence', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span preceding meaning relation locatorNotation attestations citations', 'linkedAttestations versionExclusions'), c = span(x.span, p + '.span', s), prev = span(x.preceding, p + '.preceding', s); need(prev.end <= c.start && positive.some(q => sameSpan(q, prev)), p, 'Counter-evidence has no preceding local positive evidence'); meaning(x, 'meaning', p, ['lemma-support']); meaning(x, 'relation', p); listSpans(x.locatorNotation, p + '.locatorNotation', c); evidence(x, p, c); isolated.push(c); }));
+        opt(o, 'counterEvidence', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span preceding meaning relation locatorNotation attestations citations', 'linkedAttestations versionExclusions'+(remainderVersion?' remainders':'')), c = span(x.span, p + '.span', s), prev = span(x.preceding, p + '.preceding', s); need(prev.end <= c.start && positive.some(q => sameSpan(q, prev)), p, 'Counter-evidence has no preceding local positive evidence'); meaning(x, 'meaning', p, ['lemma-support']); meaning(x, 'relation', p); listSpans(x.locatorNotation, p + '.locatorNotation', c); evidence(x, p, c); isolated.push(c); }));
         for (let i = 0; i < isolated.length; i++) {
             need(!textSpans.some(t => overlap(t, isolated[i]!)), p, 'Variant notation overlaps nested/counter evidence');
             for (const q of positive)
@@ -299,7 +301,7 @@ function validate(value: unknown): Extract<ValidationResult, {
     if (syntaxStatus === 'complete')
         need(ledger.every(f => ['matched', 'boundary', 'padding'].includes(f.status)), '$.syntaxStatus', 'Complete syntax includes unsupported fragments');
     const entrySpans: SourceSpan[] = [];
-    each(d.entries, '$.entries', (v, p) => { const o = fields(v, p, 'span syntax readings unsupported lemma', 'lemmaEvidence'), s = span(o.span, p + '.span', whole), f = ledger.find(f => sameSpan(f.span, s)), status = one(o.syntax, ['matched', 'partial'], p + '.syntax'); need(f && (status === 'matched' ? f.status === 'matched' : f.status === 'unmatched' && f.recovery?.[0]?.count === 1), p, 'Entry not backed by unique matched syntax or recovered head'); need(!entrySpans.some(x => overlap(x, s)), p, 'Duplicate or overlapping entry'); entrySpans.push(s); opt(o, 'lemma', p, (v, p) => { const l = fields(v, p, 'notation span target'); one(l.notation, ['explicit', 'implicit'], p + '.notation'); const notation = span(l.span, p + '.span', s); need(l.notation === 'implicit' ? notation.start === notation.end : notation.start < notation.end, p, 'Lemma notation contradicts its span'); interpretation(l.target, p + '.target', target); }); let lemmaEv: SourceSpan | undefined; opt(o, 'lemmaEvidence', p, (v, p) => { const x = fields(v, p, 'span attestations citations', 'linkedAttestations versionExclusions'); lemmaEv = span(x.span, p + '.span', s); evidence(x, p, lemmaEv); }); const rs: SourceSpan[] = []; each(o.readings, p + '.readings', (v, p) => { const r = reading(v, p, s); need(!rs.some(x => overlap(x, r)) && (!lemmaEv || !overlap(lemmaEv, r)), p, 'Reading overlaps another reading or lemma-side evidence'); rs.push(r); if (status === 'partial')
+    each(d.entries, '$.entries', (v, p) => { const o = fields(v, p, 'span syntax readings unsupported lemma', 'lemmaEvidence'), s = span(o.span, p + '.span', whole), f = ledger.find(f => sameSpan(f.span, s)), status = one(o.syntax, ['matched', 'partial'], p + '.syntax'); need(f && (status === 'matched' ? f.status === 'matched' : f.status === 'unmatched' && f.recovery?.[0]?.count === 1), p, 'Entry not backed by unique matched syntax or recovered head'); need(!entrySpans.some(x => overlap(x, s)), p, 'Duplicate or overlapping entry'); entrySpans.push(s); opt(o, 'lemma', p, (v, p) => { const l = fields(v, p, 'notation span target'); one(l.notation, ['explicit', 'implicit'], p + '.notation'); const notation = span(l.span, p + '.span', s); need(l.notation === 'implicit' ? notation.start === notation.end : notation.start < notation.end, p, 'Lemma notation contradicts its span'); interpretation(l.target, p + '.target', target); }); let lemmaEv: SourceSpan | undefined; opt(o, 'lemmaEvidence', p, (v, p) => { const x = fields(v, p, 'span attestations citations', 'linkedAttestations versionExclusions'+(remainderVersion?' remainders':'')); lemmaEv = span(x.span, p + '.span', s); evidence(x, p, lemmaEv); }); const rs: SourceSpan[] = []; each(o.readings, p + '.readings', (v, p) => { const r = reading(v, p, s); need(!rs.some(x => overlap(x, r)) && (!lemmaEv || !overlap(lemmaEv, r)), p, 'Reading overlaps another reading or lemma-side evidence'); rs.push(r); if (status === 'partial')
         need(f.recovery?.some(x => x.role === 'reading' && x.count === 1 && inside(r, x.span)), p, 'Recovered reading has no unique recovery part'); }); if (status === 'partial') {
         const recovered = f.recovery!.filter(x => x.role === 'reading' && x.count === 1);
         need(rs.length === recovered.length && recovered.every(x => rs.filter(r => inside(r, x.span)).length === 1), p, 'Recovered reading missing or duplicated');
@@ -400,7 +402,7 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
             const lemmas = arcs.length === 1 ? nodes(arcs[0]!, c.arcOmission!.lemmaRule) : transpositions.length === 1 ? nodes(transpositions[0]!, c.transposition!.targetRule) : nodes(head, c.lemmaRule);
             need(e.lemma && (implicit.length === 1 ? e.lemma.notation === 'implicit' && sameSpan(e.lemma.span, makeSpan(app, implicit[0]!.span.start, implicit[0]!.span.start)) : e.lemma.notation === 'explicit' && lemmas.length === 1 && sameSpan(e.lemma.span, lemmas[0]!.span)), '$.entries', 'Semantic lemma span does not match syntax');
         }
-        if(c.witnessSets){
+        if(c.witnessSets||c.remainder){
             // Re-evaluate the exact invocation before exporting new set/availability evidence.
             // This also checks that link parts and qualifications have not been fabricated or moved across scopes.
             const at=context.association==='explicit'||context.mode==='api'?context.passage:undefined;

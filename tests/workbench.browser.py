@@ -83,6 +83,24 @@ with sync_playwright() as pw:
     expect(el('#diagnostics')).to_contain_text('PARSE_BOUNDARY_UNCERTAIN')
     # Mixed synthetic/manual provenance remains per field.
     expect(el('#run-metadata')).to_contain_text('apparatus: browser text field')
+    # P06: semantic role, uncertainty and exact source in the scholarly workspace.
+    el('#workspace-input-tab').click()
+    previous_main=el('#main-text').input_value()
+    previous_app=el('#apparatus').input_value()
+    el('#main-text').fill('α')
+    el('#apparatus').fill('α 25] β rell: cf Thack 174')
+    el('#parse').click()
+    expect(el('#tagged-view')).to_be_visible()
+    expect(el('#tagged-app')).to_have_text('α 25] β rell: cf Thack 174')
+    el('#tagged-app .semantic-tag').filter(has_text='rell').click()
+    expect(el('#inspector-content')).to_contain_text('Remainder attestation')
+    expect(el('#inspector-content')).to_contain_text('Remaining witnesses (not established) · unresolved')
+    expect(el('#export-interchange')).to_be_enabled()
+    # Restore the original manual draft before testing document-mode persistence.
+    el('#workspace-input-tab').click()
+    el('#main-text').fill(previous_main)
+    el('#apparatus').fill(previous_app)
+    el('#parse').click()
     # No stale parse on input/mode transition.
     el('#workspace-input-tab').click()
     el('#mode-documents').check()

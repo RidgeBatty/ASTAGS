@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.17",
+  "version": "0.18",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -1278,6 +1278,160 @@
               "tokenKind": "punctuation",
               "ruleId": "close-paren"
             }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "txt",
+                "mg"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "c"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "pr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "m"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "asterisk"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "c"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "pr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "m"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "heavy-asterisk"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "c"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "pr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "m"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
           ]
         ]
       },
@@ -1740,6 +1894,12 @@
             {
               "kind": "rule",
               "name": "editorial-comment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "bibliographic-cross-reference"
             }
           ]
         ]
@@ -3123,6 +3283,12 @@
             {
               "kind": "rule",
               "name": "attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "remainder-attestation"
             }
           ]
         ]
@@ -5063,7 +5229,9 @@
               "literals": [
                 "homoiot",
                 "haplogr",
-                "dittogr"
+                "dittogr",
+                "homoiar",
+                "mend"
               ]
             }
           ]
@@ -5481,6 +5649,64 @@
             }
           ]
         ]
+      },
+      {
+        "name": "remainder-attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "rell",
+                "rel"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "bibliographic-cross-reference",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "colon"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "cf"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Thack"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "locator-number"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -5521,7 +5747,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.12",
+    "version": "0.13",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -5906,7 +6132,12 @@
       {
         "rule": "editorial-comment",
         "meaning": "editorial-comment",
-        "source": "Genesis introduction D p. 66: homoiot, haplogr, dittogr; scope unresolved"
+        "source": "Genesis introduction D p. 66 (homoiot, homoiar, haplogr, dittogr, mend); exact scope unresolved"
+      },
+      {
+        "rule": "bibliographic-cross-reference",
+        "meaning": "bibliographic-cross-reference",
+        "source": "Genesis introduction D p. 66 (cf = confer), literature list p. 70 (Thack = Thackeray, Grammar); locator unit and reference target unverified"
       }
     ],
     "witnessSets": {
@@ -5959,11 +6190,19 @@
         "availabilityKinds": [
           "manuscript",
           "version"
+        ],
+        "opaqueModifiers": [
+          "i"
         ]
       },
       "remainderKinds": [
         "manuscript"
       ]
+    },
+    "remainder": {
+      "rule": "remainder-attestation",
+      "source": "Genesis introduction D p. 67 (rell = reliqui); TEI-SVTG 0.82 skeleton H2.4 CTI-2 (rell/rel); exact complement scope not established",
+      "status": "draft"
     }
   }
 }

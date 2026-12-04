@@ -676,5 +676,177 @@
         "headerObservationHash": "f418d53314a17b0f28c72c4217f3ed5e43124537865fd2271f76a9a1aa1a39e7"
       }
     }
+  },
+  "m02p06": {
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.18",
+      "semanticVersion": "0.13",
+      "sha256": "cba8ec7c7e46e4edff7844081474be910b0dd866b275e0cbc32769a48754f636"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.9",
+      "sha256": "a86e6f497a49ef56a1eb628237b849812e43d6b8fa9fe626f651fcf4178c536d"
+    },
+    "synthetic": {
+      "sha256": "aeb4a3c8a7c0c276194fc9fb08cf7a5e5ac515311203447cb4ad08f2c3f6693e",
+      "counts": {
+        "cases": 19,
+        "expectedResolved": 8,
+        "resolved": 8,
+        "correctResolved": 8,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 11,
+        "correctNonResolved": 11,
+        "stateMatches": 19,
+        "spanCases": 18,
+        "spanMatches": 18,
+        "fullMatches": 19
+      }
+    },
+    "contextualSynthetic": {
+      "sha256": "139ad7e23092650ebf6250a953905ffb9815aaaa8be2320cda4657c86d29e633",
+      "counts": {
+        "cases": 25,
+        "expectedResolved": 9,
+        "resolved": 9,
+        "correctResolved": 9,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 16,
+        "correctNonResolved": 16,
+        "stateMatches": 25,
+        "spanCases": 24,
+        "spanMatches": 24,
+        "fullMatches": 25
+      },
+      "operationCases": 11,
+      "operationMatches": 11
+    },
+    "operationsSynthetic": {
+      "sha256": "cbec3e30cab40efc87b442118ecc10d152212ac7bae068f08d3230c1f743a831",
+      "counts": {
+        "cases": 31,
+        "expectedResolved": 16,
+        "resolved": 16,
+        "correctResolved": 16,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 15,
+        "correctNonResolved": 15,
+        "stateMatches": 31,
+        "spanCases": 31,
+        "spanMatches": 31,
+        "fullMatches": 31
+      },
+      "operationCases": 31,
+      "operationMatches": 31,
+      "targetCounts": {
+        "cases": 31,
+        "expectedResolved": 14,
+        "resolved": 14,
+        "correctResolved": 14,
+        "falseResolved": 0,
+        "missedResolved": 0,
+        "expectedNonResolved": 17,
+        "correctNonResolved": 17,
+        "stateMatches": 31,
+        "spanCases": 31,
+        "spanMatches": 31,
+        "fullMatches": 31
+      }
+    },
+    "referenceSynthetic": {
+      "sha256": "44d7b0b5844876a8abb08f1a5b37b43d045f5d9c009be2315d260c2b32744209",
+      "counts": {
+        "cases": 27,
+        "fullMatches": 27,
+        "observations": 51,
+        "observationMatches": 51,
+        "falseResolutions": 0
+      }
+    },
+    "witnessSetSynthetic": {
+      "sha256": "827a9ab5bc693e5974a8cbc098d54f9c6098a8673196510b278033147966468d",
+      "counts": {
+        "cases": 32,
+        "fullMatches": 32,
+        "observations": 40,
+        "observationMatches": 40,
+        "falseResolutions": 0
+      }
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "8cba33af31128639dc3311d6676b1f2f086324c6171cf88bd4fdf72273b63b57",
+      "recordCount": 37,
+      "entryCount": 230,
+      "states": {
+        "explicit:resolved": 147,
+        "implicit:unresolved": 27,
+        "explicit:unresolved": 54,
+        "implicit:resolved": 2
+      },
+      "observationHash": "3a420d69988226ec0d6f6452a4b790cfd156d5a1774bf7b691c9f86e8146742f",
+      "operationTargets": {
+        "transposition:resolved": 5,
+        "omission:resolved": 6,
+        "unknown:unresolved": 3,
+        "addition:resolved": 4
+      },
+      "operationObservationHash": "7829e0b5e46191c790260a37de345a1744d15694ed062f7d8fd5fc77c8ca2688",
+      "referenceObservations": {
+        "counts": {
+          "witness:unresolved": 567,
+          "witness:with-candidates": 567,
+          "author:unresolved": 128,
+          "author:with-candidates": 128,
+          "work:unresolved": 44,
+          "work:with-candidates": 42,
+          "citation-locator:other": 228,
+          "qualification:unresolved": 52,
+          "qualification:with-candidates": 45,
+          "citation-locator:volume": 13,
+          "citation-locator:page": 14,
+          "version-member:unresolved": 2,
+          "inherited-author:unresolved": 3,
+          "inherited-author:with-candidates": 3,
+          "work:ambiguous": 1
+        },
+        "observationHash": "cff14fdf44195ce14a5fe7bfc1358fa6a4eb311259c2aa6c246a3045c663d73a"
+      },
+      "witnessSetObservations": {
+        "counts": {
+          "availability:unresolved": 567,
+          "availability:with-candidates": 281,
+          "group-set:unresolved": 59,
+          "group-set:with-candidates": 54,
+          "group-set:complete-candidate": 52,
+          "linked-set:unresolved": 59,
+          "linked-set:with-candidates": 46,
+          "linked-set:complete-candidate": 46,
+          "group-set:ambiguous": 1
+        },
+        "observationHash": "ab9465d50775557d9c4e9e20663dfd77a400f706d8ac10a587c8daae35cb3291",
+        "headerObservationHash": "c2098afeb0b10ff8e9d95e8c580200cac397d5d07b81a1e8d16b6dfa63106875"
+      },
+      "remainderObservations": {
+        "counts": {
+          "unresolved": 1
+        },
+        "observationHash": "751c65f12a3569681b18c38e6163becf9e979b22673ae26b08f78a6bd2b6fb9e"
+      }
+    }
   }
 }

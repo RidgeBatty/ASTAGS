@@ -244,6 +244,7 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   const memberSet=s=>`${s.complete?'Membership formula':'Incomplete membership formula'}: ${s.members.map(m=>`${witness(m.witness)}${m.qualification?' ('+m.qualification+')':''}`).join('; ')||'(empty)'}`;
   function appendSet(parent,value){if(!value)return;const d=element('details');d.append(element('summary','Membership / linked set · '+value.state),interpretationLine('Membership (not passage availability)',value,memberSet));parent.append(d);}
   function appendEvidence(parent,evidence){
+    for(const x of evidence.remainders??[])parent.append(interpretationLine(`Remainder attestation · ${sourceText(app,x.span)}`,x.meaning),interpretationLine('Remaining witnesses',x.witnessSet,memberSet));
     for(const a of evidence.attestations){
       parent.append(interpretationLine(`Attestation · ${sourceText(app,a.span)}`,a.witness,witness));
       for(const q of a.qualifications)parent.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));

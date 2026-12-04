@@ -263,3 +263,7 @@ The architectural decomposition, web application workflows, preferred language d
 **M02-P05 update:** Scoped recursive witness-set and linked-expression candidates, draft Genesis group definitions, qualified alias handling and explicitly associated Kopfleiste availability are implemented. The engine is data-driven; all Genesis assertions remain draft. Complement calculation is available as a guarded primitive, but automatic `rel`/`rell` interpretation and aggregate header definitions remain deferred. The new synthetic witness-set benchmark and private observation snapshot preserve the previous structural, lemma, operation and reference gates. See [M02-P05](milestones/M02-P05.md) and ADR-031.
 
 **M02-P05b update:** The reading workspace makes the existing semantic interpretation visible via source-linked, lossless inline annotations and a contextual inspector. Passage navigation automatically invokes the same record-scoped workbench. The UI distinguishes apparatus sections, continuation candidates and unsupported ranges without extending semantics or changing export contracts. Technical views and manual input remain available. See [M02-P05b](milestones/M02-P05b.md).
+
+### M02-P06 — grammar and recovery
+
+The first conservative increment is implemented; see [M02-P06](milestones/M02-P06.md). Remainder notation has a distinct semantic evidence type and remains unresolved until complement scope and availability can be established. Apparatus II is deferred to a separate future milestone, not part of this grammar pass.

@@ -121,10 +121,10 @@ export function interpretKopfleiste(input:KopfleisteInput,p:WitnessSetPolicy,c:R
       for(const suffix of paths.get(i+s.length)??[]){found.push([s,...suffix]);if(found.length>1)break;}if(found.length>1)break;}if(found.length)paths.set(i,found);}
     const result=paths.get(0);return result?.length===1?result[0]:undefined;
   };
-  let i=cfg.prefix.length,previous:HeaderTerm|undefined;
+  let i=cfg.prefix.length,previous:HeaderTerm|undefined,unscopedExclusion=false;
   function emit(raw:string,start:number,notation:HeaderTerm['notation']):HeaderTerm{
     const span={source:input.span.source,start:input.span.start+start,end:input.span.start+start+raw.length};
-    const opaque=cfg.opaqueSigla.includes(raw),witness=opaque?abstain<WitnessRef>('Header aggregate requires an explicit membership definition'):resolveReferenceIdentity(raw,span,'witness',c);
+    const opaque=notation==='opaque'||cfg.opaqueSigla.includes(raw),witness=opaque?abstain<WitnessRef>(notation==='opaque'?'Header modifier requires an explicit interpretation and scope':'Header aggregate requires an explicit membership definition'):notation==='unknown'?abstain<WitnessRef>('Header term segmentation or scope not established'):resolveReferenceIdentity(raw,span,'witness',c);
     const membership=opaque||notation==='unknown'?undefined:expandWitness(witness,span,c,raw);
     const term:HeaderTerm={span,raw,notation:opaque?'opaque':notation,witness,...(membership?{membership}:{})};terms.push(term);return term;
   }
@@ -133,15 +133,22 @@ export function interpretKopfleiste(input:KopfleisteInput,p:WitnessSetPolicy,c:R
   while(i<text.length){
     if(/\s/u.test(text[i]!)){i++;continue;}
     if(text.startsWith(cfg.open,i)){
-      i+=cfg.open.length;const startMarker=text.startsWith(cfg.separator,i);if(startMarker)i+=cfg.separator.length;
+      const groupStart=i;i+=cfg.open.length;const startMarker=text.startsWith(cfg.separator,i);if(startMarker)i+=cfg.separator.length;
       const piece=consume();const endMarker=text.startsWith(cfg.separator,i);if(endMarker)i+=cfg.separator.length;
       if(!piece.raw||!text.startsWith(cfg.close,i)||startMarker&&endMarker)return fail('Malformed fragmentary header notation');
-      i+=cfg.close.length;const parts=split(piece.raw);if(!parts||parts.length!==1){syntax='partial';emit(piece.raw,piece.start,'unknown');previous=undefined;continue;}
+      i+=cfg.close.length;
+      if(cfg.opaqueModifiers?.includes(piece.raw)){syntax='partial';emit(text.slice(groupStart,i),groupStart,'opaque');previous=undefined;continue;}
+      const parts=split(piece.raw);if(!parts||parts.length!==1){syntax='partial';emit(piece.raw,piece.start,'unknown');previous=undefined;continue;}
       emit(parts[0]!,piece.start,startMarker?'ends':endMarker?'starts':'fragmentary');previous=undefined;continue;
     }
     if(text.startsWith(cfg.separator,i)){
-      i+=cfg.separator.length;const piece=consume(),parts=split(piece.raw);
-      if(!previous||!parts||parts.length!==1||only(previous.witness)?.value.kind!=='group')return fail('Unscoped or ambiguous header exclusion');
+      const markerStart=i;i+=cfg.separator.length;const piece=consume(),parts=split(piece.raw);
+      if(!piece.raw)return fail('Unscoped or ambiguous header exclusion');
+      if(!previous||!parts||parts.length!==1||only(previous.witness)?.value.kind!=='group'){
+        // Retain the whole opaque exclusion and continue only at a known lexical boundary.
+        // Its affected base may be unknown, so do not project ANY availability universe.
+        syntax='partial';unscopedExclusion=true;emit(text.slice(markerStart,i),markerStart,'unknown');previous=undefined;continue;
+      }
       const base=only(previous.membership??abstain<WitnessSet>('No base')),excluded=emit(parts[0]!,piece.start,'excluded'),sub=only(excluded.membership??abstain<WitnessSet>('No exclusion'));
       if(only(previous.witness)?.value.kind!=='group'||!base||!sub||!base.value.complete||!sub.value.complete||!sub.value.members.every(m=>base.value.members.some(b=>key(b)===key(m)))){syntax='partial';}
       // Do not guess whether another hyphen links an independent group.
@@ -151,6 +158,7 @@ export function interpretKopfleiste(input:KopfleisteInput,p:WitnessSetPolicy,c:R
     if(!parts){syntax='partial';emit(piece.raw,piece.start,'unknown');previous=undefined;continue;}
     let offset=piece.start;for(const raw of parts){previous=emit(raw,offset,'present');offset+=raw.length;}
   }
+  if(unscopedExclusion)return fail('Unscoped or ambiguous header exclusion');
   const observations=new Map<string,HeaderMember>(),conflicts=new Set<string>();let complete=syntax==='complete'&&terms.length>0,approved=reviewAllows(p,c.profileStatus)&&supplied(c)&&!!c.passage;
   const evidence:Evidence[]=[ruleEvidence(p,input.span)];
   // A scoped exclusion overrides only its immediately preceding base, not an unrelated positive occurrence.

@@ -1,0 +1,2582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astags:interchange:0.3",
+  "title": "ASTAGS interchange 0.3 — structural schema",
+  "description": "Semantic invariants (source spans, scope, coverage, provenance and applicability) additionally require the ASTAGS runtime validator. Schema validity does not establish scholarly correctness.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "coordinateUnit",
+    "engine",
+    "profile",
+    "references",
+    "context",
+    "sources",
+    "syntaxStatus",
+    "semanticStatus",
+    "fragments",
+    "entries",
+    "diagnostics"
+  ],
+  "properties": {
+    "format": {
+      "const": "astags-interchange"
+    },
+    "version": {
+      "const": "0.3"
+    },
+    "coordinateUnit": {
+      "const": "UTF-16 code units; zero-based, half-open"
+    },
+    "engine": {
+      "$ref": "#/$defs/versionRef"
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "status",
+        "semanticVersion"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "reviewed",
+            "synthetic"
+          ]
+        },
+        "semanticVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/versionRef"
+      }
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "syntaxStatus": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "semanticStatus": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "fragments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fragment"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "versionRef": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "qualifiedId": {
+      "type": "object",
+      "required": [
+        "edition",
+        "kind",
+        "localId"
+      ],
+      "properties": {
+        "edition": {
+          "$ref": "#/$defs/versionRef"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "localId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "span": {
+      "type": "object",
+      "required": [
+        "source",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/qualifiedId"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "passage": {
+      "type": "object",
+      "required": [
+        "edition",
+        "work",
+        "chapter",
+        "verse"
+      ],
+      "properties": {
+        "edition": {
+          "$ref": "#/$defs/versionRef"
+        },
+        "work": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "verse": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "role",
+        "text",
+        "provenance",
+        "formatting"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/qualifiedId"
+        },
+        "role": {
+          "enum": [
+            "main-text",
+            "apparatus"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "origin",
+            "rights"
+          ],
+          "properties": {
+            "origin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rights": {
+              "enum": [
+                "synthetic",
+                "authorized",
+                "restricted",
+                "unknown"
+              ]
+            },
+            "locator": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "formatting": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "const": "not-provided"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "runs"
+              ],
+              "properties": {
+                "status": {
+                  "const": "provided"
+                },
+                "runs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "start",
+                      "end",
+                      "kind"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "kind": {
+                        "enum": [
+                          "italic",
+                          "superscript",
+                          "subscript",
+                          "other"
+                        ]
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "parentSpan": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "documents",
+            "manual",
+            "api"
+          ]
+        },
+        "locator": {
+          "type": "string"
+        },
+        "passage": {
+          "$ref": "#/$defs/passage"
+        },
+        "page": {
+          "type": "string"
+        },
+        "section": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "association": {
+          "type": "string"
+        },
+        "kopfleiste": {
+          "type": "object",
+          "required": [
+            "span",
+            "text"
+          ],
+          "properties": {
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "description"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source",
+            "rule",
+            "reference",
+            "review"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "authority": {
+          "$ref": "#/$defs/versionRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "witness": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/qualifiedId"
+        },
+        "kind": {
+          "enum": [
+            "manuscript",
+            "group",
+            "version",
+            "printed-edition",
+            "patristic-source"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "segments"
+          ],
+          "properties": {
+            "kind": {
+              "const": "segments"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/span"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "anchor"
+          ],
+          "properties": {
+            "kind": {
+              "const": "insertion"
+            },
+            "anchor": {
+              "$ref": "#/$defs/span"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "stringInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "stringInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/stringInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stringInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stringInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stringInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "witnessInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/witness"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "witnessInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/witnessInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/witnessInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/witnessInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/witnessInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "targetInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/target"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "targetInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/targetInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/targetInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/targetInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/targetInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "passageInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/passage"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "passageInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/passageInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/passageInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/passageInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/passageInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "idInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/qualifiedId"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "idInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/idInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/idInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/idInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/idInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "availabilityInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "enum": [
+            "available",
+            "unavailable",
+            "fragmentary"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "availabilityInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/availabilityInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/availabilityInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/availabilityInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/availabilityInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "expansionInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/witness"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "expansionInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/expansionInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expansionInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expansionInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expansionInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operationInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "enum": [
+            "substitution",
+            "addition",
+            "omission",
+            "transposition",
+            "other"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "operationInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/operationInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operationInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operationInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operationInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "exclusionInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "const": "exclusion"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "exclusionInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/exclusionInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exclusionInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exclusionInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exclusionInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "counterInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "const": "lemma-support"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "counterInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/counterInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/counterInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/counterInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/counterInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "agreementInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "const": "agreement"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "agreementInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/agreementInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/agreementInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/agreementInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/agreementInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "placementInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "enum": [
+            "before",
+            "after"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "placementInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/placementInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/placementInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/placementInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/placementInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "omissionCauseInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "const": "homoioteleuton"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "omissionCauseInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/omissionCauseInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/omissionCauseInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/omissionCauseInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/omissionCauseInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "qualification": {
+      "type": "object",
+      "required": [
+        "span",
+        "meaning"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "meaning": {
+          "$ref": "#/$defs/stringInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "attestation": {
+      "type": "object",
+      "required": [
+        "span",
+        "basis",
+        "witness",
+        "qualifications",
+        "exclusions",
+        "availability"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "basis": {
+          "enum": [
+            "explicit",
+            "inferred"
+          ]
+        },
+        "witness": {
+          "$ref": "#/$defs/witnessInterpretation"
+        },
+        "qualifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualification"
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attestation"
+          }
+        },
+        "availability": {
+          "$ref": "#/$defs/availabilityInterpretation"
+        },
+        "expansion": {
+          "$ref": "#/$defs/expansionInterpretation"
+        },
+        "witnessSet": {
+          "$ref": "#/$defs/witnessSetInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "locator": {
+      "type": "object",
+      "required": [
+        "unit",
+        "span",
+        "value"
+      ],
+      "properties": {
+        "unit": {
+          "enum": [
+            "volume",
+            "page",
+            "section",
+            "other"
+          ]
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "workContinuation": {
+      "type": "object",
+      "required": [
+        "span",
+        "workNotation",
+        "ranges",
+        "qualifications",
+        "authorScope"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "workNotation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/locator"
+          }
+        },
+        "qualifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualification"
+          }
+        },
+        "authorScope": {
+          "$ref": "#/$defs/witnessInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "citation": {
+      "type": "object",
+      "required": [
+        "span",
+        "author",
+        "ranges"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "author": {
+          "$ref": "#/$defs/witnessInterpretation"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/locator"
+          }
+        },
+        "work": {
+          "$ref": "#/$defs/idInterpretation"
+        },
+        "workContinuations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/workContinuation"
+          }
+        },
+        "rangeEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workNotation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "qualifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualification"
+          }
+        },
+        "extentNotation": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "additionalProperties": false
+    },
+    "linkedAttestation": {
+      "type": "object",
+      "required": [
+        "span",
+        "parts",
+        "relation"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attestation"
+          },
+          "minItems": 2
+        },
+        "relation": {
+          "$ref": "#/$defs/stringInterpretation"
+        },
+        "witnessSet": {
+          "$ref": "#/$defs/witnessSetInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "versionExclusion": {
+      "type": "object",
+      "required": [
+        "span",
+        "version",
+        "member",
+        "meaning",
+        "memberIdentity"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "version": {
+          "$ref": "#/$defs/attestation"
+        },
+        "member": {
+          "$ref": "#/$defs/span"
+        },
+        "meaning": {
+          "$ref": "#/$defs/exclusionInterpretation"
+        },
+        "memberIdentity": {
+          "$ref": "#/$defs/witnessInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "counterEvidence": {
+      "type": "object",
+      "required": [
+        "span",
+        "preceding",
+        "meaning",
+        "relation",
+        "locatorNotation",
+        "attestations",
+        "citations"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "preceding": {
+          "$ref": "#/$defs/span"
+        },
+        "meaning": {
+          "$ref": "#/$defs/counterInterpretation"
+        },
+        "relation": {
+          "$ref": "#/$defs/stringInterpretation"
+        },
+        "locatorNotation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "attestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attestation"
+          }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "linkedAttestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkedAttestation"
+          }
+        },
+        "versionExclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionExclusion"
+          }
+        },
+        "remainders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/remainderEvidence"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "agreement": {
+      "type": "object",
+      "required": [
+        "span",
+        "targets",
+        "meaning",
+        "scope"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "meaning": {
+          "$ref": "#/$defs/agreementInterpretation"
+        },
+        "scope": {
+          "$ref": "#/$defs/stringInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "span"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "reference": {
+          "$ref": "#/$defs/passageInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contextualNote": {
+      "type": "object",
+      "required": [
+        "span",
+        "meaning"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "meaning": {
+          "$ref": "#/$defs/stringInterpretation"
+        },
+        "targetNotation": {
+          "$ref": "#/$defs/span"
+        },
+        "reference": {
+          "$ref": "#/$defs/passageInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reading": {
+      "type": "object",
+      "required": [
+        "id",
+        "span",
+        "operation",
+        "textSpans",
+        "attestations",
+        "citations",
+        "notes",
+        "contextualNotes",
+        "subreadings"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/qualifiedId"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "operation": {
+          "$ref": "#/$defs/operationInterpretation"
+        },
+        "textSpans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "attestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attestation"
+          }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        },
+        "contextualNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contextualNote"
+          }
+        },
+        "subreadings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reading"
+          }
+        },
+        "linkedAttestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkedAttestation"
+          }
+        },
+        "versionExclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/versionExclusion"
+          }
+        },
+        "target": {
+          "$ref": "#/$defs/targetInterpretation"
+        },
+        "nestedScope": {
+          "$ref": "#/$defs/stringInterpretation"
+        },
+        "counterEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/counterEvidence"
+          }
+        },
+        "variantNotation": {
+          "type": "object",
+          "required": [
+            "spans",
+            "expansion"
+          ],
+          "properties": {
+            "spans": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/span"
+              }
+            },
+            "expansion": {
+              "$ref": "#/$defs/stringInterpretation"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transpositionOperands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "placement": {
+          "$ref": "#/$defs/placementInterpretation"
+        },
+        "omissionCause": {
+          "$ref": "#/$defs/omissionCauseInterpretation"
+        },
+        "agreements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/agreement"
+          }
+        },
+        "remainders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/remainderEvidence"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "lemma": {
+      "type": "object",
+      "required": [
+        "notation",
+        "span",
+        "target"
+      ],
+      "properties": {
+        "notation": {
+          "enum": [
+            "explicit",
+            "implicit"
+          ]
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "target": {
+          "$ref": "#/$defs/targetInterpretation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "span",
+        "syntax",
+        "readings",
+        "unsupported",
+        "lemma"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "syntax": {
+          "enum": [
+            "matched",
+            "partial"
+          ]
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reading"
+          }
+        },
+        "unsupported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "lemma": {
+          "$ref": "#/$defs/lemma"
+        },
+        "lemmaEvidence": {
+          "type": "object",
+          "required": [
+            "span",
+            "attestations",
+            "citations"
+          ],
+          "properties": {
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "attestations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/attestation"
+              }
+            },
+            "citations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            },
+            "linkedAttestations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/linkedAttestation"
+              }
+            },
+            "versionExclusions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/versionExclusion"
+              }
+            },
+            "remainders": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/remainderEvidence"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "recoveryPart": {
+      "type": "object",
+      "required": [
+        "span",
+        "role",
+        "candidateCount"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "role": {
+          "enum": [
+            "head",
+            "reading",
+            "separator"
+          ]
+        },
+        "candidateCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "fragment": {
+      "type": "object",
+      "required": [
+        "span",
+        "status",
+        "candidateCount"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "status": {
+          "enum": [
+            "matched",
+            "ambiguous",
+            "unmatched",
+            "incomplete",
+            "boundary",
+            "padding"
+          ]
+        },
+        "candidateCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "recovery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recoveryPart"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "byteOffset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "utf16Offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "witnessMember": {
+      "type": "object",
+      "required": [
+        "witness"
+      ],
+      "properties": {
+        "witness": {
+          "$ref": "#/$defs/witness"
+        },
+        "qualification": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "witnessSet": {
+      "type": "object",
+      "required": [
+        "members",
+        "complete"
+      ],
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/witnessMember"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "witnessSetInterpretationCandidate": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/witnessSet"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "witnessSetInterpretation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "selected"
+          ],
+          "properties": {
+            "state": {
+              "const": "resolved"
+            },
+            "selected": {
+              "$ref": "#/$defs/witnessSetInterpretationCandidate"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/witnessSetInterpretationCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "ambiguous"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/witnessSetInterpretationCandidate"
+              },
+              "minItems": 2
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "candidates",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/witnessSetInterpretationCandidate"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "remainderEvidence": {
+      "type": "object",
+      "required": [
+        "span",
+        "meaning",
+        "witnessSet"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "meaning": {
+          "$ref": "#/$defs/stringInterpretation"
+        },
+        "witnessSet": {
+          "type": "object",
+          "required": [
+            "state",
+            "reason",
+            "candidates"
+          ],
+          "properties": {
+            "state": {
+              "const": "unresolved"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "candidates": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
