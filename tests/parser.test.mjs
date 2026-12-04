@@ -66,3 +66,26 @@ test('FIRST-token pruning respects nullable prefixes, distinct derivations and l
 test('grammar rule-count limit accommodates larger profiles while staying bounded',()=>{
  const rules=Array.from({length:256},(_,i)=>({name:`r${i}`,alternatives:[[token]]}));const p={...alpha,grammar:{start:'r0',rules}};assert.equal(validateSyntaxProfile(p).status,'complete');assert.equal(validateSyntaxProfile({...p,grammar:{...p.grammar,rules:[...rules,{name:'overflow',alternatives:[[token]]}]}}).status,'failed');
 });
+
+test('damaged framing offers a lossless alternative ledger; later matches and a valid head remain provisional',()=>{
+ const input='α] β 125 | γ] δ 125) ε 664 | ζ] η 125 | om θ [ι 664 | om κ 125';
+ const r=parse(input),outer=r.fragments.at(-1);coverage(r);assert.deepEqual(states(r),['matched','boundary','unmatched']);
+ const parts=outer.framingRecovery;assert.ok(parts);assert.deepEqual(parts.map(f=>f.status),['unmatched','boundary','matched','boundary','unmatched','boundary','matched']);
+ assert.equal(parts.map(f=>sourceText(r.source,f.span)).join(''),sourceText(r.source,outer.span));
+ let next=outer.tokenStart;for(const f of parts){assert.equal(f.tokenStart,next);next=f.tokenEnd;for(const n of f.candidates)assert.deepEqual(leaves(n).map(x=>idKey(x.token)),r.tokens.slice(f.tokenStart,f.tokenEnd).map(t=>idKey(t.id)));}assert.equal(next,outer.tokenEnd);
+ assert.equal(parts[0].recovery[0].role,'head');assert.equal(parts[0].recovery[0].candidates.length,1);assert.equal(parts[0].recovery[1].candidates.length,0);
+ assert.deepEqual(r.diagnostics.filter(d=>d.code==='PARSE_FRAMING_DAMAGE').map(d=>sourceText(r.source,d.span)),[')', '[']);
+ assert.deepEqual(parse(input),r);
+});
+test('provisional recovery protects balanced guards, unspaced and double bars, and uses profile framing',()=>{
+ const input='α] β 125) | γ] δ (125 | 664) | ζ] η 125 | θ|ι || κ';
+ const r=parse(input);const parts=r.fragments[0].framingRecovery;assert.ok(parts);assert.equal(parts.filter(f=>f.status==='boundary').length,3);assert.ok(parts.some(f=>sourceText(r.source,f.span).includes('(125 | 664)')));assert.ok(parts.some(f=>sourceText(r.source,f.span).includes('θ|ι || κ')));
+ const p=structuredClone(genesis);p.lexicalRules.find(x=>x.id==='vertical-bar').match.value='!';
+ const other=parse('α] β 125) ! γ] δ 125',p);assert.equal(other.fragments[0].framingRecovery.filter(x=>x.status==='matched').length,1);
+ assert.equal(parse('α] β 125) | γ XYZ').fragments[0].framingRecovery,undefined);
+ const noContext=structuredClone(genesis);delete noContext.grammar.framing.boundaryContext;assert.equal(parse('α] β 125) | γ] δ 125',noContext).fragments[0].framingRecovery,undefined);
+});
+test('provisional recovery consumes the same bounded search budget and never publishes a truncated alternative',()=>{
+ const text='α] β 125) | γ] δ 125 | ε] ζ 664';const full=parse(text);assert.ok(full.fragments[0].framingRecovery);
+ for(const maxSteps of [1,Math.floor(full.steps/2),full.steps-1]){const r=parse(text,genesis,{maxSteps});coverage(r);assert.ok(r.steps<=maxSteps);assert.equal(r.fragments[0].framingRecovery,undefined);assert.ok(r.diagnostics.some(x=>x.code==='PARSE_FRAMING_RECOVERY_BUDGET'));}
+});

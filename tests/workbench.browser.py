@@ -240,6 +240,24 @@ with sync_playwright() as pw:
         expect(el('#source-view')).to_be_visible()
         expect(el('#result-heading')).to_have_text('Genesis 1:1')
         el('#tagged-tab').click()
+        # P06c: show provisional syntax on the damaged verse, never semantic links.
+        el('#corpus-verse').select_option('6')
+        expect(el('#result-heading')).to_have_text('Genesis 1:6')
+        expect(el('#tagged-coverage')).to_contain_text('5 provisional units')
+        expect(el('#tagged-notice')).to_contain_text('boundaries are unconfirmed')
+        assert el('#tagged-app').text_content()==el('#raw-app').text_content()
+        assert el('#tagged-main [data-provisional=true]').count()==0
+        candidate=el('#tagged-app [data-provisional=true][data-role=citation]').filter(has_text='Eus VIII 1.383')
+        expect(candidate).to_have_count(1)
+        candidate.click()
+        expect(el('#inspector-content')).to_contain_text('Provisional grammar role')
+        expect(el('#inspector-content')).to_contain_text('not established')
+        assert el('#inspector-content button').count()==0
+        expect(el('#export-interchange')).to_be_enabled()
+        el('#syntax-tab').click()
+        el('#fragments button[data-state=unmatched]').click()
+        expect(el('#trees')).to_contain_text('Alternative framing — provisional syntax only')
+        el('#tagged-tab').click()
         # P06b: identify the preceding page, but never stitch an orphaned entry.
         el('#corpus-verse').select_option('29')
         expect(el('#result-heading')).to_have_text('Genesis 1:29')

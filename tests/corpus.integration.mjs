@@ -152,3 +152,12 @@ test('P06b real remainder cases: complex explicit group and cross-page orphan re
   else{assert.equal(r.verse,'29');assert.equal(r.page,'82');assert.equal(r.continuationAnchor.page,'81');assert.equal(r.continuationAnchor.crossesPage,true);assert.ok(sourceText(a.source,r.continuationAnchor.span).trimEnd().endsWith('739'));assert.equal(raw.status,'unmatched');assert.deepEqual(remainders,[]);assert.equal(out.semantics.kopfleiste,undefined);assert.equal(out.semantics.completeMainTextPassage,undefined);}
  }
 });
+
+test('Genesis original 1:6: fault-tolerant candidate framing isolates both damaged units, preserving established semantics and all source spans',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const i=a.records.findIndex(r=>r.kind==='passage'&&r.section===1&&r.chapter==='1'&&r.verse==='6');const s=selectPassage(m,a,i),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs]);
+ const f=r.syntax.apparatus.fragments.at(-1),parts=f.framingRecovery;assert.equal(f.status,'unmatched');assert.ok(parts);assert.equal(parts.filter(p=>p.status==='matched').length,5);assert.equal(parts.filter(p=>p.status==='unmatched').length,2);assert.equal(parts.filter(p=>p.status==='unmatched'&&p.recovery?.some(x=>x.role==='head'&&x.candidates.length===1)).length,1);
+ assert.equal(parts.map(p=>sourceText(s.apparatus,p.span)).join(''),sourceText(s.apparatus,f.span));assert.deepEqual(r.syntax.apparatus.diagnostics.filter(d=>d.code==='PARSE_FRAMING_DAMAGE').map(d=>sourceText(s.apparatus,d.span)),[')', '[']);
+ assert.equal(r.semantics.entries.length,1);assert.equal(r.semantics.entries[0].lemma.target.state,'resolved');assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
+});

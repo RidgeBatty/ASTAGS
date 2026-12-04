@@ -19,7 +19,7 @@ export function partition(doc,annotations){
   for(let i=0;i<boundaries.length-1;i++){const start=boundaries[i],end=boundaries[i+1];for(const a of ends.get(start)??[])active.delete(a);for(const a of starts.get(start)??[])active.add(a);const tags=[...active].sort((a,b)=>(a.span.end-a.span.start)-(b.span.end-b.span.start)||priority[b.role]-priority[a.role]||a.id-b.id);parts.push({text:doc.text.slice(start,end),tags});}
   return parts;
 }
-export function collectAnnotations(result){
+export function collectAnnotations(result,semanticRules){
   const app=result.syntax.apparatus.source,main=result.syntax.mainText,apparatus=[],mainText=[];let serial=0;
   function add(doc,output,span,role,entry,details=[],reading,extra={}){if(!valid(doc,span))return;output.push({id:++serial,span,role,entry,details,reading,...extra});}
   const a=(span,role,entry,details,reading,extra)=>add(app,apparatus,span,role,entry,details,reading,extra);
@@ -59,7 +59,36 @@ export function collectAnnotations(result){
     for(const r of e.readings)read(r,i);
     for(const s of e.unsupported)a(s,'unsupported',i,[{label:'Status',text:'No complete interpretation for this portion.'}]);
   });
-  if(result.semantics.status!=='not-configured')for(const f of result.syntax.apparatus.fragments){if(['unmatched','ambiguous','incomplete'].includes(f.status)&&!result.semantics.entries.some(e=>e.span.start===f.span.start&&e.span.end===f.span.end))a(f.span,'unsupported',null,[{label:'Syntax status',text:f.status}],undefined);}
+  // Alternative framing is syntax evidence only. Map declared grammar roles without
+  // calling the semantic resolver or creating main-text links / witness identities.
+  const grammarRoles=new Map();
+  const map=(role,...rules)=>{for(const r of rules.flat())if(typeof r==='string')grammarRoles.set(r,role);};
+  const c=semanticRules;
+  if(c){
+    map('lemma',c.lemmaRule,c.arcOmission?.lemmaRule,c.transposition?.targetRule);
+    map('variant',c.variantRule,c.variantNotationRules??[]);
+    map('witness',c.witnessRules??[],c.versionExclusion?.baseRule,c.versionExclusion?.memberRule);
+    map('citation',c.citation?.rule,c.citation?.workContinuationRules??[]);
+    map('qualification',c.qualificationRule,c.citation?.qualificationRule);
+    map('operator',(c.operations??[]).map(o=>o.rule));
+    map('note',c.noteRule,(c.structuredNotes??[]).map(n=>n.rule));
+    map('relation',c.linkedWitnessRule,c.agreement?.rule,c.remainder?.rule,c.versionExclusion?.rule,c.counterEvidence?.clauses??[]);
+  }
+  function candidateTree(node){
+    const role=grammarRoles.get(node.rule);
+    if(role)a(node.span,role,null,[{label:'Provisional grammar role',text:node.rule},{label:'Boundary status',text:'Candidate unit only. Its source boundaries and semantic relationships are not established.'}],undefined,{provisional:true});
+    for(const child of node.children)if(child.kind==='node')candidateTree(child.node);
+  }
+  function candidatePart(f){
+    if(f.status==='matched'&&f.candidates.length===1){candidateTree(f.candidates[0]);return;}
+    if(f.status==='boundary'||f.status==='padding')return;
+    if(f.recovery){for(const r of f.recovery){if(r.role==='separator')continue;if(r.candidates.length===1)candidateTree(r.candidates[0]);else a(r.span,'unsupported',null,[{label:'Recovery status',text:'No unique complete grammar match for this candidate portion.'}],undefined,{provisional:true});}return;}
+    a(f.span,'unsupported',null,[{label:'Recovery status',text:f.status==='ambiguous'?'Multiple candidate grammar matches; none selected.':'No complete grammar match within this candidate unit.'}],undefined,{provisional:true});
+  }
+  if(!['not-configured','failed'].includes(result.semantics.status))for(const f of result.syntax.apparatus.fragments){
+    if(f.framingRecovery&&c){for(const part of f.framingRecovery)candidatePart(part);continue;}
+    if(['unmatched','ambiguous','incomplete'].includes(f.status)&&!result.semantics.entries.some(e=>e.span.start===f.span.start&&e.span.end===f.span.end))a(f.span,'unsupported',null,[{label:'Syntax status',text:f.status}],undefined);
+  }
   return {apparatus,mainText};
 }
 

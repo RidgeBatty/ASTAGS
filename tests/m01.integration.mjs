@@ -25,6 +25,11 @@ test('M01 structural snapshot regression on M02-P06: fixed benchmark and review,
  assert.deepEqual(b.scope.projectionStatus,{aligned:218,'not-subsequence':30});
  assert.deepEqual(b.characterRoles.totals,{characters:6317,legacy:5273,current:5364,both:4550,agree:3857,disagree:693,legacyOnly:723,currentOnly:814,neither:230});
  assert.deepEqual(b.completeGroups,{paired:248,legacyNoUnknown:108,currentUniqueComplete:198});
+ // P06c is an additive provisional syntax ledger; all earlier structural metrics stay frozen.
+ assert.equal(b.recoveryCoverage.primaryCharacters,6067);assert.equal(b.recoveryCoverage.provisionalCharacters,100);assert.equal(b.recoveryCoverage.combinedCharacters,6167);
+ assert.equal(b.recoveryCoverage.records.length,37);
+ const recovery=b.recoveryCoverage.records.filter(x=>x.provisionalCharacters>0);assert.equal(recovery.length,1);
+ assert.deepEqual(recovery[0],{id:30,chapter:'1',verse:'6',page:'76',association:'explicit',eligibleCharacters:172,primaryCharacters:20,provisionalCharacters:100,combinedCharacters:120,provisionalCompleteUnits:5,provisionalPartialUnits:1,provisionalUnsupportedUnits:1,failureReasons:{PARSE_FRAMING_GUARD:1,PARSE_FRAMING_DAMAGE:2,PARSE_FRAMING_CANDIDATE:6,PARSE_FRAMING_LOCAL_UNSUPPORTED:1}});
  assert.equal(b.corpus.records,37);assert.equal(b.corpus.characters,8365);assert.equal(b.corpus.currentRecognized,6067);assert.equal(b.corpus.sourcePreserved,true);assert.equal(b.corpus.fragments.incomplete??0,0);
  assert.equal(r.reviewStatus,'draft-not-independent-scholarly-review');assert.equal(r.benchmarkSha256,hash(read(benchPath)));assert.equal(r.reviewCasesSha256,hash(read('benchmark/genesis-review-cases.json')));
  assert.deepEqual(r.caseSummary,{'draft-expectation':{cases:30,characters:115,legacyMatching:6,currentMatching:109},unresolved:{cases:4,characters:12},granularity:{cases:1,characters:3,legacyMatching:3,currentMatching:3}});

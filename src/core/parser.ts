@@ -14,6 +14,8 @@ export interface SyntaxFragment {
   readonly tokenStart: number; readonly tokenEnd: number;
   readonly candidates: readonly SyntaxNode[];
   readonly recovery?: readonly RecoveryPart[];
+  /** Alternative partition of a damaged fragment; never semantic input or confirmed boundaries. */
+  readonly framingRecovery?: readonly SyntaxFragment[];
 }
 export interface SyntaxParseResult {
   readonly status: 'complete' | 'partial' | 'failed'; readonly source: SourceDocument;
@@ -175,12 +177,91 @@ export function parseSyntax(source: SourceDocument, inputProfile: unknown, reque
       else diagnostics.push({code:'PARSE_BOUNDARY_UNCERTAIN',severity:'warning',message:'Unspaced boundary candidate retained in fragment; manuscript notation or structural role not established',span:span(i,i+1)});
     }
   }
-  if (guards.length || guardUncertain) diagnostics.push({code:'PARSE_FRAMING_GUARD',severity:'warning',message:'Unbalanced or conflicting guarded notation; no recovery within remaining fragment',span:span(start,tokens.length)});
+  if (guards.length || guardUncertain) diagnostics.push({code:'PARSE_FRAMING_GUARD',severity:'warning',message:'Unbalanced or conflicting guarded notation; primary fragment retained, any alternative framing is provisional',span:span(start,tokens.length)});
   const padding = framing && tokens.slice(start).every(t=>t.ruleId!==undefined && framing.paddingRuleIds.includes(t.ruleId));
   if (start>0 && padding) { if(start<tokens.length) add('padding',start,tokens.length); }
   else if (start<tokens.length) {
     if (guards.length || guardUncertain) { entries++; add('unmatched',start,tokens.length); }
     else segment(start,tokens.length);
+  }
+  // Keep the primary fragment ledger and all established semantics intact. In a damaged
+  // tail only, explore a second, explicitly provisional partition using the configured
+  // padded boundary convention. Protect every locally balanced pair, including pairs
+  // discovered after a conflict; a grammar match alone cannot confirm a boundary.
+  if (framing?.boundaryContext==='padding-or-edge' && (guards.length || guardUncertain) && !stopped) {
+    const outer=fragments.at(-1);
+    if(outer?.status==='unmatched'&&outer.tokenStart===start) {
+      const a=outer.tokenStart,b=outer.tokenEnd;
+      try {
+        const stack:{close:string;index:number}[]=[], delta=new Int32Array(b-a+1);
+        for(let i=a;i<b;i++) {
+          tick();const id=tokens[i]!.ruleId??'',close=open.get(id);
+          if(close)stack.push({close,index:i});
+          else if(closers.has(id)) {
+            if(stack.at(-1)?.close===id) {const pair=stack.pop()!;delta[pair.index-a] = delta[pair.index-a]!+1;delta[i-a+1]=delta[i-a+1]!-1;}
+            else if(stack.length || !closers.get(id)!.allowUnpairedClose)stack.length=0;
+          }
+        }
+        let depth=0;const boundaries:number[]=[];
+        const padded=(i:number)=>i<a||i>=b||framing.paddingRuleIds.includes(tokens[i]!.ruleId??'');
+        for(let i=a;i<b;i++) {
+          tick();depth+=delta[i-a]!;
+          if(!depth&&tokens[i]!.ruleId===framing.boundaryRuleId&&padded(i-1)&&padded(i+1))boundaries.push(i);
+        }
+        if(boundaries.length) {
+          const parts:SyntaxFragment[]=[];const damage:SourceSpan[]=[];
+          const part=(status:SyntaxFragment['status'],left:number,right:number,candidates:readonly SyntaxNode[]=[],recovery?:readonly RecoveryPart[])=>{
+            if(left<right)parts.push({status,span:span(left,right),tokenStart:left,tokenEnd:right,candidates,...(recovery?{recovery}:{})});
+          };
+          let left=a;
+          for(const right of [...boundaries,b]) {
+            if(left<right) {
+              if(tokens.slice(left,right).every(t=>framing.paddingRuleIds.includes(t.ruleId??'')))part('padding',left,right);
+              else {
+                // Evaluate the local guard state independently, without modifying tokens.
+                const local:{close:string;index:number}[]=[];let damaged=false,headEnd=-1;
+                const config=grammar.recovery;
+                for(let i=left;i<right;i++) {
+                  tick();const id=tokens[i]!.ruleId??'',close=open.get(id);
+                  if(close)local.push({close,index:i});
+                  else if(closers.has(id)) {
+                    if(local.at(-1)?.close===id)local.pop();
+                    else if(local.length||!closers.get(id)!.allowUnpairedClose){damaged=true;damage.push(span(i,i+1));}
+                  }
+                  if(!damaged&&!local.length&&headEnd<0&&id===config?.lemmaDelimiterRuleId)headEnd=i+1;
+                }
+                damaged ||= local.length>0;
+                for(const unclosed of local)damage.push(span(unclosed.index,unclosed.index+1));
+                const candidates=damaged?[]:matchFragment(grammar,tokens,left,right,span,limits,tick);
+                if(candidates.length)part(candidates.length===1?'matched':'ambiguous',left,right,candidates);
+                else {
+                  let recovery:RecoveryPart[]|undefined;
+                  if(!damaged)recovery=recover(left,right);
+                  else if(config&&headEnd>left) {
+                    while(headEnd<right&&padded(headEnd))headEnd++;
+                    const head=matchFragment(grammar,tokens,left,headEnd,span,limits,tick,config.headRule);
+                    if(head.length===1)recovery=[{role:'head',span:span(left,headEnd),candidates:head},...(headEnd<right?[{role:'reading' as const,span:span(headEnd,right),candidates:[]}]:[])];
+                  }
+                  part('unmatched',left,right,[],recovery);
+                }
+              }
+            }
+            if(right<b)part('boundary',right,right+1);
+            left=right+1;
+          }
+          // Do not publish a meaningless partition with no informative later full match.
+          if(parts.some(f=>f.status==='matched'&&f.tokenStart>boundaries[0]!)) {
+            fragments[fragments.length-1]={...outer,framingRecovery:parts};
+            for(const s of damage)diagnostics.push({code:'PARSE_FRAMING_DAMAGE',severity:'warning',message:'Unpaired or conflicting guard in provisional unit; original character retained',span:s});
+            for(const f of parts)if(f.status==='matched'||f.recovery?.some(r=>r.candidates.length===1))diagnostics.push({code:'PARSE_FRAMING_CANDIDATE',severity:'warning',message:'Provisional syntax recovered under unconfirmed variation-unit boundaries; not semantic evidence',span:f.span});
+            else if(f.status==='unmatched'||f.status==='ambiguous')diagnostics.push({code:'PARSE_FRAMING_LOCAL_UNSUPPORTED',severity:'warning',message:'Candidate unit remains unsupported or ambiguous',span:f.span});
+          }
+        }
+      } catch(e) {
+        if(!(e instanceof BudgetExceeded))throw e;
+        diagnostics.push({code:'PARSE_FRAMING_RECOVERY_BUDGET',severity:'warning',message:`Provisional framing search stopped at ${e.message}; no alternative partition selected`,span:outer.span});
+      }
+    }
   }
   if (!entries) diagnostics.push({code:'PARSE_EMPTY',severity:'warning',message:'No apparatus entry supplied',span:span(0,0)});
   return result(!entries || diagnostics.length || fragments.some(f=>!['matched','boundary','padding'].includes(f.status)) ? 'partial' : 'complete');

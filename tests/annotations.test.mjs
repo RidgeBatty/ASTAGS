@@ -43,3 +43,13 @@ test('partition rejects foreign and invalid spans, retains overlapping annotatio
   assert.deepEqual(pieces.find(p=>p.text==='𝔐').tags.map(t=>t.id),[2,1]);assert.ok(pieces.every(p=>p.tags.every(t=>t.id<3)));
   assert.equal(describeValue({kind:'segments',segments:[inner.span]},[doc]),'𝔐');assert.equal(sourceText(doc,inner.span),'𝔐');
 });
+
+test('provisional grammar roles remain visually inspectable without semantic links or fabricated witness evidence',()=>{
+ const r=run('α γ ζ','α] β 125 | γ] δ 125) | ζ] η Ios I 27');
+ const {apparatus,mainText}=collectAnnotations(r,profile.semantics);const doc=r.syntax.apparatus.source;
+ const parts=partition(doc,apparatus);assert.equal(parts.map(p=>p.text).join(''),doc.text);
+ const candidate=apparatus.find(a=>a.provisional&&a.role==='citation');assert.equal(sourceText(doc,candidate.span),'Ios I 27');assert.equal(candidate.entry,null);assert.ok(candidate.details.every(d=>!d.value));
+ assert.ok(apparatus.some(a=>a.provisional&&a.role==='lemma'&&sourceText(doc,a.span)==='γ'));
+ assert.ok(apparatus.some(a=>a.provisional&&a.role==='unsupported'));assert.equal(mainText.length,1);assert.equal(r.semantics.entries.length,1);
+ assert.deepEqual(collectAnnotations(run('α','α] β 125) | γ] δ 125',2),profile.semantics),{apparatus:[],mainText:[]});
+});

@@ -852,5 +852,9 @@
   "m02p06b": {
     "inherits": "m02p06",
     "engine": {"id": "astags", "version": "0.1.0-alpha.1+m02p06b"}
+  },
+  "m02p06c": {
+    "inherits": "m02p06b",
+    "engine": {"id": "astags", "version": "0.1.0-alpha.1+m02p06c"}
   }
 }
