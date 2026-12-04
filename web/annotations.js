@@ -27,7 +27,7 @@ export function collectAnnotations(result){
   function quals(list,entry,reading){for(const q of list??[])a(q.span,'qualification',entry,[state('Meaning',q.meaning)],reading);}
   function attestation(w,entry,reading){a(w.span,'witness',entry,[state('Identity',w.witness),state('Passage availability',w.availability),state('Membership (not attestation)',w.witnessSet),state('Expansion',w.expansion)],reading);quals(w.qualifications,entry,reading);for(const x of w.exclusions??[])attestation(x,entry,reading);}
   function evidence(ev,entry,reading){
-    for(const x of ev.remainders??[])a(x.span,'relation',entry,[state('Remainder attestation',x.meaning),state('Remaining witnesses (not established)',x.witnessSet)],reading);
+    for(const x of ev.remainders??[])a(x.span,'relation',entry,[state('Remainder attestation',x.meaning),state('Remaining witnesses',x.witnessSet),...(x.scope?[{label:'Calculation scope',text:`Exclusive variation unit: ${x.scope.available.length} available − ${x.scope.excluded.length} explicit`},{label:'Subtracted witnesses',text:x.scope.excluded.map(w=>w.id.localId).join(', ')}]:[])],reading);
     for(const w of ev.attestations??[])attestation(w,entry,reading);
     for(const link of ev.linkedAttestations??[]){a(link.span,'relation',entry,[state('Linked relationship',link.relation),state('Membership (not attestation)',link.witnessSet)],reading);for(const w of link.parts)attestation(w,entry,reading);}
     for(const x of ev.versionExclusions??[]){a(x.span,'relation',entry,[state('Exclusion meaning',x.meaning)],reading);attestation(x.version,entry,reading);a(x.member,'witness',entry,[state('Excluded member identity',x.memberIdentity)],reading);}

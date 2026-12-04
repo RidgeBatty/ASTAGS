@@ -266,4 +266,4 @@ The architectural decomposition, web application workflows, preferred language d
 
 ### M02-P06 — grammar and recovery
 
-The first conservative increment is implemented; see [M02-P06](milestones/M02-P06.md). Remainder notation has a distinct semantic evidence type and remains unresolved until complement scope and availability can be established. Apparatus II is deferred to a separate future milestone, not part of this grammar pass.
+The first conservative increment is implemented; see [M02-P06](milestones/M02-P06.md). P06b implements opt-in reviewed exclusive-unit complements with synthetic fixtures and source-linked proof; real Genesis rules remain draft and unactivated. A prior explicit-record anchor improves continuation provenance without stitching. See [M02-P06b](milestones/M02-P06b.md). Remainder notation has a distinct semantic evidence type and remains unresolved until complement scope and availability can be established. Apparatus II is deferred to a separate future milestone, not part of this grammar pass.

@@ -139,3 +139,16 @@ test('P06 private corpus: remainder and compound-qualification recovery preserve
  }
  assert.equal(remainder,1);assert.ok(compound>=2);assert.ok(opaque>0);
 });
+test('P06b real remainder cases: complex explicit group and cross-page orphan remain unresolved, preserving the prior explicit anchor',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const cases=a.records.map((r,i)=>({r,i})).filter(({r})=>r.section===1&&['passage','continuation'].includes(r.kind)&&sourceText(a.source,r.content).includes('rell'));
+ assert.equal(cases.length,2);
+ for(const {r,i} of cases){const s=selectPassage(m,a,i),explicit=r.association==='explicit',at={edition:genesis.edition,work:'Genesis',chapter:r.chapter,verse:r.verse};
+  const out=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],explicit?at:undefined,undefined,1,explicit?'complete-passage':undefined,explicit&&r.kopfleiste?{span:r.kopfleiste,text:sourceText(a.source,r.kopfleiste)}:undefined);
+  assert.equal(reconstructSource(s.apparatus,out.syntax.apparatus.tokens),s.apparatus.text);const raw=out.syntax.apparatus.fragments.find(f=>sourceText(s.apparatus,f.span).includes('rell'));assert.ok(raw);
+  const remainders=out.semantics.entries.flatMap(e=>e.readings.flatMap(x=>x.remainders??[]));
+  if(explicit){assert.equal(r.verse,'22');assert.equal(r.page,'79');assert.equal(raw.status,'matched');assert.equal(remainders.length,1);assert.equal(remainders[0].witnessSet.state,'unresolved');assert.equal(remainders[0].scope,undefined);}
+  else{assert.equal(r.verse,'29');assert.equal(r.page,'82');assert.equal(r.continuationAnchor.page,'81');assert.equal(r.continuationAnchor.crossesPage,true);assert.ok(sourceText(a.source,r.continuationAnchor.span).trimEnd().endsWith('739'));assert.equal(raw.status,'unmatched');assert.deepEqual(remainders,[]);assert.equal(out.semantics.kopfleiste,undefined);assert.equal(out.semantics.completeMainTextPassage,undefined);}
+ }
+});

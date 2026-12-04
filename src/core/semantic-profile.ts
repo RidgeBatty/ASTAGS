@@ -40,7 +40,7 @@ export interface WitnessSetPolicy {
 }
 export interface SemanticRules {
   readonly witnessSets?:WitnessSetPolicy;
-  readonly remainder?:{readonly rule:string;readonly source:string;readonly status:ReviewStatus;readonly reviewer?:string};
+  readonly remainder?:{readonly rule:string;readonly source:string;readonly status:ReviewStatus;readonly reviewer?:string;readonly scope?:{readonly kind:"exclusive-substitution-unit";readonly source:string;readonly status:ReviewStatus;readonly reviewer?:string}};
   readonly advancedOperations?:AdvancedOperationsPolicy;
   readonly contextualAlignment?:ContextualAlignmentPolicy;
   readonly alignment?:AlignmentPolicy;
@@ -114,6 +114,7 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   if(Object.hasOwn(value,'remainder')){
     const r=value.remainder;
     if(!rec(r)||!rule(r.rule)||!str(r.source)||!review(r))throw Error('Invalid remainder mapping');
+    if(Object.hasOwn(r,'scope')){const scope=r.scope;if(!rec(scope)||scope.kind!=='exclusive-substitution-unit'||!str(scope.source)||!review(scope)||!value.witnessSets||!value.lemmaEvidenceRule)throw Error('Invalid remainder scope policy');}
   }
   if(Object.hasOwn(value,'witnessSets')){
     const w=value.witnessSets;

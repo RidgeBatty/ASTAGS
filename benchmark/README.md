@@ -160,3 +160,7 @@ The 32 synthetic cases in `witness-set-cases.json` evaluate 40 observations (all
 ### M02-P06 — conservative recovery
 
 The fixed 37-record Genesis cohort and legacy baseline are unchanged. P06 classifies 5364/6317 fixed-cohort characters (84.91%, P05 5354/6317), with 198/248 complete groups (P05 195/248). Whole-record coverage is 6067/8365 (P05 6007/8365). Agreement on jointly classified characters is 3857/4550; disagreements 693. These are engineering comparisons, not accuracy. The semantic gate retains frozen P05 observations for the original 228 entries and all 147 resolved lemma targets, separately from the expanded 230-entry / 149-resolved-target projection. Remainder observations are counted separately from witness sets; one projected expression remains unresolved.
+
+### M02-P06b — scoped remainder resolution
+
+The `m02p06b` baseline entry records the new engine and inherits the entire frozen P06 snapshot, rather than replacing it. The synthetic scoped-remainder fixtures run as part of `npm run check`; they test both resolved and abstaining cases without activating the draft Genesis scope. The 37-record private cohort, 5364/6317 classified characters, 198/248 complete-group proxy, 230 entries, 149 resolved targets, all reference/witness-set hashes and one unresolved remainder remain unchanged. The additional private corpus test covers the actual cross-page orphan without merging it. No increased coverage or scholarly approval is claimed.

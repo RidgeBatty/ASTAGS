@@ -3,10 +3,10 @@ import { DEFAULT_PARSE_LIMITS, type ParseLimits } from './parser.js';
 import type { SemanticWorkbenchResult } from './semantic.js';
 
 export const DIAGNOSTIC_EXPORT_VERSION='0.1';
-export const ENGINE_VERSION={id:'astags',version:'0.1.0-alpha.1+m02p06'} as const;
+export const ENGINE_VERSION={id:'astags',version:'0.1.0-alpha.1+m02p06b'} as const;
 export interface DiagnosticContext {
   readonly mode:'documents'|'manual'|'api'; readonly locator?:string; readonly passage?:PassageRef;
-  readonly page?:string; readonly section?:number; readonly association?:string;
+  readonly page?:string; readonly section?:number; readonly association?:string; readonly apparatusScope?:'complete-units';
   readonly kopfleiste?:{readonly text:string;readonly span:SourceSpan};
 }
 /** Local coordinates and immediate original-document mapping. No guessing for pasted text. */

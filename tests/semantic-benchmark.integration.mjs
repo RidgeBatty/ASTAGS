@@ -5,12 +5,13 @@ import {readFileSync,rmSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
-test('M02-P06 semantic snapshot: fixed records, explicit entry additions, prior-cohort preservation and determinism',()=>{
+test('M02-P06b preserves P06 semantic snapshot: fixed records, explicit entry additions, prior-cohort preservation and determinism',()=>{
  const path='benchmark-results/semantic-gen.json',again='benchmark-results/semantic-integration-repeat.json';
  try{
   const r=json(path),base=json('benchmark/semantic-baseline.json'),expected=base.m02p06;
   assert.equal(r.format,'astags-semantic-benchmark');assert.equal(r.version,'1');assert.equal(base.status,'engineering-measurements-not-scholarly-gold');
-  for(const key of ['engine','profile','references'])assert.deepEqual(r[key],expected[key]);
+  assert.equal(base.m02p06b.inherits,'m02p06');assert.deepEqual(r.engine,base.m02p06b.engine);
+  for(const key of ['profile','references'])assert.deepEqual(r[key],expected[key]);
   assert.deepEqual({sha256:r.synthetic.sha256,counts:r.synthetic.counts},expected.synthetic);assert.equal(r.synthetic.counts.falseResolved,0);assert.equal(r.synthetic.counts.fullMatches,19);
   for(const key of Object.keys(expected.corpus).filter(k=>!['referenceObservations','witnessSetObservations','remainderObservations'].includes(k)))assert.deepEqual(r.corpus[key],expected.corpus[key],key);
   const {counts:refCounts,observationHash:refHash}=r.corpus.referenceObservations;assert.deepEqual({counts:refCounts,observationHash:refHash},expected.corpus.referenceObservations);

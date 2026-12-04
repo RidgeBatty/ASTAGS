@@ -848,5 +848,9 @@
         "observationHash": "751c65f12a3569681b18c38e6163becf9e979b22673ae26b08f78a6bd2b6fb9e"
       }
     }
+  },
+  "m02p06b": {
+    "inherits": "m02p06",
+    "engine": {"id": "astags", "version": "0.1.0-alpha.1+m02p06b"}
   }
 }

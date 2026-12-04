@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     expect(el('#tagged-app')).to_have_text('α 25] β rell: cf Thack 174')
     el('#tagged-app .semantic-tag').filter(has_text='rell').click()
     expect(el('#inspector-content')).to_contain_text('Remainder attestation')
-    expect(el('#inspector-content')).to_contain_text('Remaining witnesses (not established) · unresolved')
+    expect(el('#inspector-content')).to_contain_text('Remaining witnesses · unresolved')
     expect(el('#export-interchange')).to_be_enabled()
     # Restore the original manual draft before testing document-mode persistence.
     el('#workspace-input-tab').click()
@@ -240,6 +240,19 @@ with sync_playwright() as pw:
         expect(el('#source-view')).to_be_visible()
         expect(el('#result-heading')).to_have_text('Genesis 1:1')
         el('#tagged-tab').click()
+        # P06b: identify the preceding page, but never stitch an orphaned entry.
+        el('#corpus-verse').select_option('29')
+        expect(el('#result-heading')).to_have_text('Genesis 1:29')
+        continuation=el('#corpus-record option').filter(has_text='continuation candidate from p. 81')
+        expect(continuation).to_have_count(1)
+        el('#corpus-record').select_option(value=continuation.get_attribute('value'))
+        expect(el('#tagged-notice')).to_contain_text('Continuation candidate from page 81')
+        expect(el('#tagged-notice')).to_contain_text('Source parts remain separate')
+        expect(el('#tagged-app')).to_contain_text('παντα rell')
+        assert el('#tagged-app').text_content()==el('#raw-app').text_content()
+        expect(el('#tagged-header-state')).to_contain_text('availability not interpreted')
+        el('#corpus-verse').select_option('1')
+        expect(el('#result-heading')).to_have_text('Genesis 1:1')
         # Syntax-only Apparatus II remains diagnostic-only, with an explicit reason.
         expect(el('#apparatus-sections [data-section="2"]')).to_contain_text('source only')
         el('#apparatus-sections [data-section="2"]').click()

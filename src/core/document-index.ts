@@ -8,6 +8,8 @@ export interface DocumentRecord {
   readonly chapter?: string; readonly verse?: string; readonly throughVerse?: string;
   readonly association?: 'explicit' | 'inherited'; readonly section?: 1|2;
   readonly page?: string; readonly kopfleiste?: SourceSpan;
+  /** Earlier explicitly indexed record in this section, not a confirmed join. */
+  readonly continuationAnchor?:{readonly span:SourceSpan;readonly page?:string;readonly crossesPage:boolean};
 }
 export interface DocumentIndex { readonly source: SourceDocument; readonly work: string; readonly records: readonly DocumentRecord[]; readonly diagnostics: readonly Diagnostic[] }
 interface Ref { chapter:string; verse:string; throughVerse?:string }
@@ -22,7 +24,7 @@ export function indexDocument(source: SourceDocument, inputProfile: unknown): Do
   if(source.id.edition.id!==profile.edition.id || source.id.edition.version!==profile.edition.version) throw new Error('Document edition does not match profile');
   const records:DocumentRecord[]=[], diagnostics:Diagnostic[]=[];
   let section:1|2=1, page:string|undefined, kopfleiste:SourceSpan|undefined, chapter:string|undefined, mainRef:Ref|undefined;
-  const last:Partial<Record<1|2,Ref>>={};
+  const last:Partial<Record<1|2,Ref>>={}, anchors:Partial<Record<1|2,DocumentRecord>>={};
   const appRef=/^(#\d(?:#?\d)*)(?:[ \t]+(#\d(?:#?\d)*))?(?:-(#\d(?:#?\d)*))?[ \t]+/;
   for(const match of source.text.matchAll(/[^\r\n]*(?:\r\n|\n|\r|$)/g)) {
     const raw=match[0];if(!raw.length)continue;
@@ -52,7 +54,10 @@ export function indexDocument(source: SourceDocument, inputProfile: unknown): Do
       }
     }
     if(kind==='unknown')diagnostics.push({code:'DOCUMENT_UNKNOWN',severity:'warning',message:'Unclassified source line; retained without passage assignment',span});
-    records.push({kind,span,content,...ref,...(association?{association}:{}),...(source.role==='apparatus'?{section,...(page?{page}:{}),...(kopfleiste?{kopfleiste}:{})}:{})});
+    const anchor=source.role==='apparatus'&&kind==='continuation'?anchors[section]:undefined;
+    const record:DocumentRecord={kind,span,content,...ref,...(association?{association}:{}),...(source.role==='apparatus'?{section,...(page?{page}:{}),...(kopfleiste?{kopfleiste}:{})}:{}),...(anchor?{continuationAnchor:{span:anchor.content,...(anchor.page?{page:anchor.page}:{}),crossesPage:!!anchor.page&&!!page&&anchor.page!==page}}:{})};
+    records.push(record);
+    if(source.role==='apparatus'&&kind==='passage')anchors[section]=record;
   }
   return {source,work:layout.work,records,diagnostics};
 }

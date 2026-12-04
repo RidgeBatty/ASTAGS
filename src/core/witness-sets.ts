@@ -2,7 +2,7 @@ import { invalidUtf16Offset } from './ingestion.js';
 import type { Attestation, Candidate, Evidence, Interpretation, WitnessMember, WitnessRef, WitnessSet } from './interpretation.js';
 import type { ReferenceContext } from './reference-resolution.js';
 import { resolveReferenceIdentity, reviewAllows } from './reference-resolution.js';
-import { referenceScope, type WitnessSetPolicy } from './semantic-profile.js';
+import { referenceScope, type WitnessSetPolicy, type SemanticRules } from './semantic-profile.js';
 import { idKey, sourceText, type SourceSpan, type SourceDocument } from './source.js';
 import type { LinkedAttestation, SemanticEntry, SemanticEvidence, SemanticReading } from './semantic.js';
 
@@ -214,4 +214,55 @@ export function applyWitnessSets(entries:readonly SemanticEntry[],p:WitnessSetPo
   function evidence<T extends SemanticEvidence>(e:T):T{return {...e,attestations:e.attestations.map(attestation),...(e.linkedAttestations?{linkedAttestations:e.linkedAttestations.map(l=>({...l,parts:l.parts.map(attestation),...resolveLinkedSet(l,p,c,app)}))}:{}),...(e.versionExclusions?{versionExclusions:e.versionExclusions.map(x=>({...x,version:attestation(x.version)}))}:{})};}
   function reading(r:SemanticReading):SemanticReading{return {...evidence(r),subreadings:r.subreadings.map(reading),...(r.counterEvidence?{counterEvidence:r.counterEvidence.map(evidence)}:{})};}
   return entries.map(e=>({...e,readings:e.readings.map(reading),...(e.lemmaEvidence?{lemmaEvidence:evidence(e.lemmaEvidence)}:{})}));
+}
+
+/** The only supported scope is an explicitly declared partition of one complete
+ * variation unit into lemma support and mutually exclusive whole substitutions.
+ * Do not treat qualified, nested, counter-, citation or operation evidence as a
+ * physical-witness partition. Shared by the projector and interchange validator. */
+export function scopedRemainder(entry:SemanticEntry,app:SourceDocument):{reading:SemanticReading;explicit:readonly SemanticEvidence[]}|undefined{
+  const lemma=entry.lemma, le=entry.lemmaEvidence;
+  if(entry.syntax!=='matched'||entry.unsupported.length||lemma?.notation!=='explicit'||lemma.target.state!=='resolved'||lemma.target.selected.value.kind!=='segments'||lemma.target.selected.value.segments.length!==1||!le||le.remainders?.length)return;
+  const rs=entry.readings.filter(r=>r.remainders?.length);
+  if(rs.length!==1||rs[0]!.remainders!.length!==1)return;
+  const rd=rs[0]!;
+  if(entry.readings.some(r=>r.operation.state!=='resolved'||r.operation.selected.value!=='substitution'||r.textSpans.length!==1||r.target!==undefined||r.subreadings.length||r.nestedScope||r.counterEvidence?.length||r.variantNotation||r.transpositionOperands?.length||r.placement||r.omissionCause||r.agreements?.length||r.contextualNotes.length||r.notes.length))return;
+  // Identical written alternatives are not a proven mutually exclusive partition.
+  const written=(s:SourceSpan)=>sourceText(app,s).normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
+  const texts=entry.readings.map(r=>written(r.textSpans[0]!));
+  if(texts.some(t=>!t||t===written(lemma.span))||new Set(texts).size!==texts.length)return;
+  if(rd.attestations.length||rd.linkedAttestations?.length||rd.citations.length||rd.versionExclusions?.length)return;
+  const explicit=[le,...entry.readings.filter(r=>r!==rd)];
+  const simple=(a:Attestation)=>a.basis==='explicit'&&!a.qualifications.length&&!a.exclusions.length;
+  if(explicit.some(e=>e.citations.length||e.versionExclusions?.length||e.remainders?.length||(!e.attestations.length&&!e.linkedAttestations?.length)||e.attestations.some(a=>!simple(a))||e.linkedAttestations?.some(l=>l.parts.some(a=>!simple(a)))))return;
+  return {reading:rd,explicit};
+}
+/** Compute a reviewed, passage-local remainder. Explicit sets are expanded first,
+ * and no overlapping support across distinct readings is silently deduplicated. */
+export function applyScopedRemainders(entries:readonly SemanticEntry[],rules:SemanticRules,c:ReferenceContext,app:SourceDocument,header:KopfleisteResult|undefined,completePassage:boolean):SemanticEntry[]{
+  const policy=rules.witnessSets, mapping=rules.remainder, scope=mapping?.scope;
+  if(!policy||!mapping||!scope||!header||!completePassage||c.profileStatus==='draft'||!reviewAllows(mapping,c.profileStatus)||!reviewAllows(scope,c.profileStatus))return [...entries];
+  return entries.map(entry=>{
+    const eligible=scopedRemainder(entry,app);if(!eligible)return entry;
+    const {reading,explicit}=eligible, remainder=reading.remainders![0]!;
+    const members:WitnessMember[]=[],ev:Evidence[]=[ruleEvidence(scope,entry.span),ruleEvidence(mapping,remainder.span)];
+    const prior=new Set<string>();
+    for(const e of explicit){
+      const sets=[...e.attestations.map(a=>partSet(a,c,app)),...(e.linkedAttestations??[]).map(l=>l.witnessSet)];
+      const local:WitnessMember[]=[];
+      for(const set of sets){
+        if(set?.state!=='resolved'||!set.selected.value.complete||set.selected.value.members.some(m=>m.qualification!==undefined||!policy.remainderKinds.includes(m.witness.kind)))return entry;
+        local.push(...set.selected.value.members);ev.push(...set.selected.evidence);
+      }
+      const dedup=uniqueMembers(local);if(!dedup.length||dedup.some(m=>prior.has(idKey(m.witness.id))))return entry;
+      for(const m of dedup)prior.add(idKey(m.witness.id));members.push(...dedup);
+    }
+    const explicitSet:Interpretation<WitnessSet>={state:'resolved',selected:makeCandidate({complete:true,members},ev)};
+    const witnessSet=resolveRemainder(header,explicitSet,true,policy,remainder.span,c);
+    if(witnessSet.state!=='resolved')return entry;
+    // An empty complement cannot positively attest the written reading; leave it for review.
+    if(!witnessSet.selected.value.members.length||header.universe.state!=='resolved')return entry;
+    const proof={kind:scope.kind,entry:entry.span,header:header.input.span,available:header.universe.selected.value.filter(m=>m.availability==='available'&&policy.remainderKinds.includes(m.witness.kind)).map(m=>m.witness),excluded:members.map(m=>m.witness)};
+    return {...entry,readings:entry.readings.map(r=>r===reading?{...r,remainders:[{...remainder,witnessSet,scope:proof}]}:r)};
+  });
 }

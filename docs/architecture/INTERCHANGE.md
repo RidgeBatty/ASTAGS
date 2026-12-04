@@ -1,13 +1,13 @@
-# ASTAGS interchange JSON 0.3
+# ASTAGS interchange JSON 0.4
 
-Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.3.schema.json](../../schemas/astags-interchange-0.3.schema.json); the [0.2 schema](../../schemas/astags-interchange-0.2.schema.json) and original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) are retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1, 0.2 and 0.3 and rejects unknown fields for each version. Older readers cannot read the new 0.3 contract.
+Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.4.schema.json](../../schemas/astags-interchange-0.4.schema.json); the [0.3 schema](../../schemas/astags-interchange-0.3.schema.json), [0.2 schema](../../schemas/astags-interchange-0.2.schema.json) and original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) are retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1, 0.2, 0.3 and 0.4 and rejects unknown fields for each version. Older readers cannot read the new 0.4 contract.
 
 ## Export types
 
 | | Interchange JSON | Diagnostic JSON |
 | --- | --- | --- |
 | Purpose | Research data for downstream consumers | Reproduce and inspect the engine's invocation |
-| Format/version | `astags-interchange` / `0.3` | `astags-diagnostic-run` / `0.1` |
+| Format/version | `astags-interchange` / `0.4` | `astags-diagnostic-run` / `0.1` |
 | Accepted runs | Internally consistent complete or partial semantic runs | Complete, partial, failed and syntax-only runs (provided the invocation itself can be serialized) |
 | Source | Exact selected main-text and apparatus excerpts, metadata, optional original span | Same plus detailed source coordinate index |
 | Grammar, tokens and syntax trees | Not included; fragment ledger retained | Complete snapshots and traces |
@@ -62,3 +62,7 @@ Optional `witnessSet` on an attestation or linked expression carries a normal in
 ### Remainder evidence (M02-P06)
 
 Version 0.3 adds a reading-level `remainders` evidence collection when present in the semantic projection. Each expression preserves its source span, configured rule interpretation and unresolved `witnessSet` with no candidate members. Recognition is not complement calculation. The runtime validates span scope, disjoint evidence roles, the unresolved set invariant and projection consistency at export; downgrading a document carrying remainder evidence to an older version is rejected. Existing 0.1 and 0.2 exports remain readable. Diagnostic format 0.1 is unchanged.
+
+### Scoped remainder proof (M02-P06b)
+
+Version 0.4 adds optional `context.apparatusScope: "complete-units"`, a caller assertion independent of main-text completeness, accepted only with explicit passage and section. It extends the remainder expression with optional `scope`, required exactly when `witnessSet.state` is `resolved`. It contains `kind: "exclusive-substitution-unit"`, the local `entry` span, the original `header` span matching `context.kopfleiste.span`, and ordered `available` and `excluded` lists of expanded edition-qualified witness identities. A resolved expression requires the explicit apparatus scope in context. The nonempty selected unqualified members equal available minus excluded, in available order. The excluded identities correspond to the explicit lemma support and other exclusive substitutions in that entry, not other entries in the passage. Rule evidence anchors the entry, expression and header; reference evidence remains declared by version. The standalone runtime reader checks the proof's structural scope, source spans, arithmetic, resolved state and correspondence with explicit exported evidence, including expanded groups/linked sets and disjoint support. It cannot verify the external header's full content, reference truth, review authenticity or exclusive-partition convention. `createInterchange` replays the invocation with actual supplied configuration and references. Unresolved expressions retain no members or scope, and older 0.3 exports remain readable. No old schema changes; the default exporter writes 0.4. Diagnostic format 0.1 unchanged.

@@ -109,7 +109,7 @@ function populateRecords(preferredIndex,requestedSection){
   const choose=list=>list.find(({r})=>r.association==='explicit')??list[0];
   const chosen=records.find(({i})=>i===preferredIndex)??choose(records.filter(({r})=>r.section===(requestedSection??preferredSection)))??choose(records);
   const currentSection=chosen?.r.section,parts=records.filter(({r})=>r.section===currentSection);
-  const select=options('corpus-record',parts.map(({r,i},n)=>[String(i),`Part ${n+1} of ${parts.length} · p. ${r.page??'?'}${r.association==='inherited'?' · continuation candidate':''}`]));
+  const select=options('corpus-record',parts.map(({r,i},n)=>[String(i),`Part ${n+1} of ${parts.length} · p. ${r.page??'?'}${r.association==='inherited'?` · continuation candidate${r.continuationAnchor?.crossesPage?' from p. '+r.continuationAnchor.page:''}`:''}`]));
   $('record-choice').hidden=parts.length<2;
   const nav=$('apparatus-sections');nav.replaceChildren();
   for(const section of sections){
@@ -132,7 +132,7 @@ function chooseRecord(){
   clearSelection();const value=$('corpus-record').value;if(!value||!corpus.main||!corpus.app)return;
   try{const chosen=selectPassage(corpus.main.index,corpus.app.index,Number(value));corpus.selection=chosen;
     const r=chosen.record,header=r.kopfleiste?sourceText(corpus.app.index.source,r.kopfleiste):'No Kopfleiste recorded on this page';
-    text($('selection-status'),`${chosen.locator} · page ${r.page??'?'}${r.association==='inherited'?' · association unverified':''}`);
+    text($('selection-status'),`${chosen.locator} · page ${r.page??'?'}${r.association==='inherited'?` · association unverified${r.continuationAnchor?.crossesPage?' · previous explicit record p. '+r.continuationAnchor.page:''}`:''}`);
     text($('document-main'),chosen.mainText.text);text($('document-app'),chosen.apparatus.text);
     text($('corpus-context'),`${chosen.locator} · page ${r.page??'?'}\n${header}\nMain text source span: [${chosen.mainText.parentSpan.start}, ${chosen.mainText.parentSpan.end})\nApparatus source span: [${chosen.apparatus.parentSpan.start}, ${chosen.apparatus.parentSpan.end})`);$('document-preview').hidden=false;
   }catch(e){text($('selection-status'),e.message);text($('navigation-status'),e.message);}
@@ -244,7 +244,7 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   const memberSet=s=>`${s.complete?'Membership formula':'Incomplete membership formula'}: ${s.members.map(m=>`${witness(m.witness)}${m.qualification?' ('+m.qualification+')':''}`).join('; ')||'(empty)'}`;
   function appendSet(parent,value){if(!value)return;const d=element('details');d.append(element('summary','Membership / linked set · '+value.state),interpretationLine('Membership (not passage availability)',value,memberSet));parent.append(d);}
   function appendEvidence(parent,evidence){
-    for(const x of evidence.remainders??[])parent.append(interpretationLine(`Remainder attestation · ${sourceText(app,x.span)}`,x.meaning),interpretationLine('Remaining witnesses',x.witnessSet,memberSet));
+    for(const x of evidence.remainders??[]){parent.append(interpretationLine(`Remainder attestation · ${sourceText(app,x.span)}`,x.meaning),interpretationLine('Remaining witnesses',x.witnessSet,memberSet));if(x.scope)parent.append(element('p',`Exclusive variation unit: ${x.scope.available.length} available − ${x.scope.excluded.length} explicitly attested elsewhere in this unit.`, 'hint'));}
     for(const a of evidence.attestations){
       parent.append(interpretationLine(`Attestation · ${sourceText(app,a.span)}`,a.witness,witness));
       for(const q of a.qualifications)parent.append(interpretationLine(`Qualification · ${sourceText(app,q.span)}`,q.meaning));
@@ -343,7 +343,7 @@ function renderTagged(result,context){
   text($('tagged-app-title'),context.section?`Apparatus ${context.section===2?'II':'I'}`:'Critical apparatus');
   const units=result.semantics.entries.length,links=new Set(mainText.map(a=>a.entry)).size;
   text($('tagged-coverage'),`${units} interpreted unit${units===1?'':'s'} · ${links} linked lemma${links===1?'':'s'}`);
-  text($('tagged-notice'),result.semantics.status==='not-configured'?'Source only · semantic tagging is not configured for this section. Syntax and diagnostics remain available.':result.semantics.status==='failed'?'Semantic processing failed. The original source is retained.':context.association==='inherited'?'Continuation candidate · passage association is not confirmed. Tags are draft interpretations.':'Tags identify roles, not scholarly approval. Uncolored text retains original notation; uninterpreted portions are marked where reported.');
+  text($('tagged-notice'),result.semantics.status==='not-configured'?'Source only · semantic tagging is not configured for this section. Syntax and diagnostics remain available.':result.semantics.status==='failed'?'Semantic processing failed. The original source is retained.':context.association==='inherited'?`Continuation candidate${corpus.selection?.record.continuationAnchor?.crossesPage?' from page '+corpus.selection.record.continuationAnchor.page:''} · passage association is not confirmed. Source parts remain separate; no inferred availability or cross-page lemma links. Tags are draft interpretations.`:'Tags identify roles, not scholarly approval. Uncolored text retains original notation; uninterpreted portions are marked where reported.');
   const header=result.semantics.kopfleiste;$('tagged-header').hidden=!context.kopfleiste;$('tagged-header').open=false;text($('tagged-header-text'),context.kopfleiste?.text??'');text($('tagged-header-state'),header?`${header.syntax} notation · ${header.universe.state} availability. No inference from absent terms.`:'Original header only · availability not interpreted for this selection.');
 }
 

@@ -5,11 +5,11 @@ import { validateSyntaxProfile } from './grammar-profile.js';
 import { readReferenceDeclarations, readSemanticRules, validateReferenceDataset } from './semantic-profile.js';
 import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, citationRangeUnits, citationRanges, citationLocalNodes, type ReferenceContext } from './reference-resolution.js';
 import type { ReviewStatus } from './profile.js';
-import { runSemanticWorkbench, type SemanticEntry, type SemanticWorkbenchResult } from './semantic.js';
+import { runSemanticWorkbench, type SemanticEntry, type RemainderEvidence, type SemanticWorkbenchResult } from './semantic.js';
 import type { Diagnostic, SyntaxNode, Lemma, Interpretation, WitnessRef, Qualification } from './interpretation.js';
-import { validKopfleisteInput } from './witness-sets.js';
+import { validKopfleisteInput, scopedRemainder } from './witness-sets.js';
 import { DEFAULT_PARSE_LIMITS, type SyntaxFragment } from './parser.js';
-export const INTERCHANGE_VERSION = '0.3' as const;
+export const INTERCHANGE_VERSION = '0.4' as const;
 export interface InterchangeFragment {
     readonly span: SourceSpan;
     readonly status: SyntaxFragment['status'];
@@ -107,9 +107,9 @@ function validate(value: unknown): Extract<ValidationResult, {
     status: 'valid';
 }> {
     const d = fields(value, '$', 'format version coordinateUnit engine profile references context sources syntaxStatus semanticStatus fragments entries diagnostics');
-    need(d.format === 'astags-interchange' && (d.version === INTERCHANGE_VERSION || d.version === '0.2' || d.version === '0.1'), '$', 'Unsupported interchange format/version');
+    need(d.format === 'astags-interchange' && (d.version === INTERCHANGE_VERSION || d.version === '0.3' || d.version === '0.2' || d.version === '0.1'), '$', 'Unsupported interchange format/version');
     need(d.coordinateUnit === 'UTF-16 code units; zero-based, half-open', '$.coordinateUnit', 'Unsupported coordinate system');
-    const extended=d.version!=='0.1',remainderVersion=d.version===INTERCHANGE_VERSION;
+    const extended=d.version!=='0.1',remainderVersion=d.version==='0.3'||d.version===INTERCHANGE_VERSION,resolvedRemainderVersion=d.version===INTERCHANGE_VERSION;
     version(d.engine, '$.engine');
     const profile = fields(d.profile, '$.profile', 'id version status semanticVersion');
     str(profile.id, '$.profile.id');
@@ -158,7 +158,7 @@ function validate(value: unknown): Extract<ValidationResult, {
     function passage(v: unknown, p: string) { const o = fields(v, p, 'edition work chapter verse'); need(sameVersion(version(o.edition, p + '.edition'), edition), p, 'Foreign edition'); str(o.work, p + '.work'); for (const k of ['chapter', 'verse'])
         need(/^\d+$/.test(str(o[k], p + '.' + k)) && Number.isSafeInteger(Number(o[k])) && Number(o[k]) > 0, p + '.' + k, 'Invalid passage coordinate'); }
     let headerSpan:SourceSpan|undefined,headerText:string|undefined;
-    const ctx = fields(d.context, '$.context', 'mode', 'locator passage page section association kopfleiste');
+    const ctx = fields(d.context, '$.context', 'mode', 'locator passage page section association kopfleiste'+(resolvedRemainderVersion?' apparatusScope':''));
     one(ctx.mode, ['documents', 'manual', 'api'], '$.context.mode');
     for (const k of ['locator', 'page', 'association'])
         opt(ctx, k, '$.context', (v, p) => { str(v, p, true); });
@@ -168,9 +168,10 @@ function validate(value: unknown): Extract<ValidationResult, {
         one(ctx.association, ['explicit', 'inherited'], '$.context.association');
     }
     opt(ctx, 'section', '$.context', (v, p) => { integer(v, p); });
+    opt(ctx,'apparatusScope','$.context',(v,p)=>{one(v,['complete-units'],p);need(ctx.passage!==undefined&&ctx.section!==undefined&&(ctx.mode==='api'&&ctx.association!=='inherited'||ctx.mode==='documents'&&ctx.association==='explicit'),p,'Complete apparatus scope needs explicit passage and section');});
     opt(ctx, 'kopfleiste', '$.context', (v, p) => { const o = fields(v, p, 'span text'), s = rawSpan(o.span, p + '.span'), t = str(o.text, p + '.text', true); need(app.parentSpan && idKey(s.source) === idKey(app.parentSpan.source) && (!extended || s.end <= app.parentSpan.start) && s.end - s.start === t.length && invalidUtf16Offset(t) === undefined, p, 'Kopfleiste must reference original apparatus and preserve text length'); headerSpan=s;headerText=t; });
     const counts = { resolved: 0, ambiguous: 0, unresolved: 0 };
-    function ev(v: unknown, p: string) { const o = fields(v, p, 'kind description', 'span authority'); one(o.kind, ['source', 'rule', 'reference', 'review'], p + '.kind'); str(o.description, p + '.description'); opt(o, 'span', p, (v, p) => { const s=rawSpan(v,p);if(extended&&p.includes('.availability.')&&headerSpan&&headerText!==undefined&&inside(s,headerSpan)){const relative={...s,start:s.start-headerSpan.start,end:s.end-headerSpan.start};makeSpan({id:s.source,text:headerText} as SourceDocument,relative.start,relative.end);}else span(v,p); }); if (o.kind === 'reference')
+    function ev(v: unknown, p: string) { const o = fields(v, p, 'kind description', 'span authority'); one(o.kind, ['source', 'rule', 'reference', 'review'], p + '.kind'); str(o.description, p + '.description'); opt(o, 'span', p, (v, p) => { const s=rawSpan(v,p);if(extended&&(p.includes('.availability.')||resolvedRemainderVersion&&p.includes('.remainders[')&&p.includes('.witnessSet.selected.evidence['))&&headerSpan&&headerText!==undefined&&inside(s,headerSpan)){const relative={...s,start:s.start-headerSpan.start,end:s.end-headerSpan.start};makeSpan({id:s.source,text:headerText} as SourceDocument,relative.start,relative.end);}else span(v,p); }); if (o.kind === 'reference')
         need(Object.hasOwn(o, 'authority'), p, 'Reference evidence requires dataset authority'); opt(o, 'authority', p, (v, p) => { const ref = version(v, p); if (o.kind === 'reference')
         need(refs.some(r => sameVersion(r, ref)), p, 'Undeclared reference authority'); }); }
     function interpretation(v: unknown, p: string, check: (v: unknown, p: string) => void, referenceScope?: SourceSpan) {
@@ -238,8 +239,23 @@ function validate(value: unknown): Extract<ValidationResult, {
             need(!overlap(span(q, p, s), c), p, 'Continuation work leaks into parent citation'); }); });
         return s;
     }
+    const resolvedRemainders:RemainderEvidence[]=[];
     function evidence(o: Obj, p: string, outer: SourceSpan): SourceSpan[] { const found: SourceSpan[] = [];
-        opt(o,'remainders',p,(v,p)=>each(v,p,(v,p)=>{const x=fields(v,p,'span meaning witnessSet'),s=span(x.span,p+'.span',outer);need(s.start<s.end,p,'Empty remainder notation');meaning(x,'meaning',p,['remainder']);witnessSet(x.witnessSet,p+'.witnessSet');const set=object(x.witnessSet,p);need(set.state==='unresolved'&&array(set.candidates,p).length===0,p,'Remainder membership is not supported in this interchange version');found.push(s);}));
+        opt(o,'remainders',p,(v,p)=>each(v,p,(v,p)=>{
+            const x=fields(v,p,'span meaning witnessSet',resolvedRemainderVersion?'scope':''),s=span(x.span,p+'.span',outer);need(s.start<s.end,p,'Empty remainder notation');meaning(x,'meaning',p,['remainder']);witnessSet(x.witnessSet,p+'.witnessSet');const set=object(x.witnessSet,p);
+            if(set.state==='resolved'&&resolvedRemainderVersion){
+                need(set.candidates===undefined,p,'Resolved remainder must not assert alternative complement sets');
+                need(ctx.apparatusScope==='complete-units'&&profile.status!=='draft'&&ctx.passage!==undefined&&ctx.section!==undefined&&(ctx.mode==='api'&&ctx.association!=='inherited'||ctx.mode==='documents'&&ctx.association==='explicit')&&headerSpan,p,'Resolved remainder needs explicit passage/header context and non-draft profile');
+                const proof=fields(x.scope,p+'.scope','kind entry header available excluded');one(proof.kind,['exclusive-substitution-unit'],p+'.scope.kind');span(proof.entry,p+'.scope.entry');need(sameSpan(rawSpan(proof.header,p+'.scope.header'),headerSpan),p,'Remainder header differs from context');
+                const ids=(v:unknown,p:string)=>{const keys:string[]=[];each(v,p,(v,p)=>{witness(v,p,false);const w=object(v,p);need(w.kind!=='group',p,'Remainder sets require expanded physical identities');keys.push(idKey(qualified(w.id,p)));});need(keys.length>0&&new Set(keys).size===keys.length,p,'Empty or duplicate remainder proof set');return keys;};
+                const available=ids(proof.available,p+'.scope.available'),excluded=ids(proof.excluded,p+'.scope.excluded');need(excluded.every(id=>available.includes(id)),p,'Excluded witness outside available set');
+                const selected=object(set.selected,p+'.witnessSet.selected'),value=object(selected.value,p),remaining=array(value.members,p).map(m=>{const member=object(m,p);need(member.qualification===undefined,p,'Qualified remainder member');return member.witness;});
+                const result=ids(remaining,p+'.witnessSet.selected.value.members');need(JSON.stringify(result)===JSON.stringify(available.filter(id=>!excluded.includes(id))),p,'Remainder differs from declared complement');
+                const evs=array(selected.evidence,p).map(e=>object(e,p));need([proof.entry,proof.header,x.span].every(a=>evs.some(e=>e.kind==='rule'&&e.span&&sameSpan(rawSpan(e.span,p),rawSpan(a,p)))),p,'Missing remainder scope/header rule evidence');
+                need(object(x.meaning,p).state==='resolved',p,'Unresolved remainder meaning');resolvedRemainders.push(x as unknown as RemainderEvidence);
+            }else need(set.state==='unresolved'&&array(set.candidates,p).length===0&&x.scope===undefined,p,'Unresolved remainder must have no asserted members or scope');
+            found.push(s);
+        }));
          each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation',extended?'witnessSet':''), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); opt(x,'witnessSet',p,witnessSet); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity'), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); found.push(s); })); for (let i = 0; i < found.length; i++)
         for (let j = 0; j < i; j++)
             need(!overlap(found[i]!, found[j]!), p, 'Overlapping positive evidence or duplicate scope'); return found; }
@@ -301,13 +317,22 @@ function validate(value: unknown): Extract<ValidationResult, {
     if (syntaxStatus === 'complete')
         need(ledger.every(f => ['matched', 'boundary', 'padding'].includes(f.status)), '$.syntaxStatus', 'Complete syntax includes unsupported fragments');
     const entrySpans: SourceSpan[] = [];
-    each(d.entries, '$.entries', (v, p) => { const o = fields(v, p, 'span syntax readings unsupported lemma', 'lemmaEvidence'), s = span(o.span, p + '.span', whole), f = ledger.find(f => sameSpan(f.span, s)), status = one(o.syntax, ['matched', 'partial'], p + '.syntax'); need(f && (status === 'matched' ? f.status === 'matched' : f.status === 'unmatched' && f.recovery?.[0]?.count === 1), p, 'Entry not backed by unique matched syntax or recovered head'); need(!entrySpans.some(x => overlap(x, s)), p, 'Duplicate or overlapping entry'); entrySpans.push(s); opt(o, 'lemma', p, (v, p) => { const l = fields(v, p, 'notation span target'); one(l.notation, ['explicit', 'implicit'], p + '.notation'); const notation = span(l.span, p + '.span', s); need(l.notation === 'implicit' ? notation.start === notation.end : notation.start < notation.end, p, 'Lemma notation contradicts its span'); interpretation(l.target, p + '.target', target); }); let lemmaEv: SourceSpan | undefined; opt(o, 'lemmaEvidence', p, (v, p) => { const x = fields(v, p, 'span attestations citations', 'linkedAttestations versionExclusions'+(remainderVersion?' remainders':'')); lemmaEv = span(x.span, p + '.span', s); evidence(x, p, lemmaEv); }); const rs: SourceSpan[] = []; each(o.readings, p + '.readings', (v, p) => { const r = reading(v, p, s); need(!rs.some(x => overlap(x, r)) && (!lemmaEv || !overlap(lemmaEv, r)), p, 'Reading overlaps another reading or lemma-side evidence'); rs.push(r); if (status === 'partial')
+    each(d.entries, '$.entries', (v, p) => { const remainderStart=resolvedRemainders.length;const o = fields(v, p, 'span syntax readings unsupported lemma', 'lemmaEvidence'), s = span(o.span, p + '.span', whole), f = ledger.find(f => sameSpan(f.span, s)), status = one(o.syntax, ['matched', 'partial'], p + '.syntax'); need(f && (status === 'matched' ? f.status === 'matched' : f.status === 'unmatched' && f.recovery?.[0]?.count === 1), p, 'Entry not backed by unique matched syntax or recovered head'); need(!entrySpans.some(x => overlap(x, s)), p, 'Duplicate or overlapping entry'); entrySpans.push(s); opt(o, 'lemma', p, (v, p) => { const l = fields(v, p, 'notation span target'); one(l.notation, ['explicit', 'implicit'], p + '.notation'); const notation = span(l.span, p + '.span', s); need(l.notation === 'implicit' ? notation.start === notation.end : notation.start < notation.end, p, 'Lemma notation contradicts its span'); interpretation(l.target, p + '.target', target); }); let lemmaEv: SourceSpan | undefined; opt(o, 'lemmaEvidence', p, (v, p) => { const x = fields(v, p, 'span attestations citations', 'linkedAttestations versionExclusions'+(remainderVersion?' remainders':'')); lemmaEv = span(x.span, p + '.span', s); evidence(x, p, lemmaEv); }); const rs: SourceSpan[] = []; each(o.readings, p + '.readings', (v, p) => { const r = reading(v, p, s); need(!rs.some(x => overlap(x, r)) && (!lemmaEv || !overlap(lemmaEv, r)), p, 'Reading overlaps another reading or lemma-side evidence'); rs.push(r); if (status === 'partial')
         need(f.recovery?.some(x => x.role === 'reading' && x.count === 1 && inside(r, x.span)), p, 'Recovered reading has no unique recovery part'); }); if (status === 'partial') {
         const recovered = f.recovery!.filter(x => x.role === 'reading' && x.count === 1);
         need(rs.length === recovered.length && recovered.every(x => rs.filter(r => inside(r, x.span)).length === 1), p, 'Recovered reading missing or duplicated');
     }
     else
-        need(rs.length > 0, p, 'Matched entry contains no readings'); const unsupported = listSpans(o.unsupported, p + '.unsupported', s); const expected = f.recovery?.filter(x => x.role === 'reading' && x.count !== 1).map(x => x.span) ?? []; need(unsupported.length === expected.length && unsupported.every((x, i) => sameSpan(x, expected[i]!)), p, 'Unsupported spans disagree with recovery ledger'); });
+        need(rs.length > 0, p, 'Matched entry contains no readings'); const unsupported = listSpans(o.unsupported, p + '.unsupported', s); const expected = f.recovery?.filter(x => x.role === 'reading' && x.count !== 1).map(x => x.span) ?? []; need(unsupported.length === expected.length && unsupported.every((x, i) => sameSpan(x, expected[i]!)), p, 'Unsupported spans disagree with recovery ledger');
+        const resolved=resolvedRemainders.slice(remainderStart);if(resolved.length){
+            const eligible=scopedRemainder(o as unknown as SemanticEntry,app);need(resolved.length===1&&eligible&&eligible.reading.remainders?.[0]===resolved[0]&&sameSpan(resolved[0]!.scope!.entry,s),p,'Resolved remainder outside its exclusive variation unit');
+            const claimed=new Set(resolved[0]!.scope!.excluded.map(w=>idKey(w.id))),prior=new Set<string>();
+            for(const e of eligible.explicit){const local=new Set<string>();for(const a of e.attestations){need(a.witness.state==='resolved',p,'Unresolved explicit identity in remainder scope');if(a.witness.selected.value.kind==='group'){need(a.witnessSet?.state==='resolved',p,'Unresolved explicit group in remainder scope');for(const m of a.witnessSet.selected.value.members){need(m.qualification===undefined,p,'Qualified group member in remainder scope');local.add(idKey(m.witness.id));}}else local.add(idKey(a.witness.selected.value.id));}
+                for(const l of e.linkedAttestations??[]){need(l.witnessSet?.state==='resolved'&&l.relation.state==='resolved',p,'Unresolved linked set in remainder scope');for(const m of l.witnessSet.selected.value.members){need(m.qualification===undefined,p,'Qualified linked member in remainder scope');local.add(idKey(m.witness.id));}}
+                need(local.size>0&&[...local].every(id=>!prior.has(id)&&claimed.has(id)),p,'Conflicting or missing explicit remainder evidence');for(const id of local)prior.add(id);
+            }need(prior.size===claimed.size,p,'Subtracted set differs from explicit evidence');
+        }
+    });
     each(d.diagnostics, '$.diagnostics', (v, p) => { const o = fields(v, p, 'code severity message', 'span evidence byteOffset utf16Offset'); str(o.code, p + '.code'); need(one(o.severity, ['info', 'warning', 'error'], p + '.severity') !== 'error', p, 'Error diagnostic blocks interchange'); str(o.message, p + '.message'); opt(o, 'span', p, (v, p) => { span(v, p); }); opt(o, 'evidence', p, (v, p) => each(v, p, ev)); for (const k of ['byteOffset', 'utf16Offset'])
         opt(o, k, p, (v, p) => { integer(v, p); }); });
     if (semanticStatus === 'complete')
@@ -326,6 +351,7 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
         need(context.section === undefined || c.sections.includes(context.section), '$.context.section', 'Semantic rules do not cover the claimed section');
         const completePassage=run.semantics.completeMainTextPassage;
         if(completePassage)need(context.passage&&sameVersion(context.passage.edition,completePassage.edition)&&context.passage.work===completePassage.work&&context.passage.chapter===completePassage.chapter&&context.passage.verse===completePassage.verse&&(context.mode!=='documents'||context.association==='explicit'),'$.context.passage','Complete main-text passage scope disagrees with export context');
+        need((run.semantics.completeApparatusUnits===true)===(context.apparatusScope==='complete-units'),'$.context.apparatusScope','Apparatus scope differs from original invocation');
         need(sameVersion(p, run.syntax.mainTokens.profile) && run.syntax.apparatus.profile && sameVersion(p, run.syntax.apparatus.profile), '$.profile', 'Syntax profile version mismatch');
         need(JSON.stringify(run.diagnostics) === JSON.stringify([...run.syntax.diagnostics, ...run.semantics.diagnostics]), '$.run.diagnostics', 'Run diagnostics disagree with stage diagnostics');
         const main = run.syntax.mainText, app = run.syntax.apparatus.source;
@@ -408,7 +434,7 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
             const at=context.association==='explicit'||context.mode==='api'?context.passage:undefined;
             const header=run.semantics.kopfleiste?.input;
             if(header)need(at&&context.kopfleiste&&JSON.stringify(header)===JSON.stringify(context.kopfleiste)&&validKopfleisteInput(header,app),'$.context.kopfleiste','Header evidence differs from the original invocation');
-            const expected=runSemanticWorkbench(main,app,inputProfile,datasets,at,run.semantics.witnessSetLimits,context.section,completePassage?'complete-passage':undefined,header);
+            const expected=runSemanticWorkbench(main,app,inputProfile,datasets,at,run.semantics.witnessSetLimits,context.section,completePassage?'complete-passage':undefined,header,run.semantics.completeApparatusUnits?'complete-units':undefined);
             need(JSON.stringify(expected.semantics.entries)===JSON.stringify(run.semantics.entries)&&JSON.stringify(expected.semantics.kopfleiste)===JSON.stringify(run.semantics.kopfleiste),'$.entries','Semantic evidence differs from scoped parser/reference interpretation');
         }
         const document: InterchangeDocument = { format: 'astags-interchange', version: INTERCHANGE_VERSION, coordinateUnit: 'UTF-16 code units; zero-based, half-open', engine: ENGINE_VERSION, profile: { id: p.id, version: p.version, status: p.status, semanticVersion: c.version }, references: run.semantics.references, context, sources: [main, app], syntaxStatus: run.syntax.status, semanticStatus: run.semantics.status, fragments: run.syntax.apparatus.fragments.map(f => ({ span: f.span, status: f.status, candidateCount: f.candidates.length, ...(f.recovery ? { recovery: f.recovery.map(r => ({ span: r.span, role: r.role, candidateCount: r.candidates.length })) } : {}) })), entries: run.semantics.entries.map(e => { need(e.lemma, '$.entries', 'Semantic entry lacks lemma'); return { ...e, lemma: e.lemma }; }), diagnostics: run.diagnostics };
