@@ -43,8 +43,10 @@ for(const [id,r] of a.records.entries()){
  const additional=[...candidateRoles.keys()].filter(offset=>!roles.has(offset)).length;
  const eligible=chars(apparatus.text).filter(x=>!excluded(x.c)).length;
  recoveryCoverage.primaryCharacters+=roles.size;recoveryCoverage.provisionalCharacters+=additional;recoveryCoverage.combinedCharacters+=roles.size+additional;
+ // Source-local, role-labeled runs permit exact earlier-cohort comparison without storing text.
+ const primaryRoleRuns=[];for(const [offset,role] of [...roles].sort((a,b)=>a[0]-b[0])){const prev=primaryRoleRuns.at(-1);if(prev&&prev[1]===offset&&prev[2]===role)prev[1]++;else primaryRoleRuns.push([offset,offset+1,role]);}
  const failureReasons={};for(const d of parse.diagnostics)failureReasons[d.code]=(failureReasons[d.code]??0)+1;
- recoveryCoverage.records.push({id,chapter:r.chapter,verse:r.verse,page:r.page,association:r.association,eligibleCharacters:eligible,primaryCharacters:roles.size,provisionalCharacters:additional,combinedCharacters:roles.size+additional,provisionalCompleteUnits:provisional.filter(f=>f.status==='matched').length,provisionalPartialUnits:provisional.filter(f=>f.status==='unmatched'&&f.recovery?.some(x=>x.candidates.length===1)).length,provisionalUnsupportedUnits:provisional.filter(f=>['unmatched','ambiguous','incomplete'].includes(f.status)&&!f.recovery?.some(x=>x.candidates.length===1)).length,failureReasons});
+ recoveryCoverage.records.push({id,chapter:r.chapter,verse:r.verse,page:r.page,association:r.association,eligibleCharacters:eligible,primaryCharacters:roles.size,provisionalCharacters:additional,combinedCharacters:roles.size+additional,primaryRoleRuns,provisionalCompleteUnits:provisional.filter(f=>f.status==='matched').length,provisionalPartialUnits:provisional.filter(f=>f.status==='unmatched'&&f.recovery?.some(x=>x.candidates.length===1)).length,provisionalUnsupportedUnits:provisional.filter(f=>['unmatched','ambiguous','incomplete'].includes(f.status)&&!f.recovery?.some(x=>x.candidates.length===1)).length,failureReasons});
 }
 const recordCohortHash=hash(JSON.stringify(records.map(({id,start,end,chapter,verse,association})=>({id,start,end,chapter,verse,association}))));
 if(recordCohortHash!==cfg.recordCohortHash)throw Error(`Benchmark record cohort changed: ${recordCohortHash}`);

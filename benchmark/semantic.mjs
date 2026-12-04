@@ -93,7 +93,7 @@ if(!syntheticOnly){
   for(const e of res.semantics.entries){
    const t=e.lemma?.target,actual=targetObservation(t),notation=e.lemma?.notation??'absent';add(states,`${notation}:${actual.state}`);
    if(t&&t.state!=='resolved')add(reasons,t.reason);
-   entries.push({record:id,start:s.apparatus.parentSpan.start+e.span.start,end:s.apparatus.parentSpan.start+e.span.end,notation,actual,readingTargets:e.readings.map(rd=>targetObservation(rd.target)),...(t&&t.state!=='resolved'?{reason:t.reason}:{})});
+   entries.push({record:id,start:s.apparatus.parentSpan.start+e.span.start,end:s.apparatus.parentSpan.start+e.span.end,notation,actual,readingTargets:e.readings.map(rd=>targetObservation(rd.target)),readingSpans:e.readings.map(rd=>[s.apparatus.parentSpan.start+rd.span.start,s.apparatus.parentSpan.start+rd.span.end]),...(t&&t.state!=='resolved'?{reason:t.reason}:{})});
    for(const rd of e.readings)reading(rd);
    referenceRowsFor(e,id,s.apparatus.parentSpan.start);
   }

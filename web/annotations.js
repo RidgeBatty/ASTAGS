@@ -66,7 +66,7 @@ export function collectAnnotations(result,semanticRules){
   const c=semanticRules;
   if(c){
     map('lemma',c.lemmaRule,c.arcOmission?.lemmaRule,c.transposition?.targetRule);
-    map('variant',c.variantRule,c.variantNotationRules??[]);
+    map('variant',c.variantRule,c.foreignVariantRule,c.variantNotationRules??[]);
     map('witness',c.witnessRules??[],c.versionExclusion?.baseRule,c.versionExclusion?.memberRule);
     map('citation',c.citation?.rule,c.citation?.workContinuationRules??[]);
     map('qualification',c.qualificationRule,c.citation?.qualificationRule);

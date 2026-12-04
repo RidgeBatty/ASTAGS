@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.18",
+  "version": "0.19",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -428,6 +428,12 @@
               "kind": "rule",
               "name": "lemma-range"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "multiple-occurrence-lemma"
+            }
           ]
         ]
       },
@@ -760,6 +766,69 @@
             {
               "kind": "rule",
               "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "prepend"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-attestation-block"
             }
           ]
         ]
@@ -1432,6 +1501,130 @@
               "tokenKind": "punctuation",
               "ruleId": "close-paren"
             }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "c"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "pr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "m"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "vid"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "vertical-bar"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "vertical-bar"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "double-vertical-bar"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "double-vertical-bar"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
           ]
         ]
       },
@@ -1666,6 +1859,43 @@
             {
               "kind": "rule",
               "name": "continued-works-ambr"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "work-author-chr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-continuations"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "continued-works-chr"
             }
           ]
         ]
@@ -2819,6 +3049,18 @@
               "tokenKind": "dash",
               "ruleId": "hyphen-minus"
             }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "dash",
+              "ruleId": "hyphen-minus"
+            }
           ]
         ]
       },
@@ -3659,6 +3901,14 @@
               "tokenKind": "word",
               "ruleId": "latin",
               "literal": "duod"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Hel"
             }
           ]
         ]
@@ -5243,7 +5493,46 @@
           [
             {
               "kind": "rule",
-              "name": "suffix-variant"
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
             },
             {
               "kind": "token",
@@ -5345,6 +5634,21 @@
             {
               "kind": "rule",
               "name": "variant"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant-block"
             }
           ]
         ]
@@ -5509,6 +5813,14 @@
               "tokenKind": "word",
               "ruleId": "latin",
               "literal": "P"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "C"
             }
           ]
         ]
@@ -5707,6 +6019,568 @@
             }
           ]
         ]
+      },
+      {
+        "name": "foreign-variant",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "aquae",
+                "maris",
+                "nostram",
+                "omnia",
+                "quod",
+                "terrae",
+                "tunc"
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "et"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "pecoribus"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "terrae"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "foreign-version-siglum",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Ach",
+                "Aeth",
+                "AethRa",
+                "Arab",
+                "ArabL",
+                "Arm",
+                "Armap",
+                "Bo",
+                "BoK",
+                "BoL",
+                "BoM",
+                "BoTattam",
+                "BoW",
+                "Co",
+                "Fa",
+                "La",
+                "LaA",
+                "LaC",
+                "LaE",
+                "LaI",
+                "LaK",
+                "LaM",
+                "LaO",
+                "LaP",
+                "LaS",
+                "LaX",
+                "Pal",
+                "Pesch",
+                "Sa",
+                "Sam",
+                "Syh",
+                "SyhB",
+                "SyhL",
+                "SyhT",
+                "Tar",
+                "TarO",
+                "TarP",
+                "Vulg"
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "1"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "10"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "11"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "12"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "13"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "14"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "15"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "16"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "17"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "18"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "19"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "2"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "20"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "3"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "4"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "5"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "6"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "7"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "8"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Sa"
+              ]
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer",
+              "literal": "9"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "foreign-version-attestation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-siglum"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "foreign-version-evidence",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-version-evidence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-attestation"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "foreign-attestation-block",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-evidence"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "agreement"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-evidence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-citation-evidence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-evidence"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-citation-evidence"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "multiple-occurrence-lemma",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "occurrence"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "foreign-citation-evidence",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "foreign-citation-evidence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "citation"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -5747,7 +6621,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.13",
+    "version": "0.14",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -5786,7 +6660,8 @@
     "witnessRules": [
       "numeric-attestation",
       "named-attestation",
-      "group-attestation"
+      "group-attestation",
+      "foreign-version-attestation"
     ],
     "qualificationRule": "qualification",
     "qualificationMeanings": [
@@ -5932,6 +6807,36 @@
         "notation": " (vid)",
         "meaning": "uncertain-reading",
         "source": "Genesis introduction D pp. 65–66, vid; separated notation in archived source",
+        "status": "draft"
+      },
+      {
+        "notation": "(|)",
+        "meaning": "line-break",
+        "source": "Genesis introduction D p. 66; parenthesized witness-local notation in archived source; exact scope draft",
+        "status": "draft"
+      },
+      {
+        "notation": " (|)",
+        "meaning": "line-break",
+        "source": "Genesis introduction D p. 66; parenthesized witness-local notation in archived source; exact scope draft",
+        "status": "draft"
+      },
+      {
+        "notation": "(||)",
+        "meaning": "leaf-or-column-break",
+        "source": "Genesis introduction D p. 66; parenthesized witness-local notation in archived source; exact scope draft",
+        "status": "draft"
+      },
+      {
+        "notation": " (||)",
+        "meaning": "leaf-or-column-break",
+        "source": "Genesis introduction D p. 66; parenthesized witness-local notation in archived source; exact scope draft",
+        "status": "draft"
+      },
+      {
+        "notation": "c pr m(vid)",
+        "meaning": "uncertain-first-hand-correction",
+        "source": "Genesis introduction D pp. 65–66, compound notation observed in archived Genesis; exact scope draft",
         "status": "draft"
       }
     ],
@@ -6113,14 +7018,14 @@
       "blockRule": "nested-variant-block",
       "readingRule": "nested-reading",
       "variantRule": "nested-variant",
-      "source": "Archived Genesis apparatus: parenthesized suffix alternatives within a written variant; exact substitution position and relation to surrounding witness list not established",
-      "childVariantRule": "suffix-variant"
+      "source": "Archived Genesis Apparatus I; historical TEI-SVTG 0.82 H2.4 subvariants; local parenthesized alternatives, attachment and full resulting text unresolved (draft P06d)",
+      "childVariantRule": "variant"
     },
     "versionExclusion": {
       "rule": "version-exclusion",
       "baseRule": "version-exclusion-base",
       "memberRule": "version-exclusion-member",
-      "source": "Genesis introduction D p. 65 explicitly gives Aeth-P as version exclusion; A II 2 pp. 43–44 identifies Ethiopic Cod P"
+      "source": "Genesis introduction D p. 65 explicitly gives Aeth-P as version exclusion; A II 2 pp. 43–44 identifies Ethiopic Cod P; Cod C identified in A II 2 pp. 43–44; exclusion and member scope still draft."
     },
     "structuredNotes": [
       {
@@ -6203,6 +7108,7 @@
       "rule": "remainder-attestation",
       "source": "Genesis introduction D p. 67 (rell = reliqui); TEI-SVTG 0.82 skeleton H2.4 CTI-2 (rell/rel); exact complement scope not established",
       "status": "draft"
-    }
+    },
+    "foreignVariantRule": "foreign-variant"
   }
 }

@@ -856,5 +856,90 @@
   "m02p06c": {
     "inherits": "m02p06b",
     "engine": {"id": "astags", "version": "0.1.0-alpha.1+m02p06c"}
+  },
+  "m02p06d": {
+    "inherits": "m02p06c",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06d"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.19",
+      "semanticVersion": "0.14",
+      "sha256": "45f45e4b84e53b09f4aed7d910608bc7ce323fe2fcb1bed39048becabc8358ac"
+    },
+    "references": {
+      "id": "svtg-genesis-1974-references",
+      "version": "0.9",
+      "sha256": "a86e6f497a49ef56a1eb628237b849812e43d6b8fa9fe626f651fcf4178c536d"
+    },
+    "corpus": {
+      "status": "engine-observations-not-accuracy",
+      "inputs": {
+        "test-input/maintext/gen.txt": "36248c3e9452433319af5f6abc6a8fd45a6f877db9ee14c53a9b88910583faba",
+        "test-input/apparatus/gen.txt": "4e8c793b8a0db6c663ff3a202dacc3e81da0c6fb5d66e5bda74a5c70990ecd13"
+      },
+      "cohortHash": "0d6f257872e716219cdad526572117a830a6fe7df0609dc011a5426d3525c1c0",
+      "entryCohortHash": "d9826fae41fe60a979110759e87fbdef04415d2913178d07db269f4fe72151cb",
+      "recordCount": 37,
+      "entryCount": 236,
+      "states": {
+        "explicit:resolved": 149,
+        "implicit:unresolved": 27,
+        "explicit:unresolved": 58,
+        "implicit:resolved": 2
+      },
+      "observationHash": "f528cb6165aa43bd65035b194e94ed6bbe0177911d1807c9340717c55e4059fe",
+      "operationTargets": {
+        "transposition:resolved": 5,
+        "omission:resolved": 6,
+        "unknown:unresolved": 3,
+        "addition:resolved": 4,
+        "addition:unresolved": 1
+      },
+      "operationObservationHash": "ffd49f2ae628a1ebdabe109f5050050a79393cd50875db0cb79ad0bafc2643a2",
+      "referenceObservations": {
+        "counts": {
+          "witness:unresolved": 606,
+          "witness:with-candidates": 606,
+          "author:unresolved": 140,
+          "author:with-candidates": 140,
+          "work:unresolved": 51,
+          "work:with-candidates": 48,
+          "citation-locator:other": 254,
+          "qualification:unresolved": 56,
+          "qualification:with-candidates": 49,
+          "citation-locator:volume": 13,
+          "citation-locator:page": 14,
+          "inherited-author:unresolved": 6,
+          "inherited-author:with-candidates": 6,
+          "version-member:unresolved": 3,
+          "work:ambiguous": 2
+        },
+        "observationHash": "b1e10bd42bf533f7fed87a098e81b58929840c30d3f3566f9ab0639d6f0a47f0"
+      },
+      "witnessSetObservations": {
+        "counts": {
+          "availability:unresolved": 606,
+          "availability:with-candidates": 300,
+          "group-set:unresolved": 62,
+          "group-set:with-candidates": 57,
+          "group-set:complete-candidate": 55,
+          "linked-set:unresolved": 62,
+          "linked-set:with-candidates": 49,
+          "linked-set:complete-candidate": 49,
+          "group-set:ambiguous": 1
+        },
+        "observationHash": "a866496d6b956d5da1cc2af786846a69326c6040c70f40cd735c0a9e932c516d",
+        "headerObservationHash": "c2098afeb0b10ff8e9d95e8c580200cac397d5d07b81a1e8d16b6dfa63106875"
+      },
+      "remainderObservations": {
+        "counts": {
+          "unresolved": 1
+        },
+        "observationHash": "751c65f12a3569681b18c38e6163becf9e979b22673ae26b08f78a6bd2b6fb9e"
+      }
+    }
   }
 }

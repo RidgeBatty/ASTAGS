@@ -28,6 +28,8 @@ function sigla(n,kinds,include){
 // Pure numeric manuscript IDs already use the numeric-attestation rule.
 sigla('named-siglum',['manuscript','version','printed-edition'],s=>!/^\d+$/.test(s)&&!s.includes(' '));
 sigla('group-siglum',['group'],()=>true);
+// The explicit foreign-reading branch accepts version evidence only, not Greek manuscript sigla.
+if(profile.semantics.foreignVariantRule)sigla('foreign-version-siglum',['version'],s=>!s.includes(' '));
 // Exact version-local codex aliases; do not identify their number with a Greek manuscript.
 const codAliases=names(['manuscript'],s=>s.includes(' '));
 replace('cod-siglum',codAliases.map(s=>{const m=/^([A-Za-z]+) ([0-9]+)$/.exec(s);if(!m)throw Error(`Unsupported codex alias ${s}`);return [{kind:'token',tokenKind:lex.get('latin').tokenKind,ruleId:'latin',literal:m[1]},{kind:'token',tokenKind:lex.get('space').tokenKind,ruleId:'space'},{kind:'token',tokenKind:lex.get('integer').tokenKind,ruleId:'integer',literal:m[2]}];}));

@@ -161,3 +161,19 @@ test('Genesis original 1:6: fault-tolerant candidate framing isolates both damag
  assert.equal(parts.map(p=>sourceText(s.apparatus,p.span)).join(''),sourceText(s.apparatus,f.span));assert.deepEqual(r.syntax.apparatus.diagnostics.filter(d=>d.code==='PARSE_FRAMING_DAMAGE').map(d=>sourceText(s.apparatus,d.span)),[')', '[']);
  assert.equal(r.semantics.entries.length,1);assert.equal(r.semantics.entries[0].lemma.target.state,'resolved');assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
 });
+
+test('P06d: real Genesis foreign readings retain written text and unresolved equivalence; previous framing remains provisional',()=>{
+ const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const found=new Set();let repeats=0;
+ for(const [i,record] of a.records.entries()){
+  if(record.section!==1||!record.chapter||record.throughVerse)continue;
+  const s=selectPassage(m,a,i),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,[refs],{edition:genesis.edition,work:'Genesis',chapter:record.chapter,verse:record.verse},undefined,1);
+  for(const entry of r.semantics.entries){
+   for(const reading of entry.readings){const written=reading.textSpans.map(span=>sourceText(s.apparatus,span)).join(' ');if(!/^(aquae|maris|nostram|omnia|quod|terrae|tunc|et pecoribus terrae)$/.test(written))continue;found.add(written);assert.equal(reading.variantNotation.expansion.state,'unresolved');if(!reading.operatorSpans?.length&&reading.operation.state==='resolved')assert.equal(reading.operation.selected.value,'addition');}
+   if(/\b1o 2o\b/.test(sourceText(s.apparatus,entry.lemma.span))){repeats++;assert.equal(entry.lemma.target.state,'unresolved');}
+  }
+  assert.equal(reconstructSource(r.syntax.apparatus.source,r.syntax.apparatus.tokens),s.apparatus.text);
+ }
+ assert.ok(found.size>=5,`Recognized foreign forms: ${[...found].join(', ')}`);assert.ok(repeats>=1);
+});

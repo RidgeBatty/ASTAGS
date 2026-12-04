@@ -121,13 +121,14 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
   function reading(n:SyntaxNode, implicit=false):SemanticReading {
     const nested=c.nestedReading,stop=new Set([...(nested?[nested.blockRule]:[]),...(c.counterEvidence?.clauses??[])]);
     const local=(rule:string)=>scopedNodes(n,rule,stop);
-    const variants=local(nested&&n.rule===nested.readingRule?nested.childVariantRule:c.variantRule),nestedVariants=nested?local(nested.variantRule):[],op=c.operations.flatMap(o=>local(o.rule).map(node=>({o,node})));
+    const foreign=c.foreignVariantRule?local(c.foreignVariantRule):[];
+    const variants=[...local(nested&&n.rule===nested.readingRule?nested.childVariantRule:c.variantRule),...foreign].sort((a,b)=>a.span.start-b.span.start),nestedVariants=nested?local(nested.variantRule):[],op=c.operations.flatMap(o=>local(o.rule).map(node=>({o,node})));
     const subreadings:SemanticReading[]=nested?scopedNodes(n,nested.blockRule,new Set(c.counterEvidence?.clauses??[])).flatMap(b=>nodes(b,nested.readingRule)).map(child=>{
       const r=reading(child,true);warn('SEM_NESTED_READING_SCOPE','Parenthesized alternative has independent evidence; exact attachment and full variant unresolved',child.span);
       return {...r,nestedScope:missing(nested.source),target:missing('Exact attachment to surrounding variant not established')};
     }):[];
 
-    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:!implicit&&op.length===0&&(variants.length===1||nestedVariants.length===1)?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,(nestedVariants[0]??variants[0]!).span)}:missing('Reading operation not uniquely established');
+    const operation:Reading['operation']=op.length===1?{state:'resolved',selected:candidate(op[0]!.o.meaning,op[0]!.o.source,op[0]!.node.span)}:!implicit&&!foreign.length&&op.length===0&&(variants.length===1||nestedVariants.length===1)?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,(nestedVariants[0]??variants[0]!).span)}:missing('Reading operation not uniquely established');
     if(operation.state!=='resolved')warn('SEM_OPERATION_UNRESOLVED','Reading operation not established',n.span);
     const ev=evidence(n);
     const counterEvidence:CounterEvidence[]=[];
@@ -142,15 +143,15 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
         counterEvidence.push({span:clause.span,preceding:preceding.node.span,meaning:choose([candidate('lemma-support' as const,cfg.source,clause.span)],''),relation:missing('Exact membership, availability or inherited citation scope not established'),locatorNotation,...evidence(clause)});
       }
     }
-    const notation=[...(c.variantNotationRules??[]).flatMap(rule=>local(rule)).map(x=>x.span),...nestedVariants.map(x=>x.span)].sort((a,b)=>a.start-b.start);
-    if(notation.length)warn('SEM_VARIANT_EXPANSION_UNRESOLVED','Abbreviated or suffix variant recognized; full reading text not established',n.span);
+    const notation=[...(c.variantNotationRules??[]).flatMap(rule=>local(rule)).map(x=>x.span),...nestedVariants.map(x=>x.span),...foreign.map(x=>x.span)].sort((a,b)=>a.start-b.start);
+    if(notation.length)warn('SEM_VARIANT_EXPANSION_UNRESOLVED',foreign.length?'Foreign-language reading retained as written; Greek equivalent not established':'Abbreviated or suffix variant recognized; full reading text not established',n.span);
     const transpositionOperands=c.transposition?local(c.transposition.targetRule).flatMap(t=>nodes(t,c.transposition!.operandRule)).map(t=>t.span):[];
     const agreements:SemanticAgreement[]=c.agreement?local(c.agreement.rule).map(a=>{const targets=nodes(a,c.agreement!.targetRule).map(t=>t.span);warn('SEM_AGREEMENT_SCOPE_UNRESOLVED','Trailing agreement notation recognized; scope and reference identity not established',a.span);return {span:a.span,targets,meaning:choose([candidate('agreement' as const,c.agreement!.source,a.span)],''),scope:missing('Agreement scope and target identity not established')};}):[];
     const arcMarkers=c.arcOmission?local(c.arcOmission.markerRule):[];
     const omissionCause=arcMarkers.length===1&&c.arcOmission?choose([candidate('homoioteleuton' as const,c.arcOmission.source,arcMarkers[0]!.span)],''):undefined;
     const placement=op.length===1&&op[0]!.o.placement?choose([candidate(op[0]!.o.placement,op[0]!.o.source,op[0]!.node.span)],'') : undefined;
     const contextualNotes:SemanticNote[]=local(c.noteRule).map(note=>{const structured=(c.structuredNotes??[]).filter(x=>nodes(note,x.rule).length===1);if(structured.length===1){const def=structured[0]!;warn('SEM_NOTE_SCOPE_UNRESOLVED','Structured note recognized; target or scope not established',note.span);const targets=def.targetRule?nodes(note,def.targetRule):[];return {span:note.span,meaning:missing('Exact target or scope not established',[candidate(def.meaning,def.source,note.span)]),...(targets.length===1?{targetNotation:targets[0]!.span,reference:missing<PassageRef>('Cross-reference destination not established')}: {})};}const def=c.noteMeanings.find(x=>x.notation===sourceText(app,note.span));const candidates=def?.meanings.map(x=>candidate(x,def.source,note.span))??[];warn('SEM_NOTE_UNRESOLVED','Contextual notation retained; role and scope require evidence',note.span);return {span:note.span,meaning:candidates.length>1?choose(candidates,'Multiple documented roles; context not established'):missing('Context and scope not established',candidates)};});
-    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),...(notation.length?{variantNotation:{spans:notation,expansion:missing<string>('Full reading text not established')}}:{}),...(transpositionOperands.length?{transpositionOperands}:{}),...ev,...(counterEvidence.length?{counterEvidence}:{}),notes:contextualNotes.map(x=>({span:x.span,...(x.reference?{reference:x.reference}:{})})),contextualNotes,subreadings};
+    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),...(notation.length?{variantNotation:{spans:notation,expansion:missing<string>(foreign.length?'Greek equivalent of foreign-language reading not established':'Full reading text not established')}}:{}),...(transpositionOperands.length?{transpositionOperands}:{}),...ev,...(counterEvidence.length?{counterEvidence}:{}),notes:contextualNotes.map(x=>({span:x.span,...(x.reference?{reference:x.reference}:{})})),contextualNotes,subreadings};
   }
   for(const f of syntax.apparatus.fragments){
     if(f.status==='boundary'||f.status==='padding')continue;
