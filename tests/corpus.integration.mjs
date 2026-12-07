@@ -195,3 +195,28 @@ test('P06e: actual destination transpositions, reading-local omissions and punct
  }
  assert.deepEqual([...found].sort(),['bis scr','local omission','tr post']);
 });
+
+test('P06f: real critical-sign and conjectural evidence remain scoped; Philo source qualifiers are bibliographic',()=>{
+ const refs=[JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)))];
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ let signs=0,conjectures=0,philo=0;
+ for(const [i,record] of a.records.entries()){
+  if(record.section!==1||!record.chapter||record.throughVerse||!['7','11','12','30','1'].includes(record.verse))continue;
+  const s=selectPassage(m,a,i),r=runSemanticWorkbench(s.mainText,s.apparatus,genesis,refs,{edition:genesis.edition,work:'Genesis',chapter:record.chapter,verse:record.verse},undefined,1,'complete-passage');
+  for(const entry of r.semantics.entries)for(const reading of entry.readings){
+   for(const note of reading.contextualNotes){
+    const type=note.meaning.candidates[0]?.value;
+    if(type==='hexaplaric-asterisk'){
+      signs++;assert.equal(note.meaning.state,'unresolved');assert.ok(sourceText(s.apparatus,note.span).includes('※'));
+      const overlap=x=>x.span.start<note.span.end&&note.span.start<x.span.end;
+      assert.ok(!reading.attestations.some(overlap));assert.ok(!(reading.linkedAttestations??[]).some(overlap));
+      if(record.verse==='7')assert.equal(entry.lemma.target.state,'unresolved');
+    }
+    if(type==='conjectural-edition-evidence'){conjectures++;assert.equal(note.meaning.state,'unresolved');assert.deepEqual(reading.attestations,[]);}
+   }
+   for(const citation of reading.citations)for(const q of citation.qualifications??[]){if(sourceText(s.apparatus,q.span).includes('UFL')){philo++;assert.equal(q.meaning.state,'unresolved');assert.equal(citation.author.candidates[0].value.id.localId,'Phil');}}
+  }
+  assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
+ }
+ assert.equal(signs,3);assert.equal(conjectures,1);assert.equal(philo,1); // The other source occurrence still has a locally attributed nested reading outside this grammar.
+});

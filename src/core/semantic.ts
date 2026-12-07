@@ -59,7 +59,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
   const contains=(outer:SyntaxNode,inner:SyntaxNode)=>outer.span.start<=inner.span.start&&outer.span.end>=inner.span.end;
   // Scoped traversal: evidence attached to a counter-clause must never be projected as evidence for the variant.
   function evidence(n:SyntaxNode):SemanticEvidence {
-    const stop=new Set([...(c.counterEvidence?.clauses??[]),...(c.nestedReading?[c.nestedReading.blockRule]:[])]);
+    const stop=new Set([...(c.counterEvidence?.clauses??[]),...(c.nestedReading?[c.nestedReading.blockRule]:[]),...(c.scopedNoteRules??[])]);
     const scoped=(root:SyntaxNode,rule:string)=>scopedNodes(root,rule,stop);
     function attestation(w:SyntaxNode):Attestation {
       const qs=nodes(w,c.qualificationRule);
@@ -97,7 +97,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const work=workResult?.work;
       // A named work must not inherit generic author-only locator rules.
       const units=citationRangeUnits(workResult,workNotation.length>0,authorIdentity,author,c.citation);
-      const qualificationsFor=(root:SyntaxNode)=>(c.citation.qualificationRule?local(root,c.citation.qualificationRule):[]).map(v=>qualification(v.span));
+      const qualificationsFor=(root:SyntaxNode)=>[...(c.citation.qualificationRule?[c.citation.qualificationRule]:[]),...(c.citation.additionalQualificationRules??[])].flatMap(role=>local(root,role)).sort((a,b)=>a.span.start-b.span.start).map(v=>qualification(v.span));
       const rangesFor=(root:SyntaxNode,qualifications:readonly Qualification[],unitMapping?:typeof units):Citation['ranges']=>citationRanges(root,app,c.citation,qualifications,unitMapping);
       const citationQualifications=qualificationsFor(q),ranges=rangesFor(q,citationQualifications,units);
       const workContinuations:WorkContinuation[]=[...continuationRules].flatMap(role=>nodes(q,role)).sort((a,b)=>a.span.start-b.span.start).map(x=>{
@@ -119,11 +119,11 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     return {attestations,...(remainders.length?{remainders}:{}),...(versionExclusions.length?{versionExclusions}:{}),...(linkedAttestations.length?{linkedAttestations}:{}),citations};
   }
   function reading(n:SyntaxNode, implicit=false):SemanticReading {
-    const nested=c.nestedReading,stop=new Set([...(nested?[nested.blockRule]:[]),...(c.counterEvidence?.clauses??[])]);
+    const nested=c.nestedReading,stop=new Set([...(nested?[nested.blockRule]:[]),...(c.counterEvidence?.clauses??[]),...(c.scopedNoteRules??[])]);
     const local=(rule:string)=>scopedNodes(n,rule,stop);
     const foreign=c.foreignVariantRule?local(c.foreignVariantRule):[];
     const variants=[...local(nested&&n.rule===nested.readingRule?nested.childVariantRule:c.variantRule),...foreign].sort((a,b)=>a.span.start-b.span.start),nestedVariants=nested?local(nested.variantRule):[],op=c.operations.flatMap(o=>local(o.rule).map(node=>({o,node})));
-    const subreadings:SemanticReading[]=nested?scopedNodes(n,nested.blockRule,new Set(c.counterEvidence?.clauses??[])).flatMap(b=>nodes(b,nested.readingRule)).map(child=>{
+    const subreadings:SemanticReading[]=nested?scopedNodes(n,nested.blockRule,new Set([...(c.counterEvidence?.clauses??[]),...(c.scopedNoteRules??[])])).flatMap(b=>scopedNodes(b,nested.readingRule,new Set([nested.blockRule,...(c.counterEvidence?.clauses??[]),...(c.scopedNoteRules??[])]))).map(child=>{
       const r=reading(child,true);warn('SEM_NESTED_READING_SCOPE','Parenthesized alternative has independent evidence; exact attachment and full variant unresolved',child.span);
       return {...r,nestedScope:missing(nested.source),target:missing('Exact attachment to surrounding variant not established')};
     }):[];
@@ -154,7 +154,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     const arcMarkers=c.arcOmission?local(c.arcOmission.markerRule):[];
     const omissionCause=arcMarkers.length===1&&c.arcOmission?choose([candidate('homoioteleuton' as const,c.arcOmission.source,arcMarkers[0]!.span)],''):undefined;
     const placement=op.length===1&&op[0]!.o.placement?choose([candidate(op[0]!.o.placement,op[0]!.o.source,op[0]!.node.span)],'') : undefined;
-    const contextualNotes:SemanticNote[]=local(c.noteRule).map(note=>{const structured=(c.structuredNotes??[]).filter(x=>nodes(note,x.rule).length===1);if(structured.length===1){const def=structured[0]!;warn('SEM_NOTE_SCOPE_UNRESOLVED','Structured note recognized; target or scope not established',note.span);const targets=def.targetRule?nodes(note,def.targetRule):[];return {span:note.span,meaning:missing('Exact target or scope not established',[candidate(def.meaning,def.source,note.span)]),...(targets.length===1?{targetNotation:targets[0]!.span,reference:missing<PassageRef>('Cross-reference destination not established')}: {})};}const def=c.noteMeanings.find(x=>x.notation===sourceText(app,note.span));const candidates=def?.meanings.map(x=>candidate(x,def.source,note.span))??[];warn('SEM_NOTE_UNRESOLVED','Contextual notation retained; role and scope require evidence',note.span);return {span:note.span,meaning:candidates.length>1?choose(candidates,'Multiple documented roles; context not established'):missing('Context and scope not established',candidates)};});
+    const contextualNotes:SemanticNote[]=[...local(c.noteRule),...(c.scopedNoteRules??[]).flatMap(rule=>scopedNodes(n,rule,new Set([...(nested?[nested.blockRule]:[]),...(c.counterEvidence?.clauses??[])])))].sort((a,b)=>a.span.start-b.span.start).map(note=>{const structured=(c.structuredNotes??[]).filter(x=>nodes(note,x.rule).length===1);if(structured.length===1){const def=structured[0]!;warn('SEM_NOTE_SCOPE_UNRESOLVED','Structured note recognized; target or scope not established',note.span);const targets=def.targetRule?nodes(note,def.targetRule):[];return {span:note.span,meaning:missing('Exact target or scope not established',[candidate(def.meaning,def.source,note.span)]),...(targets.length===1?{targetNotation:targets[0]!.span,reference:missing<PassageRef>('Cross-reference destination not established')}: {})};}const def=c.noteMeanings.find(x=>x.notation===sourceText(app,note.span));const candidates=def?.meanings.map(x=>candidate(x,def.source,note.span))??[];warn('SEM_NOTE_UNRESOLVED','Contextual notation retained; role and scope require evidence',note.span);return {span:note.span,meaning:candidates.length>1?choose(candidates,'Multiple documented roles; context not established'):missing('Context and scope not established',candidates)};});
     return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(localTarget?{target:localTarget}:{}),...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),...(notation.length?{variantNotation:{spans:notation,expansion:missing<string>(foreign.length?'Greek equivalent of foreign-language reading not established':'Full reading text not established')}}:{}),...(transpositionOperands.length?{transpositionOperands}:{}),...ev,...(counterEvidence.length?{counterEvidence}:{}),notes:contextualNotes.map(x=>({span:x.span,...(x.reference?{reference:x.reference}:{})})),contextualNotes,subreadings};
   }
   for(const f of syntax.apparatus.fragments){

@@ -59,8 +59,8 @@ test('whitespace, BOM, prime, dash, and punctuation variants preserved exactly',
 test('unknown Unicode scalar values are retained and get source-linked warnings without semantic guesses', () => {
   const result = run('𝔐🙂※\u0000');
   assert.equal(result.status,'partial');
-  assert.deepEqual(summary(result), [['𝔐','symbol'],['🙂','unknown'],['※','unknown'],['\u0000','unknown']]);
-  assert.deepEqual(result.diagnostics.map(d=>[d.code,d.severity,d.span.start,d.span.end]), [['LEX_UNKNOWN','warning',2,4],['LEX_UNKNOWN','warning',4,5],['LEX_UNKNOWN','warning',5,6]]);
+  assert.deepEqual(summary(result), [['𝔐','symbol'],['🙂','unknown'],['※','symbol'],['\u0000','unknown']]);
+  assert.deepEqual(result.diagnostics.map(d=>[d.code,d.severity,d.span.start,d.span.end]), [['LEX_UNKNOWN','warning',2,4],['LEX_UNKNOWN','warning',5,6]]);
   assert.equal(result.tokens[1].ruleId,undefined);
 });
 test('all 16 development and 4 separate evaluation candidates reconstruct both input roles byte-for-byte', () => {

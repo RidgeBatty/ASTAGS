@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.20",
+  "version": "0.21",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -317,6 +317,14 @@
       "match": {
         "kind": "literal",
         "value": "᾿"
+      }
+    },
+    {
+      "id": "hexaplaric-asterisk",
+      "tokenKind": "symbol",
+      "match": {
+        "kind": "literal",
+        "value": "※"
       }
     }
   ],
@@ -916,6 +924,111 @@
             {
               "kind": "rule",
               "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "critical-sign-note"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "critical-sign-note"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "conjecture-note"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "agreement"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "conjecture-note"
             }
           ]
         ]
@@ -2028,6 +2141,38 @@
             {
               "kind": "rule",
               "name": "continued-works-chr"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "philo-author"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "philo-source-qualification"
             }
           ]
         ]
@@ -5739,6 +5884,45 @@
               "kind": "rule",
               "name": "plain-attestations"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            }
           ]
         ]
       },
@@ -7055,6 +7239,151 @@
             }
           ]
         ]
+      },
+      {
+        "name": "critical-sign-note",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "hexaplaric-asterisk"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "hexaplaric-asterisk"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "conjecture-note",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Gr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Ra"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Gr"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "Ra"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "philo-author",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "Phil"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "philo-source-qualification",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "UFL"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "s"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "UFL"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -7095,7 +7424,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.15",
+    "version": "0.16",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -7419,7 +7748,8 @@
         "passim-author",
         "work-author-firmmat",
         "work-author-psmar",
-        "work-author-or"
+        "work-author-or",
+        "philo-author"
       ],
       "additionalLocatorRules": [
         "dialogue-locator"
@@ -7448,6 +7778,9 @@
         "continued-work-aug",
         "continued-work-chr",
         "continued-work-ambr"
+      ],
+      "additionalQualificationRules": [
+        "philo-source-qualification"
       ]
     },
     "noteRule": "trailing-note",
@@ -7549,6 +7882,16 @@
         "rule": "bibliographic-cross-reference",
         "meaning": "bibliographic-cross-reference",
         "source": "Genesis introduction D p. 66 (cf = confer), literature list p. 70 (Thack = Thackeray, Grammar); locator unit and reference target unverified"
+      },
+      {
+        "rule": "critical-sign-note",
+        "meaning": "hexaplaric-asterisk",
+        "source": "Genesis introduction D p. 66 (※ = asterisk); A II 2 Armenian translation discussion: parenthesized sign witnesses are distinct from reading evidence; exact sign extent and attribution unverified"
+      },
+      {
+        "rule": "conjecture-note",
+        "meaning": "conjectural-edition-evidence",
+        "source": "Genesis introduction D: Gr. = conjectures from Gr; Ra. = conjectures from RaG, RaS or Ra; exact source and relation unverified"
       }
     ],
     "witnessSets": {
@@ -7615,6 +7958,10 @@
       "source": "Genesis introduction D p. 67 (rell = reliqui); TEI-SVTG 0.82 skeleton H2.4 CTI-2 (rell/rel); exact complement scope not established",
       "status": "draft"
     },
-    "foreignVariantRule": "foreign-variant"
+    "foreignVariantRule": "foreign-variant",
+    "scopedNoteRules": [
+      "critical-sign-note",
+      "conjecture-note"
+    ]
   }
 }

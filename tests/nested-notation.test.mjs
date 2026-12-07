@@ -17,7 +17,7 @@ test('parenthesized suffix alternatives keep separate variant text, attestation 
  const [, ,s]=matched('λόγος] β (-ον 125) γ 664');assert.equal(s.operation.selected.value,'substitution');
 });
 test('malformed nested alternatives do not leak local evidence into parent or bypass recovery',()=>{
- for(const a of ['β (-ον XYZ) γ 664','β (-ον 125 γ 664','β (-ον 125; ) γ 664','β (-ον (-οι 125) 664) γ A','β (-ον 125)'])unsupported('λόγος] '+a);
+ for(const a of ['β (-ον XYZ) γ 664','β (-ον 125 γ 664','β (-ον 125; ) γ 664','β (-ον (-οι 125) ) γ A','β (-ον 125)'])unsupported('λόγος] '+a);
  const r=run('λόγος] β (-ον 125; -οι Ios I 27) γ 664; δ XYZ');assert.equal(r.syntax.apparatus.fragments[0].status,'unmatched');const e=r.semantics.entries[0];assert.equal(e.readings.length,1);assert.equal(e.unsupported.length,1);assert.equal(e.readings[0].subreadings.length,2);assert.deepEqual(e.readings[0].attestations.map(x=>raw(r,x)),['664']);
 });
 test('repeated works have independent local locator spans and unresolved inherited author scope',()=>{

@@ -542,6 +542,27 @@ with sync_playwright() as pw:
     assert r['contextualNotes'][0]['reference']['state'] == 'unresolved'
     # Collapse details before narrow viewport check.
     nested.locator('summary').click(); repeated.locator('summary').click(); exclusion.locator('summary').click()
+    # M02-P06f: a sign's witness is not exposed as a reading attestation.
+    el('#workspace-input-tab').click()
+    el('#main-text').fill('α β γ')
+    el('#apparatus').fill('α] + (※ 125) β (γ (δ Ios I 27) 72) 664')
+    el('#parse').click()
+    el('#tagged-tab').click()
+    sign = el('#tagged-app .semantic-tag').filter(has_text='※ 125')
+    expect(sign).to_have_count(1)
+    sign.click()
+    expect(el('#tagged-app')).to_contain_text('※ 125')
+    el('#interpretation-tab').click()
+    expect(el('#summary')).to_contain_text('1 matched')
+    if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
+    with page.expect_download() as downloaded:
+        el('#export-run').click()
+    result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+    r = result['run']['semantics']['entries'][0]['readings'][0]
+    assert len(r['attestations']) == 1 and len(r['contextualNotes']) == 1
+    assert r['contextualNotes'][0]['meaning']['state'] == 'unresolved'
+    assert len(r['subreadings']) == 1 and len(r['subreadings'][0]['subreadings']) == 1
+    assert len(r['subreadings'][0]['subreadings'][0]['citations']) == 1
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

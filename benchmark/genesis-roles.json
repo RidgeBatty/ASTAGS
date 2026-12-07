@@ -81,5 +81,9 @@
   "slash-lemma": "lemma",
   "slash-operand": "lemma",
   "bare-transposition": "operator",
-  "obelus-notation": "operator"
+  "obelus-notation": "operator",
+  "critical-sign-note": "note",
+  "conjecture-note": "note",
+  "philo-author": "citation-author",
+  "philo-source-qualification": "qualification"
 }

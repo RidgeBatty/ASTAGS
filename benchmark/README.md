@@ -176,3 +176,7 @@ Whole-record primary coverage is 6532/8365 (78.09%), compared with 6067/8365 in 
 ## M02-P06e: complex operations and additive coverage
 
 Whole-record primary coverage is 6801/8365 (81.30%), +269 characters over P06d; combined provisional coverage is 6901/8365 (82.50%). Fixed legacy cohort 5803/6317 (91.86%), 221/248 complete-group proxy; agreement on jointly classified characters 4018/4918 (81.70%), not accuracy. `p06e-additions.json` stores only coordinates, IDs and previous hashes. The gates subtract P06e additions before checking the entire P06d cohort, then continue checking P06/P05 observations with the previous additions file. Earlier snapshots remain intact. No changes to the 37-record denominator or provisional Genesis 1:6 recovery. See [M02-P06e](../docs/milestones/M02-P06e.md).
+
+## M02-P06f: nested and critical notation
+
+Whole-record primary coverage is 6982/8365 (83.47%), +181 characters over P06e; combined provisional coverage is 7082/8365 (84.66%). Fixed legacy cohort 5845/6317 (92.53%), 226/248 complete-group proxy; agreement on jointly classified characters 4039/4947 (81.65%), not accuracy. `p06f-additions.json` stores coordinates and prior hashes; remove only those additions to verify the complete P06e cohort before verifying earlier snapshots. The 37-record denominator and the 100-character provisional gain in Genesis 1:6 are unchanged. See [M02-P06f](../docs/milestones/M02-P06f.md).

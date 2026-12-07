@@ -72,7 +72,7 @@ export function collectAnnotations(result,semanticRules){
     map('variant',c.variantRule,c.foreignVariantRule,c.variantNotationRules??[]);
     map('witness',c.witnessRules??[],c.versionExclusion?.baseRule,c.versionExclusion?.memberRule);
     map('citation',c.citation?.rule,c.citation?.workContinuationRules??[]);
-    map('qualification',c.qualificationRule,c.citation?.qualificationRule);
+    map('qualification',c.qualificationRule,c.citation?.qualificationRule,c.citation?.additionalQualificationRules??[]);
     map('operator',(c.operations??[]).map(o=>o.rule));
     map('note',c.noteRule,(c.structuredNotes??[]).map(n=>n.rule));
     map('relation',c.linkedWitnessRule,c.agreement?.rule,c.remainder?.rule,c.versionExclusion?.rule,c.counterEvidence?.clauses??[]);

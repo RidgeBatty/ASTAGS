@@ -57,6 +57,9 @@ export function resolveAdvancedOperations(entry:SemanticEntry,head:SyntaxNode,ma
   const lemma=nodes(head,c.lemmaRule)[0];
   if(lemma&&f.boundaryRule&&nodes(lemma,f.boundaryRule).length){
     if(!completePassage)return entry;
+    // Scoped editorial evidence can report a sign independently of the written reading.
+    // Do not infer a passage-boundary operation target from such a composite reading.
+    if((c.scopedNoteRules??[]).some(rule=>nodes(head,rule).length))return entry;
     const first=words[0],last=words.at(-1);
     const scopeDescription=`caller-declared complete ${completePassage.work} ${completePassage.chapter}:${completePassage.verse} main-text passage`;
     if(!first||!last||mainTokens.some(t=>(t.span.end<=first.span.start||t.span.start>=last.span.end)&&!isEdge(t)))return replace(missing('Passage boundary: non-word edge content not covered by profile'));
