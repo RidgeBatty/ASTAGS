@@ -8384,7 +8384,8 @@
             "recordId": "gr-witness-0040",
             "recordKind": "uncial"
           }
-        ]
+        ],
+        "consume": "manuscript-definition"
       },
       {
         "target": {
@@ -8403,7 +8404,8 @@
             "recordId": "gr-witness-0042",
             "recordKind": "uncial"
           }
-        ]
+        ],
+        "consume": "manuscript-definition"
       },
       {
         "target": {
@@ -8422,7 +8424,8 @@
             "recordId": "gr-witness-0094",
             "recordKind": "minuscule"
           }
-        ]
+        ],
+        "consume": "manuscript-definition"
       },
       {
         "target": {
@@ -8441,7 +8444,8 @@
             "recordId": "gr-witness-0127",
             "recordKind": "minuscule"
           }
-        ]
+        ],
+        "consume": "manuscript-definition"
       },
       {
         "target": {
@@ -8460,7 +8464,8 @@
             "recordId": "gr-witness-0164",
             "recordKind": "minuscule"
           }
-        ]
+        ],
+        "consume": "manuscript-definition"
       },
       {
         "target": {
@@ -8479,7 +8484,8 @@
             "recordId": "gr-witness-0271",
             "recordKind": "minuscule"
           }
-        ]
+        ],
+        "consume": "manuscript-definition"
       },
       {
         "target": {

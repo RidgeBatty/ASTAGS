@@ -34,10 +34,21 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
     const output=createInterchange(run,profile,refs,context,bindings);
     assert.equal(output.status,'valid',JSON.stringify(output.issues));assert.equal(validateInterchange(output.document).status,'valid');
     const diagnostic=JSON.parse(diagnosticExport(run,profile,refs,context));
-    const tags=collectAnnotations(run,profile.semantics).apparatus.filter(a=>a.referenceUse);
+    const allTags=collectAnnotations(run,profile.semantics).apparatus;
+    const tags=allTags.filter(a=>a.referenceUse?.kind==='qualification-definition');
+    const manuscriptTags=allTags.filter(a=>a.referenceUse?.kind==='manuscript-definition');
+    assert.equal(manuscriptTags.length,2);
     assert.equal(tags.length,2);
     for(const [i,qualification] of q.entries()){
       const use=qualification.referenceUse;assert.ok(use);assert.equal(tags[i].referenceUse,use);
+      const att=run.semantics.entries[0].readings[i].attestations[0],m=att.referenceUse;
+      assert.deepEqual(m.definition,{notation:'664',manuscriptKind:'minuscule'});
+      assert.equal(att.manuscriptClassification.state,'unresolved');assert.equal(manuscriptTags[i].referenceUse,m);
+      assert.deepEqual(output.document.entries[0].readings[i].attestations[0].referenceUse,m);
+      assert.deepEqual(diagnostic.run.semantics.entries[0].readings[i].attestations[0].referenceUse,m);
+      const manuscript=referenceSource(m,registry,bindings);assert.ok(manuscript);
+      assert.equal(m.evidenceSha256,createHash('sha256').update(JSON.stringify([manuscript.record,manuscript.paragraphs])).digest('hex'));
+      for(const paragraph of manuscript.paragraphs)assert.ok(!output.json.includes(JSON.stringify(paragraph.text)));
       assert.deepEqual(output.document.entries[0].readings[i].attestations[0].qualifications[0].referenceUse,use);
       assert.deepEqual(diagnostic.run.semantics.entries[0].readings[i].attestations[0].qualifications[0].referenceUse,use);
       const location=referenceSource(use,registry,bindings);assert.ok(location);
@@ -49,6 +60,13 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
   const first=project(received),repeat=project(received);
   assert.equal(first.q[0].referenceUse.outcome,'candidate-retained');assert.equal(first.q[1].referenceUse.outcome,'candidate-withheld');
   assert.equal(first.output.json,repeat.output.json);
+  // The number 72 is a manuscript only in a witness grammar role, never in a citation locator.
+  const mixed=runSemanticWorkbench(main,source('α] β A B 25 72 125 664; γ Ios I 72','apparatus'),profile,refs,undefined,undefined,1,undefined,undefined,undefined,first.bindings);
+  const [reading,cited]=mixed.semantics.entries[0].readings;
+  assert.deepEqual(reading.attestations.map(a=>[a.referenceUse?.definition.notation,a.manuscriptClassification?.candidates[0].value]),[['A','uncial'],['B','uncial'],['25','minuscule'],['72','minuscule'],['125','minuscule'],['664','minuscule']]);
+  assert.equal(cited.attestations.length,0);assert.equal(cited.citations[0].ranges.at(-1).value,'72');
+  assert.equal(collectAnnotations(mixed,profile.semantics).apparatus.filter(a=>a.referenceUse?.kind==='manuscript-definition').length,6);
+  assert.equal(createInterchange(mixed,profile,refs,context,first.bindings).status,'valid');
   // Alter only a copied reference JSON response, never the private on-disk files.
   const altered=structuredClone(received),catalog=JSON.parse(altered.files['specifications.json']);
   const record=catalog.records.find(x=>x.id==='first-corrector');record.meaning='Synthetic acceptance definition';record.appliesTo=['printed-edition'];
@@ -61,6 +79,13 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
   assert.equal(referenceSource(first.q[0].referenceUse,changed.registry,changed.bindings),undefined);
   assert.equal(createInterchange(first.run,profile,refs,context,changed.bindings).status,'invalid');
   assert.equal(project(received).output.json,first.output.json);
+  const changedManuscript=structuredClone(received),introduction=JSON.parse(changedManuscript.files['introduction-1.json']);
+  const paragraph=introduction.paragraphs.find(p=>p.id==='p0271');paragraph.runs[0].style=paragraph.runs[0].style.includes('bold')?[]:['bold'];
+  changedManuscript.files['introduction-1.json']=JSON.stringify(introduction);
+  const changedCatalogue=project(changedManuscript),before=first.run.semantics.entries[0].readings[0].attestations[0],after=changedCatalogue.run.semantics.entries[0].readings[0].attestations[0];
+  assert.deepEqual(after.manuscriptClassification,before.manuscriptClassification);assert.notEqual(after.referenceUse.evidenceSha256,before.referenceUse.evidenceSha256);
+  assert.deepEqual(changedCatalogue.q,first.q);assert.equal(referenceSource(before.referenceUse,changedCatalogue.registry,changedCatalogue.bindings),undefined);
+  assert.equal(createInterchange(first.run,profile,refs,context,changedCatalogue.bindings).status,'invalid');
 
   for(const n of ['manifest.json',...Object.keys(files)])assert.equal((await fetch(new URL('/reference-data/sources/genesis/'+n,base),{headers})).status,404);
   assert.equal((await fetch(new URL(api,base))).status,403);
@@ -107,6 +132,7 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   const bound=bindEditionEvidence(profile,[refs],registry);
   assert.equal(bound.entries.length,44);
   assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,11);
+  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);
   for(const entry of profile.evidenceBindings.entries){
     const result=bound.get(entry.target);assert.ok(result);
     assert.deepEqual(result.records.map(x=>x.ref),entry.references.map(({file,recordId})=>({file,recordId})));

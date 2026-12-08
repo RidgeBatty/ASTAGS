@@ -1,4 +1,5 @@
-import type { QualificationReferenceUse } from './evidence-provenance.js';
+import type { QualificationReferenceUse, ManuscriptReferenceUse } from './evidence-provenance.js';
+import type { ManuscriptKind } from './evidence-bindings.js';
 import type { PassageRef, QualifiedId, SourceSpan, VersionRef } from './source.js';
 export interface Evidence { readonly kind: 'source' | 'rule' | 'reference' | 'review'; readonly description: string; readonly span?: SourceSpan; readonly authority?: VersionRef }
 export interface Candidate<T> { readonly value: T; readonly evidence: readonly [Evidence, ...Evidence[]] }
@@ -20,6 +21,8 @@ export interface Qualification { readonly span: SourceSpan; readonly meaning: In
 export interface Attestation {
   readonly span: SourceSpan; readonly basis: 'explicit' | 'inferred';
   readonly witness: Interpretation<WitnessRef>;
+  readonly manuscriptClassification?: Interpretation<ManuscriptKind>;
+  readonly referenceUse?: ManuscriptReferenceUse;
   readonly qualifications: readonly Qualification[];
   readonly exclusions: readonly Attestation[];
   readonly availability: Interpretation<'available' | 'unavailable' | 'fragmentary'>;

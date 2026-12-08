@@ -1,5 +1,6 @@
 import type { EvidenceRecordLocation } from './evidence-registry.js';
-import type { QualificationDefinition } from './evidence-bindings.js';
+import type { QualificationDefinition, ManuscriptDefinition } from './evidence-bindings.js';
+import type { VersionRef } from './source.js';
 
 /** Actual use of an explicitly bound definition, including negative applicability evidence.
  * Addresses are source-edition scoped; the original checksum is archival metadata, not
@@ -21,6 +22,15 @@ export interface QualificationReferenceUse {
   readonly outcome: 'candidate-retained' | 'candidate-withheld';
   /** SHA-256 of JSON.stringify([record, linked paragraphs]), UTF-8, in loaded order. */
   readonly evidenceSha256: string;
+}
+
+/** Draft classification of an existing manuscript identity candidate, not an availability assertion. */
+export interface ManuscriptReferenceUse extends Omit<QualificationReferenceUse,'kind'|'definition'|'outcome'> {
+  readonly kind:'manuscript-definition';
+  readonly definition:ManuscriptDefinition;
+  readonly dataset:VersionRef;
+  readonly localId:string;
+  readonly outcome:'candidate-retained';
 }
 
 // Synchronous, runtime-independent SHA-256 for reproducible evidence snapshots. No I/O.
@@ -47,4 +57,9 @@ function sha256(text:string):string {
 export function qualificationProvenance(location:EvidenceRecordLocation,definition:QualificationDefinition):Omit<QualificationReferenceUse,'outcome'> {
   const d=location.document.declaration;
   return Object.freeze({kind:'qualification-definition',sourceEditionId:location.editionId,catalogFile:location.ref.file,recordId:location.ref.recordId,documentId:d.id,sourceFile:d.file,originalFile:d.original,originalSha256:d.sha256,paragraphIds:location.record.source.paragraphIds,printedPages:location.record.source.printedPages,definition,status:'draft',evidenceSha256:sha256(JSON.stringify([location.record,location.paragraphs]))});
+}
+
+export function manuscriptProvenance(location:EvidenceRecordLocation,definition:ManuscriptDefinition,dataset:VersionRef,localId:string):ManuscriptReferenceUse {
+  const d=location.document.declaration;
+  return Object.freeze({kind:'manuscript-definition',sourceEditionId:location.editionId,catalogFile:location.ref.file,recordId:location.ref.recordId,documentId:d.id,sourceFile:d.file,originalFile:d.original,originalSha256:d.sha256,paragraphIds:location.record.source.paragraphIds,printedPages:location.record.source.printedPages,definition,dataset,localId,status:'draft',outcome:'candidate-retained',evidenceSha256:sha256(JSON.stringify([location.record,location.paragraphs]))});
 }

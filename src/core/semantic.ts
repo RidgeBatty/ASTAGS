@@ -5,7 +5,7 @@ import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset,
 import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type PassageRef, type VersionRef } from './source.js';
 import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading, WitnessSet } from './interpretation.js';
 import type { ReferenceDataset } from './profile.js';
-import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualificationWithProvenance, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
+import { resolveReferenceIdentity, resolveManuscriptClassification, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualificationWithProvenance, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
 import { alignLemma } from './alignment.js';
 import { resolveAdvancedOperations } from './advanced-operations.js';
 import { contextualAlignment } from './contextual-alignment.js';
@@ -24,7 +24,7 @@ export interface SemanticEvidence { readonly remainders?:readonly RemainderEvide
 export interface CounterEvidence extends SemanticEvidence { readonly span:SourceSpan; readonly preceding:SourceSpan; readonly meaning:Interpretation<'lemma-support'>; readonly relation:Interpretation<string>; readonly locatorNotation:readonly SourceSpan[] }
 export interface SemanticReading extends Reading { readonly remainders?:readonly RemainderEvidence[]; readonly subreadings:readonly SemanticReading[]; readonly versionExclusions?:readonly VersionExclusion[]; readonly nestedScope?:Interpretation<string>; readonly counterEvidence?:readonly CounterEvidence[]; readonly variantNotation?:{readonly spans:readonly SourceSpan[];readonly expansion:Interpretation<string>}; readonly transpositionOperands?:readonly SourceSpan[]; readonly placement?:Interpretation<'before'|'after'>; readonly omissionCause?:Interpretation<'homoioteleuton'>; readonly agreements?:readonly SemanticAgreement[]; readonly linkedAttestations?:readonly LinkedAttestation[]; readonly contextualNotes:readonly SemanticNote[]; readonly citations:readonly SemanticCitation[] }
 export interface SemanticEntry { readonly span:SourceSpan; readonly syntax:'matched'|'partial'; readonly lemma?:Lemma; readonly lemmaEvidence?:SemanticEvidence & {readonly span:SourceSpan}; readonly readings:readonly SemanticReading[]; readonly unsupported:readonly SourceSpan[] }
-export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly qualificationEvidence?:'bound'|'profile-only'; readonly completeMainTextPassage?:PassageRef; readonly completeApparatusUnits?:true; readonly kopfleiste?:KopfleisteResult; readonly witnessSetLimits?:Partial<ParseLimits>; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
+export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly qualificationEvidence?:'bound'|'profile-only'; readonly manuscriptEvidence?:'bound'|'profile-only'; readonly completeMainTextPassage?:PassageRef; readonly completeApparatusUnits?:true; readonly kopfleiste?:KopfleisteResult; readonly witnessSetLimits?:Partial<ParseLimits>; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
 export interface SemanticWorkbenchResult { readonly syntax:WorkbenchResult; readonly semantics:SemanticResult; readonly diagnostics:readonly Diagnostic[] }
 const missing=<T>(reason:string,candidates:readonly Candidate<T>[]=[]):Interpretation<T>=>({state:'unresolved',reason,candidates});
 function choose<T>(candidates:Candidate<T>[],reason:string):Interpretation<T>{
@@ -40,8 +40,9 @@ const candidate=<T>(value:T,description:string,span:SourceSpan,authority?:Versio
 export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, inputProfile:unknown, datasets:readonly unknown[]=[], at?:PassageRef, limits?:Partial<ParseLimits>, section?:number, mainTextScope?:'complete-passage', kopfleisteInput?:KopfleisteInput, apparatusScope?:'complete-units', evidenceBindings?:EvidenceBindings):SemanticWorkbenchResult {
   const syntax=runWorkbench(main,app,inputProfile,limits), diagnostics:Diagnostic[]=[], entries:SemanticEntry[]=[];
   let qualificationEvidence:SemanticResult['qualificationEvidence'];
+  let manuscriptEvidence:SemanticResult['manuscriptEvidence'];
   let refs:ReferenceDataset[]=[], config:SemanticRules|undefined,completeMainTextPassage:PassageRef|undefined,completeApparatusUnits: true|undefined,kopfleiste:KopfleisteResult|undefined;
-  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{}),...(qualificationEvidence?{qualificationEvidence}:{}),...(completeMainTextPassage?{completeMainTextPassage}:{}),...(completeApparatusUnits?{completeApparatusUnits}:{}),...(kopfleiste?{kopfleiste}:{}),...((config?.witnessSets||config?.remainder||qualificationEvidence==='bound')&&limits?{witnessSetLimits:limits}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
+  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{}),...(qualificationEvidence?{qualificationEvidence}:{}),...(manuscriptEvidence?{manuscriptEvidence}:{}),...(completeMainTextPassage?{completeMainTextPassage}:{}),...(completeApparatusUnits?{completeApparatusUnits}:{}),...(kopfleiste?{kopfleiste}:{}),...((config?.witnessSets||config?.remainder||qualificationEvidence==='bound'||manuscriptEvidence==='bound')&&limits?{witnessSetLimits:limits}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
   if(syntax.status==='failed')return result('failed');
   const p=validateSyntaxProfile(inputProfile);if(p.status==='failed')return result('failed');
   try{config=readSemanticRules(p.profile.semantics,p.profile);if(!config)return result('not-configured');const declarations=readReferenceDeclarations(p.profile.references??[]);refs=datasets.map(d=>validateReferenceDataset(d,p.profile.edition,declarations));if(new Set(refs.map(d=>d.id)).size!==refs.length)throw Error('Duplicate supplied dataset');if(declarations.some(d=>!refs.some(r=>r.id===d.id&&r.version===d.version)))diagnostics.push({code:'SEM_REFERENCE_MISSING',severity:'warning',message:'One or more declared reference datasets were not supplied'});}
@@ -49,7 +50,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
   if(evidenceBindings&&!evidenceBindings.matches(p.profile,refs)){
     diagnostics.push({code:'SEM_EVIDENCE_CONFIG',severity:'error',message:'Evidence bindings do not match the active profile and reference dataset snapshots'});return result('failed');
   }
-  if(p.profile.evidenceBindings!==undefined)qualificationEvidence=evidenceBindings?.entries.some(b=>b.qualificationDefinition)?'bound':'profile-only';
+  if(p.profile.evidenceBindings!==undefined){qualificationEvidence=evidenceBindings?.entries.some(b=>b.qualificationDefinition)?'bound':'profile-only';manuscriptEvidence=evidenceBindings?.entries.some(b=>b.manuscriptProvenance)?'bound':'profile-only';}
   const c=config, profileStatus=p.profile.status;
   if(section!==undefined&&!c.sections.includes(section)){diagnostics.push({code:'SEM_SECTION_UNSUPPORTED',severity:'warning',message:'Semantic rules do not cover the selected apparatus section'});return result('not-configured');}
   const warn=(code:string,message:string,span:SourceSpan)=>diagnostics.push({code,severity:'warning',message,span});
@@ -72,7 +73,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const sigSpan=makeSpan(app,w.span.start,qs[0]?.span.start??w.span.end),raw=sourceText(app,sigSpan);
       const witness=identity(raw,sigSpan,'witness');
       const qualifications=qs.map(q=>resolveWitnessQualificationWithProvenance(sourceText(app,q.span),q.span,c.qualificationMeanings,profileStatus,witness,evidenceBindings));
-      return {span:w.span,basis:'explicit',witness,qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved')};
+      return {span:w.span,basis:'explicit',witness,...resolveManuscriptClassification(raw,sigSpan,witness,referenceContext,evidenceBindings),qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved')};
     }
     const witnessNodes=c.witnessRules.flatMap(rule=>scoped(n,rule)).sort((a,b)=>a.span.start-b.span.start);
     const linkedNodes=c.linkedWitnessRule?scoped(n,c.linkedWitnessRule):[];

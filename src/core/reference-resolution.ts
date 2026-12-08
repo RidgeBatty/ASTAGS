@@ -32,6 +32,21 @@ function resolve<T>(matches:readonly Match<T>[],span:SourceSpan,c:ReferenceConte
 export function resolveReferenceIdentity(raw:string,span:SourceSpan,role:'witness'|'author',c:ReferenceContext):Interpretation<WitnessRef>{
   return resolve(c.datasets.flatMap(dataset=>dataset.assertions.filter(a=>a.siglum===raw&&(role==='author'?a.witness.kind==='patristic-source':a.witness.kind!=='patristic-source')).map(a=>({value:a.witness,id:a.witness.id,assertion:a,dataset}))),span,c);
 }
+/** Consume only the exact existing manuscript assertion behind a single identity candidate.
+ * Unknown passage scope permits a draft catalogue classification, not passage availability.
+ * Competing or out-of-scope assertions cannot authorize actual use. */
+export function resolveManuscriptClassification(raw:string,span:SourceSpan,witness:Interpretation<WitnessRef>,c:ReferenceContext,bindings?:EvidenceBindings):Pick<import('./interpretation.js').Attestation,'manuscriptClassification'|'referenceUse'>{
+  if(!bindings||!allSupplied(c))return {};
+  const possible=witness.state==='resolved'?[witness.selected]:witness.state==='unresolved'?witness.candidates:[];
+  if(possible.length!==1||possible[0]!.value.kind!=='manuscript')return {};
+  const identity=possible[0]!.value.id;
+  const matches=c.datasets.flatMap(dataset=>dataset.assertions.filter(a=>a.siglum===raw&&a.witness.kind==='manuscript'&&idKey(a.witness.id)===idKey(identity)&&referenceScope(a.scope,dataset.edition,c.passage)!=='outside').map(a=>({a,dataset})));
+  if(matches.length!==1)return {};
+  const {dataset}=matches[0]!;
+  const use=bindings.get({kind:'reference',dataset:{id:dataset.id,version:dataset.version},siglum:raw,witnessKind:'manuscript',localId:identity.localId})?.manuscriptProvenance;
+  if(!use)return {};
+  return {referenceUse:use,manuscriptClassification:{state:'unresolved',reason:'Manuscript catalogue classification requires scholarly review; passage availability is separate',candidates:[{value:use.definition.manuscriptKind,evidence:[{kind:'reference',description:`Draft manuscript catalogue classification · ${use.catalogFile}#${use.recordId}`,span,authority:use.dataset}]}]}};
+}
 /** Work notation is interpreted only within the candidate author identities, never globally. */
 export function resolveCitationWork(author:Interpretation<WitnessRef>,notation:string|undefined,span:SourceSpan,c:ReferenceContext):{work:Interpretation<QualifiedId>;rangeUnits?:NonNullable<WorkAssertion['rangeUnits']>&{source:string}}{
   const authors=author.state==='resolved'?[author.selected]:author.candidates;

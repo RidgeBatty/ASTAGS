@@ -1155,5 +1155,19 @@
       "id": "astags",
       "version": "0.1.0-alpha.1+m02p06g5"
     }
+  },
+  "m02p06h1": {
+    "inherits": "m02p06g5",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06h1"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "8f10b9cfd096f3c9cb33d62ef5b88e967b698d624d53ce05c4395caedf91eda3"
+    },
+    "manuscriptDefinitions": 6
   }
 }

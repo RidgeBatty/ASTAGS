@@ -166,9 +166,10 @@ with sync_playwright() as pw:
         page.keyboard.press('Escape');expect(tooltip).to_be_hidden()
         # Move keyboard focus away before testing pointer-only dismissal.
         el('#tagged-tab').focus()
-        # Unbound overlapping witness notation must not inherit the qualification's evidence.
+        # Bound parent witness uses its own catalogue record, never the qualification's evidence.
         el('#tagged-app .semantic-tag').filter(has_text='664').hover()
-        expect(tooltip).to_contain_text('No actual-use reference recorded')
+        expect(tooltip).to_contain_text('664 · minuscule')
+        expect(tooltip).to_contain_text('witness-evidence.json#gr-witness-0271')
         expect(tooltip).not_to_contain_text('first-corrector')
         tag.hover();expect(tooltip).to_contain_text('First corrector.')
         page.mouse.move(1,1);expect(tooltip).to_be_hidden()
@@ -185,7 +186,7 @@ with sync_playwright() as pw:
         original=json.loads(evidence['files']['introduction-3.json'])
         paragraphs={p['id']:p for p in original['paragraphs']}
         def check_excerpt(pid):
-            excerpt=el('#inspector-content .reference-source-excerpt')
+            excerpt=el('#inspector-content .inspector-item').first.locator('.reference-source-excerpt')
             assert excerpt.count()==1
             expect(excerpt.locator('summary')).to_contain_text('Original source excerpt (1 paragraph)')
             assert excerpt.get_attribute('open') is None
@@ -202,8 +203,12 @@ with sync_playwright() as pw:
         if args.offline: assert page.evaluate('globalThis.evidenceRequests')==requests
         # Selecting the parent witness does not inherit the qualification source.
         el('#tagged-app .semantic-tag').filter(has_text='664').click()
-        expect(el('#inspector-content')).to_contain_text('No actual-use reference recorded for this role.')
-        assert el('#inspector-content .reference-source-excerpt').count()==0
+        expect(el('#inspector-content')).to_contain_text('664 · minuscule')
+        expect(el('#inspector-content')).not_to_contain_text('first-corrector')
+        manuscript_excerpt=el('#inspector-content .reference-source-excerpt')
+        assert manuscript_excerpt.count()==1
+        manuscript_excerpt.locator('summary').click()
+        expect(manuscript_excerpt.locator('.reference-paragraph-location')).to_contain_text('Printed page 20 · p0271')
         tag.click();check_excerpt('p0203')
         el('#clear-inspector').click()
         assert el('#inspector-content .reference-source-excerpt').count()==0
@@ -802,7 +807,7 @@ with sync_playwright() as pw:
             expect(el('#annotation-tooltip')).to_contain_text('specifications.json#first-corrector')
             expect(el('#annotation-tooltip')).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
             tag.click();expect(el('#inspector-content')).to_contain_text(expected)
-            excerpt=el('#inspector-content .reference-source-excerpt');excerpt.locator('summary').click()
+            excerpt=el('#inspector-content .inspector-item').first.locator('.reference-source-excerpt');excerpt.locator('summary').click()
             quote=excerpt.locator('.reference-paragraph-text');expect(quote).to_be_visible()
             assert quote.text_content()==excerpt_text
             if bundle is not None:
@@ -816,7 +821,7 @@ with sync_playwright() as pw:
             assert q==dq and q['referenceUse']['definition']['meaning']==expected
             assert q['referenceUse']['outcome']=='candidate-'+outcome
             assert bool(q['meaning']['candidates'])==(outcome=='retained')
-            assert doc['version']=='0.5' and marker not in raw.decode('utf-8')
+            assert doc['version']=='0.6' and marker not in raw.decode('utf-8')
             # Repeated export of the same invocation is byte-identical. Manual
             # reparses intentionally receive new source IDs; compare provenance.
             assert download('#export-interchange')==raw

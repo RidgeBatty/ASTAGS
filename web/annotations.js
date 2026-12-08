@@ -25,7 +25,7 @@ export function collectAnnotations(result,semanticRules){
   const a=(span,role,entry,details,reading,extra)=>add(app,apparatus,span,role,entry,details,reading,extra);
   const state=(label,value)=>({label,value});
   function quals(list,entry,reading){for(const q of list??[])a(q.span,'qualification',entry,[state('Meaning',q.meaning)],reading,q.referenceUse?{referenceUse:q.referenceUse}:undefined);}
-  function attestation(w,entry,reading){a(w.span,'witness',entry,[state('Identity',w.witness),state('Passage availability',w.availability),state('Membership (not attestation)',w.witnessSet),state('Expansion',w.expansion)],reading);quals(w.qualifications,entry,reading);for(const x of w.exclusions??[])attestation(x,entry,reading);}
+  function attestation(w,entry,reading){a(w.span,'witness',entry,[state('Identity',w.witness),state('Manuscript classification',w.manuscriptClassification),state('Passage availability',w.availability),state('Membership (not attestation)',w.witnessSet),state('Expansion',w.expansion)],reading,w.referenceUse?{referenceUse:w.referenceUse}:undefined);quals(w.qualifications,entry,reading);for(const x of w.exclusions??[])attestation(x,entry,reading);}
   function evidence(ev,entry,reading){
     for(const x of ev.remainders??[])a(x.span,'relation',entry,[state('Remainder attestation',x.meaning),state('Remaining witnesses',x.witnessSet),...(x.scope?[{label:'Calculation scope',text:`Exclusive variation unit: ${x.scope.available.length} available − ${x.scope.excluded.length} explicit`},{label:'Subtracted witnesses',text:x.scope.excluded.map(w=>w.id.localId).join(', ')}]:[])],reading);
     for(const w of ev.attestations??[])attestation(w,entry,reading);
@@ -113,16 +113,16 @@ export function describeValue(value,docs){
 // binding snapshot that supplied it. Do not select by notation or by a record ID
 // alone: another activation may have the same ID but different source text.
 export function referenceSource(use,registry,bindings){
-  if(!use||!registry||!bindings||use.kind!=='qualification-definition'||
+  if(!use||!registry||!bindings||!['qualification-definition','manuscript-definition'].includes(use.kind)||
     use.sourceEditionId!==registry.editionId||use.sourceEditionId!==bindings.sourceEditionId)return;
   const location=registry.getRecord({file:use.catalogFile,recordId:use.recordId});
   if(!location)return;
   const {outcome,...snapshot}=use;
-  if(outcome!=='candidate-retained'&&outcome!=='candidate-withheld')return;
+  if(outcome!=='candidate-retained'&&(use.kind!=='qualification-definition'||outcome!=='candidate-withheld'))return;
   // The binder already computed the fingerprint over this exact registry
   // record and its ordered paragraphs. No second interpretation or hashing.
   const matches=bindings.entries.some(b=>{
-    const proof=b.qualificationProvenance;
+    const proof=use.kind==='qualification-definition'?b.qualificationProvenance:b.manuscriptProvenance&&Object.fromEntries(Object.entries(b.manuscriptProvenance).filter(([k])=>k!=='outcome'));
     return proof&&b.records.length===1&&b.records[0]===location&&
       Object.keys(snapshot).length===Object.keys(proof).length&&
       Object.keys(proof).every(k=>Object.hasOwn(snapshot,k)&&JSON.stringify(snapshot[k])===JSON.stringify(proof[k]));

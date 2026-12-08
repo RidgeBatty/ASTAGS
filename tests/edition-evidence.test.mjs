@@ -249,7 +249,7 @@ test('actual-use provenance records consumed and withheld definitions, independe
   assert.equal(qualificationOf(consumingRun(profile,refs)).referenceUse,undefined);
   const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
   assert.equal(qualificationOf(consumingRun(support,refs,bindFixture(support,refs,bundle))).referenceUse,undefined);
-  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.5');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
+  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.6');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
   assert.deepEqual(qualificationOf(JSON.parse(diagnosticExport(run,profile,refs,context)).run).referenceUse,u);
   assert.equal(createInterchange(run,profile,refs,context,first).json,e.json);
   // Editing only original paragraph typography must change the snapshot, even if the
@@ -307,4 +307,56 @@ test('inspector follows only actual-use addresses in the matching bound evidence
   assert.equal(referenceSource(newUse,nextRegistry,next).paragraphs[0].runs[0].style[0],'italic');
   const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
   assert.equal(referenceSource(u,registry,bindEditionEvidence(support,refs,registry)),undefined);
+});
+
+// P06h first pass: source classification is operational draft enrichment of an
+// already identified candidate, not an identity selection or witness-set rule.
+function manuscriptFixture(){
+  const {profile,refs,bundle}=consumingFixture();
+  const target={kind:'reference',dataset:profile.references[0],siglum:'β',witnessKind:'manuscript',localId:'other-ms'};
+  profile.evidenceBindings.entries=[{target,consume:'manuscript-definition',references:[{file:'terms.json',recordId:'other-hand',recordKind:'uncial'}]}];
+  change(bundle,'terms.json',d=>{d.records[0].notation='β';d.records[0].kind='uncial';});
+  return {profile,refs,bundle};
+}
+const manuscriptOf=r=>r.semantics.entries[0].readings[0].attestations[0];
+test('bound manuscript classification is draft, edition-local, replayable and independent of existing identity and qualification',()=>{
+  const {profile,refs,bundle}=manuscriptFixture(),registry=createEvidenceRegistry(loadEditionEvidence(bundle,edition));
+  const bindings=bindEditionEvidence(profile,refs,registry),base=consumingRun(profile,refs),run=consumingRun(profile,refs,bindings),a=manuscriptOf(run),original=manuscriptOf(base);
+  assert.equal(base.semantics.manuscriptEvidence,'profile-only');assert.equal(run.semantics.manuscriptEvidence,'bound');
+  assert.deepEqual(run.syntax,base.syntax);assert.deepEqual(a.witness,original.witness);assert.deepEqual(a.availability,original.availability);assert.deepEqual(a.qualifications,original.qualifications);
+  assert.equal(a.witness.state,'resolved');assert.equal(a.manuscriptClassification.state,'unresolved');assert.equal(a.manuscriptClassification.candidates[0].value,'uncial');
+  assert.equal(original.referenceUse,undefined);assert.equal(original.manuscriptClassification,undefined);
+  const u=a.referenceUse;assert.equal(u.kind,'manuscript-definition');assert.deepEqual(u.definition,{notation:'β',manuscriptKind:'uncial'});
+  assert.equal(u.localId,'other-ms');assert.ok(Object.isFrozen(u.definition));const location=referenceSource(u,registry,bindings);assert.ok(location);
+  assert.equal(u.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+  const context={mode:'api',section:1},out=createInterchange(run,profile,refs,context,bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(out.document.entries[0].readings[0].attestations[0],a);
+  assert.deepEqual(manuscriptOf(JSON.parse(diagnosticExport(run,profile,refs,context)).run).referenceUse,u);
+  assert.equal(createInterchange(run,profile,refs,context).status,'invalid');
+  const later=change(structuredClone(bundle),'source.json',d=>d.paragraphs[0].runs[0].style=['italic']);const laterRegistry=createEvidenceRegistry(loadEditionEvidence(later,edition)),laterBindings=bindEditionEvidence(profile,refs,laterRegistry);
+  assert.notEqual(manuscriptOf(consumingRun(profile,refs,laterBindings)).referenceUse.evidenceSha256,u.evidenceSha256);
+  assert.equal(referenceSource(u,laterRegistry,laterBindings),undefined);assert.equal(createInterchange(run,profile,refs,context,laterBindings).status,'invalid');
+  // Changing the actual consumed field requires a correspondingly changed explicit source-kind declaration.
+  const changed=change(structuredClone(bundle),'terms.json',d=>d.records[0].kind='minuscule');assert.throws(()=>bindFixture(profile,refs,changed),/incompatible record kind/);
+  const changedProfile=structuredClone(profile);changedProfile.evidenceBindings.entries[0].references[0].recordKind='minuscule';const changedBindings=bindFixture(changedProfile,refs,changed),changedRun=consumingRun(changedProfile,refs,changedBindings);assert.equal(manuscriptOf(changedRun).manuscriptClassification.candidates[0].value,'minuscule');
+  for(const mutate of [x=>delete x.referenceUse,x=>x.referenceUse.definition.notation='wrong',x=>x.referenceUse.localId='wrong',x=>x.referenceUse.dataset.version='wrong',x=>x.manuscriptClassification.candidates[0].value='minuscule',x=>x.referenceUse.recordId='invented']){
+    const forged=structuredClone(run);mutate(manuscriptOf(forged));assert.equal(createInterchange(forged,profile,refs,context,bindings).status,'invalid');
+  }
+  for(const mutate of [x=>delete x.referenceUse,x=>x.referenceUse.localId='wrong',x=>x.referenceUse.definition.notation='wrong',x=>x.referenceUse.definition.manuscriptKind='minuscule',x=>x.referenceUse.outcome='candidate-withheld',x=>x.referenceUse.evidenceSha256='invalid',x=>x.manuscriptClassification={state:'resolved',selected:x.manuscriptClassification.candidates[0]}]){
+    const forged=structuredClone(out.document);mutate(forged.entries[0].readings[0].attestations[0]);assert.equal(validateInterchange(forged).status,'invalid');
+  }
+  assert.equal(validateInterchange({...out.document,version:'0.5'}).status,'invalid');
+  const old=createInterchange(base,profile,refs,context);assert.equal(old.status,'valid');assert.equal(validateInterchange({...old.document,version:'0.5'}).status,'valid');
+});
+test('manuscript consumption rejects non-manuscript records and does not choose competing, outside or unbound identities',()=>{
+  const {profile,refs,bundle}=manuscriptFixture();
+  const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
+  assert.equal(manuscriptOf(consumingRun(support,refs,bindFixture(support,refs,bundle))).referenceUse,undefined);
+  const ambiguous=structuredClone(refs);ambiguous[0].assertions.push({...ambiguous[0].assertions[0],witness:{...ambiguous[0].assertions[0].witness,id:{...ambiguous[0].assertions[0].witness.id,localId:'second-ms'}}});
+  const a=manuscriptOf(consumingRun(profile,ambiguous,bindFixture(profile,ambiguous,bundle)));assert.equal(a.witness.state,'ambiguous');assert.equal(a.referenceUse,undefined);
+  const outside=structuredClone(refs),at={edition:profile.edition,work:'other',chapter:'1',verse:'1'};outside[0].assertions[0].scope={kind:'interval',from:at,through:at};
+  const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+  const o=manuscriptOf(runSemanticWorkbench(source('β','main-text'),source('ββββ','apparatus'),profile,outside,{...at,verse:'2'},undefined,1,undefined,undefined,undefined,bindFixture(profile,outside,bundle)));assert.equal(o.witness.state,'unresolved');assert.equal(o.referenceUse,undefined);
+  const unsupported=structuredClone(profile);unsupported.evidenceBindings.entries[0].references[0].recordKind='abbreviation';const wrong=change(structuredClone(bundle),'terms.json',d=>d.records[0].kind='abbreviation');assert.throws(()=>bindFixture(unsupported,refs,wrong),/unsupported manuscript definition/);
+  const alias=change(structuredClone(bundle),'terms.json',d=>d.records[0].notation='χ');assert.throws(()=>bindFixture(profile,refs,alias),/exact notation/);
+  const notString=structuredClone(profile);notString.evidenceBindings.entries[0].consume=['manuscript-definition'];assert.throws(()=>bindFixture(notString,refs,bundle),/invalid entry/);
 });

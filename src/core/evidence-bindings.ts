@@ -1,4 +1,4 @@
-import { qualificationProvenance, type QualificationReferenceUse } from './evidence-provenance.js';
+import { qualificationProvenance, manuscriptProvenance, type QualificationReferenceUse, type ManuscriptReferenceUse } from './evidence-provenance.js';
 import { validateSyntaxProfile, type SyntaxProfile } from './grammar-profile.js';
 import type { ReferenceDataset } from './profile.js';
 import type { WitnessKind } from './interpretation.js';
@@ -17,6 +17,8 @@ export interface QualificationDefinition {
   readonly meaning: string;
   readonly appliesTo: readonly WitnessKind[];
 }
+export type ManuscriptKind = 'uncial' | 'minuscule';
+export interface ManuscriptDefinition { readonly notation:string; readonly manuscriptKind:ManuscriptKind }
 export interface EvidenceBinding {
   readonly target: EvidenceBindingTarget;
   /** Supporting draft evidence, not proof of interpretation, review or passage applicability. */
@@ -24,6 +26,7 @@ export interface EvidenceBinding {
   /** Explicitly opted-in draft definition; not a reviewed semantic assertion. */
   readonly qualificationDefinition?: QualificationDefinition;
   readonly qualificationProvenance?: Omit<QualificationReferenceUse,'outcome'>;
+  readonly manuscriptProvenance?: ManuscriptReferenceUse;
 }
 export interface EvidenceBindings {
   readonly editionId: string;
@@ -117,7 +120,7 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
   }
   const index=new Map<string,EvidenceBinding>();
   for(const entry of config.entries){
-    if(!record(entry)||!(exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&entry.consume==='qualification-definition')||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
+    if(!record(entry)||!(exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&(entry.consume==='qualification-definition'||entry.consume==='manuscript-definition'))||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
     const target=readTarget(entry.target),id=key(target),label=targetLabel(target);
     if(index.has(id))return reject('duplicate target');
     const seen=new Set<string>(),records:EvidenceRecordLocation[]=[];
@@ -141,7 +144,14 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
       if(typeof r.meaning!=='string'||!r.meaning.trim()||!Array.isArray(r.appliesTo)||!r.appliesTo.length||!r.appliesTo.every(k=>kinds.includes(k))||new Set(r.appliesTo).size!==r.appliesTo.length)return reject('unsupported qualification definition or applicability');
       qualificationDefinition=Object.freeze({meaning:r.meaning,appliesTo:Object.freeze([...r.appliesTo] as WitnessKind[])});
     }
-    index.set(id,Object.freeze({target,records:Object.freeze(records),...(qualificationDefinition?{qualificationDefinition,qualificationProvenance:qualificationProvenance(records[0]!,qualificationDefinition)}:{})}));
+    let manuscript:ManuscriptReferenceUse|undefined;
+    if(entry.consume==='manuscript-definition'){
+      if(target.kind!=='reference'||target.witnessKind!=='manuscript'||records.length!==1)return reject('manuscript consumption requires one manuscript reference record');
+      const r=records[0]!.record;
+      if(r.notation!==target.siglum||(r.kind!=='uncial'&&r.kind!=='minuscule'))return reject('unsupported manuscript definition or exact notation');
+      manuscript=manuscriptProvenance(records[0]!,Object.freeze({notation:r.notation,manuscriptKind:r.kind}),target.dataset,target.localId);
+    }
+    index.set(id,Object.freeze({target,records:Object.freeze(records),...(manuscript?{manuscriptProvenance:manuscript}:{}),...(qualificationDefinition?{qualificationDefinition,qualificationProvenance:qualificationProvenance(records[0]!,qualificationDefinition)}:{})}));
   }
   const validated=validateSyntaxProfile(profile);
   if(validated.status!=='complete')return reject('invalid syntax profile');

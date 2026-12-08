@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**M02-P06h — first pass: manuscript catalogue classification (engineering preview).** Six existing explicit draft manuscript bindings now supply the source-record classification (uncial or minuscule) for the corresponding uniquely established identity candidate. Identity, passage availability, qualifications and witness sets are not inferred from catalogue prose. The actual-use payload reaches the existing tooltip, inspector and interchange 0.6; profile-only fallback is explicit. Citation and operation bindings remain support-only. See [M02-P06h](docs/milestones/M02-P06h.md).
+
 **M02-P06g.8 — combined reference acceptance (engineering preview).** The complete private reference path is now covered by a single `npm run check:p06g` gate: existing M02 regression suite, real local evidence HTTP integration through semantic projection and exports, and the offline Chromium workbench suite. JSON-only definition/applicability and paragraph changes must propagate consistently to actual-use provenance, tooltips, source excerpts and exports; reactivation restores the original snapshot. No new runtime features or review promotions. See [M02-P06g.8](docs/milestones/M02-P06g.8.md).
 
 **M02-P06g.7 — detailed source evidence inspector (engineering preview).** Expand **Original source excerpt** under **Reference actually used** to read the exact linked extracted paragraphs with their preserved superscripts, subscripts, italics, bold and underline. The excerpt is shown only when the semantic payload matches the active immutable binding snapshot; no notation lookup, extra requests, or export of private paragraph text. See [M02-P06g.7](docs/milestones/M02-P06g.7.md).
