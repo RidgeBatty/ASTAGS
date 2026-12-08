@@ -2,7 +2,7 @@ import { loadLexicalProfile, validateLexicalProfile, type LexicalProfile } from 
 import type { DocumentLayout, GrammarDefinition, GrammarFraming, GrammarRecovery, GrammarRule, GrammarSymbol } from './profile.js';
 import { invalidUtf16Offset } from './ingestion.js';
 import type { Diagnostic } from './interpretation.js';
-export type SyntaxProfile = LexicalProfile & { readonly grammar: GrammarDefinition; readonly documentLayout?: DocumentLayout; readonly semantics?: unknown; readonly references?: unknown };
+export type SyntaxProfile = LexicalProfile & { readonly grammar: GrammarDefinition; readonly documentLayout?: DocumentLayout; readonly semantics?: unknown; readonly references?: unknown; readonly evidenceBindings?: unknown };
 export type GrammarProfileResult = { readonly status: 'complete'; readonly profile: SyntaxProfile; readonly diagnostics: readonly [] } | { readonly status: 'failed'; readonly diagnostics: readonly Diagnostic[] };
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const name = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= 256 && invalidUtf16Offset(v) === undefined;
@@ -97,7 +97,7 @@ export function validateSyntaxProfile(input: unknown): GrammarProfileResult {
     if (!record(layout) || !keys(layout,['format','work','mainPrefix','apparatusVolume']) || layout.format !== 'accordance-plain-v1' || !name(layout.work) || !name(layout.mainPrefix) || !name(layout.apparatusVolume) || /[\r\n]/.test(layout.mainPrefix) || /[\r\n\]]/.test(layout.apparatusVolume)) return fail('Invalid document layout');
     documentLayout = {format:layout.format,work:layout.work,mainPrefix:layout.mainPrefix,apparatusVolume:layout.apparatusVolume};
   }
-  return {status:'complete',diagnostics:[],profile:{...lexical.profile,...(Object.hasOwn(input as object,'semantics')?{semantics:(input as Record<string,unknown>).semantics}:{}),...(Object.hasOwn(input as object,'references')?{references:(input as Record<string,unknown>).references}:{}),...(documentLayout?{documentLayout}:{}),grammar:{start:g.start,rules:[...rules.values()],...(framing ? {framing} : {}),...(recovery?{recovery}:{})}}};
+  return {status:'complete',diagnostics:[],profile:{...lexical.profile,...(Object.hasOwn(input as object,'semantics')?{semantics:(input as Record<string,unknown>).semantics}:{}),...(Object.hasOwn(input as object,'references')?{references:(input as Record<string,unknown>).references}:{}),...(Object.hasOwn(input as object,'evidenceBindings')?{evidenceBindings:(input as Record<string,unknown>).evidenceBindings}:{}),...(documentLayout?{documentLayout}:{}),grammar:{start:g.start,rules:[...rules.values()],...(framing ? {framing} : {}),...(recovery?{recovery}:{})}}};
 }
 export function loadSyntaxProfile(json: string): GrammarProfileResult {
   const lexical = loadLexicalProfile(json); // includes duplicate-key detection across the document

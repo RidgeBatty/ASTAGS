@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {mkdtempSync,writeFileSync,rmSync,symlinkSync,truncateSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry} from '../dist/core/index.js';
+import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile} from '../dist/core/index.js';
 import {editionEvidence} from '../scripts/edition-evidence.mjs';
 
 // Contrasting synthetic edition; no private data needed by the standard suite.
@@ -135,4 +135,49 @@ test('registry and all returned data are immutable; reloading changed JSON canno
   assert.equal(next.getRecord(ref).record.meaning,'New draft definition');assert.equal(location.record.meaning,'Different notation');
   assert.deepEqual(next.findByNotation('β').map(x=>x.record.id),['another']);assert.equal(next.findByNotation('χ')[0].record.id,'other-hand');
   assert.equal(matches.length,2);assert.equal(next.collection.manifest.runtimeEnabled,false);
+});
+
+function bindingFixture(){
+  const names=['entry','lemma','reading','variant','witness','qual','note','cite','author','volume','page','op','rest'];
+  const profile={id:'synthetic-bindings',version:'1',edition:{id:'other-operational',version:'1'},status:'synthetic',normalization:{unicode:'none'},lexicalRules:[{id:'letter',tokenKind:'word',match:{kind:'literal',value:'β'}}],grammar:{start:'entry',rules:names.map(name=>({name,alternatives:[[{kind:'token',tokenKind:'word',ruleId:'letter'}]]}))},references:[{id:'synthetic-refs',version:'1'}],semantics:{version:'1',sections:[1],lemmaRule:'lemma',readingRule:'reading',variantRule:'variant',witnessRules:['witness'],qualificationRule:'qual',noteRule:'note',wordRuleIds:['letter'],gapRuleIds:[],qualificationMeanings:[{notation:'β',meaning:'different-state',source:'synthetic',status:'synthetic'}],noteMeanings:[{notation:'β',meanings:['one','two'],source:'synthetic'}],defaultOperation:{meaning:'substitution',source:'synthetic'},operations:[{rule:'op',meaning:'addition',source:'synthetic'}],remainder:{rule:'rest',source:'synthetic',status:'draft'},citation:{rule:'cite',authorRule:'author',volumeRule:'volume',pageRule:'page',rangeUnits:[]}}};
+  const ref={file:'terms.json',recordId:'other-hand',recordKind:null},dataset=profile.references[0];
+  const targets=[{kind:'qualification',notation:'β',meaning:'different-state'},{kind:'note',notation:'β',meaning:'one'},{kind:'note',notation:'β',meaning:'two'},{kind:'operation',rule:'op',notation:'β',meaning:'addition'},{kind:'remainder',rule:'rest',notation:'β'},{kind:'reference',dataset,siglum:'β',witnessKind:'patristic-source',localId:'other-author'},{kind:'work',dataset,authorSiglum:'β',authorId:'other-author',workId:'other-work'}];
+  profile.evidenceBindings={version:'1',status:'draft',sourceEditionId:edition,entries:targets.map(target=>({target,references:[ref]}))};
+  const id=(kind,localId)=>({edition:profile.edition,kind,localId});const refs={...dataset,edition:profile.edition,assertions:[{siglum:'β',witness:{kind:'patristic-source',id:id('patristic-source','other-author')},source:'synthetic',status:'draft',scope:{kind:'unknown'}}],works:[{author:id('patristic-source','other-author'),work:id('bibliographic-work','other-work'),title:'Synthetic work',source:'synthetic',status:'draft',scope:{kind:'unknown'}}]};
+  return {profile,refs,targets};
+}
+function bindFixture(p,refs,bundle=fixture()){
+  const parsed=loadSyntaxProfile(JSON.stringify(p));assert.equal(parsed.status,'complete');
+  return bindEditionEvidence(parsed.profile,refs,createEvidenceRegistry(loadEditionEvidence(bundle,edition)));
+}
+test('declarative evidence bindings are edition-local, exact, immutable, and data-driven',()=>{
+  const {profile,refs,targets}=bindingFixture(),first=bindFixture(profile,[refs]);
+  assert.equal(first.entries.length,7);assert.equal(first.editionId,'other-operational');
+  for(const target of targets){const result=first.get(target);assert.ok(result);assert.equal(result.records[0].record.meaning,'Different notation');}
+  assert.equal(first.get({...targets[0],meaning:'not-bound'}),undefined);
+  assert.throws(()=>{first.entries[0].target.meaning='changed'},TypeError);assert.throws(()=>first.entries[0].records.push(null),TypeError);
+  const changed=change(fixture(),'terms.json',c=>c.records[0].meaning='New definition from JSON');
+  const second=bindFixture(profile,[refs],changed);assert.equal(second.get(targets[0]).records[0].record.meaning,'New definition from JSON');assert.equal(first.get(targets[0]).records[0].record.meaning,'Different notation');
+  const no=structuredClone(profile);delete no.evidenceBindings;assert.equal(bindFixture(no,[refs]),undefined);
+});
+test('binding configuration rejects stale targets, mismatched source records, duplicate links and editions atomically',()=>{
+  for(const [mutate,match] of [
+    [p=>p.evidenceBindings.sourceEditionId='wrong',/source edition mismatch/],
+    [p=>p.evidenceBindings.status='reviewed',/invalid declaration/],
+    [p=>p.evidenceBindings.entries[0].target.meaning='wrong',/qualification target/],
+    [p=>p.evidenceBindings.entries[1].target.meaning='wrong',/note target/],
+    [p=>p.evidenceBindings.entries[3].target.notation='wrong',/operation target/],
+    [p=>p.evidenceBindings.entries[4].target.rule='wrong',/remainder target/],
+    [p=>p.evidenceBindings.entries[5].target.localId='wrong',/reference assertion/],
+    [p=>p.evidenceBindings.entries[6].target.workId='wrong',/author\/work assertion/],
+    [p=>p.evidenceBindings.entries[0].references[0].recordId='absent',/missing record/],
+    [p=>p.evidenceBindings.entries[0].references[0].recordKind='wrong',/incompatible record/],
+    [p=>p.evidenceBindings.entries.push(p.evidenceBindings.entries[0]),/duplicate target/],
+    [p=>p.evidenceBindings.entries[0].references.push(p.evidenceBindings.entries[0].references[0]),/duplicate record/],
+    [p=>p.evidenceBindings.entries[0].references[0].file='../terms.json',/missing record/],
+  ]){const {profile,refs}=bindingFixture();mutate(profile);assert.throws(()=>bindFixture(profile,[refs]),match);}
+  const {profile,refs}=bindingFixture();assert.throws(()=>bindFixture(profile,[]),/missing or duplicate operational dataset/);
+  assert.throws(()=>bindFixture(profile,[refs,refs]),/missing or duplicate operational dataset/);
+  const dup=structuredClone(refs);dup.assertions.push(dup.assertions[0]);assert.throws(()=>bindFixture(profile,[dup]),/nonunique reference assertion/);
+  const other=change(fixture(),'terms.json',c=>{c.records[0].notations=['Β'];delete c.records[0].formsInDefinition;});assert.throws(()=>bindFixture(profile,[refs],other),/incompatible record kind or written label/);
 });

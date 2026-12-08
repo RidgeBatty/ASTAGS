@@ -54,7 +54,10 @@ with sync_playwright() as pw:
               if(globalThis.failEvidence || !evidence) return new Response('Missing',{status:404});
               return Response.json(evidence);
             }
-            if (path === '../profiles/drafts/genesis.json') return new Response(profile);
+            if (path === '../profiles/drafts/genesis.json') {
+              if(globalThis.failBindings){const altered=JSON.parse(profile);altered.evidenceBindings.entries[0].references[0].recordId='missing-binding-record';return new Response(JSON.stringify(altered));}
+              return new Response(profile);
+            }
             if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
             const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
             if(path==='/api/corpora')return Response.json({rootLabel:'test-input',folders:[{folder:'',books:[makeBook('gen'),makeBook('isa'),{stem:'missing',main:{name:'maintext/missing.txt',size:1},app:null}]},{folder:'other',books:[makeBook('gen','other/')]}]});
@@ -69,7 +72,9 @@ with sync_playwright() as pw:
         page.goto(args.url)
     el = page.locator
     expect(el('#example')).to_be_enabled()
-    if evidence: expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
+    if evidence:
+        expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
+        expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
     expect(el('#mode-documents')).to_be_checked()
@@ -593,13 +598,25 @@ with sync_playwright() as pw:
             el('#profile').select_option('custom')
             el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text(expected)
+            expect(el('#profile-status')).to_contain_text('reference bindings unavailable')
             expect(el('#parse')).to_be_enabled()
             el('#parse').click()
             expect(el('#summary')).to_contain_text('1 matched')
             el('#workspace-input-tab').click()
         page.evaluate('globalThis.failEvidence=null')
         el('#profile').select_option('custom');el('#profile').select_option('genesis')
-        if evidence: expect(el('#profile-status')).to_contain_text('746 records')
+        if evidence:
+            expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
+            page.evaluate('globalThis.failBindings=true')
+            el('#profile').select_option('custom');el('#profile').select_option('genesis')
+            expect(el('#profile-status')).to_contain_text('reference bindings rejected: Evidence bindings: missing record')
+            expect(el('#profile-status')).to_contain_text('746 records')
+            expect(el('#parse')).to_be_enabled();el('#parse').click()
+            expect(el('#summary')).to_contain_text('1 matched')
+            el('#workspace-input-tab').click()
+            page.evaluate('globalThis.failBindings=false')
+            el('#profile').select_option('custom');el('#profile').select_option('genesis')
+            expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()

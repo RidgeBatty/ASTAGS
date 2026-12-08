@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
-import {loadEditionEvidence,createEvidenceRegistry} from '../dist/core/index.js';
+import {loadEditionEvidence,createEvidenceRegistry,loadSyntaxProfile,loadReferenceDataset,bindEditionEvidence} from '../dist/core/index.js';
 test('installed Genesis evidence loads via the real loopback endpoint with exact file provenance',{timeout:15000},async t=>{
   const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
   const manifest=read('manifest.json'),m=JSON.parse(manifest),files=Object.fromEntries([...m.sourceDocuments,...m.evidenceFiles].map(d=>[d.file,read(d.file)]));
@@ -50,4 +50,31 @@ test('all installed Genesis evidence records resolve with exact original source 
   assert.equal(witness.record.notation,'664');assert.equal(witness.document.declaration.original,'LXXG-PENT Gen-Einleitung1.rtf');
   const citation=registry.getRecord({file:'citation-evidence.json',recordId:'greek-citation-0527'});
   assert.equal(citation.record.notation,'Ios');assert.deepEqual(citation.record.source.printedPages,[32]);
+});
+
+test('installed Genesis profile bindings resolve all explicit targets and preserve alternative meanings without activation',()=>{
+  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+  const manifest=read('manifest.json'),m=JSON.parse(manifest),files=Object.fromEntries([...m.sourceDocuments,...m.evidenceFiles].map(d=>[d.file,read(d.file)]));
+  const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},'gott-genesis-1974'));
+  const parsed=loadSyntaxProfile(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url),'utf8'));
+  assert.equal(parsed.status,'complete');const profile=parsed.profile;
+  const refs=loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references);
+  const bound=bindEditionEvidence(profile,[refs],registry);
+  assert.equal(bound.entries.length,44);
+  for(const entry of profile.evidenceBindings.entries){
+    const result=bound.get(entry.target);assert.ok(result);
+    assert.deepEqual(result.records.map(x=>x.ref),entry.references.map(({file,recordId})=>({file,recordId})));
+    for(const location of result.records)assert.equal(location,registry.getRecord(location.ref));
+  }
+  const get=(kind,notation,meaning)=>bound.get({kind,notation,meaning}).records[0];
+  assert.equal(get('qualification','c1','first-corrector').record.id,'first-corrector');
+  assert.equal(get('qualification','cat','catena-reading').record.id,'catena-commentary-I');
+  assert.equal(get('note','↓','metobelus').record.id,'metobelus');
+  assert.equal(get('note','↓','apparatus-II-reference').record.id,'cross-apparatus-reference');
+  const wit=bound.entries.find(e=>e.target.kind==='reference'&&e.target.siglum==='664');
+  assert.equal(wit.records[0].document.declaration.original,'LXXG-PENT Gen-Einleitung1.rtf');
+  assert.deepEqual(wit.records[0].record.source.printedPages,[20]);
+  const work=bound.entries.find(e=>e.target.kind==='work'&&e.target.authorSiglum==='Ios');
+  assert.equal(work.records[0].record.id,'greek-citation-0527');
+  assert.ok(refs.assertions.every(a=>a.status==='draft'));assert.equal(registry.collection.manifest.runtimeEnabled,false);
 });

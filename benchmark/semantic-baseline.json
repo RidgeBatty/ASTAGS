@@ -1123,5 +1123,15 @@
         "observationHash": "751c65f12a3569681b18c38e6163becf9e979b22673ae26b08f78a6bd2b6fb9e"
       }
     }
+  },
+  "m02p06g3": {
+    "inherits": "m02p06f",
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "f98aa8bf0c21bf9f2245fc042291a72e5cc77c1a9db13d63f40bc97fe3c75923"
+    },
+    "bindingVersion": "1"
   }
 }

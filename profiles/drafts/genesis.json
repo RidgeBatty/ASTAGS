@@ -7963,5 +7963,722 @@
       "critical-sign-note",
       "conjecture-note"
     ]
+  },
+  "evidenceBindings": {
+    "version": "1",
+    "status": "draft",
+    "sourceEditionId": "gott-genesis-1974",
+    "entries": [
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "*",
+          "meaning": "original-hand"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "original-hand",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "c",
+          "meaning": "later-correction"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "later-correction",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "(mg)",
+          "meaning": "marginal-reading-with-no-corresponding-text"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "margin-without-text",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "mg",
+          "meaning": "marginal-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "manuscript-margin",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "txt",
+          "meaning": "text-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "manuscript-text",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "s",
+          "meaning": "supplement-or-restoration"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "supplement-or-restoration",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "vid",
+          "meaning": "uncertain-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "uncertain-reading",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "lem",
+          "meaning": "catena-lemma-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "catena-lemma",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "cat",
+          "meaning": "catena-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "catena-commentary-I",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "te",
+          "meaning": "printed-text-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "printed-text",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "ap",
+          "meaning": "printed-apparatus-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "printed-apparatus",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "(c pr m)",
+          "meaning": "first-hand-correction"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "first-hand-correction",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "c pr m",
+          "meaning": "first-hand-correction"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "first-hand-correction",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "c1",
+          "meaning": "first-corrector"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "first-corrector",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "c2",
+          "meaning": "second-corrector"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "second-corrector",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "addition",
+          "notation": "+",
+          "meaning": "addition"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "addition",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "omission",
+          "notation": ">",
+          "meaning": "omission"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "omission",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "omission-word",
+          "notation": "om",
+          "meaning": "omission"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "omission",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "arc-sign",
+          "notation": "◠",
+          "meaning": "omission"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "homoioteleuton",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "prepend",
+          "notation": "pr",
+          "meaning": "addition"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0322",
+            "recordKind": "abbreviation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "transposition-sign",
+          "notation": "tr",
+          "meaning": "transposition"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0359",
+            "recordKind": "abbreviation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "reading-local-omission",
+          "notation": "om",
+          "meaning": "omission"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "omission",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "destination-transposition",
+          "notation": "tr",
+          "meaning": "transposition"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0359",
+            "recordKind": "abbreviation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "bare-transposition",
+          "notation": "tr",
+          "meaning": "transposition"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0359",
+            "recordKind": "abbreviation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "note",
+          "notation": "↓",
+          "meaning": "metobelus"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "metobelus",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "note",
+          "notation": "↓",
+          "meaning": "apparatus-II-reference"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "cross-apparatus-reference",
+            "recordKind": null
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "remainder",
+          "rule": "remainder-attestation",
+          "notation": "rell"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0333",
+            "recordKind": "abbreviation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "A",
+          "witnessKind": "manuscript",
+          "localId": "alexandrinus"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0040",
+            "recordKind": "uncial"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "B",
+          "witnessKind": "manuscript",
+          "localId": "B"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0042",
+            "recordKind": "uncial"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "25",
+          "witnessKind": "manuscript",
+          "localId": "25"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0094",
+            "recordKind": "minuscule"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "72",
+          "witnessKind": "manuscript",
+          "localId": "72"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0127",
+            "recordKind": "minuscule"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "125",
+          "witnessKind": "manuscript",
+          "localId": "125"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0164",
+            "recordKind": "minuscule"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "664",
+          "witnessKind": "manuscript",
+          "localId": "664"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0271",
+            "recordKind": "minuscule"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Ios",
+          "witnessKind": "patristic-source",
+          "localId": "josephus"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0527",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Phil",
+          "witnessKind": "patristic-source",
+          "localId": "Phil"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0545",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Eus",
+          "witnessKind": "patristic-source",
+          "localId": "Eus"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0512",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Procop",
+          "witnessKind": "patristic-source",
+          "localId": "Procop"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0549",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Sev",
+          "witnessKind": "patristic-source",
+          "localId": "Sev"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0553",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Aeth",
+          "witnessKind": "version",
+          "localId": "Aeth"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0404",
+            "recordKind": "translation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "LaC",
+          "witnessKind": "version",
+          "localId": "LaC"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0426",
+            "recordKind": "translation"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Gr",
+          "witnessKind": "printed-edition",
+          "localId": "Gr"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "printed-edition-0507",
+            "recordKind": "printed-edition"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Ra",
+          "witnessKind": "printed-edition",
+          "localId": "Ra"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "printed-edition-0519",
+            "recordKind": "printed-edition"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ios",
+          "authorId": "josephus",
+          "workId": "josephus-niese"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0527",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      },
+      {
+        "target": {
+          "kind": "work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Phil",
+          "authorId": "Phil",
+          "workId": "philo-cohn-wendland"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0545",
+            "recordKind": "greek-author-or-work"
+          }
+        ]
+      }
+    ]
   }
 }

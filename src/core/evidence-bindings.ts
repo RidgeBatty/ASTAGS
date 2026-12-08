@@ -1,0 +1,128 @@
+import type { SyntaxProfile } from './grammar-profile.js';
+import type { ReferenceDataset } from './profile.js';
+import type { VersionRef } from './source.js';
+import type { EvidenceRegistry, EvidenceRecordLocation } from './evidence-registry.js';
+import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset } from './semantic-profile.js';
+
+/** Explicit addresses of existing operational definitions. No inference from source prose. */
+export type EvidenceBindingTarget =
+  | { readonly kind: 'qualification' | 'note'; readonly notation: string; readonly meaning: string }
+  | { readonly kind: 'operation'; readonly rule: string; readonly notation: string; readonly meaning: string }
+  | { readonly kind: 'remainder'; readonly rule: string; readonly notation: string }
+  | { readonly kind: 'reference'; readonly dataset: VersionRef; readonly siglum: string; readonly witnessKind: string; readonly localId: string }
+  | { readonly kind: 'work'; readonly dataset: VersionRef; readonly authorSiglum: string; readonly authorId: string; readonly workId: string };
+export interface EvidenceBinding {
+  readonly target: EvidenceBindingTarget;
+  /** Supporting draft evidence, not proof of interpretation, review or passage applicability. */
+  readonly records: readonly EvidenceRecordLocation[];
+}
+export interface EvidenceBindings {
+  readonly editionId: string;
+  readonly sourceEditionId: string;
+  readonly version: '1';
+  readonly entries: readonly EvidenceBinding[];
+  get(target: EvidenceBindingTarget): EvidenceBinding | undefined;
+}
+const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
+const text=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=256;
+const exact=(v:Record<string,unknown>,keys:readonly string[])=>Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+function reject(message:string):never {throw Error(`Evidence bindings: ${message}`);}
+function version(v:unknown):v is VersionRef {return record(v)&&exact(v,['id','version'])&&text(v.id)&&text(v.version);}
+function same(a:VersionRef,b:VersionRef){return a.id===b.id&&a.version===b.version;}
+function key(t:EvidenceBindingTarget):string {
+  switch(t.kind){
+    case 'qualification': case 'note': return JSON.stringify([t.kind,t.notation,t.meaning]);
+    case 'operation': return JSON.stringify([t.kind,t.rule,t.notation,t.meaning]);
+    case 'remainder': return JSON.stringify([t.kind,t.rule,t.notation]);
+    case 'reference': return JSON.stringify([t.kind,t.dataset.id,t.dataset.version,t.siglum,t.witnessKind,t.localId]);
+    case 'work': return JSON.stringify([t.kind,t.dataset.id,t.dataset.version,t.authorSiglum,t.authorId,t.workId]);
+  }
+}
+function readTarget(v:unknown):EvidenceBindingTarget {
+  if(!record(v))return reject('invalid target');
+  switch(v.kind){
+    case 'qualification': case 'note':
+      if(exact(v,['kind','notation','meaning'])&&text(v.notation)&&text(v.meaning))return Object.freeze({kind:v.kind,notation:v.notation,meaning:v.meaning});break;
+    case 'operation':
+      if(exact(v,['kind','rule','notation','meaning'])&&text(v.rule)&&text(v.notation)&&text(v.meaning))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation,meaning:v.meaning});break;
+    case 'remainder':
+      if(exact(v,['kind','rule','notation'])&&text(v.rule)&&text(v.notation))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation});break;
+    case 'reference':
+      if(exact(v,['kind','dataset','siglum','witnessKind','localId'])&&version(v.dataset)&&text(v.siglum)&&text(v.witnessKind)&&text(v.localId))return Object.freeze({kind:v.kind,dataset:Object.freeze({...v.dataset}),siglum:v.siglum,witnessKind:v.witnessKind,localId:v.localId});break;
+    case 'work':
+      if(exact(v,['kind','dataset','authorSiglum','authorId','workId'])&&version(v.dataset)&&text(v.authorSiglum)&&text(v.authorId)&&text(v.workId))return Object.freeze({kind:v.kind,dataset:Object.freeze({...v.dataset}),authorSiglum:v.authorSiglum,authorId:v.authorId,workId:v.workId});break;
+  }
+  return reject('invalid target');
+}
+
+/**
+ * Validate the optional profile-owned binding set as a unit against the loaded edition.
+ * The result indexes support links only. It never mutates the profile, activates source evidence,
+ * modifies review status, picks an ambiguous identity, or changes grammar/semantic output.
+ */
+export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly ReferenceDataset[],registry:EvidenceRegistry):EvidenceBindings|undefined {
+  const config=profile.evidenceBindings;
+  if(config===undefined)return;
+  if(!record(config)||!exact(config,['version','status','sourceEditionId','entries'])||config.version!=='1'||config.status!=='draft'||config.sourceEditionId!==registry.editionId||!Array.isArray(config.entries)||config.entries.length===0||config.entries.length>10000)return reject('invalid declaration or source edition mismatch');
+  const semantic=readSemanticRules(profile.semantics,profile);
+  if(!semantic)return reject('semantic rules required');
+  const declarations=readReferenceDeclarations(profile.references??[]);
+  for(const d of datasets)validateReferenceDataset(d,profile.edition,declarations);
+  function dataset(ref:VersionRef):ReferenceDataset {
+    const found=datasets.filter(d=>same(d,ref));
+    if(found.length!==1)return reject(`missing or duplicate operational dataset ${ref.id}@${ref.version}`);
+    return found[0]!;
+  }
+  // P06g.3 binds exact leading terminals only. Multi-token/aliased markers need explicit
+  // future composition evidence, not a search through arbitrary descendant grammar rules.
+  function leadingLiteral(rule:string,notation:string):boolean {
+    return profile.grammar.rules.find(r=>r.name===rule)?.alternatives.some(a=>{
+      const s=a[0];if(s?.kind!=='token')return false;
+      if(s.literal!==undefined)return s.literal===notation;
+      if(s.literals!==undefined)return s.literals.includes(notation);
+      return profile.lexicalRules.some(l=>l.tokenKind===s.tokenKind&&(!s.ruleId||s.ruleId===l.id)&&l.match.kind==='literal'&&l.match.value===notation);
+    })??false;
+  }
+  function targetLabel(t:EvidenceBindingTarget):string {
+    switch(t.kind){
+      case 'qualification':
+        if(!semantic!.qualificationMeanings.some(q=>q.notation===t.notation&&q.meaning===t.meaning))return reject('unknown or changed qualification target');return t.notation;
+      case 'note':
+        if(!semantic!.noteMeanings.some(n=>n.notation===t.notation&&n.meanings.includes(t.meaning)))return reject('unknown or changed note target');return t.notation;
+      case 'operation':
+        if(!semantic!.operations.some(o=>o.rule===t.rule&&o.meaning===t.meaning)||!leadingLiteral(t.rule,t.notation))return reject('unknown or changed operation target/notation');return t.notation;
+      case 'remainder':
+        if(semantic!.remainder?.rule!==t.rule||!leadingLiteral(t.rule,t.notation))return reject('unknown or changed remainder target/notation');return t.notation;
+      case 'reference': {
+        const found=dataset(t.dataset).assertions.filter(a=>a.siglum===t.siglum&&a.witness.kind===t.witnessKind&&a.witness.id.localId===t.localId);
+        if(found.length!==1)return reject('missing or nonunique reference assertion');return t.siglum;
+      }
+      case 'work': {
+        const d=dataset(t.dataset);
+        const authors=d.assertions.filter(a=>a.siglum===t.authorSiglum&&a.witness.kind==='patristic-source'&&a.witness.id.localId===t.authorId);
+        const works=(d.works??[]).filter(w=>w.author.localId===t.authorId&&w.work.localId===t.workId);
+        if(authors.length!==1||works.length!==1)return reject('missing or nonunique author/work assertion');return t.authorSiglum;
+      }
+    }
+  }
+  const index=new Map<string,EvidenceBinding>();
+  for(const entry of config.entries){
+    if(!record(entry)||!exact(entry,['target','references'])||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
+    const target=readTarget(entry.target),id=key(target),label=targetLabel(target);
+    if(index.has(id))return reject('duplicate target');
+    const seen=new Set<string>(),records:EvidenceRecordLocation[]=[];
+    for(const ref of entry.references){
+      // Explicit expected source kind (null for untyped records) and exact label protect
+      // against stale or accidentally cross-linked records. No selection by label alone.
+      if(!record(ref)||!exact(ref,['file','recordId','recordKind'])||!text(ref.file)||!text(ref.recordId)||!(ref.recordKind===null||text(ref.recordKind)))return reject('invalid record reference');
+      const refKey=JSON.stringify([ref.file,ref.recordId]);
+      if(seen.has(refKey))return reject('duplicate record reference');seen.add(refKey);
+      const location=registry.getRecord({file:ref.file,recordId:ref.recordId});
+      if(!location)return reject(`missing record ${ref.file}#${ref.recordId}`);
+      if((location.record.kind??null)!==ref.recordKind||!registry.findByNotation(label,ref.file).includes(location))return reject(`incompatible record kind or written label ${ref.file}#${ref.recordId} for ${label}`);
+      records.push(location);
+    }
+    index.set(id,Object.freeze({target,records:Object.freeze(records)}));
+  }
+  return Object.freeze({editionId:profile.edition.id,sourceEditionId:registry.editionId,version:'1',entries:Object.freeze([...index.values()]),get:(target:EvidenceBindingTarget)=>index.get(key(target))});
+}
