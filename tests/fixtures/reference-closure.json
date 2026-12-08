@@ -1,0 +1,20 @@
+{
+  "mainText": "α",
+  "apparatus": "α] + β 25c-72; γ Ios I 72; δ 31(vid); ε 664te; ζ Aeth-P; η C-25; θ 31*vid",
+  "uses": [
+    ["+", "operation-definition", "addition", "candidate-retained"],
+    ["25c-72", "compound-definition", "linked-witnesses", "candidate-retained"],
+    ["25c", "manuscript-definition", "gr-witness-0094", "candidate-retained"],
+    ["c", "qualification-definition", "later-correction", "candidate-retained"],
+    ["72", "manuscript-definition", "gr-witness-0127", "candidate-retained"],
+    ["Ios I 72", "author-definition", "greek-citation-0527", "candidate-retained"],
+    ["Ios I 72", "work-definition", "greek-citation-0527", "candidate-retained"],
+    ["(vid)", "qualification-definition", "uncertain-reading", "candidate-retained"],
+    ["664te", "manuscript-definition", "gr-witness-0271", "candidate-retained"],
+    ["te", "qualification-definition", "printed-text", "candidate-withheld"],
+    ["Aeth-P", "compound-definition", "group-exclusion", "candidate-retained"],
+    ["C-25", "compound-definition", "group-exclusion", "candidate-retained"],
+    ["25", "manuscript-definition", "gr-witness-0094", "candidate-retained"],
+    ["*vid", "qualification-definition", "uncertain-hand", "candidate-retained"]
+  ]
+}

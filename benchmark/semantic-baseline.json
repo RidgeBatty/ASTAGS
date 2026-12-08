@@ -1231,5 +1231,18 @@
     },
     "contextualDefinitions": 2,
     "qualifiedCompoundDefinitions": 1
+  },
+  "build54": {
+    "inherits": "build53",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.54"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "1ce7d373b862495d39daa01278eb5ff909d6eb4e70ac08a22c231b6d04b29165"
+    }
   }
 }

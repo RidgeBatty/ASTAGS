@@ -925,6 +925,84 @@ with sync_playwright() as pw:
         assert page.evaluate('globalThis.evidenceRequests')==requests
         print('PASS: Build 53 contextual uncertainty and qualified link tooltip, excerpt and export')
         print('PASS: JSON-only change and restoration through parser, tooltip, inspector and both exports')
+    # Build 54: one invocation exercises every evidence category and both exports.
+    # This block runs in both offline DOM and live HTTP browser modes.
+    if evidence:
+        from collections import Counter
+        fixture=json.loads((ROOT/'tests/fixtures/reference-closure.json').read_text(encoding='utf-8'))
+        kinds={row[1] for row in fixture['uses']}
+        def uses(value):
+            if isinstance(value,dict):
+                if value.get('kind') in kinds and 'evidenceSha256' in value:
+                    yield value
+                else:
+                    for child in value.values(): yield from uses(child)
+            elif isinstance(value,list):
+                for child in value: yield from uses(child)
+        requests=page.evaluate('globalThis.evidenceRequests') if args.offline else None
+        page.set_viewport_size({'width':1280,'height':900})
+        paragraphs = {file:{p['id']:p for p in json.loads(text)['paragraphs']} for file,text in evidence['files'].items() if file.startswith('introduction-')}
+        el('#workspace-input-tab').click();el('#mode-manual').check()
+        el('#main-text').fill(fixture['mainText'])
+        el('#apparatus').fill(fixture['apparatus'])
+        el('#parse').click()
+        assert el('#tagged-app').text_content() == fixture['apparatus']
+        for name in ['Qualification','Manuscript','Citation','Operation','Compound']:
+            expect(el('#run-metadata')).to_contain_text(name+' evidence: bound')
+        if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
+        def download(selector):
+            if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el(selector).click()
+            return downloaded.value.path().read_bytes()
+        raw = download('#export-interchange')
+        inter = json.loads(raw)
+        diag = json.loads(download('#export-run'))
+        assert inter['version']=='0.10' and inter['engine']==diag['engine']
+        assert inter['engine']['version'].endswith(f"+build.{build['build']}")
+        assert inter['entries']==diag['run']['semantics']['entries']
+        actual = list(uses(inter['entries']))
+        assert Counter((u['kind'],u['recordId'],u['outcome']) for u in actual)==Counter(tuple(row[1:]) for row in fixture['uses'])
+        # Exact source paragraph and formatting checks across every evidence category.
+        cases = [('operator','+','addition'),('relation','-','linked-witnesses'),('witness','664','gr-witness-0271'),('qualification','te','printed-text'),('citation','Ios I 72','greek-citation-0527'),('qualification','(vid)','uncertain-reading'),('qualification','*vid','uncertain-hand')]
+        for role,marker,record in cases:
+            tag = el(f'#tagged-app .semantic-tag[data-role="{role}"]').filter(has_text=re.compile('^'+re.escape(marker)+'$')).first
+            # Expanding a previous source excerpt can scroll the document. Reset
+            # the inspector and let scrolling settle before starting a new hover.
+            if el('#clear-inspector').is_enabled(): el('#clear-inspector').click()
+            page.mouse.move(1,1)
+            tag.scroll_into_view_if_needed()
+            page.wait_for_timeout(150)
+            tag.hover()
+            tooltip = el('#annotation-tooltip')
+            expect(tooltip).to_contain_text(record)
+            expect(tag).to_have_attribute('aria-describedby','annotation-tooltip')
+            page.keyboard.press('Escape')
+            expect(tooltip).to_be_hidden()
+            tag.click()
+            section = el('#inspector-content .inspector-item').first
+            expect(section).to_contain_text(record)
+            related = [u for u in actual if u['recordId']==record]
+            excerpts = section.locator('.reference-source-excerpt')
+            assert excerpts.count()==len(related), record
+            for i,use in enumerate(related):
+                excerpt=excerpts.nth(i);excerpt.locator('summary').click()
+                quotes=excerpt.locator('.reference-paragraph-text')
+                assert quotes.count()==len(use['paragraphIds'])
+                for j,pid in enumerate(use['paragraphIds']):
+                    paragraph=paragraphs[use['sourceFile']][pid]
+                    quote=quotes.nth(j);expect(quote).to_be_visible()
+                    assert quote.text_content()==paragraph['text']
+                    assert json.dumps(paragraph['text'],ensure_ascii=False) not in raw.decode('utf-8')
+                    for style,tag_name in [('superscript','sup'),('subscript','sub'),('italic','i'),('bold','b'),('underline','u')]:
+                        assert quote.locator(tag_name).all_text_contents()==[r['text'] for r in paragraph['runs'] if style in r['style']]
+        # Keyboard access uses the very same tooltip, not a separate lookup.
+        tag=el('#tagged-app .semantic-tag[data-role="qualification"]').filter(has_text=re.compile(r'^\*vid$'))
+        tag.focus();page.keyboard.press('Shift+Tab');page.keyboard.press('Tab')
+        expect(tag).to_be_focused();expect(el('#annotation-tooltip')).to_contain_text('uncertain-hand')
+        page.keyboard.press('Escape');expect(el('#annotation-tooltip')).to_be_hidden()
+        assert download('#export-interchange')==raw
+        if args.offline: assert page.evaluate('globalThis.evidenceRequests')==requests
+        print(f'PASS: combined evidence ({len(actual)} uses), exact excerpts, keyboard tooltip and both exports')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()

@@ -1,6 +1,6 @@
 {
-  "build": 53,
-  "baseBuild": 52,
-  "summary": "Specification composition",
-  "releaseNotes": "docs/builds/53.md"
+  "build": 54,
+  "baseBuild": 53,
+  "summary": "Reference-consumption acceptance and closure",
+  "releaseNotes": "docs/builds/54.md"
 }
