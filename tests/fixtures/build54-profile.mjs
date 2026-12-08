@@ -1,6 +1,16 @@
+// Reconstruct Build 60 by removing only the Build 61 grammar opt-ins.
+export function build60Profile(profile){
+ const p=structuredClone(profile);if(p.version!=='0.27')return p;
+ p.version='0.26';p.semantics.version='0.21';
+ const added=new Set(['discontinuous-lemma','written-ellipsis','foreign-counter-attachment','nested-prefixed-counter-sequence']);
+ p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));
+ for(const r of p.grammar.rules)r.alternatives=r.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&added.has(x.name)));
+ p.semantics.counterEvidence.attachments=p.semantics.counterEvidence.attachments.filter(x=>!added.has(x));
+ return p;
+}
 // Reconstruct Build 59 by removing only the Build 60 grammar opt-ins.
 export function build59Profile(profile){
- const p=structuredClone(profile);if(p.version!=='0.26')return p;
+ const p=build60Profile(profile);if(p.version!=='0.26')return p;
  p.version='0.25';p.semantics.version='0.20';
  const added=new Set(['spaced-citation-author','dialogue-spaced-locator','dialogue-spaced-locators','nested-counter-sequence']);
  p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));

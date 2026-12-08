@@ -22,6 +22,12 @@ The Göttingen Septuagint is the primary development and validation domain. The 
 
 “Any apparatus” is an aspirational capability, not a promise that arbitrary undocumented notation can be interpreted automatically. An edition may require a new grammar, a registry, scholarly input or previously unsupported semantic constructs. Some information may be irrecoverable from plain text or OCR, even with a correct profile. The software should identify such limits rather than manufacture an interpretation. For M01, plain text is the accepted working corpus format. Interpret ambiguities case by case using existing contextual and edition evidence, without attempting to obtain or reconstruct rich-text corpus versions.
 
+### Source integrity and suspected transcription defects (Build 61)
+
+The supplied apparatus and main text are evidence, not necessarily flawless transcriptions of the printed edition. OCR and transcription can omit, insert or substitute punctuation, sigla or words. ASTAGS must not correct the input or learn defective forms as grammar. Ordinary normalization is a reversible comparison aid, not source repair. Distinguish unsupported grammar, insufficient evidence and suspected source anomalies; none implies the others.
+
+The intended later reconstruction layer will propose bounded virtual alterations after strict parsing fails or yields an anomaly. It will reuse the edition grammar, preserve original coordinates and record candidate edits, justification, provenance and review status. A successful reparse is not proof of a correction. Dependent interpretations remain reconstructed, and conflicting candidates retain their uncertainty; only supported common information can be projected without choosing a candidate. Apparatus/main-text disagreement alone does not establish which source is defective. Initial work will address structural delimiters; textual and identity reconstruction requires stronger evidence. Separate strict and reconstruction-assisted coverage on the original denominator. See [ADR-056](architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61). Build 61 establishes the policy, not the reconstruction implementation.
+
 ## 3. Core project goals
 
 ### 3.1 Semantic recognition and structure

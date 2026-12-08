@@ -4,21 +4,22 @@ import assert from 'node:assert/strict';
 import {readFileSync,rmSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {build54Profile,build56Profile,build57Profile,build58Profile,build59Profile} from './fixtures/build54-profile.mjs';
+import {build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 test('M02-P06f extends and preserves earlier semantic snapshots: fixed records, explicit entry additions, prior-cohort preservation and determinism',()=>{
  const path='benchmark-results/semantic-gen.json',again='benchmark-results/semantic-integration-repeat.json';
  try{
   const r=json(path),base=json('benchmark/semantic-baseline.json'),expected=base.m02p06,current=base.m02p06f,adds=json('benchmark/p06d-additions.json'),next=json('benchmark/p06e-additions.json');
   assert.equal(r.format,'astags-semantic-benchmark');assert.equal(r.version,'1');assert.equal(base.status,'engineering-measurements-not-scholarly-gold');
-  assert.equal(base.m02p06b.inherits,'m02p06');assert.equal(base.m02p06c.inherits,'m02p06b');assert.equal(base.m02p06g5.inherits,'m02p06g4');assert.equal(base.m02p06h1.inherits,'m02p06g5');assert.equal(base.m02p06h2.inherits,'m02p06h1');assert.equal(base.m02p06h3.inherits,'m02p06h2');assert.equal(base.m02p06h4.inherits,'m02p06h3');assert.equal(base.build54.inherits,'build53');assert.equal(base.build55.inherits,'build54');assert.equal(base.build56.inherits,'build55');assert.equal(base.build57.inherits,'build56');assert.equal(base.build58.inherits,'build57');assert.equal(base.build59.inherits,'build58');assert.equal(base.build60.inherits,'build59');assert.deepEqual(r.engine,base.build60.engine);assert.deepEqual(base.build54.profile,base.build53.profile);
+  assert.equal(base.m02p06b.inherits,'m02p06');assert.equal(base.m02p06c.inherits,'m02p06b');assert.equal(base.m02p06g5.inherits,'m02p06g4');assert.equal(base.m02p06h1.inherits,'m02p06g5');assert.equal(base.m02p06h2.inherits,'m02p06h1');assert.equal(base.m02p06h3.inherits,'m02p06h2');assert.equal(base.m02p06h4.inherits,'m02p06h3');assert.equal(base.build54.inherits,'build53');assert.equal(base.build55.inherits,'build54');assert.equal(base.build56.inherits,'build55');assert.equal(base.build57.inherits,'build56');assert.equal(base.build58.inherits,'build57');assert.equal(base.build59.inherits,'build58');assert.equal(base.build60.inherits,'build59');assert.equal(base.build61.inherits,'build60');assert.deepEqual(r.engine,base.build61.engine);assert.deepEqual(base.build54.profile,base.build53.profile);
   // P06g.3 changes only profile-owned binding metadata. Pin the new complete profile
   // and reconstruct the exact canonical P06f profile before checking all frozen results.
   const bindings=base.m02p06g3,consumption=base.m02p06g4,configured=build54Profile(json('profiles/drafts/genesis.json'));
   assert.equal(bindings.inherits,'m02p06f');assert.equal(configured.evidenceBindings.version,bindings.bindingVersion);
-  assert.equal(consumption.inherits,'m02p06g3');assert.deepEqual(r.profile,base.build60.profile);assert.deepEqual(r.references,current.references);
+  assert.equal(consumption.inherits,'m02p06g3');assert.deepEqual(r.profile,base.build61.profile);assert.deepEqual(r.references,current.references);
   const rawHash=b=>createHash('sha256').update(b).digest('hex');
-  assert.equal(rawHash(read('profiles/drafts/genesis.json')),base.build60.profile.sha256);
+  assert.equal(rawHash(read('profiles/drafts/genesis.json')),base.build61.profile.sha256);
+  assert.equal(rawHash(JSON.stringify(build60Profile(json('profiles/drafts/genesis.json')),null,2)+'\n'),base.build60.profile.sha256);
   assert.equal(rawHash(JSON.stringify(build59Profile(json('profiles/drafts/genesis.json')),null,2)+'\n'),base.build59.profile.sha256);
   assert.equal(rawHash(JSON.stringify(build58Profile(json('profiles/drafts/genesis.json')),null,2)+'\n'),base.build58.profile.sha256);
   assert.equal(rawHash(JSON.stringify(build57Profile(json('profiles/drafts/genesis.json')),null,2)+'\n'),base.build57.profile.sha256);
@@ -46,6 +47,17 @@ test('M02-P06f extends and preserves earlier semantic snapshots: fixed records, 
   delete configured.evidenceBindings;
   assert.equal(rawHash(JSON.stringify(configured,null,2)+'\n'),current.profile.sha256);
   assert.deepEqual({sha256:r.synthetic.sha256,counts:r.synthetic.counts},expected.synthetic);assert.equal(r.synthetic.counts.falseResolved,0);assert.equal(r.synthetic.counts.fullMatches,19);
+  // Build 61 adds one complete entry; restore only its coordinate-pinned observations.
+  const b61=json('benchmark/build61-additions.json'),h61=v=>rawHash(JSON.stringify(v));
+  const in61=x=>x.record===b61.addedEntry.record&&x.start>=b61.addedEntry.start&&x.end<=b61.addedEntry.end;
+  assert.deepEqual(r.corpus.entries.filter(in61),[b61.addedEntry]);
+  r.corpus.entries=r.corpus.entries.filter(x=>!in61(x));
+  for(const [k,pin] of Object.entries(b61.corpusFields)){assert.deepEqual(r.corpus[k],pin.current);r.corpus[k]=pin.previous;}
+  for(const k of ['referenceObservations','witnessSetObservations']){
+   const obs=r.corpus[k],pin=b61[k];assert.deepEqual(obs.counts,pin.counts);assert.equal(obs.observationHash,pin.observationHash);assert.deepEqual(obs.rows.filter(in61),pin.addedRows);
+   obs.rows=obs.rows.filter(x=>!in61(x));obs.observationHash=h61(obs.rows);assert.equal(obs.observationHash,pin.previousObservationHash);
+   for(const [key,n] of Object.entries(pin.countsDelta)){obs.counts[key]-=n;if(obs.counts[key]===0)delete obs.counts[key];}
+  }
   // Remove only the pinned Build 60 reading and its independently scoped observations.
   const b60=json('benchmark/build60-additions.json'),h60=v=>rawHash(JSON.stringify(v));
   const added60=(e,i)=>JSON.stringify([e.record,...e.readingSpans[i]])===JSON.stringify(b60.addedReadingSpan);

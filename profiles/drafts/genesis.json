@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.26",
+  "version": "0.27",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -453,6 +453,12 @@
             {
               "kind": "rule",
               "name": "slash-lemma"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "discontinuous-lemma"
             }
           ]
         ]
@@ -6364,6 +6370,114 @@
               "kind": "rule",
               "name": "nested-counter-sequence"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
           ]
         ]
       },
@@ -6913,6 +7027,34 @@
               "ruleId": "latin",
               "literal": "terrae"
             }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "diem"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "written-ellipsis"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "noctem"
+            }
           ]
         ]
       },
@@ -7368,6 +7510,12 @@
             {
               "kind": "rule",
               "name": "foreign-citation-evidence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-counter-attachment"
             }
           ]
         ]
@@ -8082,6 +8230,142 @@
             }
           ]
         ]
+      },
+      {
+        "name": "discontinuous-lemma",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "written-ellipsis"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "written-ellipsis",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "period"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "foreign-counter-attachment",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "foreign-version-attestation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-clause"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "nested-prefixed-counter-sequence",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-counter-sequence"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "witness-expression"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-prefixed-counter-sequence"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -8122,7 +8406,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.21",
+    "version": "0.22",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -8535,7 +8819,8 @@
       "attachments": [
         "counter-group-attachment",
         "counter-citation-attachment",
-        "counter-post-group-attachment"
+        "counter-post-group-attachment",
+        "foreign-counter-attachment"
       ],
       "clauses": [
         "counter-group-clause",

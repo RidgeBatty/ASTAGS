@@ -28,7 +28,13 @@ ASTAGS will be a web application built around an independently usable parsing en
 
 The core design separates source ingestion, lossless tokenization, syntactic parsing, semantic resolution, validation and serialization. Edition-specific knowledge belongs in versioned profiles, rather than in the generic parser. Hardcode domain invariants and mechanisms, not edition-specific facts or notation. Isolated profile extensions are permitted when justified; record borderline decisions in the architecture decision log. Deterministic, reproducible processing is the default. AI-assisted interpretation may be introduced later, but its suggestions must remain distinguishable from established scholarly evidence.
 
+## Source integrity
+
+ASTAGS preserves supplied apparatus and main text even when OCR or transcription defects are suspected. It does not silently correct them or encode errors as edition grammar. Future bounded reconstruction will use virtual candidates, explicit provenance and separate coverage metrics; uncertainty remains visible. See [ADR-056](docs/architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61).
+
 ## Project status
+
+**Build 61 — Discontinuous readings, scoped counters and source reconstruction policy (engineering preview).** Written Greek/Latin discontinuities and version-local counter-evidence retained with unresolved targets, plus positive prefixes before nested counter clauses. Primary coverage 7,453/8,365 (89.10%); previous roles retained. Profile 0.27, semantics 0.22, interchange 0.12 unchanged. See [Build 61](docs/builds/61.md).
 
 **Build 60 — Scoped complex citation chains and nested counter evidence (engineering preview).** Recognizes separated dialogue locator suffixes and a spaced author notation without guessing identity or units; permits additional evidence after a nested counter attachment. Primary whole-record coverage rises to 7,396/8,365 (88.42%), with all prior primary roles retained. Profile 0.26, semantics 0.21, interchange 0.12 unchanged. See [Build 60](docs/builds/60.md).
 

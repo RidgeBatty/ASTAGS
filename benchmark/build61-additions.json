@@ -1,0 +1,518 @@
+{
+  "status": "engineering-measurements-not-scholarly-gold",
+  "previousPrimaryRoleHash": "3ae25ff9c227ac334c053433e4eb2358347fc7830263fd69ce64b471a1a1fcce",
+  "addedPrimaryRoles": [
+    [
+      80,
+      53,
+      "lemma"
+    ],
+    [
+      80,
+      54,
+      "lemma"
+    ],
+    [
+      80,
+      55,
+      "lemma"
+    ],
+    [
+      80,
+      56,
+      "lemma"
+    ],
+    [
+      80,
+      57,
+      "lemma"
+    ],
+    [
+      80,
+      63,
+      "lemma"
+    ],
+    [
+      80,
+      64,
+      "lemma"
+    ],
+    [
+      80,
+      65,
+      "lemma"
+    ],
+    [
+      80,
+      66,
+      "lemma"
+    ],
+    [
+      80,
+      67,
+      "lemma"
+    ],
+    [
+      80,
+      68,
+      "lemma"
+    ],
+    [
+      80,
+      69,
+      "lemma"
+    ],
+    [
+      80,
+      72,
+      "variant"
+    ],
+    [
+      80,
+      73,
+      "variant"
+    ],
+    [
+      80,
+      74,
+      "variant"
+    ],
+    [
+      80,
+      75,
+      "variant"
+    ],
+    [
+      80,
+      77,
+      "variant"
+    ],
+    [
+      80,
+      78,
+      "variant"
+    ],
+    [
+      80,
+      79,
+      "variant"
+    ],
+    [
+      80,
+      81,
+      "variant"
+    ],
+    [
+      80,
+      82,
+      "variant"
+    ],
+    [
+      80,
+      83,
+      "variant"
+    ],
+    [
+      80,
+      84,
+      "variant"
+    ],
+    [
+      80,
+      85,
+      "variant"
+    ],
+    [
+      80,
+      86,
+      "variant"
+    ],
+    [
+      80,
+      88,
+      "witness"
+    ],
+    [
+      80,
+      89,
+      "witness"
+    ],
+    [
+      80,
+      92,
+      "operator"
+    ],
+    [
+      80,
+      93,
+      "operator"
+    ],
+    [
+      80,
+      94,
+      "operator"
+    ],
+    [
+      80,
+      96,
+      "operator"
+    ],
+    [
+      80,
+      97,
+      "operator"
+    ],
+    [
+      80,
+      98,
+      "operator"
+    ],
+    [
+      80,
+      100,
+      "witness"
+    ],
+    [
+      80,
+      101,
+      "witness"
+    ],
+    [
+      80,
+      102,
+      "witness"
+    ],
+    [
+      80,
+      104,
+      "witness"
+    ],
+    [
+      80,
+      105,
+      "witness"
+    ],
+    [
+      80,
+      106,
+      "witness"
+    ],
+    [
+      80,
+      108,
+      "citation-author"
+    ],
+    [
+      80,
+      109,
+      "citation-author"
+    ],
+    [
+      80,
+      110,
+      "citation-author"
+    ],
+    [
+      80,
+      112,
+      "citation-extent"
+    ],
+    [
+      80,
+      113,
+      "citation-extent"
+    ],
+    [
+      80,
+      114,
+      "citation-extent"
+    ],
+    [
+      80,
+      115,
+      "citation-extent"
+    ],
+    [
+      80,
+      116,
+      "citation-extent"
+    ],
+    [
+      80,
+      117,
+      "citation-extent"
+    ],
+    [
+      80,
+      119,
+      "citation-author"
+    ],
+    [
+      80,
+      120,
+      "citation-author"
+    ],
+    [
+      80,
+      121,
+      "citation-author"
+    ],
+    [
+      80,
+      123,
+      "citation-work"
+    ],
+    [
+      80,
+      124,
+      "citation-work"
+    ],
+    [
+      80,
+      125,
+      "citation-work"
+    ],
+    [
+      80,
+      127,
+      "citation-locator"
+    ],
+    [
+      80,
+      129,
+      "citation-locator"
+    ],
+    [
+      80,
+      130,
+      "citation-locator"
+    ]
+  ],
+  "previousCompleteGroupHash": "7ffbed2702369fa73c3ad781d02aaf7578c93644122da8ae34d93c6b7d5c625b",
+  "newCompleteGroupIds": [
+    116
+  ],
+  "addedEntry": {
+    "record": 80,
+    "start": 8780,
+    "end": 8861,
+    "notation": "explicit",
+    "actual": {
+      "state": "unresolved",
+      "spans": []
+    },
+    "readingTargets": [
+      {
+        "state": "not-projected",
+        "spans": []
+      }
+    ],
+    "readingSpans": [
+      [
+        8800,
+        8860
+      ]
+    ],
+    "reason": "Lemma endpoint structure not established"
+  },
+  "corpusFields": {
+    "entryCount": {
+      "previous": 243,
+      "current": 244
+    },
+    "entryCohortHash": {
+      "previous": "9645df655b56043d16c27085524cde6f8653b90c03c3b3915aa584f527cd1338",
+      "current": "a84543dd4eb6425c9943a662374591ef35292620f02fd433a3219c960df2ed8c"
+    },
+    "states": {
+      "previous": {
+        "explicit:resolved": 149,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 63,
+        "implicit:resolved": 2
+      },
+      "current": {
+        "explicit:resolved": 149,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 64,
+        "implicit:resolved": 2
+      }
+    },
+    "observationHash": {
+      "previous": "d1b48891b8068b6432ed0c9c5c6d416151c4af8411178e966181c45a92ff5706",
+      "current": "74cd6b0d8536d3e3ca7d3b0091a60001da2336bdfdb047ef17cb1e0b3d01a7a6"
+    },
+    "reasons": {
+      "previous": {
+        "Implicit lemma: no explicit target; contextual alignment not established": 17,
+        "Homoioteleuton: repeated occurrence ordinals not uniquely established": 14,
+        "Cross-passage homoioteleuton: second occurrence outside supplied passage": 6,
+        "Passage boundary notation recognized; exact target or insertion anchor requires context": 5,
+        "Similar word candidates only; implicit target not established": 11,
+        "Occurrence marker unavailable in supplied main text": 4,
+        "No matching main-text occurrence for a lemma endpoint": 9,
+        "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established": 16,
+        "Lemma endpoint structure not established": 7,
+        "Reordered word sequence requires an independently resolved neighbouring lemma": 1,
+        "Passage boundary: non-word edge content not covered by profile": 1,
+        "Passage boundary: ordered range endpoints not uniquely established": 1
+      },
+      "current": {
+        "Implicit lemma: no explicit target; contextual alignment not established": 17,
+        "Homoioteleuton: repeated occurrence ordinals not uniquely established": 14,
+        "Cross-passage homoioteleuton: second occurrence outside supplied passage": 6,
+        "Passage boundary notation recognized; exact target or insertion anchor requires context": 5,
+        "Similar word candidates only; implicit target not established": 11,
+        "Occurrence marker unavailable in supplied main text": 4,
+        "No matching main-text occurrence for a lemma endpoint": 9,
+        "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established": 16,
+        "Lemma endpoint structure not established": 8,
+        "Reordered word sequence requires an independently resolved neighbouring lemma": 1,
+        "Passage boundary: non-word edge content not covered by profile": 1,
+        "Passage boundary: ordered range endpoints not uniquely established": 1
+      }
+    },
+    "operations": {
+      "previous": {
+        "resolved": 264,
+        "unresolved": 39
+      },
+      "current": {
+        "resolved": 264,
+        "unresolved": 40
+      }
+    },
+    "operationObservationHash": {
+      "previous": "e0f89ead7d47a071e4a07f05816234bbe6726b351e22b0d99b46470f65371ae3",
+      "current": "649255ccb9a9a161454babfe659dfc21258b6afeaf0cc347a7be29e62c7d80ce"
+    },
+    "directReadingWitnessIdentities": {
+      "previous": {
+        "unresolved": 524
+      },
+      "current": {
+        "unresolved": 525
+      }
+    }
+  },
+  "referenceObservations": {
+    "counts": {
+      "witness:unresolved": 700,
+      "witness:with-candidates": 700,
+      "author:unresolved": 161,
+      "author:with-candidates": 160,
+      "work:unresolved": 58,
+      "work:with-candidates": 53,
+      "citation-locator:other": 308,
+      "qualification:unresolved": 73,
+      "qualification:with-candidates": 63,
+      "citation-locator:volume": 13,
+      "citation-locator:page": 14,
+      "inherited-author:unresolved": 7,
+      "inherited-author:with-candidates": 7,
+      "version-member:unresolved": 3,
+      "work:ambiguous": 2
+    },
+    "countsDelta": {
+      "witness:unresolved": 2,
+      "witness:with-candidates": 2,
+      "author:unresolved": 2,
+      "author:with-candidates": 2,
+      "work:unresolved": 1,
+      "work:with-candidates": 1,
+      "citation-locator:other": 2
+    },
+    "observationHash": "0699bbd6e439f217d24642fd87bd76d5c5963169a85620bc2aebba7635bf88a9",
+    "previousObservationHash": "2d73b854bbfce090356841161878865128dfe2191bc509b74f5ea591a2fbdb75",
+    "addedRows": [
+      {
+        "record": 80,
+        "role": "witness",
+        "start": 8816,
+        "end": 8818,
+        "actual": [
+          "unresolved",
+          "La"
+        ]
+      },
+      {
+        "record": 80,
+        "role": "witness",
+        "start": 8828,
+        "end": 8835,
+        "actual": [
+          "unresolved",
+          "508"
+        ]
+      },
+      {
+        "record": 80,
+        "role": "author",
+        "start": 8836,
+        "end": 8846,
+        "actual": [
+          "unresolved",
+          "Aug"
+        ]
+      },
+      {
+        "record": 80,
+        "role": "author",
+        "start": 8847,
+        "end": 8859,
+        "actual": [
+          "unresolved",
+          "Ruf"
+        ]
+      },
+      {
+        "record": 80,
+        "role": "work",
+        "start": 8847,
+        "end": 8859,
+        "actual": [
+          "unresolved",
+          "rufinus-or-gen"
+        ]
+      }
+    ]
+  },
+  "witnessSetObservations": {
+    "counts": {
+      "availability:unresolved": 700,
+      "availability:with-candidates": 323,
+      "group-set:unresolved": 75,
+      "group-set:with-candidates": 70,
+      "group-set:complete-candidate": 66,
+      "linked-set:unresolved": 75,
+      "linked-set:with-candidates": 54,
+      "linked-set:complete-candidate": 54,
+      "group-set:ambiguous": 3
+    },
+    "countsDelta": {
+      "availability:unresolved": 2
+    },
+    "observationHash": "9c1e3c33c0a79a7f1e6e4d1c840c2fb96f5831983e89597e1d1bf441ea53f0d1",
+    "previousObservationHash": "e4be55266b7b883f367bb561874918393b8a5e1676bb34c091e9b464b5a0992e",
+    "addedRows": [
+      {
+        "record": 80,
+        "role": "availability",
+        "start": 8816,
+        "end": 8818,
+        "actual": [
+          "unresolved"
+        ]
+      },
+      {
+        "record": 80,
+        "role": "availability",
+        "start": 8828,
+        "end": 8835,
+        "actual": [
+          "unresolved"
+        ]
+      }
+    ]
+  }
+}

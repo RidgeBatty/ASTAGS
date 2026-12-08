@@ -1,6 +1,6 @@
 {
-  "build": 60,
-  "baseBuild": 59,
-  "summary": "Scoped complex citation chains and nested counter evidence",
-  "releaseNotes": "docs/builds/60.md"
+  "build": 61,
+  "baseBuild": 60,
+  "summary": "Discontinuous readings, scoped counters and source reconstruction policy",
+  "releaseNotes": "docs/builds/61.md"
 }
