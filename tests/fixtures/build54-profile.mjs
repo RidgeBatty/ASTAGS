@@ -1,6 +1,17 @@
+// Reconstruct Build 59 by removing only the Build 60 grammar opt-ins.
+export function build59Profile(profile){
+ const p=structuredClone(profile);if(p.version!=='0.26')return p;
+ p.version='0.25';p.semantics.version='0.20';
+ const added=new Set(['spaced-citation-author','dialogue-spaced-locator','dialogue-spaced-locators','nested-counter-sequence']);
+ p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));
+ for(const r of p.grammar.rules)r.alternatives=r.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&added.has(x.name)));
+ p.semantics.citation.additionalAuthorRules=p.semantics.citation.additionalAuthorRules.filter(x=>!added.has(x));
+ p.semantics.citation.additionalLocatorRules=p.semantics.citation.additionalLocatorRules.filter(x=>!added.has(x));
+ return p;
+}
 // Reconstruct Build 58 by removing only the Build 59 grammar opt-ins.
 export function build58Profile(profile){
- const p=structuredClone(profile);if(p.version!=='0.25')return p;
+ const p=build59Profile(profile);if(p.version!=='0.25')return p;
  p.version='0.24';p.semantics.version='0.19';
  p.grammar.rules=p.grammar.rules.filter(r=>r.name!=='local-qualified-alternative');
  const body=p.grammar.rules.find(r=>r.name==='reading-body');body.alternatives=body.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&x.name==='nested-variant-block'));

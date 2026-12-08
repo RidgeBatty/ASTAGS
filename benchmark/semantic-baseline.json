@@ -1354,5 +1354,18 @@
       "uses": 619,
       "distinctRecords": 75
     }
+  },
+  "build60": {
+    "inherits": "build59",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.60"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.26",
+      "semanticVersion": "0.21",
+      "sha256": "3a8deb4709e851d6cf49a926067a859add8f83b2e0a4a55dd94833e13ecce243"
+    }
   }
 }

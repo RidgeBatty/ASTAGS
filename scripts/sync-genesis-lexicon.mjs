@@ -36,7 +36,17 @@ replace('cod-siglum',codAliases.map(s=>{const m=/^([A-Za-z]+) ([0-9]+)$/.exec(s)
 const allAuthors=names(['patristic-source']);
 const c=profile.semantics.citation;
 const subsets=[c.singleAuthorRule,c.continuedAuthorRule,c.continuedSingleAuthorRule,...(c.additionalAuthorRules??[])].filter(Boolean);
-for(const n of subsets)if(setOf(n).some(s=>!allAuthors.includes(s)))throw Error(`Citation author subset not in registry: ${n}`);
+for(const n of subsets){
+ // A written spaced author form may be admitted as citation syntax without
+ // becoming a reference assertion. Validate its lexical shape and registry
+ // lead, not identity; the runtime resolver still uses the exact source span.
+ if(n==='spaced-citation-author'){
+  const alternatives=rule(n).alternatives;
+  if(!alternatives.length||alternatives.some(a=>a.length!==3||a[0].kind!=='token'||a[0].ruleId!=='latin'||!plain(a[0].literal??'')||a[1].kind!=='token'||a[1].ruleId!=='space'||a[1].literal!==undefined||a[1].literals!==undefined||a[2].kind!=='token'||a[2].ruleId!=='latin'||!plain(a[2].literal??'')||!allAuthors.includes(a[0].literal+a[2].literal)))throw Error(`Spaced citation notation lacks registry lead: ${n}`);
+  continue;
+ }
+ if(setOf(n).some(s=>!allAuthors.includes(s)))throw Error(`Citation author subset not in registry: ${n}`);
+}
 // Work-only authors and continuation-only two-part authors are not admitted by the ordinary author rule.
 const excluded=new Set([...setOf(c.continuedAuthorRule),...(c.additionalAuthorRules??[]).filter(n=>n.startsWith('work-author-')).flatMap(n=>setOf(n)).filter(s=>!['Iust','Chr'].includes(s))]);
 replace('citation-author',[[token('latin',allAuthors.filter(s=>!excluded.has(s)))]]);

@@ -1,7 +1,7 @@
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
-const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 256 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 512 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
 let profile, editionEvidence, editionBindings, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
 const fields = [
   {role:'main-text', text:$('main-text'), file:$('main-file'), clear:$('main-clear'), info:$('main-info'), bytes:null, name:'', epoch:0, synthetic:false},

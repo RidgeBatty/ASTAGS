@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {build54Profile,build56Profile,build57Profile,build58Profile} from './fixtures/build54-profile.mjs';
+import {build54Profile,build56Profile,build57Profile,build58Profile,build59Profile} from './fixtures/build54-profile.mjs';
 import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange} from '../dist/core/index.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
@@ -386,7 +386,7 @@ test('Genesis editorial and named-work evidence expansion preserves every Build 
 test('Genesis recursive alternatives preserve the entire Build 58 corpus apart from the pinned completion',()=>{
  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
  const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
- const current=loadSyntaxProfile(JSON.stringify(genesis)).profile,previous=loadSyntaxProfile(JSON.stringify(build58Profile(genesis))).profile;
+ const current=loadSyntaxProfile(JSON.stringify(build59Profile(genesis))).profile,previous=loadSyntaxProfile(JSON.stringify(build58Profile(genesis))).profile;
  const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
  const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
  const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);
@@ -418,6 +418,41 @@ test('Genesis recursive alternatives preserve the entire Build 58 corpus apart f
    assert.ok(last.subreadings.every(c=>c.attestations.every(w=>w.span.start>=c.span.start&&w.span.end<=c.span.end)));
    assert.equal(last.subreadings.filter(x=>x.operation.state==='resolved'&&x.operation.selected.value==='omission').length,2);
    assert.ok(raw(child.contextualNotes[0]).startsWith('(-'));
+  }
+  const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
+ }
+ assert.equal(selected,37);assert.equal(changed,1);
+});
+
+// Build 60: one completed citation-rich reading, with all earlier semantic scopes retained.
+test('Genesis complex citation chains preserve the complete Build 59 cohort and keep counter locators local',()=>{
+ const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+ const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
+ const current=loadSyntaxProfile(JSON.stringify(genesis)).profile,previous=loadSyntaxProfile(JSON.stringify(build59Profile(genesis))).profile;
+ const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
+ const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
+ const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);
+ const normalizeTokens=(v,p)=>JSON.parse(JSON.stringify(v,(k,x)=>{if(x?.kind==='token'&&typeof x.localId==='string'){const parts=JSON.parse(x.localId);assert.equal(parts[1],p.id);assert.equal(parts[2],p.version);parts[2]=previous.version;return {...x,localId:JSON.stringify(parts)};}return x;}));
+ let selected=0,changed=0;
+ for(const [i,r] of a.records.entries()){
+  if(r.section!==1||!['passage','continuation'].includes(r.kind)||!r.chapter||!r.verse||r.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,i);}catch{continue;}
+  const passage={edition:current.edition,work:a.work,chapter:r.chapter,verse:r.verse},header=r.kopfleiste?{span:r.kopfleiste,text:sourceText(a.source,r.kopfleiste)}:undefined;
+  const explicit=r.association==='explicit',scope=explicit?'complete-passage':undefined,at=explicit?passage:undefined;
+  const run=(p,b)=>runSemanticWorkbench(s.mainText,s.apparatus,p,refs,at,undefined,1,scope,explicit?header:undefined,undefined,b);
+  const prior=run(previous,oldBindings),next=run(current,bindings),base=s.apparatus.parentSpan.start;
+  assert.equal(reconstructSource(s.apparatus,next.syntax.apparatus.tokens),s.apparatus.text);
+  assert.ok(next.syntax.apparatus.fragments.every(f=>f.status!=='incomplete'));
+  assert.deepEqual(next.semantics.kopfleiste,prior.semantics.kopfleiste);
+  const affected=e=>i===122&&e.span.start+base===13592&&e.span.end+base===13864;
+  assert.deepEqual(normalizeTokens(next.syntax.apparatus.fragments.filter(f=>!affected(f)),current),normalizeTokens(prior.syntax.apparatus.fragments.filter(f=>!affected(f)),previous));
+  assert.deepEqual(next.semantics.entries.filter(e=>!affected(e)),prior.semantics.entries.filter(e=>!affected(e)));
+  if(i===122){
+   const old=prior.semantics.entries.find(affected),now=next.semantics.entries.find(affected);assert.ok(old&&now);changed++;
+   assert.equal(old.syntax,'partial');assert.equal(now.syntax,'matched');assert.equal(old.readings.length,1);assert.equal(now.readings.length,2);assert.deepEqual(old.lemma,now.lemma);assert.deepEqual(old.readings[0],now.readings[0]);
+   const rd=now.readings[1],raw=x=>sourceText(s.apparatus,x.span??x);assert.equal(rd.span.start+base,13614);assert.equal(rd.span.end+base,13863);assert.equal(rd.operation.selected.value,'transposition');assert.equal(rd.target.state,'unresolved');assert.deepEqual(rd.attestations.map(raw),['508','La']);assert.equal(rd.citations.length,11);
+   const spaced=rd.citations.find(c=>raw(c).startsWith('Clem R ')),dial=rd.citations.find(c=>raw(c).startsWith('DialAZ '));assert.ok(spaced&&dial);assert.equal(spaced.author.state,'unresolved');assert.deepEqual(spaced.author.candidates,[]);assert.ok(dial.ranges.every(r=>r.unit==='other'));assert.equal(rd.counterEvidence.length,3);assert.ok(rd.counterEvidence.every(c=>c.relation.state==='unresolved'&&!c.attestations.length&&!c.citations.length));assert.deepEqual(rd.counterEvidence.map(c=>c.locatorNotation.length),[2,1,1]);assert.equal(raw(rd.counterEvidence[0].preceding),raw(dial));
+   assert.ok(rd.citations.some(c=>c.referenceUses?.length));
   }
   const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
  }

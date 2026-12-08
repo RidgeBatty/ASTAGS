@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**Build 60 — Scoped complex citation chains and nested counter evidence (engineering preview).** Recognizes separated dialogue locator suffixes and a spaced author notation without guessing identity or units; permits additional evidence after a nested counter attachment. Primary whole-record coverage rises to 7,396/8,365 (88.42%), with all prior primary roles retained. Profile 0.26, semantics 0.21, interchange 0.12 unchanged. See [Build 60](docs/builds/60.md).
+
 **Build 59 — Scoped recursive apparatus alternatives (engineering preview).** Explicitly attested nested alternatives after parent evidence, bounded local counter-clauses, and unresolved hand-only abbreviated alternatives. Conservative grammar lookahead avoids impossible branches without raising search limits. Primary whole-record coverage rises to 7,226/8,365 (86.38%); all prior classified roles retained. Profile 0.25, semantics 0.20; interchange 0.12 unchanged. See [Build 59](docs/builds/59.md).
 
 **Build 58 — Scoped editorial and named-work evidence (engineering preview).** Draft definitions at recognized editorial marker and explicit named-work scopes. Interchange 0.12, profile 0.24. Source use rises to 601 occurrences across 74 distinct records; structural and semantic resolution metrics remain unchanged. See [Build 58](docs/builds/58.md).
