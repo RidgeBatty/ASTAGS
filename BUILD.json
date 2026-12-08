@@ -1,6 +1,6 @@
 {
-  "build": 61,
-  "baseBuild": 60,
-  "summary": "Discontinuous readings, scoped counters and source reconstruction policy",
-  "releaseNotes": "docs/builds/61.md"
+  "build": 62,
+  "baseBuild": 61,
+  "summary": "Mapped continuation context and source anomaly diagnostics",
+  "releaseNotes": "docs/builds/62.md"
 }

@@ -28,6 +28,8 @@ The supplied apparatus and main text are evidence, not necessarily flawless tran
 
 The intended later reconstruction layer will propose bounded virtual alterations after strict parsing fails or yields an anomaly. It will reuse the edition grammar, preserve original coordinates and record candidate edits, justification, provenance and review status. A successful reparse is not proof of a correction. Dependent interpretations remain reconstructed, and conflicting candidates retain their uncertainty; only supported common information can be projected without choosing a candidate. Apparatus/main-text disagreement alone does not establish which source is defective. Initial work will address structural delimiters; textual and identity reconstruction requires stronger evidence. Separate strict and reconstruction-assisted coverage on the original denominator. See [ADR-056](architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61). Build 61 establishes the policy, not the reconstruction implementation.
 
+**Build 62 update:** A diagnostic-only continuation probe tests exact mapped boundary fragments across records/pages without modifying either source or promoting passage/attestation scope. Guard and lexical observations remain distinct from unsupported grammar and unresolved semantics; main-text lexical leads are reported separately. See [ADR-057](architecture/DECISIONS.md#adr-057--segmented-continuation-probes-and-source-anomaly-observations-build-62) and [Build 62](builds/62.md). No virtual edit engine yet.
+
 ## 3. Core project goals
 
 ### 3.1 Semantic recognition and structure

@@ -43,6 +43,29 @@ test('private diagnostics are deterministic, account for every gap and retain so
    for(const row of rec.semantic.rows){semanticRows++;assert.equal(row.source,text.slice(row.originalSpan.start,row.originalSpan.end));assert.ok(row.disposition);assert.ok(row.reviewRoutes.every(x=>routeIds.has(x)));validMatches(row.evidenceMatches,row.evidenceSearchScope==='original-header-span'?0:base,row.originalSpan);}
   }
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
+  // Build 62 context candidates and anomaly observations remain diagnostic-only.
+  assert.equal(r.version,'2');const ctx=r.sourceContext;
+  assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
+  assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
+  assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
+  const recById=new Map(r.records.map(rec=>[rec.record,rec]));
+  for(const c of ctx.continuations){assert.ok(c.crossesPage);assert.equal(recById.get(c.record).association,'inherited');assert.equal(recById.get(c.previousRecord).association,'explicit');
+   assert.ok(c.skippedRecords.some(x=>x.kind==='page'));assert.ok(c.skippedRecords.some(x=>x.kind==='kopfleiste'));
+   if(!c.candidate){assert.equal(c.status,'boundary-separated');continue;}
+   const segments=c.candidate.segments;assert.equal(segments.length,2);assert.equal(segments[0].record,c.previousRecord);assert.equal(segments[1].record,c.record);
+   assert.equal(segments[0].start,0);assert.equal(segments[0].end,segments[1].start);
+   for(const segment of segments){const o=segment.original;assert.deepEqual(o.source,ingested.source.id);assert.equal(o.end-o.start,segment.end-segment.start);const rec=recById.get(segment.record);assert.ok(rec.span.start<=o.start&&o.end<=rec.span.end);}
+   const virtual=segments.map(x=>text.slice(x.original.start,x.original.end)).join('');
+   const mapped=c.candidate.fragments.flatMap(f=>f.spans).map(x=>text.slice(x.start,x.end)).join('');assert.equal(mapped,virtual);
+   assert.ok(c.candidate.fragments.flatMap(f=>f.spans).every(x=>segments.some(y=>y.original.start<=x.start&&x.end<=y.original.end)));
+  }
+  const anomalyRows=r.records.flatMap(rec=>rec.sourceAnomalies.map(a=>({rec,a})));assert.deepEqual(anomalyRows.map(({rec,a})=>[rec.chapter,rec.verse,a.kind,text.slice(a.span.start,a.span.end)]),[['1','6','unexpected-closer',')'],['1','6','unclosed-guard','[']]);
+  for(const {rec,a} of anomalyRows){assert.deepEqual(a.span.source,ingested.source.id);assert.ok(a.span.start>=rec.span.start&&a.span.end<=rec.span.end);}
+  for(const rec of r.records)for(const g of rec.structural.gaps){assert.ok(g.sourceAnomalyIndices.every(i=>rec.sourceAnomalies[i]));assert.ok(g.continuationReviewRecords.every(i=>ctx.continuations.some(c=>c.record===i)));}
+  const mainPath='test-input/maintext/gen.txt',main=ingestUtf8(read(mainPath),{id:{edition:profile.edition,kind:'source',localId:mainPath},role:'main-text',provenance:{origin:mainPath,rights:'restricted'},formatting:{status:'not-provided'}}).source;
+  assert.equal(ctx.mainLexicalObservations.length,3);assert.equal(new Set(ctx.mainLexicalObservations.map(x=>x.span.start)).size,3);
+  for(const row of ctx.mainLexicalObservations){assert.deepEqual(row.span.source,main.id);assert.ok(main.text.slice(row.span.start,row.span.end));assert.ok(row.records.every(id=>recById.has(id)));}
+
   const docs='reference-data/sources/genesis/';for(const [file,digest] of Object.entries(r.configuration.evidenceFileHashes))assert.equal(hash(read(docs+file)),digest);
   assert.equal(r.catalogInventory.reduce((n,c)=>n+c.records.length,0),746);
   assert.equal(s.outsideCohort['App II outside-selected-App-I-cohort'].eligibleCharacters,5256);

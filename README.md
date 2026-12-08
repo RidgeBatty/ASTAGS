@@ -34,6 +34,8 @@ ASTAGS preserves supplied apparatus and main text even when OCR or transcription
 
 ## Project status
 
+**Build 62 — Mapped continuation context and source anomaly diagnostics (engineering preview).** Diagnostic report v2 tests same-section boundary fragments across records/pages with explicit original-span mappings and inventories guard/lexical anomalies without proposing source edits. Two unconfirmed candidate joins, one unmatched join and two separated boundaries in the Genesis App I cohort. Strict primary coverage remains 7,453/8,365 (89.10%). No grammar or semantic/interchange changes. See [Build 62](docs/builds/62.md).
+
 **Build 61 — Discontinuous readings, scoped counters and source reconstruction policy (engineering preview).** Written Greek/Latin discontinuities and version-local counter-evidence retained with unresolved targets, plus positive prefixes before nested counter clauses. Primary coverage 7,453/8,365 (89.10%); previous roles retained. Profile 0.27, semantics 0.22, interchange 0.12 unchanged. See [Build 61](docs/builds/61.md).
 
 **Build 60 — Scoped complex citation chains and nested counter evidence (engineering preview).** Recognizes separated dialogue locator suffixes and a spaced author notation without guessing identity or units; permits additional evidence after a nested counter attachment. Primary whole-record coverage rises to 7,396/8,365 (88.42%), with all prior primary roles retained. Profile 0.26, semantics 0.21, interchange 0.12 unchanged. See [Build 60](docs/builds/60.md).

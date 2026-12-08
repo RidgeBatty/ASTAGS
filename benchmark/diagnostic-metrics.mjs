@@ -170,6 +170,15 @@ export function renderDiagnosticSummary(report){
  for(const c of report.catalogInventory){const n=c.counts;lines.push(`| ${c.file} | ${n.records} | ${n.unbound} | ${n.supportOnly} | ${n.consumptionConfigured} | ${n.actuallyUsed} |`);}
  lines.push('', '## Outside the structural cohort (not scored)', '', '| Scope | Records | Eligible content characters |','|---|---:|---:|');
  for(const [k,n] of Object.entries(s.outsideCohort))lines.push(`| ${k} | ${n.records} | ${n.eligibleCharacters} |`);
+ if(report.sourceContext){
+  const c=report.sourceContext;
+  lines.push('', '## Continuation context (diagnostic only)', '', '| Record / passage | Preceding record | Status | Crosses page |', '|---|---:|---|---|');
+  for(const x of c.continuations){const r=report.records.find(r=>r.record===x.record);lines.push(`| ${x.record} / ${r.chapter}:${r.verse} | ${x.previousRecord??'—'} | ${x.status} | ${x.crossesPage??'—'} |`);}
+  lines.push('', 'Candidate matches are not verified joins and do not enter any coverage or semantic metric.', '', '## Observed source anomalies (not confirmed defects)', '', '| Apparatus review lead | Occurrences |','|---|---:|');
+  for(const [k,n] of Object.entries(c.apparatusAnomalyCounts).sort())lines.push(`| ${k} | ${n} |`);
+  lines.push('',`Main-text unrecognized characters: ${c.mainLexicalObservations.length} distinct original spans in selected passages (lexical review only).`, '', '| Record / passage | Original UTF-16 span | Observation |', '|---|---|---|');
+  for(const r of report.records)for(const a of r.sourceAnomalies)lines.push(`| ${r.record} / ${r.chapter}:${r.verse} | ${a.span.start}–${a.span.end} | ${a.kind} |`);
+ }
  lines.push('', '## Interpretation limits', '',...report.cautions.map(x=>`- ${x}`),'','See the companion JSON for exact source spans, candidate IDs, catalogue locations, review routes, semantic model paths and out-of-cohort records.','');
  return lines.join('\n');
 }
