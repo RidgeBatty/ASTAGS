@@ -1,4 +1,4 @@
-import type { QualificationReferenceUse, ManuscriptReferenceUse } from './evidence-provenance.js';
+import type { QualificationReferenceUse, ManuscriptReferenceUse, CitationReferenceUse, OperationReferenceUse } from './evidence-provenance.js';
 import type { ManuscriptKind } from './evidence-bindings.js';
 import type { PassageRef, QualifiedId, SourceSpan, VersionRef } from './source.js';
 export interface Evidence { readonly kind: 'source' | 'rule' | 'reference' | 'review'; readonly description: string; readonly span?: SourceSpan; readonly authority?: VersionRef }
@@ -29,7 +29,7 @@ export interface Attestation {
   readonly expansion?: Interpretation<readonly WitnessRef[]>;
   readonly witnessSet?: Interpretation<WitnessSet>;
 }
-export interface Citation { readonly span: SourceSpan; readonly author: Interpretation<WitnessRef>; readonly work?: Interpretation<QualifiedId>; readonly ranges: readonly { readonly unit: 'volume' | 'page' | 'section' | 'other'; readonly span: SourceSpan; readonly value: string }[] }
+export interface Citation { readonly span: SourceSpan; readonly author: Interpretation<WitnessRef>; readonly referenceUses?: readonly CitationReferenceUse[]; readonly work?: Interpretation<QualifiedId>; readonly ranges: readonly { readonly unit: 'volume' | 'page' | 'section' | 'other'; readonly span: SourceSpan; readonly value: string }[] }
 export interface Note { readonly span: SourceSpan; readonly reference?: Interpretation<PassageRef> }
-export interface Reading { readonly id: QualifiedId; readonly span: SourceSpan; readonly operation: Interpretation<'substitution' | 'addition' | 'omission' | 'transposition' | 'other'>; readonly textSpans: readonly SourceSpan[]; readonly target?: Interpretation<LemmaTarget>; readonly attestations: readonly Attestation[]; readonly citations: readonly Citation[]; readonly notes: readonly Note[]; readonly subreadings: readonly Reading[] }
+export interface Reading { readonly id: QualifiedId; readonly span: SourceSpan; readonly operation: Interpretation<'substitution' | 'addition' | 'omission' | 'transposition' | 'other'>; readonly operationDefinition?: {readonly span:SourceSpan;readonly referenceUse:OperationReferenceUse}; readonly textSpans: readonly SourceSpan[]; readonly target?: Interpretation<LemmaTarget>; readonly attestations: readonly Attestation[]; readonly citations: readonly Citation[]; readonly notes: readonly Note[]; readonly subreadings: readonly Reading[] }
 export interface VariationUnit { readonly id: QualifiedId; readonly span: SourceSpan; readonly passage: Interpretation<PassageRef>; readonly lemma: Lemma; readonly readings: readonly Reading[]; readonly notes: readonly Note[] }

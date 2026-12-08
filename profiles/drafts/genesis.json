@@ -8203,7 +8203,8 @@
             "recordId": "addition",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8218,7 +8219,8 @@
             "recordId": "omission",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8233,7 +8235,8 @@
             "recordId": "omission",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8248,7 +8251,8 @@
             "recordId": "homoioteleuton",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8263,7 +8267,8 @@
             "recordId": "abbreviation-0322",
             "recordKind": "abbreviation"
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8278,7 +8283,8 @@
             "recordId": "abbreviation-0359",
             "recordKind": "abbreviation"
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8293,7 +8299,8 @@
             "recordId": "omission",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8308,7 +8315,8 @@
             "recordId": "abbreviation-0359",
             "recordKind": "abbreviation"
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8323,7 +8331,8 @@
             "recordId": "abbreviation-0359",
             "recordKind": "abbreviation"
           }
-        ]
+        ],
+        "consume": "operation-definition"
       },
       {
         "target": {
@@ -8504,7 +8513,8 @@
             "recordId": "greek-citation-0527",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "author-definition"
       },
       {
         "target": {
@@ -8523,7 +8533,8 @@
             "recordId": "greek-citation-0545",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "author-definition"
       },
       {
         "target": {
@@ -8542,7 +8553,8 @@
             "recordId": "greek-citation-0512",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "author-definition"
       },
       {
         "target": {
@@ -8561,7 +8573,8 @@
             "recordId": "greek-citation-0549",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "author-definition"
       },
       {
         "target": {
@@ -8580,7 +8593,8 @@
             "recordId": "greek-citation-0553",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "author-definition"
       },
       {
         "target": {
@@ -8675,7 +8689,8 @@
             "recordId": "greek-citation-0527",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "work-definition"
       },
       {
         "target": {
@@ -8694,7 +8709,56 @@
             "recordId": "greek-citation-0545",
             "recordKind": "greek-author-or-work"
           }
-        ]
+        ],
+        "consume": "work-definition"
+      },
+      {
+        "target": {
+          "kind": "compound",
+          "rule": "linked-witnesses",
+          "notation": "-",
+          "meaning": "conjunction"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "linked-witnesses",
+            "recordKind": null
+          }
+        ],
+        "consume": "compound-definition"
+      },
+      {
+        "target": {
+          "kind": "compound",
+          "rule": "linked-witnesses",
+          "notation": "C-25",
+          "meaning": "exclusion"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "group-exclusion",
+            "recordKind": null
+          }
+        ],
+        "consume": "compound-definition"
+      },
+      {
+        "target": {
+          "kind": "compound",
+          "rule": "version-exclusion",
+          "notation": "Aeth-P",
+          "meaning": "version-exclusion"
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "group-exclusion",
+            "recordKind": null
+          }
+        ],
+        "consume": "compound-definition"
       }
     ]
   }

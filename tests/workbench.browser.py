@@ -6,6 +6,7 @@ and corpus-library fetch mocked; this does not verify HTTP/CSP integration. Requ
 import argparse
 import base64
 import json
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -77,7 +78,7 @@ with sync_playwright() as pw:
     expect(el('#example')).to_be_enabled()
     if evidence:
         expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
-        expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
+        expect(el('#profile-status')).to_contain_text('47 draft operational reference bindings validated')
         expect(el('#profile-status')).to_contain_text('11 witness qualification definitions enabled for interpretation')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
@@ -254,7 +255,7 @@ with sync_playwright() as pw:
     expect(el('#tagged-app')).to_have_text(dense)
     for width in (1280, 390):
         page.set_viewport_size({'width':width,'height':900})
-        tag=el('#tagged-app .semantic-tag').filter(has_text='tr post δ').first
+        tag=el('#tagged-app .semantic-tag').filter(has_text=re.compile(r'^tr$|^tr post δ$')).first
         tag.click()
         expect(tag).to_have_attribute('aria-pressed','true')
         expect(el('#inspector-content')).to_contain_text('Written operand (not aligned)')
@@ -738,7 +739,7 @@ with sync_playwright() as pw:
         page.evaluate('globalThis.failEvidence=null')
         el('#profile').select_option('custom');el('#profile').select_option('genesis')
         if evidence:
-            expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('47 draft operational reference bindings validated')
             page.evaluate('globalThis.failBindings=true')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text('reference bindings rejected: Evidence bindings: missing record')
@@ -749,7 +750,7 @@ with sync_playwright() as pw:
             el('#workspace-input-tab').click()
             page.evaluate('globalThis.failBindings=false')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
-            expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('47 draft operational reference bindings validated')
             # Missing evidence must never reuse the previous consumed payload.
             el('#apparatus').fill('α] β 664c1');el('#parse').click()
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
@@ -821,7 +822,7 @@ with sync_playwright() as pw:
             assert q==dq and q['referenceUse']['definition']['meaning']==expected
             assert q['referenceUse']['outcome']=='candidate-'+outcome
             assert bool(q['meaning']['candidates'])==(outcome=='retained')
-            assert doc['version']=='0.6' and marker not in raw.decode('utf-8')
+            assert doc['version']=='0.9' and marker not in raw.decode('utf-8')
             # Repeated export of the same invocation is byte-identical. Manual
             # reparses intentionally receive new source IDs; compare provenance.
             assert download('#export-interchange')==raw
@@ -843,6 +844,61 @@ with sync_playwright() as pw:
         assert updated['evidenceSha256']!=initial['evidenceSha256']
         restored=observe(None,'First corrector.','retained',original_text)
         assert restored==initial
+        # P06h pass 2: one citation can consume two explicitly bound descriptions.
+        requests=activate(None)
+        expect(el('#profile-status')).to_contain_text('7 citation definitions enabled')
+        el('#main-text').fill('α');el('#apparatus').fill('α] β Ios I 72');el('#parse').click()
+        expect(el('#run-metadata')).to_contain_text('Citation evidence: bound')
+        tag=el('#tagged-app .semantic-tag').filter(has_text='Ios')
+        tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft author catalogue description')
+        expect(el('#annotation-tooltip')).to_contain_text('Draft default-work catalogue description')
+        expect(el('#annotation-tooltip')).to_contain_text('greek-citation-0527')
+        tag.click();expect(el('#inspector-content')).to_contain_text('Draft default-work catalogue description')
+        excerpts=el('#inspector-content .reference-source-excerpt');assert excerpts.count()==2
+        for i in range(2):
+            excerpts.nth(i).locator('summary').click()
+            expect(excerpts.nth(i).locator('.reference-paragraph-text')).to_contain_text('Iosephus, Flavius')
+        assert el('#tagged-app').text_content()=='α] β Ios I 72'
+        doc=json.loads(download('#export-interchange'));diagnostic=json.loads(download('#export-run'))
+        c=doc['entries'][0]['readings'][0]['citations'][0]
+        dc=diagnostic['run']['semantics']['entries'][0]['readings'][0]['citations'][0]
+        assert c==dc and [u['kind'] for u in c['referenceUses']]==['author-definition','work-definition']
+        assert c['ranges'][-1]['value']=='72' and c['ranges'][-1]['unit']=='other'
+        assert page.evaluate('globalThis.evidenceRequests')==requests
+        print('PASS: citation author/default-work hover, exact excerpts and both exports')
+        # P06h pass 3: source definition follows only the written operator marker.
+        expect(el('#profile-status')).to_contain_text('9 operation definitions enabled')
+        el('#workspace-input-tab').click();el('#apparatus').fill('α] tr post β 125');el('#parse').click()
+        expect(el('#run-metadata')).to_contain_text('Operation evidence: bound')
+        tag=el('#tagged-app .semantic-tag[data-role="operator"]').filter(has_text=re.compile(r'^tr$'))
+        tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft operation definition')
+        expect(el('#annotation-tooltip')).to_contain_text('transposuit')
+        tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
+        excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_contain_text('transposuit')
+        assert el('#tagged-app').text_content()=='α] tr post β 125'
+        doc=json.loads(download('#export-interchange'));diagnostic=json.loads(download('#export-run'))
+        r=doc['entries'][0]['readings'][0];dr=diagnostic['run']['semantics']['entries'][0]['readings'][0]
+        assert r==dr and r['operationDefinition']['referenceUse']['definition']['rule']=='destination-transposition'
+        assert r['target']['state']=='unresolved' and r['operationDefinition']['span']['end']-r['operationDefinition']['span']['start']==2
+        assert page.evaluate('globalThis.evidenceRequests')==requests
+        print('PASS: operation marker hover, exact excerpt, unresolved target and both exports')
+        # Pass 4: compound definition belongs to the relation, not its individual sigla.
+        expect(el('#profile-status')).to_contain_text('3 compound definitions enabled')
+        el('#workspace-input-tab').click();el('#apparatus').fill('α] β 25-72-125');el('#parse').click()
+        expect(el('#run-metadata')).to_contain_text('Compound evidence: bound')
+        tag=el('#tagged-app .semantic-tag[data-role="relation"]').filter(has_text=re.compile(r'^-$')).first
+        tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft compound notation definition')
+        expect(el('#annotation-tooltip')).to_contain_text('Links manuscripts belonging to a group.')
+        expect(el('#annotation-tooltip')).to_contain_text('Linked relationship · unresolved')
+        tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
+        excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_be_visible()
+        assert el('#tagged-app').text_content()=='α] β 25-72-125'
+        doc=json.loads(download('#export-interchange'));diagnostic=json.loads(download('#export-run'))
+        link=doc['entries'][0]['readings'][0]['linkedAttestations'][0];dl=diagnostic['run']['semantics']['entries'][0]['readings'][0]['linkedAttestations'][0]
+        assert link==dl and link['compoundDefinition']['recordId']=='linked-witnesses'
+        assert link['relation']['state']=='unresolved' and link['witnessSet']['state']=='unresolved'
+        assert page.evaluate('globalThis.evidenceRequests')==requests
+        print('PASS: compound relation tooltip, exact excerpt, unresolved membership and both exports')
         print('PASS: JSON-only change and restoration through parser, tooltip, inspector and both exports')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))

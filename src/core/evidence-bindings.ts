@@ -1,4 +1,4 @@
-import { qualificationProvenance, manuscriptProvenance, type QualificationReferenceUse, type ManuscriptReferenceUse } from './evidence-provenance.js';
+import { qualificationProvenance, manuscriptProvenance, citationProvenance, operationProvenance, compoundProvenance, type CompoundReferenceUse, type OperationReferenceUse, type QualificationReferenceUse, type ManuscriptReferenceUse, type CitationReferenceUse } from './evidence-provenance.js';
 import { validateSyntaxProfile, type SyntaxProfile } from './grammar-profile.js';
 import type { ReferenceDataset } from './profile.js';
 import type { WitnessKind } from './interpretation.js';
@@ -10,6 +10,7 @@ import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset 
 export type EvidenceBindingTarget =
   | { readonly kind: 'qualification' | 'note'; readonly notation: string; readonly meaning: string }
   | { readonly kind: 'operation'; readonly rule: string; readonly notation: string; readonly meaning: string }
+  | { readonly kind: 'compound'; readonly rule: string; readonly notation: string; readonly meaning: CompoundMeaning }
   | { readonly kind: 'remainder'; readonly rule: string; readonly notation: string }
   | { readonly kind: 'reference'; readonly dataset: VersionRef; readonly siglum: string; readonly witnessKind: string; readonly localId: string }
   | { readonly kind: 'work'; readonly dataset: VersionRef; readonly authorSiglum: string; readonly authorId: string; readonly workId: string };
@@ -19,6 +20,10 @@ export interface QualificationDefinition {
 }
 export type ManuscriptKind = 'uncial' | 'minuscule';
 export interface ManuscriptDefinition { readonly notation:string; readonly manuscriptKind:ManuscriptKind }
+export interface CitationDefinition { readonly notation:string; readonly description:string; readonly recordKind:'greek-author-or-work' }
+export interface OperationDefinition { readonly notation:string; readonly rule:string; readonly meaning:string; readonly description:string; readonly recordKind:'sign'|'abbreviation' }
+export type CompoundMeaning = 'conjunction'|'exclusion'|'version-exclusion';
+export interface CompoundDefinition { readonly notation:string; readonly rule:string; readonly meaning:CompoundMeaning; readonly description:string; readonly recordKind:'sign' }
 export interface EvidenceBinding {
   readonly target: EvidenceBindingTarget;
   /** Supporting draft evidence, not proof of interpretation, review or passage applicability. */
@@ -27,6 +32,9 @@ export interface EvidenceBinding {
   readonly qualificationDefinition?: QualificationDefinition;
   readonly qualificationProvenance?: Omit<QualificationReferenceUse,'outcome'>;
   readonly manuscriptProvenance?: ManuscriptReferenceUse;
+  readonly citationProvenance?: CitationReferenceUse;
+  readonly operationProvenance?: OperationReferenceUse;
+  readonly compoundProvenance?: CompoundReferenceUse;
 }
 export interface EvidenceBindings {
   readonly editionId: string;
@@ -45,7 +53,7 @@ function same(a:VersionRef,b:VersionRef){return a.id===b.id&&a.version===b.versi
 function key(t:EvidenceBindingTarget):string {
   switch(t.kind){
     case 'qualification': case 'note': return JSON.stringify([t.kind,t.notation,t.meaning]);
-    case 'operation': return JSON.stringify([t.kind,t.rule,t.notation,t.meaning]);
+    case 'compound': case 'operation': return JSON.stringify([t.kind,t.rule,t.notation,t.meaning]);
     case 'remainder': return JSON.stringify([t.kind,t.rule,t.notation]);
     case 'reference': return JSON.stringify([t.kind,t.dataset.id,t.dataset.version,t.siglum,t.witnessKind,t.localId]);
     case 'work': return JSON.stringify([t.kind,t.dataset.id,t.dataset.version,t.authorSiglum,t.authorId,t.workId]);
@@ -56,6 +64,8 @@ function readTarget(v:unknown):EvidenceBindingTarget {
   switch(v.kind){
     case 'qualification': case 'note':
       if(exact(v,['kind','notation','meaning'])&&text(v.notation)&&text(v.meaning))return Object.freeze({kind:v.kind,notation:v.notation,meaning:v.meaning});break;
+    case 'compound':
+      if(exact(v,['kind','rule','notation','meaning'])&&text(v.rule)&&text(v.notation)&&(v.meaning==='conjunction'||v.meaning==='exclusion'||v.meaning==='version-exclusion'))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation,meaning:v.meaning});break;
     case 'operation':
       if(exact(v,['kind','rule','notation','meaning'])&&text(v.rule)&&text(v.notation)&&text(v.meaning))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation,meaning:v.meaning});break;
     case 'remainder':
@@ -104,6 +114,8 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
         if(!semantic!.noteMeanings.some(n=>n.notation===t.notation&&n.meanings.includes(t.meaning)))return reject('unknown or changed note target');return t.notation;
       case 'operation':
         if(!semantic!.operations.some(o=>o.rule===t.rule&&o.meaning===t.meaning)||!leadingLiteral(t.rule,t.notation))return reject('unknown or changed operation target/notation');return t.notation;
+      case 'compound':
+        if(t.meaning==='version-exclusion'?semantic!.versionExclusion?.rule!==t.rule:semantic!.linkedWitnessRule!==t.rule||!semantic!.witnessSets||(t.meaning==='conjunction'?!semantic!.witnessSets.linked.conjunction:!semantic!.witnessSets.linked.groupExclusion))return reject('unknown or changed compound target');return t.notation;
       case 'remainder':
         if(semantic!.remainder?.rule!==t.rule||!leadingLiteral(t.rule,t.notation))return reject('unknown or changed remainder target/notation');return t.notation;
       case 'reference': {
@@ -120,7 +132,7 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
   }
   const index=new Map<string,EvidenceBinding>();
   for(const entry of config.entries){
-    if(!record(entry)||!(exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&(entry.consume==='qualification-definition'||entry.consume==='manuscript-definition'))||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
+    if(!record(entry)||!(exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&(entry.consume==='qualification-definition'||entry.consume==='manuscript-definition'||entry.consume==='author-definition'||entry.consume==='work-definition'||entry.consume==='operation-definition'||entry.consume==='compound-definition'))||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
     const target=readTarget(entry.target),id=key(target),label=targetLabel(target);
     if(index.has(id))return reject('duplicate target');
     const seen=new Set<string>(),records:EvidenceRecordLocation[]=[];
@@ -151,7 +163,40 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
       if(r.notation!==target.siglum||(r.kind!=='uncial'&&r.kind!=='minuscule'))return reject('unsupported manuscript definition or exact notation');
       manuscript=manuscriptProvenance(records[0]!,Object.freeze({notation:r.notation,manuscriptKind:r.kind}),target.dataset,target.localId);
     }
-    index.set(id,Object.freeze({target,records:Object.freeze(records),...(manuscript?{manuscriptProvenance:manuscript}:{}),...(qualificationDefinition?{qualificationDefinition,qualificationProvenance:qualificationProvenance(records[0]!,qualificationDefinition)}:{})}));
+    let citation:CitationReferenceUse|undefined;
+    if(entry.consume==='author-definition'||entry.consume==='work-definition'){
+      const authorTarget=entry.consume==='author-definition'&&target.kind==='reference'&&target.witnessKind==='patristic-source';
+      const workTarget=entry.consume==='work-definition'&&target.kind==='work';
+      if((!authorTarget&&!workTarget)||records.length!==1)return reject('citation consumption requires one matching author or work record');
+      const r=records[0]!.record;
+      if(r.kind!=='greek-author-or-work'||r.notation!==label||typeof r.description!=='string'||!r.description.trim()||r.description.length>2048)return reject('unsupported citation definition or exact notation');
+      const definition=Object.freeze({notation:label,description:r.description,recordKind:r.kind});
+      if(target.kind==='reference')citation=citationProvenance(records[0]!,definition,target.dataset,target.localId);
+      else if(target.kind==='work'){
+        // The linked catalogue label is an author siglum, not an explicit work alias.
+        const work=dataset(target.dataset).works!.find(w=>w.author.localId===target.authorId&&w.work.localId===target.workId)!;
+        if(work.notation!==undefined)return reject('citation work consumption supports only explicitly bound default works');
+        citation=citationProvenance(records[0]!,definition,target.dataset,target.authorId,target.workId);
+      }
+    }
+    let operation:OperationReferenceUse|undefined;
+    if(entry.consume==='operation-definition'){
+      if(target.kind!=='operation'||records.length!==1)return reject('operation consumption requires one operation record');
+      const r=records[0]!.record;
+      const sign=r.kind===undefined&&Array.isArray(r.notations)&&r.notations.includes(target.notation);
+      const abbreviation=r.kind==='abbreviation'&&r.notation===target.notation;
+      const description=sign?r.meaning:abbreviation?r.definition:undefined;
+      if(typeof description!=='string'||!description.trim()||description.length>2048)return reject('unsupported operation definition or exact notation');
+      operation=operationProvenance(records[0]!,Object.freeze({notation:target.notation,rule:target.rule,meaning:target.meaning,description,recordKind:sign?'sign':'abbreviation'}));
+    }
+    let compound:CompoundReferenceUse|undefined;
+    if(entry.consume==='compound-definition'){
+      if(target.kind!=='compound'||records.length!==1)return reject('compound consumption requires one compound sign record');
+      const r=records[0]!.record;
+      if(r.kind!==undefined||!Array.isArray(r.notations)||!r.notations.includes(target.notation)||typeof r.meaning!=='string'||!r.meaning.trim()||r.meaning.length>2048)return reject('unsupported compound definition or exact notation');
+      compound=compoundProvenance(records[0]!,Object.freeze({notation:target.notation,rule:target.rule,meaning:target.meaning,description:r.meaning,recordKind:'sign'}));
+    }
+    index.set(id,Object.freeze({target,records:Object.freeze(records),...(compound?{compoundProvenance:compound}:{}),...(operation?{operationProvenance:operation}:{}),...(citation?{citationProvenance:citation}:{}),...(manuscript?{manuscriptProvenance:manuscript}:{}),...(qualificationDefinition?{qualificationDefinition,qualificationProvenance:qualificationProvenance(records[0]!,qualificationDefinition)}:{})}));
   }
   const validated=validateSyntaxProfile(profile);
   if(validated.status!=='complete')return reject('invalid syntax profile');

@@ -67,6 +67,63 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
   assert.equal(cited.attestations.length,0);assert.equal(cited.citations[0].ranges.at(-1).value,'72');
   assert.equal(collectAnnotations(mixed,profile.semantics).apparatus.filter(a=>a.referenceUse?.kind==='manuscript-definition').length,6);
   assert.equal(createInterchange(mixed,profile,refs,context,first.bindings).status,'valid');
+  // All five opted-in author sigla and both default-work targets are exercised
+  // through the real loopback response. Locator conventions remain unchanged.
+  const citationRun=(notation,binding)=>runSemanticWorkbench(main,source(`α] β ${notation}`,'apparatus'),profile,refs,undefined,undefined,1,undefined,undefined,undefined,binding);
+  for(const [notation,authorId,workId] of [['Ios I 72','josephus','josephus-niese'],['Phil I 72','Phil','philo-cohn-wendland'],['Eus I 72','Eus'],['Procop 72','Procop'],['Sev 72','Sev']]){
+    const run=citationRun(notation,first.bindings),base=citationRun(notation),c=run.semantics.entries[0].readings[0].citations[0],old=base.semantics.entries[0].readings[0].citations[0];
+    const {referenceUses,...rest}=c;assert.deepEqual(rest,old);assert.deepEqual(run.syntax,base.syntax);assert.equal(run.semantics.citationEvidence,'bound');
+    assert.deepEqual(referenceUses.map(u=>u.kind),workId?['author-definition','work-definition']:['author-definition']);assert.equal(referenceUses[0].authorId,authorId);assert.equal(referenceUses[1]?.workId,workId);
+    assert.equal(run.semantics.entries[0].readings[0].attestations.length,0);assert.equal(c.ranges.at(-1).value,'72');assert.ok(c.ranges.every(r=>r.unit==='other'));
+    const tag=collectAnnotations(run,profile.semantics).apparatus.find(a=>a.referenceUses);assert.equal(tag.referenceUses,referenceUses);
+    const out=createInterchange(run,profile,refs,context,first.bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(out.document.entries[0].readings[0].citations[0].referenceUses,referenceUses);
+    const diagnostic=JSON.parse(diagnosticExport(run,profile,refs,context));assert.deepEqual(diagnostic.run.semantics.entries[0].readings[0].citations[0].referenceUses,referenceUses);
+    for(const use of referenceUses){const location=referenceSource(use,first.registry,first.bindings);assert.ok(location);assert.equal(use.definition.description,location.record.description);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));for(const paragraph of location.paragraphs)assert.ok(!out.json.includes(JSON.stringify(paragraph.text)));}
+  }
+  const unbound=citationRun('Tht I 169 III 72',first.bindings).semantics.entries[0].readings[0].citations[0];assert.equal(unbound.referenceUses,undefined);assert.deepEqual(unbound.ranges.map(r=>r.unit),['volume','page','volume','page']);
+  const changedCitation=structuredClone(received),cCatalog=JSON.parse(changedCitation.files['citation-evidence.json']);cCatalog.records.find(x=>x.id==='greek-citation-0527').description='Synthetic revised bibliographic description';changedCitation.files['citation-evidence.json']=JSON.stringify(cCatalog);
+  const changedRegistry=createEvidenceRegistry(loadEditionEvidence(changedCitation,'gott-genesis-1974')),changedBindings=bindEditionEvidence(profile,refs,changedRegistry),oldRun=citationRun('Ios I 72',first.bindings),newRun=citationRun('Ios I 72',changedBindings);
+  const oldCitation=oldRun.semantics.entries[0].readings[0].citations[0],newCitation=newRun.semantics.entries[0].readings[0].citations[0];
+  assert.equal(newCitation.referenceUses[0].definition.description,'Synthetic revised bibliographic description');assert.deepEqual(newCitation.ranges,oldCitation.ranges);assert.notEqual(newCitation.referenceUses[0].evidenceSha256,oldCitation.referenceUses[0].evidenceSha256);assert.equal(referenceSource(oldCitation.referenceUses[0],changedRegistry,changedBindings),undefined);assert.equal(createInterchange(oldRun,profile,refs,context,changedBindings).status,'invalid');
+
+  // Every explicit operation target is independently exercised through the delivered evidence.
+  const opRun=(notation,binding)=>runSemanticWorkbench(main,source(notation,'apparatus'),profile,refs,undefined,undefined,1,undefined,undefined,undefined,binding);
+  const examples=[['α] + β 125','addition','+'],['α] > 125','omission','>'],['om α 125','omission-word','om'],['α 1o◠2o 125','arc-sign','◠'],['α] pr β 125','prepend','pr'],['tr α et γ 125','transposition-sign','tr'],['α] om β 125','reading-local-omission','om'],['α] tr post β 125','destination-transposition','tr'],['α] tr 125','bare-transposition','tr']];
+  for(const [notation,rule,marker] of examples){
+    const run=opRun(notation,first.bindings),base=opRun(notation),r=run.semantics.entries[0].readings[0],prior=base.semantics.entries[0].readings[0],{operationDefinition,...rest}=r;
+    assert.equal(run.semantics.operationEvidence,'bound');assert.deepEqual(run.syntax,base.syntax);assert.deepEqual(rest.operation,prior.operation);assert.deepEqual(rest.target,prior.target);assert.deepEqual(rest.textSpans,prior.textSpans);
+    const use=operationDefinition.referenceUse;assert.equal(use.definition.rule,rule);assert.equal(notation.slice(operationDefinition.span.start,operationDefinition.span.end),marker);assert.equal(use.definition.meaning,r.operation.selected.value);
+    const location=referenceSource(use,first.registry,first.bindings);assert.ok(location);assert.equal(use.definition.description,location.record.meaning??location.record.definition);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+    const tags=collectAnnotations(run,profile.semantics).apparatus.filter(a=>a.referenceUse?.kind==='operation-definition');assert.equal(tags.length,1);assert.deepEqual(tags[0].span,operationDefinition.span);assert.equal(tags[0].referenceUse,use);
+    const out=createInterchange(run,profile,refs,context,first.bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(out.document.entries[0].readings[0].operationDefinition,operationDefinition);
+    for(const paragraph of location.paragraphs)assert.ok(!out.json.includes(JSON.stringify(paragraph.text)));
+  }
+  assert.equal(opRun('α] β 125',first.bindings).semantics.entries[0].readings[0].operationDefinition,undefined);
+  const changedOp=structuredClone(received),opCatalog=JSON.parse(changedOp.files['signs-and-operators.json']);opCatalog.records.find(x=>x.id==='addition').meaning='Synthetic revised operation definition';changedOp.files['signs-and-operators.json']=JSON.stringify(opCatalog);
+  const opRegistry=createEvidenceRegistry(loadEditionEvidence(changedOp,'gott-genesis-1974')),opBindings=bindEditionEvidence(profile,refs,opRegistry),oldOp=opRun(examples[0][0],first.bindings),newOp=opRun(examples[0][0],opBindings);
+  const oldReading=oldOp.semantics.entries[0].readings[0],newReading=newOp.semantics.entries[0].readings[0];assert.deepEqual(oldReading.operation,newReading.operation);assert.equal(newReading.operationDefinition.referenceUse.definition.description,'Synthetic revised operation definition');assert.equal(referenceSource(oldReading.operationDefinition.referenceUse,opRegistry,opBindings),undefined);assert.equal(createInterchange(oldOp,profile,refs,context,opBindings).status,'invalid');
+
+  // Compound relationship evidence is expression-local and does not settle membership or the version member.
+  const compound=(run)=>{const r=run.semantics.entries[0].readings[0];return r.linkedAttestations?.[0]??r.versionExclusions?.[0];};
+  for(const [notation,meaning,record] of [['25-72-125','conjunction','linked-witnesses'],['C-25','exclusion','group-exclusion'],['Aeth-P','version-exclusion','group-exclusion']]){
+    const run=opRun('α] β '+notation,first.bindings),base=opRun('α] β '+notation),item=compound(run),{compoundDefinition:use,...rest}=item,prior=compound(base);
+    assert.equal(run.semantics.compoundEvidence,'bound');assert.deepEqual(run.syntax,base.syntax);
+    // Child manuscript classification is separate from the compound definition.
+    const strip=a=>{const {referenceUse,manuscriptClassification,...out}=a;return out;};
+    if(rest.parts){assert.deepEqual(rest.relation,prior.relation);assert.deepEqual(rest.witnessSet,prior.witnessSet);assert.deepEqual(rest.parts.map(strip),prior.parts);assert.equal(rest.relation.state,'unresolved');}
+    else{assert.deepEqual(rest,prior);assert.equal(rest.memberIdentity.state,'unresolved');}
+    assert.equal(use.definition.meaning,meaning);assert.equal(use.recordId,record);assert.equal(use.status,'draft');
+    const location=referenceSource(use,first.registry,first.bindings);assert.ok(location);assert.equal(use.definition.description,location.record.meaning);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+    const tags=collectAnnotations(run,profile.semantics).apparatus.filter(a=>a.referenceUse?.kind==='compound-definition');assert.equal(tags.length,1);assert.deepEqual(tags[0].span,item.span);assert.equal(tags[0].referenceUse,use);
+    const out=createInterchange(run,profile,refs,context,first.bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(compound({semantics:out.document}),item);
+    for(const paragraph of location.paragraphs)assert.ok(!out.json.includes(JSON.stringify(paragraph.text)));
+    const diagnostic=JSON.parse(diagnosticExport(run,profile,refs,context));assert.deepEqual(compound(diagnostic.run),item);
+  }
+  for(const notation of ['25-25','25c-72','C-25-72','z-120c','C-999999','Aeth-C','25-72´']){const run=opRun('α] β '+notation,first.bindings);assert.ok(run.semantics.entries.every(e=>e.readings.every(r=>[...(r.linkedAttestations??[]),...(r.versionExclusions??[])].every(x=>!x.compoundDefinition))),notation);}
+  const changedCompound=structuredClone(received),compoundCatalog=JSON.parse(changedCompound.files['signs-and-operators.json']);compoundCatalog.records.find(x=>x.id==='linked-witnesses').meaning='Synthetic revised link definition';changedCompound.files['signs-and-operators.json']=JSON.stringify(compoundCatalog);
+  const compoundRegistry=createEvidenceRegistry(loadEditionEvidence(changedCompound,'gott-genesis-1974')),compoundBindings=bindEditionEvidence(profile,refs,compoundRegistry),oldCompound=opRun('α] β 25-72',first.bindings),newCompound=opRun('α] β 25-72',compoundBindings);
+  assert.deepEqual(compound(oldCompound).relation,compound(newCompound).relation);assert.equal(compound(newCompound).compoundDefinition.definition.description,'Synthetic revised link definition');assert.equal(referenceSource(compound(oldCompound).compoundDefinition,compoundRegistry,compoundBindings),undefined);assert.equal(createInterchange(oldCompound,profile,refs,context,compoundBindings).status,'invalid');
+
   // Alter only a copied reference JSON response, never the private on-disk files.
   const altered=structuredClone(received),catalog=JSON.parse(altered.files['specifications.json']);
   const record=catalog.records.find(x=>x.id==='first-corrector');record.meaning='Synthetic acceptance definition';record.appliesTo=['printed-edition'];
@@ -130,9 +187,10 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   assert.equal(parsed.status,'complete');const profile=parsed.profile;
   const refs=loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references);
   const bound=bindEditionEvidence(profile,[refs],registry);
-  assert.equal(bound.entries.length,44);
+  assert.equal(bound.entries.length,47);
   assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,11);
-  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);
+  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);assert.equal(bound.entries.filter(b=>b.operationProvenance).length,9);assert.equal(bound.entries.filter(b=>b.compoundProvenance).length,3);
+  assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='author-definition').length,5);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='work-definition').length,2);
   for(const entry of profile.evidenceBindings.entries){
     const result=bound.get(entry.target);assert.ok(result);
     assert.deepEqual(result.records.map(x=>x.ref),entry.references.map(({file,recordId})=>({file,recordId})));

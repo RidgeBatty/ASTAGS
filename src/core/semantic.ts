@@ -1,3 +1,5 @@
+import { applyCompoundEvidence } from './compound-evidence.js';
+import type { CompoundReferenceUse } from './evidence-provenance.js';
 import type { EvidenceBindings } from './evidence-bindings.js';
 import { runWorkbench, type WorkbenchResult } from './workbench.js';
 import { validateSyntaxProfile } from './grammar-profile.js';
@@ -5,7 +7,7 @@ import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset,
 import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type PassageRef, type VersionRef } from './source.js';
 import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading, WitnessSet } from './interpretation.js';
 import type { ReferenceDataset } from './profile.js';
-import { resolveReferenceIdentity, resolveManuscriptClassification, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualificationWithProvenance, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
+import { resolveReferenceIdentity, resolveManuscriptClassification, resolveCitationDefinitions, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualificationWithProvenance, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
 import { alignLemma } from './alignment.js';
 import { resolveAdvancedOperations } from './advanced-operations.js';
 import { contextualAlignment } from './contextual-alignment.js';
@@ -14,9 +16,9 @@ import type { ParseLimits } from './parser.js';
 
 export interface SemanticNote { readonly span:SourceSpan; readonly meaning:Interpretation<string>; readonly targetNotation?:SourceSpan; readonly reference?:Interpretation<PassageRef> }
 export interface WorkContinuation { readonly span:SourceSpan; readonly workNotation:readonly SourceSpan[]; readonly ranges:Citation['ranges']; readonly qualifications:readonly Qualification[]; readonly authorScope:Interpretation<WitnessRef> }
-export interface VersionExclusion { readonly span:SourceSpan; readonly version:Attestation; readonly member:SourceSpan; readonly meaning:Interpretation<'exclusion'>; readonly memberIdentity:Interpretation<WitnessRef> }
+export interface VersionExclusion { readonly span:SourceSpan; readonly version:Attestation; readonly member:SourceSpan; readonly meaning:Interpretation<'exclusion'>; readonly memberIdentity:Interpretation<WitnessRef>; readonly compoundDefinition?:CompoundReferenceUse }
 export interface SemanticCitation extends Citation { readonly workContinuations?:readonly WorkContinuation[]; readonly rangeEvidence?:string; readonly workNotation?:readonly SourceSpan[]; readonly qualifications?:readonly Qualification[]; readonly extentNotation?:SourceSpan }
-export interface LinkedAttestation { readonly span:SourceSpan; readonly parts:readonly Attestation[]; readonly relation:Interpretation<string>; readonly witnessSet?:Interpretation<WitnessSet> }
+export interface LinkedAttestation { readonly span:SourceSpan; readonly parts:readonly Attestation[]; readonly relation:Interpretation<string>; readonly witnessSet?:Interpretation<WitnessSet>; readonly compoundDefinition?:CompoundReferenceUse }
 export interface SemanticAgreement { readonly span:SourceSpan; readonly targets:readonly SourceSpan[]; readonly meaning:Interpretation<'agreement'>; readonly scope:Interpretation<string> }
 /** A written remainder expression is not an individual witness or a resolved membership set. */
 export interface RemainderEvidence { readonly span:SourceSpan; readonly meaning:Interpretation<'remainder'>; readonly witnessSet:Interpretation<WitnessSet>; readonly scope?:{readonly kind:'exclusive-substitution-unit';readonly entry:SourceSpan;readonly header:SourceSpan;readonly available:readonly WitnessRef[];readonly excluded:readonly WitnessRef[]} }
@@ -24,7 +26,7 @@ export interface SemanticEvidence { readonly remainders?:readonly RemainderEvide
 export interface CounterEvidence extends SemanticEvidence { readonly span:SourceSpan; readonly preceding:SourceSpan; readonly meaning:Interpretation<'lemma-support'>; readonly relation:Interpretation<string>; readonly locatorNotation:readonly SourceSpan[] }
 export interface SemanticReading extends Reading { readonly remainders?:readonly RemainderEvidence[]; readonly subreadings:readonly SemanticReading[]; readonly versionExclusions?:readonly VersionExclusion[]; readonly nestedScope?:Interpretation<string>; readonly counterEvidence?:readonly CounterEvidence[]; readonly variantNotation?:{readonly spans:readonly SourceSpan[];readonly expansion:Interpretation<string>}; readonly transpositionOperands?:readonly SourceSpan[]; readonly placement?:Interpretation<'before'|'after'>; readonly omissionCause?:Interpretation<'homoioteleuton'>; readonly agreements?:readonly SemanticAgreement[]; readonly linkedAttestations?:readonly LinkedAttestation[]; readonly contextualNotes:readonly SemanticNote[]; readonly citations:readonly SemanticCitation[] }
 export interface SemanticEntry { readonly span:SourceSpan; readonly syntax:'matched'|'partial'; readonly lemma?:Lemma; readonly lemmaEvidence?:SemanticEvidence & {readonly span:SourceSpan}; readonly readings:readonly SemanticReading[]; readonly unsupported:readonly SourceSpan[] }
-export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly qualificationEvidence?:'bound'|'profile-only'; readonly manuscriptEvidence?:'bound'|'profile-only'; readonly completeMainTextPassage?:PassageRef; readonly completeApparatusUnits?:true; readonly kopfleiste?:KopfleisteResult; readonly witnessSetLimits?:Partial<ParseLimits>; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
+export interface SemanticResult { readonly status:'complete'|'partial'|'failed'|'not-configured'; readonly ruleVersion?:string; readonly qualificationEvidence?:'bound'|'profile-only'; readonly manuscriptEvidence?:'bound'|'profile-only'; readonly citationEvidence?:'bound'|'profile-only'; readonly operationEvidence?:'bound'|'profile-only'; readonly compoundEvidence?:'bound'|'profile-only'; readonly completeMainTextPassage?:PassageRef; readonly completeApparatusUnits?:true; readonly kopfleiste?:KopfleisteResult; readonly witnessSetLimits?:Partial<ParseLimits>; readonly references:readonly VersionRef[]; readonly entries:readonly SemanticEntry[]; readonly diagnostics:readonly Diagnostic[] }
 export interface SemanticWorkbenchResult { readonly syntax:WorkbenchResult; readonly semantics:SemanticResult; readonly diagnostics:readonly Diagnostic[] }
 const missing=<T>(reason:string,candidates:readonly Candidate<T>[]=[]):Interpretation<T>=>({state:'unresolved',reason,candidates});
 function choose<T>(candidates:Candidate<T>[],reason:string):Interpretation<T>{
@@ -41,8 +43,11 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
   const syntax=runWorkbench(main,app,inputProfile,limits), diagnostics:Diagnostic[]=[], entries:SemanticEntry[]=[];
   let qualificationEvidence:SemanticResult['qualificationEvidence'];
   let manuscriptEvidence:SemanticResult['manuscriptEvidence'];
+  let citationEvidence:SemanticResult['citationEvidence'];
+  let operationEvidence:SemanticResult['operationEvidence'];
+  let compoundEvidence:SemanticResult['compoundEvidence'];
   let refs:ReferenceDataset[]=[], config:SemanticRules|undefined,completeMainTextPassage:PassageRef|undefined,completeApparatusUnits: true|undefined,kopfleiste:KopfleisteResult|undefined;
-  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{}),...(qualificationEvidence?{qualificationEvidence}:{}),...(manuscriptEvidence?{manuscriptEvidence}:{}),...(completeMainTextPassage?{completeMainTextPassage}:{}),...(completeApparatusUnits?{completeApparatusUnits}:{}),...(kopfleiste?{kopfleiste}:{}),...((config?.witnessSets||config?.remainder||qualificationEvidence==='bound'||manuscriptEvidence==='bound')&&limits?{witnessSetLimits:limits}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
+  const result=(status:SemanticResult['status']):SemanticWorkbenchResult=>({syntax,semantics:{status,entries,diagnostics,references:refs.map(({id,version})=>({id,version})),...(config?{ruleVersion:config.version}:{}),...(qualificationEvidence?{qualificationEvidence}:{}),...(manuscriptEvidence?{manuscriptEvidence}:{}),...(citationEvidence?{citationEvidence}:{}),...(operationEvidence?{operationEvidence}:{}),...(compoundEvidence?{compoundEvidence}:{}),...(completeMainTextPassage?{completeMainTextPassage}:{}),...(completeApparatusUnits?{completeApparatusUnits}:{}),...(kopfleiste?{kopfleiste}:{}),...((config?.witnessSets||config?.remainder||qualificationEvidence==='bound'||manuscriptEvidence==='bound'||citationEvidence==='bound'||operationEvidence==='bound'||compoundEvidence==='bound')&&limits?{witnessSetLimits:limits}:{})},diagnostics:[...syntax.diagnostics,...diagnostics]});
   if(syntax.status==='failed')return result('failed');
   const p=validateSyntaxProfile(inputProfile);if(p.status==='failed')return result('failed');
   try{config=readSemanticRules(p.profile.semantics,p.profile);if(!config)return result('not-configured');const declarations=readReferenceDeclarations(p.profile.references??[]);refs=datasets.map(d=>validateReferenceDataset(d,p.profile.edition,declarations));if(new Set(refs.map(d=>d.id)).size!==refs.length)throw Error('Duplicate supplied dataset');if(declarations.some(d=>!refs.some(r=>r.id===d.id&&r.version===d.version)))diagnostics.push({code:'SEM_REFERENCE_MISSING',severity:'warning',message:'One or more declared reference datasets were not supplied'});}
@@ -50,7 +55,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
   if(evidenceBindings&&!evidenceBindings.matches(p.profile,refs)){
     diagnostics.push({code:'SEM_EVIDENCE_CONFIG',severity:'error',message:'Evidence bindings do not match the active profile and reference dataset snapshots'});return result('failed');
   }
-  if(p.profile.evidenceBindings!==undefined){qualificationEvidence=evidenceBindings?.entries.some(b=>b.qualificationDefinition)?'bound':'profile-only';manuscriptEvidence=evidenceBindings?.entries.some(b=>b.manuscriptProvenance)?'bound':'profile-only';}
+  if(p.profile.evidenceBindings!==undefined){qualificationEvidence=evidenceBindings?.entries.some(b=>b.qualificationDefinition)?'bound':'profile-only';manuscriptEvidence=evidenceBindings?.entries.some(b=>b.manuscriptProvenance)?'bound':'profile-only';citationEvidence=evidenceBindings?.entries.some(b=>b.citationProvenance)?'bound':'profile-only';operationEvidence=evidenceBindings?.entries.some(b=>b.operationProvenance)?'bound':'profile-only';compoundEvidence=evidenceBindings?.entries.some(b=>b.compoundProvenance)?'bound':'profile-only';}
   const c=config, profileStatus=p.profile.status;
   if(section!==undefined&&!c.sections.includes(section)){diagnostics.push({code:'SEM_SECTION_UNSUPPORTED',severity:'warning',message:'Semantic rules do not cover the selected apparatus section'});return result('not-configured');}
   const warn=(code:string,message:string,span:SourceSpan)=>diagnostics.push({code,severity:'warning',message,span});
@@ -103,6 +108,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const workSpan=workNotation.length===1?workNotation[0]:undefined;
       const workResult=authors.length===1&&(workSpan||!workNotation.length)?resolveCitationWork(authorIdentity,workSpan?sourceText(app,workSpan):undefined,workSpan??authors[0]!.span,referenceContext):undefined;
       const work=workResult?.work;
+      const referenceUses=resolveCitationDefinitions(author,authorIdentity,work,workNotation.length>0,referenceContext,evidenceBindings);
       // A named work must not inherit generic author-only locator rules.
       const units=citationRangeUnits(workResult,workNotation.length>0,authorIdentity,author,c.citation);
       const qualificationsFor=(root:SyntaxNode)=>[...(c.citation.qualificationRule?[c.citation.qualificationRule]:[]),...(c.citation.additionalQualificationRules??[])].flatMap(role=>local(root,role)).sort((a,b)=>a.span.start-b.span.start).map(v=>qualification(v.span));
@@ -117,7 +123,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       if((workNotation.length||work?.state==='ambiguous'||work?.state==='unresolved'&&work.candidates.length)&&work?.state!=='resolved')warn('SEM_CITATION_WORK_UNRESOLVED','Cited work/edition notation recognized; bibliographic identity not established',q.span);
       const extents=c.citation.extentRule?nodes(q,c.citation.extentRule):[];
       if(extents.length)warn('SEM_CITATION_EXTENT_UNRESOLVED','Citation extent notation recognized; exact locations not established',q.span);
-      return {span:q.span,...(workContinuations.length?{workContinuations}:{}),...(extents.length===1?{extentNotation:extents[0]!.span}:{}),...(units?{rangeEvidence:units.source}:{}),...(workNotation.length?{workNotation}:{}),...(workNotation.length||work?.state==='resolved'||work?.candidates?.length?{work:work??missing('Cited work/edition identity not independently established')}:{}),...(citationQualifications.length?{qualifications:citationQualifications}:{}),author:authorIdentity,ranges};
+      return {span:q.span,...(referenceUses.length?{referenceUses}:{}),...(workContinuations.length?{workContinuations}:{}),...(extents.length===1?{extentNotation:extents[0]!.span}:{}),...(units?{rangeEvidence:units.source}:{}),...(workNotation.length?{workNotation}:{}),...(workNotation.length||work?.state==='resolved'||work?.candidates?.length?{work:work??missing('Cited work/edition identity not independently established')}:{}),...(citationQualifications.length?{qualifications:citationQualifications}:{}),author:authorIdentity,ranges};
     });
     const remainders:RemainderEvidence[]=c.remainder?scoped(n,c.remainder.rule).map(x=>{
       const reason='Remainder attestation requires a complete reviewed witness universe and established scope of all other evidence in the variation unit';
@@ -139,6 +145,11 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     const explicit=op.length===1?op[0]:undefined;
     const operands=explicit?.o.operandRule?nodes(explicit.node,explicit.o.operandRule):[];
     const operation:Reading['operation']=explicit?explicit.o.operandRule&&operands.length!==1?missing('Written operation operand not uniquely established'):{state:'resolved',selected:{value:explicit.o.meaning,evidence:[...candidate(explicit.o.meaning,explicit.o.source,explicit.node.span).evidence,...operands.map(x=>({kind:'source' as const,description:'Written reading-local operand (not aligned)',span:x.span}))]}}:!implicit&&!foreign.length&&op.length===0&&(variants.length===1||nestedVariants.length===1)?{state:'resolved',selected:candidate(c.defaultOperation.meaning,c.defaultOperation.source,(nestedVariants[0]??variants[0]!).span)}:missing('Reading operation not uniquely established');
+    // Bind only the first terminal of the uniquely established written operation.
+    // Never use variant text, inferred operation evidence, or an entire operand clause as a lookup key.
+    const marker=explicit?.node.children[0];
+    const operationUse=explicit&&operation.state==='resolved'&&marker?.kind==='token'&&marker.span.start===explicit.node.span.start&&!variants.some(v=>v.span.start<marker.span.end&&marker.span.start<v.span.end)?evidenceBindings?.get({kind:'operation',rule:explicit.o.rule,notation:sourceText(app,marker.span),meaning:explicit.o.meaning})?.operationProvenance:undefined;
+    const operationDefinition=operationUse&&marker?.kind==='token'?{span:marker.span,referenceUse:operationUse}:undefined;
     if(operation.state!=='resolved')warn('SEM_OPERATION_UNRESOLVED','Reading operation not established',n.span);
     const localTarget=op.length===1&&op[0]!.o.scope==='reading-local'?missing<LemmaTarget>('Written reading-local operation retained; exact operand, destination or resulting text not established'):undefined;
     if(localTarget)warn('SEM_LOCAL_OPERATION_TARGET','Reading-local operation target requires independent interpretation',op[0]!.node.span);
@@ -163,7 +174,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     const omissionCause=arcMarkers.length===1&&c.arcOmission?choose([candidate('homoioteleuton' as const,c.arcOmission.source,arcMarkers[0]!.span)],''):undefined;
     const placement=op.length===1&&op[0]!.o.placement?choose([candidate(op[0]!.o.placement,op[0]!.o.source,op[0]!.node.span)],'') : undefined;
     const contextualNotes:SemanticNote[]=[...local(c.noteRule),...(c.scopedNoteRules??[]).flatMap(rule=>scopedNodes(n,rule,new Set([...(nested?[nested.blockRule]:[]),...(c.counterEvidence?.clauses??[])])))].sort((a,b)=>a.span.start-b.span.start).map(note=>{const structured=(c.structuredNotes??[]).filter(x=>nodes(note,x.rule).length===1);if(structured.length===1){const def=structured[0]!;warn('SEM_NOTE_SCOPE_UNRESOLVED','Structured note recognized; target or scope not established',note.span);const targets=def.targetRule?nodes(note,def.targetRule):[];return {span:note.span,meaning:missing('Exact target or scope not established',[candidate(def.meaning,def.source,note.span)]),...(targets.length===1?{targetNotation:targets[0]!.span,reference:missing<PassageRef>('Cross-reference destination not established')}: {})};}const def=c.noteMeanings.find(x=>x.notation===sourceText(app,note.span));const candidates=def?.meanings.map(x=>candidate(x,def.source,note.span))??[];warn('SEM_NOTE_UNRESOLVED','Contextual notation retained; role and scope require evidence',note.span);return {span:note.span,meaning:candidates.length>1?choose(candidates,'Multiple documented roles; context not established'):missing('Context and scope not established',candidates)};});
-    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(localTarget?{target:localTarget}:{}),...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),...(notation.length?{variantNotation:{spans:notation,expansion:missing<string>(foreign.length?'Greek equivalent of foreign-language reading not established':'Full reading text not established')}}:{}),...(transpositionOperands.length?{transpositionOperands}:{}),...ev,...(counterEvidence.length?{counterEvidence}:{}),notes:contextualNotes.map(x=>({span:x.span,...(x.reference?{reference:x.reference}:{})})),contextualNotes,subreadings};
+    return {id:{edition:app.id.edition,kind:'reading',localId:JSON.stringify([idKey(app.id),n.span.start,n.span.end])},span:n.span,operation,...(operationDefinition?{operationDefinition}:{}),...(localTarget?{target:localTarget}:{}),...(placement?{placement}:{}),...(omissionCause?{omissionCause}:{}),...(agreements.length?{agreements}:{}),textSpans:variants.map(v=>v.span),...(notation.length?{variantNotation:{spans:notation,expansion:missing<string>(foreign.length?'Greek equivalent of foreign-language reading not established':'Full reading text not established')}}:{}),...(transpositionOperands.length?{transpositionOperands}:{}),...ev,...(counterEvidence.length?{counterEvidence}:{}),notes:contextualNotes.map(x=>({span:x.span,...(x.reference?{reference:x.reference}:{})})),contextualNotes,subreadings};
   }
   for(const f of syntax.apparatus.fragments){
     if(f.status==='boundary'||f.status==='padding')continue;
@@ -241,6 +252,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     }
     checkSets(entries);
   }
+  if(compoundEvidence==='bound'&&evidenceBindings)entries.splice(0,entries.length,...applyCompoundEvidence(entries,c,app,evidenceBindings));
   // A resolved complement does not settle other interpretations in the same unit
   // (e.g. group-level availability remains distinct from expanded membership).
   function hasUnresolved(v:unknown):boolean{

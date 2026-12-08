@@ -227,15 +227,22 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
  const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
  const profile=loadSyntaxProfile(JSON.stringify(genesis)).profile,refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references)];
- const bindings=bindEditionEvidence(profile,refs,createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)));
+ const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id));
+ const bindings=bindEditionEvidence(profile,refs,registry);
+ const previous=structuredClone(profile);previous.evidenceBindings.entries=previous.evidenceBindings.entries.filter(e=>e.target.kind!=='compound');
+ const previousBindings=bindEditionEvidence(previous,refs,registry);
+ const omitCompound=v=>JSON.parse(JSON.stringify(v,(key,value)=>key==='compoundDefinition'?undefined:value));
  assert.equal(bindings.entries.filter(b=>b.qualificationDefinition).length,11);
  const m=indexDocument(load('maintext/gen.txt',profile,'main-text').doc,profile),a=indexDocument(load('apparatus/gen.txt',profile,'apparatus').doc,profile);
- let selected=0,changed=0,withheld=0,actualUses=0,manuscriptUses=0;
- function observations(v,path='',out={resolved:[],qualification:[],manuscripts:[]}){
+ let selected=0,changed=0,withheld=0,actualUses=0,manuscriptUses=0,citationUses=0,authorUses=0,workUses=0,operationUses=0,compoundUses=0;const operationRules={},compoundRules={};
+ function observations(v,path='',out={resolved:[],qualification:[],manuscripts:[],citations:[],operations:[],compounds:[]}){
   if(!v||typeof v!=='object')return out;
   if(Array.isArray(v)){v.forEach((x,i)=>observations(x,`${path}[${i}]`,out));return out;}
   if(v.state==='resolved')out.resolved.push([path,v.selected.value]);
   if(v.referenceUse?.kind==='manuscript-definition')out.manuscripts.push([path,v]);
+  if(v.operation&&Array.isArray(v.textSpans))out.operations.push([path,v.operation,v.target,v.placement,v.omissionCause,v.operationDefinition]);
+  if(v.span&&(v.parts&&v.relation||v.version&&v.member&&v.memberIdentity))out.compounds.push([path,v.relation??v.meaning,v.witnessSet,v.memberIdentity,v.compoundDefinition]);
+  if(v.author&&Array.isArray(v.ranges))out.citations.push([path,v]);
   if(path.includes('.qualifications[')&&v.span&&v.meaning)out.qualification.push([path,v.meaning,v.referenceUse]);
   for(const [k,x] of Object.entries(v))if(!['evidence','candidates','selected'].includes(k))observations(x,`${path}.${k}`,out);
   return out;
@@ -251,6 +258,26 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
   assert.deepEqual(active.semantics.kopfleiste,base.semantics.kopfleiste);
   const old=observations(base.semantics.entries),next=observations(active.semantics.entries);assert.deepEqual(next.resolved,old.resolved,`record ${i}`);
   assert.equal(active.semantics.manuscriptEvidence,'bound');assert.equal(base.semantics.manuscriptEvidence,'profile-only');assert.equal(old.manuscripts.length,0);
+  assert.equal(active.semantics.citationEvidence,'bound');assert.equal(base.semantics.citationEvidence,'profile-only');
+  assert.equal(active.semantics.operationEvidence,'bound');assert.equal(base.semantics.operationEvidence,'profile-only');
+  assert.equal(active.semantics.compoundEvidence,'bound');assert.equal(base.semantics.compoundEvidence,'profile-only');
+  const prior=runSemanticWorkbench(s.mainText,s.apparatus,previous,refs,at,undefined,1,scope,explicit?header:undefined,undefined,previousBindings);
+  assert.deepEqual(omitCompound(active.semantics.entries),prior.semantics.entries,`Compound consumption changed previous bound semantics at record ${i}`);
+  assert.ok(old.compounds.every(x=>x[4]===undefined));
+  for(const [path,,,,use] of next.compounds){if(!use)continue;compoundUses++;compoundRules[use.definition.meaning]=(compoundRules[use.definition.meaning]??0)+1;const location=bindings.entries.find(b=>b.compoundProvenance===use)?.records[0];assert.ok(location,path);assert.equal(use.definition.description,location.record.meaning);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));}
+  assert.deepEqual(next.operations.map(x=>x.slice(0,5)),old.operations.map(x=>x.slice(0,5)),`Operation interpretation changed at record ${i}`);
+  assert.ok(old.operations.every(x=>x[5]===undefined));
+  for(const [path,operation,,,,definition] of next.operations){
+    if(!definition)continue;operationUses++;const use=definition.referenceUse;operationRules[use.definition.rule]=(operationRules[use.definition.rule]??0)+1;
+    assert.equal(operation.state,'resolved');assert.equal(operation.selected.value,use.definition.meaning);assert.equal(sourceText(s.apparatus,definition.span),use.definition.notation);
+    const location=bindings.entries.find(b=>b.operationProvenance===use)?.records[0];assert.ok(location,path);assert.equal(use.definition.description,location.record.meaning??location.record.definition);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+  }
+  assert.deepEqual(next.citations.map(([path,{referenceUses,...c}])=>[path,c]),old.citations,`Citation semantics changed at record ${i}`);
+  for(const [path,c] of next.citations)for(const use of c.referenceUses??[]){
+   citationUses++;if(use.kind==='author-definition')authorUses++;else if(use.kind==='work-definition')workUses++;else assert.fail(path);
+   const location=bindings.entries.find(b=>b.citationProvenance===use)?.records[0];assert.ok(location,path);assert.equal(use.status,'draft');assert.equal(use.definition.description,location.record.description);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+  }
+
   for(const [path,w] of next.manuscripts){
    manuscriptUses++;const use=w.referenceUse;assert.equal(w.manuscriptClassification.state,'unresolved');assert.equal(w.manuscriptClassification.candidates[0].value,use.definition.manuscriptKind);
    const location=bindings.entries.find(b=>b.manuscriptProvenance===use)?.records[0];assert.ok(location,path);
@@ -278,5 +305,5 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
   assert.equal(replay.status,'valid',JSON.stringify(replay.issues));assert.equal(replay.json,exported.json,`Bound export replay differs for record ${i}`);
   selected++;
  }
- assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);assert.equal(manuscriptUses,50);console.log(`Bound manuscript corpus: ${manuscriptUses} draft classifications`);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
+ assert.equal(compoundUses,32);assert.deepEqual(compoundRules,{conjunction:30,'version-exclusion':2});console.log(`Bound compound corpus: ${compoundUses} uses ${JSON.stringify(compoundRules)}`);assert.equal(operationUses,194);assert.deepEqual(operationRules,{'arc-sign':25,addition:52,prepend:6,'omission-word':77,'transposition-sign':5,omission:22,'bare-transposition':3,'destination-transposition':2,'reading-local-omission':2});console.log(`Bound operation corpus: ${operationUses} uses ${JSON.stringify(operationRules)}`);assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);assert.equal(manuscriptUses,50);assert.equal(citationUses,45);assert.equal(authorUses,39);assert.equal(workUses,6);console.log(`Bound citation corpus: ${citationUses} uses (${authorUses} author, ${workUses} work)`);console.log(`Bound manuscript corpus: ${manuscriptUses} draft classifications`);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
 });

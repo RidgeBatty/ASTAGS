@@ -1169,5 +1169,52 @@
       "sha256": "8f10b9cfd096f3c9cb33d62ef5b88e967b698d624d53ce05c4395caedf91eda3"
     },
     "manuscriptDefinitions": 6
+  },
+  "m02p06h2": {
+    "inherits": "m02p06h1",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06h2"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "0bca401e7811279e66c4dfb99e435910a2b6a6c7053b514114789da4627fc275"
+    },
+    "manuscriptDefinitions": 6,
+    "citationDefinitions": 7
+  },
+  "m02p06h3": {
+    "inherits": "m02p06h2",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06h3"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "52371902831118dbc84b67f0b81542fdbc6837e6a6e025535b2c5073883ae766"
+    },
+    "manuscriptDefinitions": 6,
+    "citationDefinitions": 7,
+    "operationDefinitions": 9
+  },
+  "m02p06h4": {
+    "inherits": "m02p06h3",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06h4"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "cbee1d2ba1e82e712a87a6090099a365fc51819667d0d206d3c64b0ff31948be"
+    },
+    "manuscriptDefinitions": 6,
+    "citationDefinitions": 7,
+    "compoundDefinitions": 3
   }
 }
