@@ -1,13 +1,13 @@
-# ASTAGS interchange JSON 0.4
+# ASTAGS interchange JSON 0.5
 
-Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.4.schema.json](../../schemas/astags-interchange-0.4.schema.json); the [0.3 schema](../../schemas/astags-interchange-0.3.schema.json), [0.2 schema](../../schemas/astags-interchange-0.2.schema.json) and original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) are retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1, 0.2, 0.3 and 0.4 and rejects unknown fields for each version. Older readers cannot read the new 0.4 contract.
+Status: versioned research-data preview, not a scholarly-approved data release. The current structural schema is [astags-interchange-0.5.schema.json](../../schemas/astags-interchange-0.5.schema.json); the [0.4 schema](../../schemas/astags-interchange-0.4.schema.json), [0.3 schema](../../schemas/astags-interchange-0.3.schema.json), [0.2 schema](../../schemas/astags-interchange-0.2.schema.json) and original [0.1 schema](../../schemas/astags-interchange-0.1.schema.json) are retained (JSON Schema Draft 2020-12, no external references). The normative runtime checks are `validateInterchange` and `createInterchange` in `src/core/interchange.ts`. JSON Schema checks shape, not referential or semantic invariants. The reader accepts 0.1, 0.2, 0.3, 0.4 and 0.5 and rejects unknown fields for each version. Older readers cannot read the new 0.5 contract.
 
 ## Export types
 
 | | Interchange JSON | Diagnostic JSON |
 | --- | --- | --- |
 | Purpose | Research data for downstream consumers | Reproduce and inspect the engine's invocation |
-| Format/version | `astags-interchange` / `0.4` | `astags-diagnostic-run` / `0.1` |
+| Format/version | `astags-interchange` / `0.5` | `astags-diagnostic-run` / `0.1` |
 | Accepted runs | Internally consistent complete or partial semantic runs | Complete, partial, failed and syntax-only runs (provided the invocation itself can be serialized) |
 | Source | Exact selected main-text and apparatus excerpts, metadata, optional original span | Same plus detailed source coordinate index |
 | Grammar, tokens and syntax trees | Not included; fragment ledger retained | Complete snapshots and traces |
@@ -70,3 +70,9 @@ Version 0.4 adds optional `context.apparatusScope: "complete-units"`, a caller a
 ### Provisional framing (M02-P06c)
 
 No interchange version change. `SyntaxFragment.framingRecovery` is an alternative, explicitly provisional syntax ledger in diagnostic JSON 0.1 only; it is not exported as primary fragments or semantic entries in interchange 0.4. Interchange retains exact original source, the primary unmatched span and source-linked `PARSE_FRAMING_*` warnings. No provisional identity, lemma target or remainder calculation is asserted. Conditional structural recognition in the benchmark is separate from semantic export.
+
+### Structured actual-use qualification provenance (M02-P06g.5)
+
+Version 0.5 adds an optional `referenceUse` object to a witness attestation's qualification, not to citation-local qualifications. Its address comprises source edition ID, catalog filename, record ID, extracted source JSON filename, original filename, document ID, original checksum metadata, ordered source paragraph IDs and printed pages (null when unknown). It records the consumed definition and applicable witness kinds exactly, draft status, and outcome (`candidate-retained` or `candidate-withheld`). Even a withheld candidate has an actual-use record. A retained definition remains unresolved with one meaning candidate; a withheld definition remains unresolved without candidates and must be incompatible with all known witness kinds. No field appears for support-only or profile-only use. `evidenceSha256` fingerprints UTF-8 `JSON.stringify([record, linkedParagraphs])` in loaded order. The fingerprint includes formatting runs and distinguishes changed source paragraphs even with unchanged meaning and original checksum metadata. It is not a signature or evidence of scholarly correctness.
+
+The runtime validator checks shape, version, scope, draft state, and consistency of outcome with the exported witness interpretation. `createInterchange` also replays the invocation against the actual supplied bindings, checking provenance along with the semantic entries. Standalone validation cannot confirm that a claimed address or checksum matches an external source. Original schemas remain unchanged; 0.1–0.4 remain readable, but downgrading an export containing `referenceUse` is rejected. Diagnostic 0.1 carries the same object in the run without embedding the entire private evidence collection. No automatic RTF parsing or additional reference requests.

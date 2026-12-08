@@ -58,16 +58,21 @@ export function resolveQualificationMeaning(raw:string,span:SourceSpan,definitio
 /** Consume a direct, explicitly selected draft definition only in witness context.
  * A draft source cannot authorize selection, identity, availability or complement inference.
  */
-export function resolveWitnessQualification(raw:string,span:SourceSpan,definitions:SemanticRules['qualificationMeanings'],profileStatus:ReviewStatus,witness:Interpretation<WitnessRef>,bindings?:EvidenceBindings):Interpretation<string>{
+export function resolveWitnessQualificationWithProvenance(raw:string,span:SourceSpan,definitions:SemanticRules['qualificationMeanings'],profileStatus:ReviewStatus,witness:Interpretation<WitnessRef>,bindings?:EvidenceBindings):Qualification{
   const def=definitions.find(x=>x.notation===raw);
   const bound=def&&bindings?.get({kind:'qualification',notation:raw,meaning:def.meaning});
   const definition=bound?.qualificationDefinition;
-  if(!def||!bound||!definition)return resolveQualificationMeaning(raw,span,definitions,profileStatus);
+  if(!def||!bound||!definition||!bound.qualificationProvenance)return {span,meaning:resolveQualificationMeaning(raw,span,definitions,profileStatus)};
   const location=bound.records[0]!;
   const candidate:Candidate<string>={value:def.meaning,evidence:[{kind:'rule',description:`${definition.meaning} · applies to: ${definition.appliesTo.join(', ')} · ${location.ref.file}#${location.ref.recordId} · ${location.document.declaration.original} · draft source evidence`,span}]};
   const possible=witness.state==='resolved'?[witness.selected]:witness.candidates;
-  if(possible.length&&possible.every(c=>!definition.appliesTo.includes(c.value.kind)))return {state:'unresolved',reason:`Qualification definition does not apply to the candidate witness kinds (applies to: ${definition.appliesTo.join(', ')}; ${location.ref.file}#${location.ref.recordId})`,candidates:[]};
-  return {state:'unresolved',reason:witness.state!=='resolved'||!definition.appliesTo.includes(witness.selected.value.kind)?'Qualification applicability requires established witness identity and scholarly review':'Qualification definition requires scholarly review',candidates:[candidate]};
+  if(possible.length&&possible.every(c=>!definition.appliesTo.includes(c.value.kind)))return {span,referenceUse:{...bound.qualificationProvenance,outcome:'candidate-withheld'},meaning:{state:'unresolved',reason:`Qualification definition does not apply to the candidate witness kinds (applies to: ${definition.appliesTo.join(', ')}; ${location.ref.file}#${location.ref.recordId})`,candidates:[]}};
+  return {span,referenceUse:{...bound.qualificationProvenance,outcome:'candidate-retained'},meaning:{state:'unresolved',reason:witness.state!=='resolved'||!definition.appliesTo.includes(witness.selected.value.kind)?'Qualification applicability requires established witness identity and scholarly review':'Qualification definition requires scholarly review',candidates:[candidate]}};
+}
+
+/** Compatibility entry point for callers that need only the interpretation. */
+export function resolveWitnessQualification(raw:string,span:SourceSpan,definitions:SemanticRules['qualificationMeanings'],profileStatus:ReviewStatus,witness:Interpretation<WitnessRef>,bindings?:EvidenceBindings):Interpretation<string>{
+  return resolveWitnessQualificationWithProvenance(raw,span,definitions,profileStatus,witness,bindings).meaning;
 }
 
 export type CitationUnits=NonNullable<WorkAssertion['rangeUnits']>&{source:string};

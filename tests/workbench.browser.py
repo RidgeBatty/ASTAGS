@@ -125,8 +125,56 @@ with sync_playwright() as pw:
         el('#parse').click()
         expect(el('#tagged-app')).to_have_text('α] β 664c1')
         expect(el('#run-metadata')).to_contain_text('Qualification evidence: bound')
-        el('#tagged-app .semantic-tag').filter(has_text='c1').click()
+        # P06g.6: speech bubble uses the semantic payload, not a second lookup.
+        tooltip=el('#annotation-tooltip')
+        tag=el('#tagged-app .semantic-tag').filter(has_text='c1')
+        requests=page.evaluate('globalThis.evidenceRequests') if args.offline else None
+        for width in (1280,390):
+            page.set_viewport_size({'width':width,'height':900})
+            tag.hover()
+            expect(tooltip).to_be_visible()
+            expect(tooltip).to_contain_text('First corrector.')
+            expect(tooltip).to_contain_text('Reference actually used · draft')
+            expect(tooltip).to_contain_text('Candidate retained')
+            expect(tooltip).to_contain_text('specifications.json#first-corrector')
+            expect(tooltip).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+            expect(tooltip).to_contain_text('Printed pages: 65')
+            expect(tag).to_have_attribute('aria-describedby','annotation-tooltip')
+            assert tag.get_attribute('title') is None
+            assert el('#tagged-app').text_content()=='α] β 664c1'
+            bounds=tooltip.bounding_box()
+            assert bounds['x']>=0 and bounds['x']+bounds['width']<=width+1 and bounds['y']>=0 and bounds['y']+bounds['height']<=901, bounds
+            # Move directly to the bubble; crossing the small gap must not dismiss it.
+            tooltip.hover()
+            page.wait_for_timeout(300)
+            expect(tooltip).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(tooltip).to_be_hidden()
+            assert tag.get_attribute('aria-describedby') is None
+            page.mouse.move(1,1)
+        page.set_viewport_size({'width':1280,'height':900})
+        if args.offline: assert page.evaluate('globalThis.evidenceRequests')==requests
+        # Leaving before the hover delay, and touch pointer entry, must not pop a bubble.
+        tag.hover();page.mouse.move(1,1);page.wait_for_timeout(450);expect(tooltip).to_be_hidden()
+        tag.dispatch_event('pointerenter', {'pointerType':'touch'});page.wait_for_timeout(450);expect(tooltip).to_be_hidden()
+        # Keyboard focus opens the same accessible description, Escape closes it.
+        tag.focus();page.keyboard.press('Shift+Tab');page.keyboard.press('Tab')
+        expect(tag).to_be_focused();expect(tooltip).to_be_visible()
+        page.keyboard.press('Escape');expect(tooltip).to_be_hidden()
+        # Move keyboard focus away before testing pointer-only dismissal.
+        el('#tagged-tab').focus()
+        # Unbound overlapping witness notation must not inherit the qualification's evidence.
+        el('#tagged-app .semantic-tag').filter(has_text='664').hover()
+        expect(tooltip).to_contain_text('No actual-use reference recorded')
+        expect(tooltip).not_to_contain_text('first-corrector')
+        tag.hover();expect(tooltip).to_contain_text('First corrector.')
+        page.mouse.move(1,1);expect(tooltip).to_be_hidden()
+        tag.hover();expect(tooltip).to_contain_text('First corrector.')
+        tag.click();expect(tooltip).to_be_hidden()
         expect(el('#inspector-content')).to_contain_text('First corrector.')
+        expect(el('#inspector-content')).to_contain_text('Reference actually used · draft')
+        expect(el('#inspector-content')).to_contain_text('Printed pages: 65')
+        expect(el('#inspector-content')).to_contain_text('Candidate retained')
         expect(el('#inspector-content')).to_contain_text('specifications.json#first-corrector')
         expect(el('#inspector-content')).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
         expect(el('#export-interchange')).to_be_enabled()
@@ -135,8 +183,18 @@ with sync_playwright() as pw:
             el('#export-run').click()
         result=json.loads(downloaded.value.path().read_text(encoding='utf-8'))
         assert result['run']['semantics']['qualificationEvidence']=='bound'
-        q=result['run']['semantics']['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]['meaning']
+        qualification=result['run']['semantics']['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]
+        assert qualification['referenceUse']['recordId']=='first-corrector' and qualification['referenceUse']['outcome']=='candidate-retained'
+        q=qualification['meaning']
         assert q['state']=='unresolved' and 'specifications.json#first-corrector' in q['candidates'][0]['evidence'][0]['description']
+        el('#workspace-input-tab').click();expect(tooltip).to_be_hidden()
+        el('#apparatus').fill('α] β 664te');el('#parse').click()
+        el('#tagged-app .semantic-tag').filter(has_text='te').hover()
+        expect(tooltip).to_contain_text('Candidate withheld')
+        expect(tooltip).to_contain_text('specifications.json#printed-text')
+        el('#source-tab').click();expect(tooltip).to_be_hidden()
+        el('#tagged-tab').click()
+
     # P06e: dense wrapped inline buttons must leave clearance for selection and
     # keyboard focus decoration, without changing the displayed source text.
     el('#workspace-input-tab').click()
@@ -320,7 +378,11 @@ with sync_playwright() as pw:
         assert el('#tagged-main [data-provisional=true]').count()==0
         candidate=el('#tagged-app [data-provisional=true][data-role=citation]').filter(has_text='Eus VIII 1.383')
         expect(candidate).to_have_count(1)
+        candidate.hover()
+        expect(el('#annotation-tooltip')).to_contain_text('Provisional syntax only')
+        expect(el('#annotation-tooltip')).not_to_contain_text('Reference actually used')
         candidate.click()
+        expect(el('#annotation-tooltip')).to_be_hidden()
         expect(el('#inspector-content')).to_contain_text('Provisional grammar role')
         expect(el('#inspector-content')).to_contain_text('not established')
         assert el('#inspector-content button').count()==0
@@ -639,6 +701,19 @@ with sync_playwright() as pw:
             page.evaluate('globalThis.failBindings=false')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
+            # Missing evidence must never reuse the previous consumed payload.
+            el('#apparatus').fill('α] β 664c1');el('#parse').click()
+            el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
+            expect(el('#annotation-tooltip')).to_contain_text('Reference actually used')
+            el('#workspace-input-tab').click();expect(el('#annotation-tooltip')).to_be_hidden()
+            page.evaluate("globalThis.failEvidence='missing'")
+            el('#profile').select_option('custom');el('#profile').select_option('genesis')
+            expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
+            el('#parse').click()
+            el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
+            expect(el('#annotation-tooltip')).to_contain_text('No actual-use reference recorded')
+            expect(el('#annotation-tooltip')).not_to_contain_text('Reference actually used')
+            expect(el('#annotation-tooltip')).not_to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()

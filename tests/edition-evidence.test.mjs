@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
 import {mkdtempSync,writeFileSync,rmSync,symlinkSync,truncateSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile,ingestText,runSemanticWorkbench,createInterchange,diagnosticExport} from '../dist/core/index.js';
+import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile,ingestText,runSemanticWorkbench,createInterchange,diagnosticExport,validateInterchange} from '../dist/core/index.js';
 import {editionEvidence} from '../scripts/edition-evidence.mjs';
 
 // Contrasting synthetic edition; no private data needed by the standard suite.
@@ -234,4 +235,43 @@ test('operational consumption rejects malformed fields, unsupported targets and 
   assert.equal(consumingRun(stale,refs,bindings).semantics.status,'failed');
   const staleRefs=structuredClone(refs);staleRefs[0].assertions[0].source='changed';assert.equal(consumingRun(profile,staleRefs,bindings).semantics.status,'failed');
   const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;assert.deepEqual(meaningOf(consumingRun(support,refs,bindFixture(support,refs,bundle))),meaningOf(consumingRun(support,refs)));
+});
+
+const qualificationOf=r=>r.semantics.entries[0].readings[0].attestations[0].qualifications[0];
+const exportedQualification=d=>d.entries[0].readings[0].attestations[0].qualifications[0];
+test('actual-use provenance records consumed and withheld definitions, independently hashes source snapshots, and survives both exports',()=>{
+  const {profile,refs,bundle}=consumingFixture(),context={mode:'api',section:1};
+  const first=bindFixture(profile,refs,bundle),run=consumingRun(profile,refs,first),q=qualificationOf(run),u=q.referenceUse;
+  const location=first.entries[0].records[0];
+  const expectedHash=createHash('sha256').update(JSON.stringify([location.record,location.paragraphs]),'utf8').digest('hex');
+  assert.deepEqual(u,{kind:'qualification-definition',sourceEditionId:edition,catalogFile:'terms.json',recordId:'other-hand',documentId:'doc',sourceFile:'source.json',originalFile:'other.rtf',originalSha256:sha,paragraphIds:['p1'],printedPages:[null],definition:{meaning:'Different notation',appliesTo:['manuscript']},status:'draft',outcome:'candidate-retained',evidenceSha256:expectedHash});
+  assert.equal(qualificationOf(consumingRun(profile,refs)).referenceUse,undefined);
+  const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
+  assert.equal(qualificationOf(consumingRun(support,refs,bindFixture(support,refs,bundle))).referenceUse,undefined);
+  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.5');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
+  assert.deepEqual(qualificationOf(JSON.parse(diagnosticExport(run,profile,refs,context)).run).referenceUse,u);
+  assert.equal(createInterchange(run,profile,refs,context,first).json,e.json);
+  // Editing only original paragraph typography must change the snapshot, even if the
+  // consumed fields and original RTF checksum metadata are unchanged.
+  const changed=change(structuredClone(bundle),'source.json',d=>d.paragraphs[0].runs[0].style=['italic']);
+  const later=bindFixture(profile,refs,changed),laterRun=consumingRun(profile,refs,later);
+  assert.deepEqual(meaningOf(laterRun),q.meaning);assert.notEqual(qualificationOf(laterRun).referenceUse.evidenceSha256,u.evidenceSha256);
+  assert.equal(createInterchange(run,profile,refs,context,later).status,'invalid');
+  assert.equal(qualificationOf(consumingRun(profile,refs,first)).referenceUse.evidenceSha256,u.evidenceSha256);
+  const wrong=change(structuredClone(bundle),'terms.json',c=>c.records[0].appliesTo=['printed-edition']);
+  const wrongBindings=bindFixture(profile,refs,wrong),wrongRun=consumingRun(profile,refs,wrongBindings),w=qualificationOf(wrongRun);
+  assert.equal(w.referenceUse.outcome,'candidate-withheld');assert.deepEqual(w.meaning.candidates,[]);
+  assert.equal(createInterchange(wrongRun,profile,refs,context,wrongBindings).status,'valid');
+  assert.equal(w.referenceUse.evidenceSha256,createHash('sha256').update(JSON.stringify([wrongBindings.entries[0].records[0].record,wrongBindings.entries[0].records[0].paragraphs])).digest('hex'));
+  // Exact replay rejects missing, relocated or invented provenance, even if the
+  // standalone document would be structurally plausible.
+  for(const mutate of [x=>delete x.referenceUse,x=>x.referenceUse.recordId='invented',x=>x.referenceUse.evidenceSha256='b'.repeat(64),x=>x.referenceUse.printedPages=[5],x=>x.referenceUse.definition.meaning='fabricated']){
+    const bad=structuredClone(run);mutate(qualificationOf(bad));assert.equal(createInterchange(bad,profile,refs,context,first).status,'invalid');
+  }
+  for(const mutate of [x=>x.version='0.4',x=>exportedQualification(x).referenceUse.catalogFile='../private.json',x=>exportedQualification(x).referenceUse.printedPages=[0],x=>exportedQualification(x).referenceUse.paragraphIds=['p1','p1'],x=>exportedQualification(x).referenceUse.evidenceSha256='no',x=>exportedQualification(x).referenceUse.outcome='candidate-withheld',x=>exportedQualification(x).referenceUse.definition.appliesTo=['printed-edition']]){
+    const bad=structuredClone(e.document);mutate(bad);assert.equal(validateInterchange(bad).status,'invalid');
+  }
+  const profileOnly=consumingRun(profile,refs),legacy=createInterchange(profileOnly,profile,refs,context);assert.equal(legacy.status,'valid');
+  assert.equal(validateInterchange({...legacy.document,version:'0.4'}).status,'valid');
+  const fake=structuredClone(profileOnly);qualificationOf(fake).referenceUse=u;assert.equal(createInterchange(fake,profile,refs,context).status,'invalid');
 });

@@ -11,10 +11,77 @@ let preferredSection=1, documentView='tagged-tab';
 const corpus = {epoch:0, serial:0, main:null, app:null, selection:null, pending:new Set(), errors:{}, records:[], eligible:[], title:null};
 const text = (el,value) => { el.textContent = value; };
 function element(tag,value,cls){const node=document.createElement(tag);if(value!==undefined) text(node,value);if(cls)node.className=cls;return node;}
+// One floating tooltip, outside the lossless source surfaces. Only semantic
+// payloads can supply actual-use evidence; never look up displayed notation.
+const tagTooltip=$('annotation-tooltip'), tooltipBody=$('annotation-tooltip-body');
+let tooltipAnchor=null, hoverTimer, hideTimer;
+function hideTagTooltip(){
+  clearTimeout(hoverTimer);clearTimeout(hideTimer);
+  tooltipAnchor?.removeAttribute('aria-describedby');tooltipAnchor=null;
+  tagTooltip.hidden=true;tooltipBody.replaceChildren();
+}
+function showTagTooltip(button,tags,docs){
+  hideTagTooltip();
+  if(!button.isConnected||!button.getClientRects().length)return;
+  tooltipAnchor=button;
+  tooltipBody.append(element('strong',`${roles[tags[0].role]} · ${button.textContent}`,'tooltip-heading'));
+  for(const [index,a] of tags.entries()){
+    const group=element('section',undefined,'tooltip-role');
+    if(index)group.append(element('strong',`Overlapping ${roles[a.role].toLowerCase()}`));
+    if(a.provisional)group.append(element('p','Provisional syntax only · boundaries unconfirmed','tooltip-state'));
+    else if(a.role==='unsupported')group.append(element('p','Unsupported source · no established interpretation','tooltip-state'));
+    const detail=a.details.find(d=>d.value)??a.details.find(d=>d.text);
+    if(detail?.value){
+      const v=detail.value;
+      group.append(element('p',`${detail.label} · ${v.state}`,'tooltip-state'));
+      const candidates=v.state==='resolved'?[v.selected]:v.candidates??[];
+      if(candidates.length&&!a.referenceUse)group.append(element('p',candidates.slice(0,2).map(c=>describeValue(c.value,docs)).join(' / ')+(candidates.length>2?' …':''),'tooltip-preview'));
+      if(v.reason&&!a.referenceUse)group.append(element('p',v.reason,'tooltip-preview'));
+    }else if(detail?.text)group.append(element('p',detail.text,'tooltip-preview'));
+    if(a.referenceUse){
+      const use=a.referenceUse,source=element('div',undefined,'tooltip-reference');
+      source.append(element('strong',`Reference actually used · ${use.status}`),element('p',use.definition.meaning),element('p',`Applies to: ${use.definition.appliesTo.join(', ')} · ${use.outcome==='candidate-withheld'?'Candidate withheld':'Candidate retained'}`,'tooltip-state'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'tooltip-state'));
+      group.append(source);
+    }else group.append(element('p','No actual-use reference recorded for this role.','tooltip-state'));
+    tooltipBody.append(group);
+  }
+  tooltipBody.append(element('p','Select the annotation for detailed inspection.','tooltip-footer'));
+  tagTooltip.hidden=false;
+  // CSSOM property assignments work under the existing same-origin CSP.
+  const r=button.getBoundingClientRect(),width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+  const gap=10,edge=8;
+  const above=Math.max(0,r.top-gap-edge),below=Math.max(0,height-r.bottom-gap-edge);
+  tooltipBody.style.maxHeight=`${Math.max(0,Math.min(360,Math.max(above,below)))}px`;
+  const size=tagTooltip.getBoundingClientRect();
+  const topSide=above>=size.height||above>=below;
+  const left=Math.max(edge,Math.min(width-size.width-edge,(r.left+r.right-size.width)/2));
+  const top=topSide?r.top-gap-size.height:r.bottom+gap;
+  tagTooltip.dataset.side=topSide?'above':'below';
+  tagTooltip.style.left=`${left}px`;tagTooltip.style.top=`${Math.max(edge,Math.min(height-size.height-edge,top))}px`;
+  tagTooltip.style.setProperty('--arrow-x',`${Math.max(14,Math.min(size.width-14,(r.left+r.right)/2-left))}px`);
+  button.setAttribute('aria-describedby',tagTooltip.id);
+}
+function scheduleTooltipHide(){clearTimeout(hideTimer);hideTimer=setTimeout(hideTagTooltip,220);}
+function attachTagTooltip(button,tags,docs){
+  button.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='touch')return;
+    if(tooltipAnchor===button){clearTimeout(hideTimer);return;}
+    hideTagTooltip();hoverTimer=setTimeout(()=>showTagTooltip(button,tags,docs),350);
+  });
+  button.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);if(tooltipAnchor===button&&!button.matches(':focus-visible'))scheduleTooltipHide();});
+  button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))showTagTooltip(button,tags,docs);});
+  button.addEventListener('blur',hideTagTooltip);
+  button.addEventListener('pointerdown',hideTagTooltip);
+}
+tagTooltip.addEventListener('pointerenter',()=>clearTimeout(hideTimer));
+tagTooltip.addEventListener('pointerleave',()=>{if(!tooltipAnchor?.matches(':focus-visible'))scheduleTooltipHide();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTagTooltip();});
+window.addEventListener('resize',hideTagTooltip);
+window.addEventListener('scroll',e=>{if(!(e.target instanceof Node)||!tagTooltip.contains(e.target))hideTagTooltip();},true);
 function describe(d){return `${d.severity.toUpperCase()} · ${d.code}: ${d.message}${d.span?` · ${d.span.source.localId} [${d.span.start}, ${d.span.end})`:''}${d.byteOffset!==undefined?` (byte ${d.byteOffset})`:''}${d.utf16Offset!==undefined?` (UTF-16 ${d.utf16Offset})`:''}`;}
-function tabs(id){const buttons=[...$(id).querySelectorAll('[role=tab]')];function select(button,focus=false){if(button.disabled)return;for(const b of buttons){const active=b===button;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}if(focus)button.focus();}buttons.forEach(b=>{b.addEventListener('click',()=>select(b));b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.disabled),i=available.indexOf(b);let next;if(e.key==='ArrowRight')next=available[(i+1)%available.length];else if(e.key==='ArrowLeft')next=available[(i-1+available.length)%available.length];else if(e.key==='Home')next=available[0];else if(e.key==='End')next=available.at(-1);if(next){e.preventDefault();select(next,true);}});});return key=>select($(key));}
+function tabs(id){const buttons=[...$(id).querySelectorAll('[role=tab]')];function select(button,focus=false){if(button.disabled)return;hideTagTooltip();for(const b of buttons){const active=b===button;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}if(focus)button.focus();}buttons.forEach(b=>{b.addEventListener('click',()=>select(b));b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.disabled),i=available.indexOf(b);let next;if(e.key==='ArrowRight')next=available[(i+1)%available.length];else if(e.key==='ArrowLeft')next=available[(i-1+available.length)%available.length];else if(e.key==='Home')next=available[0];else if(e.key==='End')next=available.at(-1);if(next){e.preventDefault();select(next,true);}});});return key=>select($(key));}
 const showWorkspace=tabs('workspace-tabs'), showResult=tabs('result-tabs');
-function invalidate(){currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
+function invalidate(){hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -181,7 +248,7 @@ async function refreshLibrary(){
   finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
 }
 function closeLibrary(){libraryEpoch++;libraryDialog.close();}
-$('open-corpus').addEventListener('click',()=>{if(!profile?.documentLayout)return;libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';libraryDialog.showModal();refreshLibrary();});
+$('open-corpus').addEventListener('click',()=>{if(!profile?.documentLayout)return;libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';hideTagTooltip();libraryDialog.showModal();refreshLibrary();});
 $('library-close').addEventListener('click',closeLibrary);
 libraryDialog.addEventListener('cancel',e=>{e.preventDefault();closeLibrary();});
 $('library-refresh').addEventListener('click',refreshLibrary);
@@ -354,6 +421,12 @@ function renderTagged(result,context){
       if(a.reading){const reading=a.reading;section.append(element('p',`Reading: ${reading.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no written variant)'}`,'hint'));}
       if(a.entry!==null){const lemma=result.semantics.entries[a.entry]?.lemma;if(lemma?.notation==='explicit'&&a.role!=='lemma')section.append(element('p',`Lemma: ${sourceText(app,lemma.span)}`,'hint'));if(lemma?.target.state!=='resolved'&&lemma&&a.role!=='lemma')showInterpretation(section,{label:'Lemma alignment',value:lemma.target});}
       for(const d of a.details)showInterpretation(section,d);
+      if(a.referenceUse){
+        const use=a.referenceUse,source=element('details',undefined,'inspector-evidence');
+        source.open=true;
+        source.append(element('summary','Reference actually used · draft'),element('p',use.definition.meaning),element('p',`Applies to: ${use.definition.appliesTo.join(', ')} · ${use.outcome==='candidate-withheld'?'Candidate withheld':'Candidate retained'}`,'hint'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'hint'));
+        const snapshot=element('details');snapshot.append(element('summary','Evidence snapshot identifiers'),element('p',`Source edition: ${use.sourceEditionId} · document: ${use.documentId}`,'hint'),element('p',`Original SHA-256 metadata: ${use.originalSha256}`,'hint'),element('p',`Evidence SHA-256: ${use.evidenceSha256}`,'hint'));source.append(snapshot);section.append(source);
+      }
       const diagnostics=result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(a.span.source)&&d.span.start<a.span.end&&d.span.end>a.span.start);
       if(diagnostics.length){const d=element('details');d.append(element('summary',`${diagnostics.length} overlapping diagnostics`));for(const x of diagnostics)d.append(element('p',x.message,'hint'));section.append(d);}
       const technical=element('details');technical.append(element('summary','Source coordinates'),element('p',locationText(doc,a.span),'hint'));section.append(technical);
@@ -364,7 +437,7 @@ function renderTagged(result,context){
   function renderSource(target,doc,annotations){
     target.replaceChildren();for(const part of partition(doc,annotations)){
       if(!part.tags.length){target.append(document.createTextNode(part.text));continue;}
-      const a=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${roles[a.role]}: ${part.text}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);button.title=button.getAttribute('aria-label');button.addEventListener('click',()=>select(part.tags));buttons.push({button,tags:part.tags});target.append(button);
+      const a=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${roles[a.role]}: ${part.text}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',()=>{hideTagTooltip();select(part.tags);});buttons.push({button,tags:part.tags});target.append(button);
     }
   }
   renderSource($('tagged-main'),main,mainText);renderSource($('tagged-app'),app,apparatus);reset();clear.onclick=reset;

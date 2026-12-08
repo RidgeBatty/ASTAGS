@@ -1,3 +1,4 @@
+import { qualificationProvenance, type QualificationReferenceUse } from './evidence-provenance.js';
 import { validateSyntaxProfile, type SyntaxProfile } from './grammar-profile.js';
 import type { ReferenceDataset } from './profile.js';
 import type { WitnessKind } from './interpretation.js';
@@ -22,6 +23,7 @@ export interface EvidenceBinding {
   readonly records: readonly EvidenceRecordLocation[];
   /** Explicitly opted-in draft definition; not a reviewed semantic assertion. */
   readonly qualificationDefinition?: QualificationDefinition;
+  readonly qualificationProvenance?: Omit<QualificationReferenceUse,'outcome'>;
 }
 export interface EvidenceBindings {
   readonly editionId: string;
@@ -139,7 +141,7 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
       if(typeof r.meaning!=='string'||!r.meaning.trim()||!Array.isArray(r.appliesTo)||!r.appliesTo.length||!r.appliesTo.every(k=>kinds.includes(k))||new Set(r.appliesTo).size!==r.appliesTo.length)return reject('unsupported qualification definition or applicability');
       qualificationDefinition=Object.freeze({meaning:r.meaning,appliesTo:Object.freeze([...r.appliesTo] as WitnessKind[])});
     }
-    index.set(id,Object.freeze({target,records:Object.freeze(records),...(qualificationDefinition?{qualificationDefinition}:{})}));
+    index.set(id,Object.freeze({target,records:Object.freeze(records),...(qualificationDefinition?{qualificationDefinition,qualificationProvenance:qualificationProvenance(records[0]!,qualificationDefinition)}:{})}));
   }
   const validated=validateSyntaxProfile(profile);
   if(validated.status!=='complete')return reject('invalid syntax profile');

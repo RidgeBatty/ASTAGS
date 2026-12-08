@@ -1148,5 +1148,12 @@
     },
     "bindingVersion": "1",
     "qualificationDefinitions": 11
+  },
+  "m02p06g5": {
+    "inherits": "m02p06g4",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06g5"
+    }
   }
 }

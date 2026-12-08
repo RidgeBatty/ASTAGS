@@ -22,3 +22,10 @@ main:has(#workspace-results-tab[aria-selected=true]) .intro{display:none}.run-de
    selected/related shadow and keyboard focus outline, including wrapped rows. */
 #tagged-app{line-height:2.15}
 #tagged-app .semantic-tag{line-height:1.5;margin-block:.3em;vertical-align:middle}
+
+/* P06g.6: one viewport-positioned bubble, never inside the source text. */
+#annotation-tooltip{position:fixed;z-index:20;width:max-content;max-width:min(360px,calc(100vw - 16px));font-size:13px;line-height:1.45;color:#263740;background:#fff;border:1px solid #aebcc6;border-radius:9px;box-shadow:0 6px 24px #132a3229;--arrow-x:24px}
+#annotation-tooltip::after{content:"";position:absolute;left:var(--arrow-x);width:12px;height:12px;background:#fff;border:solid #aebcc6;border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg);bottom:-7px;pointer-events:none}
+#annotation-tooltip[data-side=below]::after{top:-7px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+#annotation-tooltip-body{overflow:auto;overscroll-behavior:contain;padding:12px 14px;overflow-wrap:anywhere;white-space:normal}
+#annotation-tooltip p{margin:4px 0;line-height:1.4}.tooltip-heading{display:block;font-size:14px;color:#183c43}.tooltip-role+.tooltip-role,.tooltip-reference{border-top:1px solid #d5dde3;margin-top:8px;padding-top:8px}.tooltip-state,.tooltip-footer{font-size:12px;color:var(--muted)}.tooltip-preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tooltip-reference strong{color:var(--accent)}.tooltip-footer{border-top:1px solid #d5dde3;padding-top:7px}

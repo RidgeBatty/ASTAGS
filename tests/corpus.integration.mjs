@@ -230,12 +230,12 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
  const bindings=bindEditionEvidence(profile,refs,createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)));
  assert.equal(bindings.entries.filter(b=>b.qualificationDefinition).length,11);
  const m=indexDocument(load('maintext/gen.txt',profile,'main-text').doc,profile),a=indexDocument(load('apparatus/gen.txt',profile,'apparatus').doc,profile);
- let selected=0,changed=0,withheld=0;
+ let selected=0,changed=0,withheld=0,actualUses=0;
  function observations(v,path='',out={resolved:[],qualification:[]}){
   if(!v||typeof v!=='object')return out;
   if(Array.isArray(v)){v.forEach((x,i)=>observations(x,`${path}[${i}]`,out));return out;}
   if(v.state==='resolved')out.resolved.push([path,v.selected.value]);
-  if(path.includes('.qualifications[')&&v.span&&v.meaning)out.qualification.push([path,v.meaning]);
+  if(path.includes('.qualifications[')&&v.span&&v.meaning)out.qualification.push([path,v.meaning,v.referenceUse]);
   for(const [k,x] of Object.entries(v))if(!['evidence','candidates','selected'].includes(k))observations(x,`${path}.${k}`,out);
   return out;
  }
@@ -250,13 +250,19 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
   assert.deepEqual(active.semantics.kopfleiste,base.semantics.kopfleiste);
   const old=observations(base.semantics.entries),next=observations(active.semantics.entries);assert.deepEqual(next.resolved,old.resolved,`record ${i}`);
   assert.deepEqual(next.qualification.map(x=>x[0]),old.qualification.map(x=>x[0]));
-  for(const [j,[path,meaning]] of next.qualification.entries())if(JSON.stringify(meaning)!==JSON.stringify(old.qualification[j][1])){
+  for(const [j,[path,meaning,use]] of next.qualification.entries())if(JSON.stringify(meaning)!==JSON.stringify(old.qualification[j][1])){
    assert.ok(!path.includes('.citations['),'Witness definitions must not change citation qualifications');
    assert.equal(meaning.state,'unresolved');changed++;if(!meaning.candidates.length)withheld++;
-   else assert.match(meaning.candidates[0].evidence[0].description,/specifications.json#/);
+   assert.ok(use,`missing actual use at ${path}`);actualUses++;
+   assert.equal(use.outcome,meaning.candidates.length?'candidate-retained':'candidate-withheld');
+   const location=bindings.entries.flatMap(b=>b.records).find(x=>x.ref.file===use.catalogFile&&x.ref.recordId===use.recordId);assert.ok(location);
+   assert.equal(use.originalFile,location.document.declaration.original);assert.deepEqual(use.paragraphIds,location.record.source.paragraphIds);assert.deepEqual(use.printedPages,location.record.source.printedPages);
+   assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+
+   if(meaning.candidates.length)assert.match(meaning.candidates[0].evidence[0].description,/specifications.json#/);
   }
   const exported=createInterchange(active,profile,refs,{mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})},bindings);
   assert.equal(exported.status,'valid',JSON.stringify(exported.issues));selected++;
  }
- assert.equal(selected,37);assert.ok(changed>0);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
+ assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
 });

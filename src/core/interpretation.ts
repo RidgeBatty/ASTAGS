@@ -1,3 +1,4 @@
+import type { QualificationReferenceUse } from './evidence-provenance.js';
 import type { PassageRef, QualifiedId, SourceSpan, VersionRef } from './source.js';
 export interface Evidence { readonly kind: 'source' | 'rule' | 'reference' | 'review'; readonly description: string; readonly span?: SourceSpan; readonly authority?: VersionRef }
 export interface Candidate<T> { readonly value: T; readonly evidence: readonly [Evidence, ...Evidence[]] }
@@ -15,7 +16,7 @@ export interface WitnessRef { readonly id: QualifiedId; readonly kind: WitnessKi
 /** Membership is not attestation or availability. A qualification is a semantic meaning, not a siglum suffix. */
 export interface WitnessMember { readonly witness: WitnessRef; readonly qualification?: string }
 export interface WitnessSet { readonly members: readonly WitnessMember[]; readonly complete: boolean }
-export interface Qualification { readonly span: SourceSpan; readonly meaning: Interpretation<string> }
+export interface Qualification { readonly span: SourceSpan; readonly meaning: Interpretation<string>; readonly referenceUse?: QualificationReferenceUse }
 export interface Attestation {
   readonly span: SourceSpan; readonly basis: 'explicit' | 'inferred';
   readonly witness: Interpretation<WitnessRef>;

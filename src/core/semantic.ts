@@ -5,7 +5,7 @@ import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset,
 import { idKey, makeSpan, sourceText, type SourceSpan, type SourceDocument, type PassageRef, type VersionRef } from './source.js';
 import type { Candidate, Interpretation, Diagnostic, SyntaxNode, Lemma, LemmaTarget, WitnessRef, Qualification, Attestation, Citation, Reading, WitnessSet } from './interpretation.js';
 import type { ReferenceDataset } from './profile.js';
-import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualification, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
+import { resolveReferenceIdentity, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualificationWithProvenance, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
 import { alignLemma } from './alignment.js';
 import { resolveAdvancedOperations } from './advanced-operations.js';
 import { contextualAlignment } from './contextual-alignment.js';
@@ -71,7 +71,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const qs=nodes(w,c.qualificationRule);
       const sigSpan=makeSpan(app,w.span.start,qs[0]?.span.start??w.span.end),raw=sourceText(app,sigSpan);
       const witness=identity(raw,sigSpan,'witness');
-      const qualifications=qs.map(q=>({span:q.span,meaning:resolveWitnessQualification(sourceText(app,q.span),q.span,c.qualificationMeanings,profileStatus,witness,evidenceBindings)}));
+      const qualifications=qs.map(q=>resolveWitnessQualificationWithProvenance(sourceText(app,q.span),q.span,c.qualificationMeanings,profileStatus,witness,evidenceBindings));
       return {span:w.span,basis:'explicit',witness,qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved')};
     }
     const witnessNodes=c.witnessRules.flatMap(rule=>scoped(n,rule)).sort((a,b)=>a.span.start-b.span.start);
