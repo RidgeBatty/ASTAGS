@@ -19,13 +19,13 @@ test('private diagnostics are deterministic, account for every gap and retain so
   const r=JSON.parse(a),s=r.summary,baseline=json('benchmark-results/gen.json'),sem=json('benchmark-results/semantic-gen.json');
   assert.deepEqual(r.engine,ENGINE_VERSION);assert.deepEqual(baseline.engine,ENGINE_VERSION);assert.deepEqual(sem.engine,ENGINE_VERSION);
   assert.equal(r.recordCohortHash,baseline.recordCohortHash);
-  assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,7014,100,1251]);
+  assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,7226,100,1039]);
   assert.equal(s.primary,baseline.corpus.currentRecognized);assert.equal(s.eligible,baseline.corpus.characters);assert.equal(s.provisional,baseline.recoveryCoverage.provisionalCharacters);
-  assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[85,21,1351]);
+  assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[85,20,1139]);
   assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],151);
   assert.equal(s.semanticCounts['operation:resolved'],sem.corpus.operations.resolved);
   assert.equal(s.semanticCounts['citation-locator:other'],sem.corpus.referenceObservations.counts['citation-locator:other']);
-  assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,115,106,601,74]);
+  assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,115,106,619,75]);
   const profile=json('profiles/drafts/genesis.json'),p='test-input/apparatus/gen.txt';
   const ingested=ingestUtf8(read(p),{id:{edition:profile.edition,kind:'source',localId:p},role:'apparatus',provenance:{origin:p,rights:'restricted'},formatting:{status:'not-provided'}});
   assert.equal(ingested.status,'complete');const text=ingested.source.text;

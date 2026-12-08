@@ -89,3 +89,14 @@ test('provisional recovery consumes the same bounded search budget and never pub
  const text='α] β 125) | γ] δ 125 | ε] ζ 664';const full=parse(text);assert.ok(full.fragments[0].framingRecovery);
  for(const maxSteps of [1,Math.floor(full.steps/2),full.steps-1]){const r=parse(text,genesis,{maxSteps});coverage(r);assert.ok(r.steps<=maxSteps);assert.equal(r.fragments[0].framingRecovery,undefined);assert.ok(r.diagnostics.some(x=>x.code==='PARSE_FRAMING_RECOVERY_BUDGET'));}
 });
+
+test('suffix lookahead prunes only impossible full matches, retains nullable and ambiguous continuations',()=>{
+ const space={kind:'token',tokenKind:'whitespace',ruleId:'space'},num={kind:'token',tokenKind:'number',ruleId:'integer'};
+ // A sequence of proper prefixes is not a set of competing full root matches.
+ const p={...alpha,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[token],[token,space],[token,space,num]]}]}};
+ const unique=parse('α 12',p,{maxStates:1});assert.deepEqual(states(unique),['matched']);coverage(unique);
+ const q={...beta,grammar:{start:'entry',rules:[{name:'entry',alternatives:[[token,ref('tail')]]},{name:'tail',alternatives:[[],[ref('left')],[ref('right')]]},{name:'left',alternatives:[[space,num]]},{name:'right',alternatives:[[space,num]]}]}};
+ const empty=parse('α',q,{maxStates:1});assert.deepEqual(states(empty),['matched']);coverage(empty);
+ const both=parse('α 12',q);assert.deepEqual(states(both),['ambiguous']);assert.equal(both.fragments[0].candidates.length,2);coverage(both);
+ const limited=parse('α 12',q,{maxStates:1});assert.deepEqual(states(limited),['incomplete']);assert.equal(limited.fragments[0].candidates.length,0);coverage(limited);
+});

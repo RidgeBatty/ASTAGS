@@ -192,3 +192,7 @@ The same diagnostic command now inventories 84 bindings, 75 consumption-enabled 
 ## Build 58 — Scoped editorial and named-work source evidence
 
 `npm run benchmark:diagnostics` reports 115 bindings, 106 consumption-enabled, 601 actual draft uses across 74 distinct catalogue records (25 new editorial marker uses and 16 named-work uses). Same frozen structural and semantic denominators and outcomes. Actual evidence use does not measure scholarly resolution.
+
+## Build 59 — Recursive alternatives, first pass
+
+Whole-record primary coverage is 7,226/8,365 (86.38%), +212 characters; +100 provisional remains separate. Complete paired groups 228/248; comparable character coverage remains 5,845/6,317. `build59-additions.json` pins the additive roles, newly complete group, reading and newly enabled insertion anchor, plus semantic observation counts and hashes. The gates subtract only those additions before checking all earlier snapshots; the private corpus gate compares full semantic entries and syntax trees against the reconstructed Build 58 profile. Actual draft evidence use reaches 619 occurrences across 75 records, without new bindings. The 37-record denominator and search limits remain unchanged. See [Build 59](../docs/builds/59.md).

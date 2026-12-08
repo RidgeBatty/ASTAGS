@@ -345,3 +345,11 @@ Accepted for engineering preview. Add optional, separately versioned `evidenceBi
 **Decision:** Attach draft source definitions only at recognized editorial marker scopes or an explicitly addressed unique named-work candidate. Keep semantic resolution separate. No inferred grammar from abbreviations, no source parser and no evidence ordering rules until their applicability is established.
 
 **Consequences:** Interchange 0.12 adds optional scoped provenance fields. Profile 0.24, semantics 0.19; no new reference assertions. Ambiguous and unmatched content retains its prior state.
+
+## ADR-055 — Recursive local alternatives and conservative continuation pruning (Build 59)
+
+**Status:** Accepted (engineering preview).
+
+**Decision:** Extend the existing nested-reading mapping with explicit post-attestation alternatives and bounded counter clauses in the edition profile. A parenthesized abbreviated variant with an adjacent hand marker but no explicit local witness is a scoped unresolved structured note; do not generate a witness, inherited hand, or complete reading. Keep existing semantic boundaries and use those same boundaries in interchange syntax replay. Use the existing nullable/FIRST lookahead on remaining grammar symbols before retaining intermediate states; at the root require complete input consumption. Prune only impossible derivations, preserve competing viable matches, and retain configured search ceilings and failure policy.
+
+**Consequences:** Profile 0.25, semantics 0.20. No change to interchange 0.12, reference dataset, private sources or dependencies. Existing primary roles and all earlier benchmark snapshots remain pinned; completing an entry can enable an already justified operation target. See [Build 59](../builds/59.md).

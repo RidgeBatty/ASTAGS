@@ -86,5 +86,6 @@
   "conjecture-note": "note",
   "philo-author": "citation-author",
   "philo-source-qualification": "qualification",
-  "philo-local-attribution": "note"
+  "philo-local-attribution": "note",
+  "local-qualified-alternative": "note"
 }

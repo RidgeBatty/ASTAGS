@@ -558,7 +558,7 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
             for (const [i, r] of readings.entries()) {
                 const n = expected[i]!;
                 const cfg = c!.nestedReading;
-                const nested = cfg ? nodes(n, cfg.blockRule, new Set(c!.counterEvidence?.clauses ?? [])).flatMap(b => nodes(b, cfg.readingRule)) : [];
+                const nested = cfg ? nodes(n, cfg.blockRule, new Set([...(c!.counterEvidence?.clauses ?? []), ...(c!.scopedNoteRules ?? [])])).flatMap(b => nodes(b, cfg.readingRule, new Set([cfg.blockRule, ...(c!.counterEvidence?.clauses ?? []), ...(c!.scopedNoteRules ?? [])]))) : [];
                 matchReadings(r.subreadings, nested);
             }
         }

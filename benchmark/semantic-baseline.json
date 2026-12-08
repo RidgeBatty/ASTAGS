@@ -1335,5 +1335,24 @@
       "editorialUses": 25,
       "namedWorkUses": 16
     }
+  },
+  "build59": {
+    "inherits": "build58",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.59"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.25",
+      "semanticVersion": "0.20",
+      "sha256": "d738f2f5f8b8f86ddd68e15db96063ccc586d0d491101cfa83acb9c3a2030588"
+    },
+    "evidence": {
+      "bindings": 115,
+      "consumptionConfigured": 106,
+      "uses": 619,
+      "distinctRecords": 75
+    }
   }
 }

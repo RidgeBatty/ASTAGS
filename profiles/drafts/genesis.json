@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.24",
+  "version": "0.25",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -1044,6 +1044,30 @@
             {
               "kind": "rule",
               "name": "philo-local-citation"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "attestation-block"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant-block"
             }
           ]
         ]
@@ -5938,6 +5962,270 @@
               "kind": "rule",
               "name": "plain-attestations"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "local-qualified-alternative"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "plain-attestations"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant-block"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "reading-local-omission"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-group-attachment"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "nested-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "counter-citation-attachment"
+            }
           ]
         ]
       },
@@ -7506,6 +7794,32 @@
             }
           ]
         ]
+      },
+      {
+        "name": "local-qualified-alternative",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "rule",
+              "name": "suffix-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "symbol",
+              "ruleId": "asterisk"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -7546,7 +7860,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.19",
+    "version": "0.20",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -8023,6 +8337,11 @@
         "rule": "philo-local-attribution",
         "meaning": "local-patristic-source-alternative",
         "source": "Genesis introduction A I, Greek authors: Phil manuscripts UFL distinguish textual forms; local parenthesized alternative and its precise attachment remain draft and unresolved."
+      },
+      {
+        "rule": "local-qualified-alternative",
+        "meaning": "local-qualified-reading-alternative",
+        "source": "Genesis introduction D: original-hand sign *; parenthesized variant notation (2019 ASTAGS schema examples). Written alternative retained, exact witness/hand attachment and expansion not established."
       }
     ],
     "witnessSets": {
@@ -8093,7 +8412,8 @@
     "scopedNoteRules": [
       "critical-sign-note",
       "conjecture-note",
-      "philo-local-attribution"
+      "philo-local-attribution",
+      "local-qualified-alternative"
     ]
   },
   "evidenceBindings": {

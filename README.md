@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**Build 59 — Scoped recursive apparatus alternatives (engineering preview).** Explicitly attested nested alternatives after parent evidence, bounded local counter-clauses, and unresolved hand-only abbreviated alternatives. Conservative grammar lookahead avoids impossible branches without raising search limits. Primary whole-record coverage rises to 7,226/8,365 (86.38%); all prior classified roles retained. Profile 0.25, semantics 0.20; interchange 0.12 unchanged. See [Build 59](docs/builds/59.md).
+
 **Build 58 — Scoped editorial and named-work evidence (engineering preview).** Draft definitions at recognized editorial marker and explicit named-work scopes. Interchange 0.12, profile 0.24. Source use rises to 601 occurrences across 74 distinct records; structural and semantic resolution metrics remain unchanged. See [Build 58](docs/builds/58.md).
 
 **Build 57 — Version-local and patristic source evidence expansion (engineering preview).** Explicit draft version/source definitions, more Greek author descriptions and an additional default-work binding. Interchange 0.11 preserves scoped version provenance. Existing grammar, identity/availability decisions and benchmark coverage remain unchanged; actual source evidence use rises to 560 occurrences across 54 distinct records. See [Build 57](docs/builds/57.md).

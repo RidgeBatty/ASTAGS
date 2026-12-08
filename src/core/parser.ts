@@ -64,15 +64,20 @@ function matchFragment(grammar: GrammarDefinition, tokens: readonly LexicalToken
     const out: Match[] = [];
     for (const alt of rules.get(name)!) {
       tick(); if(!possible(alt,pos,true))continue; let states: State[] = [{end:pos,children:[],expanded:0}];
-      for (const symbol of alt) {
+      for (const [index,symbol] of alt.entries()) {
+        const suffix=alt.slice(index+1);
+        // A prefix that cannot start the remaining symbols cannot participate in a
+        // complete derivation. Prune before the state ceiling, without discarding
+        // any competing viable match or relaxing any configured search limit.
+        const canContinue=(pos:number)=>{tick();return possible(suffix,pos,true)&&(depth!==0||suffix.length!==0||pos===end);};
         const next: State[] = [];
         for (const state of states) {
           tick();
           if (symbol.kind === 'rule') {
-            for (const m of match(symbol.name,state.end,depth+1)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}],expanded:state.expanded+1+m.expanded});
+            for (const m of match(symbol.name,state.end,depth+1)) if(canContinue(m.end)) push(next,{end:m.end,children:[...state.children,{kind:'node',node:m.node}],expanded:state.expanded+1+m.expanded});
           } else {
             const token = state.end < end ? tokens[state.end] : undefined;
-            if (token && terminalMatches(symbol,state.end)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}],expanded:state.expanded+1});
+            if (token && terminalMatches(symbol,state.end) && canContinue(state.end+1)) push(next,{end:state.end+1,children:[...state.children,{kind:'token',token:token.id,span:token.span}],expanded:state.expanded+1});
           }
         }
         states = next;

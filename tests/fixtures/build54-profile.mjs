@@ -1,6 +1,17 @@
+// Reconstruct Build 58 by removing only the Build 59 grammar opt-ins.
+export function build58Profile(profile){
+ const p=structuredClone(profile);if(p.version!=='0.25')return p;
+ p.version='0.24';p.semantics.version='0.19';
+ p.grammar.rules=p.grammar.rules.filter(r=>r.name!=='local-qualified-alternative');
+ const body=p.grammar.rules.find(r=>r.name==='reading-body');body.alternatives=body.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&x.name==='nested-variant-block'));
+ const nested=p.grammar.rules.find(r=>r.name==='nested-reading');nested.alternatives=nested.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&['nested-variant-block','local-qualified-alternative','counter-group-attachment','counter-citation-attachment'].includes(x.name)));
+ p.semantics.structuredNotes=p.semantics.structuredNotes.filter(x=>x.rule!=='local-qualified-alternative');
+ p.semantics.scopedNoteRules=p.semantics.scopedNoteRules.filter(x=>x!=='local-qualified-alternative');
+ return p;
+}
 // Reconstruct the frozen Build 57 profile, removing only the Build 58 opt-ins.
 export function build57Profile(profile){
- const p=structuredClone(profile);p.version='0.23';p.semantics.version='0.18';
+ const p=build58Profile(profile);p.version='0.23';p.semantics.version='0.18';
  p.evidenceBindings.entries=p.evidenceBindings.entries.filter(e=>!['editorial-definition','named-work-definition'].includes(e.consume));
  return p;
 }
