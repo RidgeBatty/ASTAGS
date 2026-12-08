@@ -1,6 +1,6 @@
 """Optional Playwright browser acceptance test (not a runtime dependency).
 Run npm run build first. Default: test a running npm start server. --offline:
-exercise the actual DOM and compiled ES modules in memory with only profile fetch
+exercise the actual DOM and compiled ES modules in memory with only profile, edition-evidence
 and corpus-library fetch mocked; this does not verify HTTP/CSP integration. Requires Python Playwright.
 """
 import argparse
@@ -21,6 +21,12 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 1280, 'height': 900})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
+    evidence_dir = ROOT/'reference-data/sources/genesis'
+    evidence = None
+    if (evidence_dir/'manifest.json').is_file():
+        manifest = (evidence_dir/'manifest.json').read_text(encoding='utf-8')
+        declarations = json.loads(manifest)
+        evidence = {'manifest': manifest, 'files': {d['file']:(evidence_dir/d['file']).read_text(encoding='utf-8') for d in declarations['sourceDocuments'] + declarations['evidenceFiles']}}
     if args.offline:
         html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
         html = html.replace('<link rel="stylesheet" href="./style.css">', '').replace('<script type="module" src="./app.js"></script>', '')
@@ -32,7 +38,7 @@ with sync_playwright() as pw:
         local_app = ROOT/'test-input/apparatus/gen.txt'
         pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
                 'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-        page.evaluate('''async ({modules, app, annotations, profile, references, pair}) => {
+        page.evaluate('''async ({modules, app, annotations, profile, references, pair, evidence}) => {
           const urls = new Map();
           function moduleUrl(name) {
             if (urls.has(name)) return urls.get(name);
@@ -40,7 +46,14 @@ with sync_playwright() as pw:
             const url = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
             urls.set(name,url); return url;
           }
+          globalThis.evidenceRequests = 0;
           globalThis.fetch = async (path) => {
+            if (path === '/api/edition-evidence?edition=svtg-genesis-1974') {
+              globalThis.evidenceRequests++;
+              if(globalThis.failEvidence === 'invalid') return Response.json({manifest:'{}', files:{}});
+              if(globalThis.failEvidence || !evidence) return new Response('Missing',{status:404});
+              return Response.json(evidence);
+            }
             if (path === '../profiles/drafts/genesis.json') return new Response(profile);
             if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
             const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
@@ -51,11 +64,14 @@ with sync_playwright() as pw:
           const annotationUrl = URL.createObjectURL(new Blob([annotations], {type:'text/javascript'}));
           const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl);
           await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}})
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
     else:
         page.goto(args.url)
     el = page.locator
     expect(el('#example')).to_be_enabled()
+    if evidence: expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory')
+    else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
+    if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
     expect(el('#mode-documents')).to_be_checked()
     expect(el('#parse')).to_be_disabled()
     assert el('#framing').count() == 0 and el('#corpus-select').count() == 0
@@ -360,6 +376,7 @@ with sync_playwright() as pw:
     el('#app-clear').click()
     expect(el('#parse')).to_be_disabled()
     el('#settings summary').click()
+    if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1 # no reads on parsing/navigation
     el('#profile').select_option('custom')
     expect(el('#parse')).to_be_disabled()
     el('#custom').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
@@ -369,6 +386,7 @@ with sync_playwright() as pw:
     expect(el('#parse')).to_be_disabled()
     el('#custom').set_input_files(ROOT/'profiles/drafts/genesis.json')
     expect(el('#profile-status')).to_contain_text('draft profile')
+    expect(el('#profile-status')).to_contain_text('no edition evidence configured')
     el('#apparatus').fill('λόγος] ῥῆμα 11')
     expect(el('#parse')).to_be_enabled()
     el('#parse').click()
@@ -566,6 +584,22 @@ with sync_playwright() as pw:
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    if args.offline:
+        # Missing and invalid bundles never leave stale loaded status or block the old parser.
+        el('#workspace-input-tab').click()
+        if el('#settings').get_attribute('open') is None: el('#settings summary').click()
+        for failure,expected in [('missing','edition evidence unavailable'),('invalid','edition evidence rejected')]:
+            page.evaluate('(failure)=>{globalThis.failEvidence=failure}',failure)
+            el('#profile').select_option('custom')
+            el('#profile').select_option('genesis')
+            expect(el('#profile-status')).to_contain_text(expected)
+            expect(el('#parse')).to_be_enabled()
+            el('#parse').click()
+            expect(el('#summary')).to_contain_text('1 matched')
+            el('#workspace-input-tab').click()
+        page.evaluate('globalThis.failEvidence=null')
+        el('#profile').select_option('custom');el('#profile').select_option('genesis')
+        if evidence: expect(el('#profile-status')).to_contain_text('746 records')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()

@@ -1,8 +1,8 @@
 import { roles, partition, collectAnnotations, describeValue } from './annotations.js';
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage } from '../dist/core/index.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 256 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
-let profile, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
+let profile, editionEvidence, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
 const fields = [
   {role:'main-text', text:$('main-text'), file:$('main-file'), clear:$('main-clear'), info:$('main-info'), bytes:null, name:'', epoch:0, synthetic:false},
   {role:'apparatus', text:$('apparatus'), file:$('app-file'), clear:$('app-clear'), info:$('app-info'), bytes:null, name:'', epoch:0, synthetic:false}
@@ -218,16 +218,30 @@ dragHeader.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest(
 dragHeader.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const rect=libraryDialog.getBoundingClientRect();libraryDialog.style.margin='0';libraryDialog.style.left=`${Math.max(0,Math.min(innerWidth-rect.width,e.clientX-drag.x))}px`;libraryDialog.style.top=`${Math.max(0,Math.min(innerHeight-rect.height,e.clientY-drag.y))}px`;});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])dragHeader.addEventListener(type,()=>{drag=null;});
 window.addEventListener('resize',()=>{libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';});
-function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;references=[];resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
-function selectProfile(raw,referenceRaw){
+function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;references=[];editionEvidence=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
+function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure){
   const r=loadSyntaxProfile(raw);
   if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');$('settings').open=true;}
-  else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?`Göttingen Genesis · draft ${profile.version}`:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}text($('profile-status'),`${profile.status} profile · ${referenceStatus}`);
+  else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?`Göttingen Genesis · draft ${profile.version}`:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}let evidenceStatus='no edition evidence configured';
+    if(evidenceBundle!==undefined){try{if(profile.edition.id!=='svtg-genesis-1974')throw Error('Operational edition does not match configured evidence collection');editionEvidence=loadEditionEvidence(evidenceBundle,'gott-genesis-1974');const c=editionEvidence.counts;evidenceStatus=`${c.catalogs} evidence catalogs · ${c.records} records · ${c.documents} source documents (${c.paragraphs} paragraphs) loaded in memory; draft, not used for interpretation yet`;}catch(e){evidenceStatus=`edition evidence rejected: ${e.message}`;}}
+    else if(evidenceFailure)evidenceStatus=`edition evidence unavailable: ${evidenceFailure}; existing parser unchanged`;
+    text($('profile-status'),`${profile.status} profile · ${referenceStatus} · ${evidenceStatus}`);
     const framing=profile.grammar.framing,boundary=profile.lexicalRules.find(r=>r.id===framing?.boundaryRuleId);
     text($('framing-info'),boundary?`Structural framing follows the profile's ${JSON.stringify(boundary.match.value)} boundary convention${framing.boundaryContext==='padding-or-edge'?' with whitespace/edge context':''}, outside configured guards. A syntax boundary is not a verified semantic variation unit.`:'This profile treats input as one entry.');}
   fields.forEach(updateFile);refreshCorpus();canParse();
 }
-async function builtin(){const epoch=++profileEpoch;beginProfile();text($('profile-status'),'Loading profile…');try{const response=await fetch('../profiles/drafts/genesis.json',{cache:'no-store'});if(!response.ok)throw Error(`HTTP ${response.status}`);const raw=await response.text();let referenceRaw;try{const refResponse=await fetch('../profiles/drafts/genesis-references.json',{cache:'no-store'});if(refResponse.ok)referenceRaw=await refResponse.text();}catch{}if(epoch===profileEpoch)selectProfile(raw,referenceRaw);}catch(e){if(epoch===profileEpoch)text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;}}}
+async function builtin(){
+  const epoch=++profileEpoch;beginProfile();text($('profile-status'),'Loading profile and edition evidence…');
+  try{
+    const response=await fetch('../profiles/drafts/genesis.json',{cache:'no-store'});if(!response.ok)throw Error(`HTTP ${response.status}`);const raw=await response.text();
+    const [referenceResult,evidenceResult]=await Promise.allSettled([
+      fetch('../profiles/drafts/genesis-references.json',{cache:'no-store'}).then(r=>r.ok?r.text():undefined),
+      fetch('/api/edition-evidence?edition=svtg-genesis-1974',{headers:libraryHeaders,cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();})
+    ]);
+    if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined);
+  }catch(e){if(epoch===profileEpoch)text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}
+  finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;}}
+}
 $('profile').addEventListener('change',()=>{profileEpoch++;beginProfile();$('custom-wrap').hidden=$('profile').value!=='custom';if($('profile').value==='genesis')builtin();else{text($('profile-status'),'Choose a local profile JSON file.');$('custom').value='';}});
 $('custom').addEventListener('change',async()=>{const file=$('custom').files[0];if(!file)return;const epoch=++profileEpoch;beginProfile();if(file.size>MAX_PROFILE_BYTES){text($('profile-status'),`Profile exceeds ${MAX_PROFILE_BYTES} bytes.`);return;}try{const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(epoch===profileEpoch)selectProfile(raw);}catch(e){if(epoch===profileEpoch)text($('profile-status'),`Cannot load profile: ${e.message}`);}});
 $('locator').addEventListener('input',invalidate);
