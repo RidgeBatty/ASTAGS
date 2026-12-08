@@ -108,3 +108,24 @@ export function describeValue(value,docs){
   if(value.work&&value.chapter&&value.verse)return `${value.work} ${value.chapter}:${value.verse}`;
   return JSON.stringify(value);
 }
+
+// Follow only the semantic actual-use address, and require the exact immutable
+// binding snapshot that supplied it. Do not select by notation or by a record ID
+// alone: another activation may have the same ID but different source text.
+export function referenceSource(use,registry,bindings){
+  if(!use||!registry||!bindings||use.kind!=='qualification-definition'||
+    use.sourceEditionId!==registry.editionId||use.sourceEditionId!==bindings.sourceEditionId)return;
+  const location=registry.getRecord({file:use.catalogFile,recordId:use.recordId});
+  if(!location)return;
+  const {outcome,...snapshot}=use;
+  if(outcome!=='candidate-retained'&&outcome!=='candidate-withheld')return;
+  // The binder already computed the fingerprint over this exact registry
+  // record and its ordered paragraphs. No second interpretation or hashing.
+  const matches=bindings.entries.some(b=>{
+    const proof=b.qualificationProvenance;
+    return proof&&b.records.length===1&&b.records[0]===location&&
+      Object.keys(snapshot).length===Object.keys(proof).length&&
+      Object.keys(proof).every(k=>Object.hasOwn(snapshot,k)&&JSON.stringify(snapshot[k])===JSON.stringify(proof[k]));
+  });
+  return matches?location:undefined;
+}

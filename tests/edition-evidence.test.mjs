@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile,ingestText,runSemanticWorkbench,createInterchange,diagnosticExport,validateInterchange} from '../dist/core/index.js';
 import {editionEvidence} from '../scripts/edition-evidence.mjs';
+import {referenceSource} from '../web/annotations.js';
 
 // Contrasting synthetic edition; no private data needed by the standard suite.
 const edition='synthetic-other', sha='a'.repeat(64), encode=JSON.stringify;
@@ -274,4 +275,36 @@ test('actual-use provenance records consumed and withheld definitions, independe
   const profileOnly=consumingRun(profile,refs),legacy=createInterchange(profileOnly,profile,refs,context);assert.equal(legacy.status,'valid');
   assert.equal(validateInterchange({...legacy.document,version:'0.4'}).status,'valid');
   const fake=structuredClone(profileOnly);qualificationOf(fake).referenceUse=u;assert.equal(createInterchange(fake,profile,refs,context).status,'invalid');
+});
+
+
+test('inspector follows only actual-use addresses in the matching bound evidence snapshot',()=>{
+  const {profile,refs,bundle}=consumingFixture();
+  // More than one source paragraph, an unknown page and
+  // literal markup-looking content. No edition-specific presentation assumptions.
+  change(bundle,null,m=>m.sourceDocuments[0].paragraphCount=2);
+  change(bundle,'source.json',d=>d.paragraphs.push({id:'p2',printedPage:9,kind:'paragraph',text:'<b>literal</b> 𐀀',runs:[{text:'<b>literal</b> ',style:['bold','italic','underline']},{text:'𐀀',style:['subscript']}]}));
+  change(bundle,'terms.json',c=>{c.records[0].source.paragraphIds=['p1','p2'];c.records[0].source.printedPages=[null,9];delete c.records[0].formsInDefinition;});
+  const registry=createEvidenceRegistry(loadEditionEvidence(bundle,edition));
+  const bindings=bindEditionEvidence(profile,refs,registry),u=qualificationOf(consumingRun(profile,refs,bindings)).referenceUse;
+  const location=referenceSource(u,registry,bindings);
+  assert.equal(location,registry.getRecord({file:'terms.json',recordId:'other-hand'}));
+  assert.deepEqual(location.paragraphs.map(p=>p.id),['p1','p2']);
+  assert.equal(location.paragraphs[1].text,'<b>literal</b> 𐀀');
+  assert.deepEqual(location.paragraphs[1].runs[0].style,['bold','italic','underline']);
+  assert.equal(referenceSource({...u,outcome:'candidate-withheld'},registry,bindings),location); // same evidence, different outcome
+  for(const [key,value] of [['recordId','missing'],['catalogFile','other.json'],['sourceEditionId','wrong'],['documentId','wrong'],['sourceFile','wrong.json'],['originalFile','wrong.rtf'],['originalSha256','b'.repeat(64)],['printedPages',[1]],['paragraphIds',['p2','p1']],['evidenceSha256','b'.repeat(64)],['definition',{...u.definition,meaning:'changed'}],['status','reviewed']]){
+    assert.equal(referenceSource({...u,[key]:value},registry,bindings),undefined,key);
+  }
+  assert.equal(referenceSource(undefined,registry,bindings),undefined);
+  assert.equal(referenceSource(u,undefined,bindings),undefined);
+  assert.equal(referenceSource(u,registry,undefined),undefined);
+  const later=change(structuredClone(bundle),'source.json',d=>d.paragraphs[0].runs[0].style=['italic']);
+  const nextRegistry=createEvidenceRegistry(loadEditionEvidence(later,edition)),next=bindEditionEvidence(profile,refs,nextRegistry);
+  assert.equal(referenceSource(u,nextRegistry,next),undefined);
+  assert.equal(referenceSource(u,nextRegistry,bindings),undefined);
+  const newUse=qualificationOf(consumingRun(profile,refs,next)).referenceUse;
+  assert.equal(referenceSource(newUse,nextRegistry,next).paragraphs[0].runs[0].style[0],'italic');
+  const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
+  assert.equal(referenceSource(u,registry,bindEditionEvidence(support,refs,registry)),undefined);
 });

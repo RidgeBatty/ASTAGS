@@ -1,4 +1,4 @@
-import { roles, partition, collectAnnotations, describeValue } from './annotations.js';
+import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 256 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
@@ -396,6 +396,30 @@ function renderSemantics(result){const {syntax,semantics}=result, app=syntax.app
   }
   select.onchange=()=>display(Number(select.value));display(0);
 }
+// Selected rich-text runs are already validated against paragraph.text by the
+// evidence loader. Use text nodes and a fixed set of formatting elements only.
+function renderReferenceParagraph(paragraph){
+  const article=element('div',undefined,'reference-paragraph');
+  article.append(element('p',`Printed page ${paragraph.printedPage??'unknown'} · ${paragraph.id}`,'hint reference-paragraph-location'));
+  const quote=element('p',undefined,'reference-paragraph-text');
+  const formats=[['superscript','sup'],['subscript','sub'],['italic','i'],['bold','b'],['underline','u']];
+  for(const run of paragraph.runs){
+    let node=document.createTextNode(run.text);
+    for(const [style,tag] of formats)if(run.style.includes(style)){const wrapper=element(tag);wrapper.append(node);node=wrapper;}
+    quote.append(node);
+  }
+  article.append(quote);return article;
+}
+function renderReferenceSource(use){
+  const location=referenceSource(use,editionEvidence,editionBindings);
+  if(!location)return element('p','Linked source excerpt unavailable: the active evidence snapshot does not match this interpretation.','hint reference-source-unavailable');
+  const excerpt=element('details',undefined,'reference-source-excerpt');
+  excerpt.append(element('summary',`Original source excerpt (${location.paragraphs.length} paragraph${location.paragraphs.length===1?'':'s'})`),
+    element('p',`${location.document.declaration.original} · ${location.document.declaration.file}`,'hint'),
+    element('p','Extracted source text · preserved typography · draft evidence; not a facsimile.','hint'));
+  for(const paragraph of location.paragraphs)excerpt.append(renderReferenceParagraph(paragraph));
+  return excerpt;
+}
 function renderTagged(result,context){
   const {apparatus,mainText}=collectAnnotations(result,profile?.semantics),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
   const inspector=$('inspector-content'),clear=$('clear-inspector'),buttons=[];
@@ -425,8 +449,9 @@ function renderTagged(result,context){
         const use=a.referenceUse,source=element('details',undefined,'inspector-evidence');
         source.open=true;
         source.append(element('summary','Reference actually used · draft'),element('p',use.definition.meaning),element('p',`Applies to: ${use.definition.appliesTo.join(', ')} · ${use.outcome==='candidate-withheld'?'Candidate withheld':'Candidate retained'}`,'hint'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'hint'));
+        source.append(renderReferenceSource(use));
         const snapshot=element('details');snapshot.append(element('summary','Evidence snapshot identifiers'),element('p',`Source edition: ${use.sourceEditionId} · document: ${use.documentId}`,'hint'),element('p',`Original SHA-256 metadata: ${use.originalSha256}`,'hint'),element('p',`Evidence SHA-256: ${use.evidenceSha256}`,'hint'));source.append(snapshot);section.append(source);
-      }
+      }else section.append(element('p','No actual-use reference recorded for this role.','hint'));
       const diagnostics=result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(a.span.source)&&d.span.start<a.span.end&&d.span.end>a.span.start);
       if(diagnostics.length){const d=element('details');d.append(element('summary',`${diagnostics.length} overlapping diagnostics`));for(const x of diagnostics)d.append(element('p',x.message,'hint'));section.append(d);}
       const technical=element('details');technical.append(element('summary','Source coordinates'),element('p',locationText(doc,a.span),'hint'));section.append(technical);

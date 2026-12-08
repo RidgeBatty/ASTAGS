@@ -177,6 +177,34 @@ with sync_playwright() as pw:
         expect(el('#inspector-content')).to_contain_text('Candidate retained')
         expect(el('#inspector-content')).to_contain_text('specifications.json#first-corrector')
         expect(el('#inspector-content')).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+        # P06g.7: follow the actual-use snapshot to its source paragraphs, not
+        # the displayed notation. Exact text and typography are retained.
+        original=json.loads(evidence['files']['introduction-3.json'])
+        paragraphs={p['id']:p for p in original['paragraphs']}
+        def check_excerpt(pid):
+            excerpt=el('#inspector-content .reference-source-excerpt')
+            assert excerpt.count()==1
+            expect(excerpt.locator('summary')).to_contain_text('Original source excerpt (1 paragraph)')
+            assert excerpt.get_attribute('open') is None
+            excerpt.locator('summary').click()
+            expect(excerpt.locator('.reference-paragraph-location')).to_contain_text(f'Printed page 65 · {pid}')
+            quote=excerpt.locator('.reference-paragraph-text')
+            expect(quote).to_be_visible()
+            assert quote.text_content()==paragraphs[pid]['text']
+            for style,tag_name in [('superscript','sup'),('subscript','sub'),('italic','i'),('bold','b'),('underline','u')]:
+                assert quote.locator(tag_name).all_text_contents()==[r['text'] for r in paragraphs[pid]['runs'] if style in r['style']]
+            return excerpt
+        check_excerpt('p0203')
+        assert el('#tagged-app').text_content()=='α] β 664c1'
+        if args.offline: assert page.evaluate('globalThis.evidenceRequests')==requests
+        # Selecting the parent witness does not inherit the qualification source.
+        el('#tagged-app .semantic-tag').filter(has_text='664').click()
+        expect(el('#inspector-content')).to_contain_text('No actual-use reference recorded for this role.')
+        assert el('#inspector-content .reference-source-excerpt').count()==0
+        tag.click();check_excerpt('p0203')
+        el('#clear-inspector').click()
+        assert el('#inspector-content .reference-source-excerpt').count()==0
+        tag.click()
         expect(el('#export-interchange')).to_be_enabled()
         if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
         with page.expect_download() as downloaded:
@@ -194,6 +222,19 @@ with sync_playwright() as pw:
         expect(tooltip).to_contain_text('specifications.json#printed-text')
         el('#source-tab').click();expect(tooltip).to_be_hidden()
         el('#tagged-tab').click()
+        el('#tagged-app .semantic-tag').filter(has_text='te').click()
+        expect(el('#inspector-content')).to_contain_text('Candidate withheld')
+        check_excerpt('p0217')
+        el('#workspace-input-tab').click()
+        el('#apparatus').fill('α] β 664(mg)');el('#parse').click()
+        page.set_viewport_size({'width':390,'height':900})
+        el('#tagged-app .semantic-tag').filter(has_text='(mg)').click()
+        excerpt=check_excerpt('p0213')
+        assert excerpt.locator('sup').count()>0 and excerpt.locator('sub').count()>0
+        assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+        page.set_viewport_size({'width':1280,'height':900})
+        if args.offline: assert page.evaluate('globalThis.evidenceRequests')==requests
+        expect(tooltip).to_be_hidden() # resizing dismisses the bubble
 
     # P06e: dense wrapped inline buttons must leave clearance for selection and
     # keyboard focus decoration, without changing the displayed source text.
@@ -714,6 +755,9 @@ with sync_playwright() as pw:
             expect(el('#annotation-tooltip')).to_contain_text('No actual-use reference recorded')
             expect(el('#annotation-tooltip')).not_to_contain_text('Reference actually used')
             expect(el('#annotation-tooltip')).not_to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+            el('#tagged-app .semantic-tag').filter(has_text='c1').click()
+            expect(el('#inspector-content')).to_contain_text('No actual-use reference recorded')
+            assert el('#inspector-content .reference-source-excerpt').count()==0
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()
