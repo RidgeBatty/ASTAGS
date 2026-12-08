@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**M02-P06g.2 — in-memory evidence registry (engineering preview).** Exact catalog/record and document/paragraph lookup, plus non-selecting written-notation candidate lookup, over the validated private evidence collection. Source filenames, pages and formatting remain accessible in memory. No operational binding or semantic activation yet. See [M02-P06g.2](docs/milestones/M02-P06g.2.md).
+
 **M02-P06g.1 — edition evidence loading (engineering preview).** The built-in Genesis workbench loads and validates the private introduction evidence bundle once per edition activation through a read-only loopback endpoint. All nine catalogs and three source snapshots remain in memory, separate from the operational dataset; no new parsing rules, semantic bindings, exports or tooltips yet. Missing/rejected evidence is reported without disabling the existing parser. See [M02-P06g.1](docs/milestones/M02-P06g.1.md).
 
 **M02-P06f — nested evidence and critical notation (engineering preview).** Engine m02p06f; Genesis profile 0.21, semantics 0.16, references 0.9 and interchange 0.4. Recursive explicitly attested subreadings, scoped Hexaplaric asterisk and conjecture notes, and Philo-local citation qualifiers. The sign's witnesses are retained within a source-linked unresolved note, not as attestations of the surrounding reading. Whole-record primary coverage 6982/8365 (83.47%), +181 characters; 7082/8365 (84.66%) with provisional framing. Earlier roles and semantic observations retained. See [M02-P06f](docs/milestones/M02-P06f.md). Apparatus II remains source-only.

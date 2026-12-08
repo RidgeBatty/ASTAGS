@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {mkdtempSync,writeFileSync,rmSync,symlinkSync,truncateSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {loadEvidenceManifest,loadEditionEvidence} from '../dist/core/index.js';
+import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry} from '../dist/core/index.js';
 import {editionEvidence} from '../scripts/edition-evidence.mjs';
 
 // Contrasting synthetic edition; no private data needed by the standard suite.
@@ -76,4 +76,63 @@ test('restricted local evidence handler only serves validated whole configured c
   put('terms.json',input.files['terms.json']);truncateSync(join(root,'terms.json'),2*1024*1024+1);assert.equal((await get()).status,422);
   put('terms.json',input.files['terms.json']);put('manifest.json',change(fixture(),null,m=>m.evidenceFiles[0].file='../secret.json').manifest);assert.equal((await get()).status,422);
   put('manifest.json',input.manifest);assert.equal((await get()).status,200);
+});
+
+// The registry is generic, exact and edition-local; overlapping labels are not identities.
+function registryFixture(){
+  const input=fixture();
+  change(input,null,m=>{
+    m.sourceDocuments.push({...m.sourceDocuments[0],id:'second-doc',file:'second.json',original:'second.rtf',paragraphCount:2});
+    m.evidenceFiles.push({file:'other-terms.json',recordCount:2});
+  });
+  const second=JSON.parse(input.files['source.json']);
+  second.id='second-doc';second.sourceFile='second.rtf';second.archiveMember='second.rtf';
+  second.paragraphs=[{id:'p1',printedPage:9,kind:'paragraph',text:'Second',runs:[{text:'Second',style:[]}]},
+    {id:'p2',printedPage:8,kind:'paragraph',text:'First',runs:[{text:'First',style:['italic']}]}];
+  input.files['second.json']=encode(second);
+  change(input,'terms.json',c=>{c.records[0].notation='β';c.records[0].writtenLabels=['β','alias'];});
+  const other=JSON.parse(input.files['terms.json']);
+  other.records=[{id:'another',writtenLabel:'β',notations:['β','Β'],source:{documentId:'second-doc',paragraphIds:['p2','p1'],printedPages:[8,9]}},
+    {id:'__proto__',notation:'constructor',source:{documentId:'second-doc',paragraphIds:['p1'],printedPages:[9]}}];
+  input.files['other-terms.json']=encode(other);
+  return input;
+}
+test('registry resolves exact catalog/record and document/paragraph pairs, preserving source order and metadata',()=>{
+  const collection=loadEditionEvidence(registryFixture(),edition),registry=createEvidenceRegistry(collection);
+  const ref={file:'other-terms.json',recordId:'another'},location=registry.getRecord(ref);
+  assert.equal(registry.editionId,edition);assert.equal(registry.collection,collection);
+  assert.deepEqual(location.ref,ref);assert.equal(location.editionId,edition);
+  assert.equal(location.record,collection.files[ref.file].records[0]);
+  assert.equal(location.document.declaration.file,'second.json');assert.equal(location.document.declaration.original,'second.rtf');
+  assert.equal(location.document.declaration.sha256,sha);assert.equal(location.document.archive,'fixture');assert.equal(location.document.archiveMember,'second.rtf');
+  assert.deepEqual(location.paragraphs.map(p=>p.id),['p2','p1']);
+  assert.deepEqual(location.paragraphs.map(p=>p.printedPage),[8,9]);
+  assert.equal(location.paragraphs[0],registry.getParagraph('second-doc','p2').paragraph);
+  assert.equal(registry.getParagraph('doc','p1').paragraph.text,'𐀀β');
+  assert.equal(registry.getParagraph('second-doc','p1').paragraph.text,'Second');
+  assert.equal(registry.getRecord(ref),location);
+  for(const missing of [{file:'terms.json',recordId:'another'},{file:'source.json',recordId:'p1'},{file:'../other-terms.json',recordId:'another'},{file:'other-terms.json',recordId:'Another'},{file:'other-terms.json',recordId:'β'},{file:'__proto__',recordId:'another'}])assert.equal(registry.getRecord(missing),undefined);
+  assert.equal(registry.getParagraph('doc','p2'),undefined);assert.equal(registry.getParagraph('unknown','p1'),undefined);
+  assert.equal(registry.getRecord({file:'other-terms.json',recordId:'__proto__'}).record.id,'__proto__');
+});
+test('notation index retains all candidates in manifest order, deduplicates aliases within records, never infers or normalizes',()=>{
+  const registry=createEvidenceRegistry(loadEditionEvidence(registryFixture(),edition));
+  const ids=(label,file)=>registry.findByNotation(label,file).map(x=>x.record.id);
+  assert.deepEqual(ids('β'),['other-hand','another']);assert.deepEqual(ids('β','other-terms.json'),['another']);
+  assert.deepEqual(ids('Β'),['another']);assert.deepEqual(ids('alias'),['other-hand']);
+  assert.deepEqual(ids('constructor'),['__proto__']);assert.deepEqual(ids(' β'),[]);assert.deepEqual(ids('other-hand'),[]);
+  assert.deepEqual(ids('Different notation'),[]);assert.deepEqual(ids('β','source.json'),[]);
+  assert.equal(registry.findByNotation('β')[0],registry.getRecord({file:'terms.json',recordId:'other-hand'}));
+  assert.deepEqual(createEvidenceRegistry(loadEditionEvidence(registryFixture(),edition)).findByNotation('β'),registry.findByNotation('β'));
+});
+test('registry and all returned data are immutable; reloading changed JSON cannot mutate an older edition session',()=>{
+  const input=registryFixture(),registry=createEvidenceRegistry(loadEditionEvidence(input,edition));
+  const ref={file:'terms.json',recordId:'other-hand'},location=registry.getRecord(ref),matches=registry.findByNotation('β');
+  for(const value of [registry,location,location.ref,location.document,location.document.declaration,location.record,location.record.source,location.record.source.paragraphIds,location.paragraphs,location.paragraphs[0],location.paragraphs[0].runs,location.paragraphs[0].runs[1].style,matches,registry.findByNotation('β','terms.json'),registry.findByNotation('missing'),registry.getParagraph('doc','p1')])assert.ok(Object.isFrozen(value));
+  assert.throws(()=>matches.pop(),TypeError);assert.throws(()=>location.record.meaning='changed',TypeError);
+  change(input,'terms.json',c=>{const r=c.records[0];r.meaning='New draft definition';r.notation='χ';r.notations=['χ'];r.writtenLabels=[];});
+  const next=createEvidenceRegistry(loadEditionEvidence(input,edition));
+  assert.equal(next.getRecord(ref).record.meaning,'New draft definition');assert.equal(location.record.meaning,'Different notation');
+  assert.deepEqual(next.findByNotation('β').map(x=>x.record.id),['another']);assert.equal(next.findByNotation('χ')[0].record.id,'other-hand');
+  assert.equal(matches.length,2);assert.equal(next.collection.manifest.runtimeEnabled,false);
 });

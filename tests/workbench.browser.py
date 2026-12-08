@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         page.goto(args.url)
     el = page.locator
     expect(el('#example')).to_be_enabled()
-    if evidence: expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory')
+    if evidence: expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
     expect(el('#mode-documents')).to_be_checked()

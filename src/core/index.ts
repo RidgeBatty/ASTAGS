@@ -17,3 +17,4 @@ export * from './interchange.js';
 export * from './reference-resolution.js';
 export * from './witness-sets.js';
 export * from './edition-evidence.js';
+export * from './evidence-registry.js';

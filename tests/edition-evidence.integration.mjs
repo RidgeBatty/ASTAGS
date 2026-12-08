@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
-import {loadEditionEvidence} from '../dist/core/index.js';
+import {loadEditionEvidence,createEvidenceRegistry} from '../dist/core/index.js';
 test('installed Genesis evidence loads via the real loopback endpoint with exact file provenance',{timeout:15000},async t=>{
   const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
   const manifest=read('manifest.json'),m=JSON.parse(manifest),files=Object.fromEntries([...m.sourceDocuments,...m.evidenceFiles].map(d=>[d.file,read(d.file)]));
@@ -21,4 +21,33 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
   assert.equal((await fetch(new URL(api,base))).status,403);
   assert.equal((await fetch(new URL(api,base),{headers,method:'HEAD'})).status,200);
   assert.equal((await fetch(new URL(api,base),{headers,method:'POST'})).status,405);
+});
+
+test('all installed Genesis evidence records resolve with exact original source provenance and ambiguous written labels',()=>{
+  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+  const manifest=read('manifest.json'),m=JSON.parse(manifest),files=Object.fromEntries([...m.sourceDocuments,...m.evidenceFiles].map(d=>[d.file,read(d.file)]));
+  const collection=loadEditionEvidence({manifest,files},'gott-genesis-1974'),registry=createEvidenceRegistry(collection);
+  let records=0,paragraphs=0;
+  for(const d of m.sourceDocuments)for(const p of JSON.parse(files[d.file]).paragraphs){
+    const location=registry.getParagraph(d.id,p.id);assert.deepEqual(location.paragraph,p);assert.deepEqual(location.document.declaration,d);paragraphs++;
+  }
+  for(const d of m.evidenceFiles)for(const r of JSON.parse(files[d.file]).records){
+    const location=registry.getRecord({file:d.file,recordId:r.id});assert.deepEqual(location.record,r);
+    assert.equal(location.document.declaration.id,r.source.documentId);
+    assert.deepEqual(location.paragraphs.map(p=>p.id),r.source.paragraphIds);
+    assert.deepEqual([...new Set(location.paragraphs.map(p=>p.printedPage))],r.source.printedPages);
+    for(const label of new Set([r.notation,r.writtenLabel,...(r.notations??[]),...(r.writtenLabels??[])].filter(x=>x!==undefined)))assert.ok(registry.findByNotation(label,d.file).includes(location));
+    records++;
+  }
+  assert.equal(records,746);assert.equal(paragraphs,1048);
+  const ids=(label,file)=>registry.findByNotation(label,file).map(x=>x.record.id);
+  assert.deepEqual(ids('vid','specifications.json'),['uncertain-reading','uncertain-hand']);
+  assert.deepEqual(ids('↓','signs-and-operators.json'),['metobelus','cross-apparatus-reference']);
+  assert.deepEqual(ids('s'),['abbreviation-0337','supplement-or-restoration','B-I-0076']);
+  const c1=registry.getRecord({file:'specifications.json',recordId:'first-corrector'});
+  assert.equal(c1.document.declaration.original,'LXXG-PENT Gen-Einleitung3.rtf');assert.deepEqual(c1.record.source.printedPages,[65]);
+  const witness=registry.getRecord({file:'witness-evidence.json',recordId:'gr-witness-0271'});
+  assert.equal(witness.record.notation,'664');assert.equal(witness.document.declaration.original,'LXXG-PENT Gen-Einleitung1.rtf');
+  const citation=registry.getRecord({file:'citation-evidence.json',recordId:'greek-citation-0527'});
+  assert.equal(citation.record.notation,'Ios');assert.deepEqual(citation.record.source.printedPages,[32]);
 });

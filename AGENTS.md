@@ -176,3 +176,7 @@ A change is complete when it meets its stated acceptance criteria, preserves sou
 ## Edition evidence loading (M02-P06g.1)
 
 - Keep source evidence separate from operational `ReferenceDataset`. Validate the declared collection atomically, retaining exact JSON values, draft flags, document and paragraph provenance; do not activate definitions merely because loading succeeds. Use the fixed edition-to-collection binding at the I/O boundary, not Genesis-specific logic in the generic loader. The browser retains one validated immutable collection per active built-in edition, clears it on a profile change, and does not fetch again for individual passages. Missing evidence is explicitly reported; old parser behavior is unchanged. No RTF importer, inference, reference index, tooltip or export changes yet. See [M02-P06g.1](docs/milestones/M02-P06g.1.md), ADR-039.
+
+## In-memory evidence registry (M02-P06g.2)
+
+- Build the edition-scoped registry once from the validated immutable evidence collection. Resolve explicit file/record and document/paragraph pairs without fallback; preserve all exact written-label matches in source order. No normalization, ranking, inferred meaning or identity from notation lookup. Source evidence is still draft, not an operational binding. Keep lookup pure and private indexes unexposed; reuse the current browser profile lifecycle and local API. See [M02-P06g.2](docs/milestones/M02-P06g.2.md), ADR-040.
