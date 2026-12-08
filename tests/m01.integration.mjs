@@ -15,7 +15,7 @@ test('M01 structural snapshot regression on M02-P06f: fixed benchmark and review
  const benchPath='benchmark-results/gen.json',reviewPath='benchmark-results/gen-review.json';
  const b=json(benchPath),r=json(reviewPath),manifest=json('benchmark/manifest.json').gen;
  assert.equal(b.format,'astags-legacy-benchmark');assert.equal(b.version,'1');assert.equal(b.book,'gen');assert.equal(b.section,1);
- assert.deepEqual(b.engine,ENGINE_VERSION);assert.equal(b.profile.version,'0.21');assert.equal(b.references.version,'0.9');
+ assert.deepEqual(b.engine,ENGINE_VERSION);assert.equal(b.profile.version,'0.22');assert.equal(b.references.version,'0.9');
  assert.equal(b.profile.sha256,hash(read('profiles/drafts/genesis.json')));
  assert.equal(b.references.sha256,hash(read('profiles/drafts/genesis-references.json')));
  assert.equal(b.roleMapHash,hash(read('benchmark/genesis-roles.json')));
@@ -24,18 +24,23 @@ test('M01 structural snapshot regression on M02-P06f: fixed benchmark and review
  assert.deepEqual(b.scope.pairStatus,{paired:248,'no-source-match':6,'ambiguous-source':5});
  assert.deepEqual(b.scope.projectionStatus,{aligned:218,'not-subsequence':30});
  assert.deepEqual(b.characterRoles.totals,{characters:6317,legacy:5273,current:5845,both:4947,agree:4039,disagree:908,legacyOnly:326,currentOnly:898,neither:146});
- assert.deepEqual(b.completeGroups,{paired:248,legacyNoUnknown:108,currentUniqueComplete:226});
+ assert.deepEqual(b.completeGroups,{paired:248,legacyNoUnknown:108,currentUniqueComplete:227});
  // P06e adds primary roles without changing any previously classified role.
- assert.equal(b.recoveryCoverage.primaryCharacters,6982);assert.equal(b.recoveryCoverage.provisionalCharacters,100);assert.equal(b.recoveryCoverage.combinedCharacters,7082);
+ assert.equal(b.recoveryCoverage.primaryCharacters,7014);assert.equal(b.recoveryCoverage.provisionalCharacters,100);assert.equal(b.recoveryCoverage.combinedCharacters,7114);
  assert.equal(b.recoveryCoverage.records.length,37);
  const recovery=b.recoveryCoverage.records.filter(x=>x.provisionalCharacters>0);assert.equal(recovery.length,1);
  const {primaryRoleRuns,...recoverySummary}=recovery[0];assert.deepEqual(recoverySummary,{id:30,chapter:'1',verse:'6',page:'76',association:'explicit',eligibleCharacters:172,primaryCharacters:20,provisionalCharacters:100,combinedCharacters:120,provisionalCompleteUnits:5,provisionalPartialUnits:1,provisionalUnsupportedUnits:1,failureReasons:{PARSE_FRAMING_GUARD:1,PARSE_FRAMING_DAMAGE:2,PARSE_FRAMING_CANDIDATE:6,PARSE_FRAMING_LOCAL_UNSUPPORTED:1}});
- assert.equal(b.corpus.records,37);assert.equal(b.corpus.characters,8365);assert.equal(b.corpus.currentRecognized,6982);assert.equal(b.corpus.sourcePreserved,true);assert.equal(b.corpus.fragments.incomplete??0,0);
+ assert.equal(b.corpus.records,37);assert.equal(b.corpus.characters,8365);assert.equal(b.corpus.currentRecognized,7014);assert.equal(b.corpus.sourcePreserved,true);assert.equal(b.corpus.fragments.incomplete??0,0);
  assert.equal(r.reviewStatus,'draft-not-independent-scholarly-review');assert.equal(r.benchmarkSha256,hash(read(benchPath)));assert.equal(r.reviewCasesSha256,hash(read('benchmark/genesis-review-cases.json')));
  assert.deepEqual(r.caseSummary,{'draft-expectation':{cases:30,characters:115,legacyMatching:6,currentMatching:112},unresolved:{cases:4,characters:12},granularity:{cases:1,characters:3,legacyMatching:3,currentMatching:3}});
  assert.deepEqual(r.queueSummary,{spans:928,characters:2278,anchoredCharacters:127,unanchoredCharacters:2151});
  const additions=json('benchmark/p06d-additions.json');
- const currentRoles=b.recoveryCoverage.records.flatMap(r=>r.primaryRoleRuns.flatMap(([a,z,role])=>Array.from({length:z-a},(_,i)=>[r.id,a+i,role])));
+ const allCurrentRoles=b.recoveryCoverage.records.flatMap(r=>r.primaryRoleRuns.flatMap(([a,z,role])=>Array.from({length:z-a},(_,i)=>[r.id,a+i,role])));
+ const build55=json('benchmark/build55-additions.json');
+ const isBuild55=x=>build55.addedPrimaryRoles.some(y=>JSON.stringify(y)===JSON.stringify(x));
+ assert.deepEqual(allCurrentRoles.filter(isBuild55),build55.addedPrimaryRoles);
+ const currentRoles=allCurrentRoles.filter(x=>!isBuild55(x));
+ assert.equal(hash(JSON.stringify(currentRoles)),build55.previousPrimaryRoleHash);
  const newest=json('benchmark/p06f-additions.json');
  const isP06f=([id,o])=>newest.addedPrimaryOffsetRuns.some(([rid,a,z])=>rid===id&&a<=o&&o<z);
  const all=currentRoles.filter(x=>!isP06f(x));
@@ -51,7 +56,10 @@ test('M01 structural snapshot regression on M02-P06f: fixed benchmark and review
  assert.equal(p06d.length,6532);assert.equal(new Set(all.map(([id,o])=>`${id}:${o}`)).size,all.length);
  const prior=p06d.filter(x=>!isNew(x));assert.equal(prior.length,6067);assert.equal(hash(JSON.stringify(prior)),additions.previousPrimaryRoleHash);
  assert.equal(p06d.filter(isNew).length,465);assert.equal(additions.addedPrimaryOffsetRuns.reduce((n,[,a,z])=>n+z-a,0),465);
- const currentComplete=b.rows.filter(x=>x.currentComplete).map(x=>x.id);
+ const allComplete=b.rows.filter(x=>x.currentComplete).map(x=>x.id);
+ assert.deepEqual(allComplete.filter(id=>build55.newCompleteGroupIds.includes(id)),build55.newCompleteGroupIds);
+ const currentComplete=allComplete.filter(id=>!build55.newCompleteGroupIds.includes(id));
+ assert.equal(hash(JSON.stringify(currentComplete)),build55.previousCompleteGroupHash);
  const nowComplete=currentComplete.filter(id=>!newest.newCompleteGroupIds.includes(id));
  assert.equal(nowComplete.length,221);assert.equal(hash(JSON.stringify(nowComplete)),newest.previousCompleteGroupHash);
  assert.deepEqual(currentComplete.filter(id=>newest.newCompleteGroupIds.includes(id)),newest.newCompleteGroupIds);assert.equal(newest.newCompleteGroupIds.length,5);

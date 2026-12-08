@@ -95,7 +95,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       warn('SEM_VERSION_EXCLUSION_SCOPE','Version-local exclusion retained; exact member identity and passage availability not established',x.span);
       versionExclusions.push({span:x.span,version:attestation(base),member:member.span,meaning:choose([candidate('exclusion' as const,cfg.source,x.span)],''),memberIdentity:missing('Version-local member identity requires edition-specific evidence')});
     }}
-    const citations:SemanticCitation[]=scoped(n,c.citation.rule).map(q=>{
+    const citations:SemanticCitation[]=[c.citation.rule,...(c.citation.additionalCitationRules??[])].flatMap(rule=>scoped(n,rule)).sort((a,b)=>a.span.start-b.span.start).map(q=>{
       const continuationRules=new Set(c.citation.workContinuationRules??[]);
       const local=(root:SyntaxNode,role:string)=>scopedNodes(root,role,continuationRules);
       const authorRoles=[c.citation.authorRule,c.citation.singleAuthorRule,c.citation.continuedAuthorRule,c.citation.continuedSingleAuthorRule,...(c.citation.additionalAuthorRules??[])].filter((r):r is string=>r!==undefined);

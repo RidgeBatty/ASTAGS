@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.21",
+  "version": "0.22",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -1029,6 +1029,21 @@
             {
               "kind": "rule",
               "name": "conjecture-note"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "philo-local-variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "philo-local-citation"
             }
           ]
         ]
@@ -7384,6 +7399,113 @@
             }
           ]
         ]
+      },
+      {
+        "name": "philo-local-attribution",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "rule",
+              "name": "addition"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "U"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "philo-local-variant",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "variant"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "philo-local-attribution"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "variant"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "philo-local-citation",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "philo-author"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            },
+            {
+              "kind": "rule",
+              "name": "padding"
+            },
+            {
+              "kind": "rule",
+              "name": "philo-source-qualification"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -7424,7 +7546,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.16",
+    "version": "0.17",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -7781,6 +7903,9 @@
       ],
       "additionalQualificationRules": [
         "philo-source-qualification"
+      ],
+      "additionalCitationRules": [
+        "philo-local-citation"
       ]
     },
     "noteRule": "trailing-note",
@@ -7845,7 +7970,8 @@
     "lemmaEvidenceRule": "lemma-attestations",
     "variantNotationRules": [
       "abbreviated-variant-word",
-      "suffix-variant"
+      "suffix-variant",
+      "philo-local-variant"
     ],
     "transposition": {
       "entryRule": "transposition-entry",
@@ -7892,6 +8018,11 @@
         "rule": "conjecture-note",
         "meaning": "conjectural-edition-evidence",
         "source": "Genesis introduction D: Gr. = conjectures from Gr; Ra. = conjectures from RaG, RaS or Ra; exact source and relation unverified"
+      },
+      {
+        "rule": "philo-local-attribution",
+        "meaning": "local-patristic-source-alternative",
+        "source": "Genesis introduction A I, Greek authors: Phil manuscripts UFL distinguish textual forms; local parenthesized alternative and its precise attachment remain draft and unresolved."
       }
     ],
     "witnessSets": {
@@ -7961,7 +8092,8 @@
     "foreignVariantRule": "foreign-variant",
     "scopedNoteRules": [
       "critical-sign-note",
-      "conjecture-note"
+      "conjecture-note",
+      "philo-local-attribution"
     ]
   },
   "evidenceBindings": {

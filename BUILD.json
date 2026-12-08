@@ -1,6 +1,6 @@
 {
-  "build": 54,
-  "baseBuild": 53,
-  "summary": "Reference-consumption acceptance and closure",
-  "releaseNotes": "docs/builds/54.md"
+  "build": 55,
+  "baseBuild": 54,
+  "summary": "Scoped Philo manuscript alternative",
+  "releaseNotes": "docs/builds/55.md"
 }

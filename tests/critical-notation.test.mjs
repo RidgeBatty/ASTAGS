@@ -41,3 +41,13 @@ test('scoped notes and citation qualification mappings must refer to configured 
  for(const mutate of [p=>p.semantics.scopedNoteRules=['missing'],p=>p.semantics.scopedNoteRules=['variant'],p=>p.semantics.citation.additionalQualificationRules=['citation'],p=>p.semantics.citation.additionalQualificationRules=['missing']]){const p=structuredClone(profile);mutate(p);assert.equal(run('α] β 125',p).semantics.status,'failed');}
  const p=structuredClone(profile);p.lexicalRules.find(x=>x.id==='hexaplaric-asterisk').match.value='§';const [r,,a]=matched('α] + (§ 125) β 664',p);assert.equal(raw(r,a.contextualNotes[0]),'(§ 125)');assert.deepEqual(a.attestations.map(x=>raw(r,x)),['664']);
 });
+
+test('Philo-local alternative remains a scoped note, with no inferred reading or global witness',()=>{
+ const [r,,a]=matched('α] β (+ γ U) δ Phil I 61.2 s UFL');
+ assert.deepEqual(a.textSpans.map(x=>raw(r,x)),['β','δ']);assert.equal(a.operation.state,'unresolved');assert.equal(a.variantNotation.expansion.state,'unresolved');assert.deepEqual(a.attestations,[]);assert.deepEqual(a.subreadings,[]);
+ assert.equal(a.contextualNotes.length,1);assert.equal(raw(r,a.contextualNotes[0]),'(+ γ U)');assert.equal(a.contextualNotes[0].meaning.state,'unresolved');assert.equal(a.contextualNotes[0].meaning.candidates[0].value,'local-patristic-source-alternative');
+ const c=a.citations[0];assert.equal(c.author.state,'unresolved');assert.equal(c.author.candidates[0].value.id.localId,'Phil');assert.deepEqual(c.ranges.map(x=>[x.value,x.unit]),[['I','other'],['61.2','other']]);assert.equal(raw(r,c.qualifications[0]),'s UFL');
+ const tags=collectAnnotations(r,profile.semantics).apparatus;assert.ok(tags.some(x=>x.role==='note'&&raw(r,x)==='(+ γ U)'));assert.ok(!tags.some(x=>x.role==='witness'||x.role==='operation'));
+ for(const t of ['α] β (+ γ U) δ Ios I 61.2 s UFL','α] β (+ γ U) δ Phil I 61.2','α] β (+ γ X) δ Phil I 61.2 s UFL','α] β (+ γ U δ Phil I 61.2 s UFL','α] β (+ γ U) δ 125'])assert.notEqual(run(t).syntax.apparatus.fragments[0].status,'matched',t);
+ for(const value of [['missing'],['citation'],['philo-local-citation','philo-local-citation']]){const p=structuredClone(profile);p.semantics.citation.additionalCitationRules=value;assert.equal(run('α] β 125',p).semantics.status,'failed');}
+});

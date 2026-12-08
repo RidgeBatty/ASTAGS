@@ -1,0 +1,207 @@
+{
+  "previousPrimaryRoleHash": "ff98070d177c75a325b0418763853b76c96f907ca7d7fc07d5ad0bb00642f7ad",
+  "addedPrimaryRoles": [
+    [
+      158,
+      173,
+      "variant"
+    ],
+    [
+      158,
+      174,
+      "variant"
+    ],
+    [
+      158,
+      175,
+      "variant"
+    ],
+    [
+      158,
+      176,
+      "variant"
+    ],
+    [
+      158,
+      177,
+      "variant"
+    ],
+    [
+      158,
+      179,
+      "note"
+    ],
+    [
+      158,
+      180,
+      "operator"
+    ],
+    [
+      158,
+      182,
+      "variant"
+    ],
+    [
+      158,
+      183,
+      "variant"
+    ],
+    [
+      158,
+      185,
+      "note"
+    ],
+    [
+      158,
+      186,
+      "note"
+    ],
+    [
+      158,
+      188,
+      "variant"
+    ],
+    [
+      158,
+      189,
+      "variant"
+    ],
+    [
+      158,
+      190,
+      "variant"
+    ],
+    [
+      158,
+      191,
+      "variant"
+    ],
+    [
+      158,
+      192,
+      "variant"
+    ],
+    [
+      158,
+      193,
+      "variant"
+    ],
+    [
+      158,
+      194,
+      "variant"
+    ],
+    [
+      158,
+      195,
+      "variant"
+    ],
+    [
+      158,
+      197,
+      "citation-author"
+    ],
+    [
+      158,
+      198,
+      "citation-author"
+    ],
+    [
+      158,
+      199,
+      "citation-author"
+    ],
+    [
+      158,
+      200,
+      "citation-author"
+    ],
+    [
+      158,
+      202,
+      "citation-locator"
+    ],
+    [
+      158,
+      204,
+      "citation-locator"
+    ],
+    [
+      158,
+      205,
+      "citation-locator"
+    ],
+    [
+      158,
+      206,
+      "citation-locator"
+    ],
+    [
+      158,
+      207,
+      "citation-locator"
+    ],
+    [
+      158,
+      209,
+      "qualification"
+    ],
+    [
+      158,
+      211,
+      "qualification"
+    ],
+    [
+      158,
+      212,
+      "qualification"
+    ],
+    [
+      158,
+      213,
+      "qualification"
+    ]
+  ],
+  "previousCompleteGroupHash": "55844189a2c7b3dbdb61d99cb7c894e99f386818030d71c4c0529e3c6ad5aa64",
+  "newCompleteGroupIds": [
+    258
+  ],
+  "addedReadingSpans": [
+    [
+      158,
+      18976,
+      19017
+    ]
+  ],
+  "addedReferenceRows": [
+    {
+      "record": 158,
+      "role": "author",
+      "start": 19000,
+      "end": 19017,
+      "actual": [
+        "unresolved",
+        "Phil"
+      ]
+    },
+    {
+      "record": 158,
+      "role": "work",
+      "start": 19000,
+      "end": 19017,
+      "actual": [
+        "unresolved",
+        "philo-cohn-wendland"
+      ]
+    },
+    {
+      "record": 158,
+      "role": "qualification",
+      "start": 19012,
+      "end": 19017,
+      "actual": [
+        "unresolved"
+      ]
+    }
+  ]
+}

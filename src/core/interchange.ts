@@ -556,7 +556,7 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
         const citationNodes=new Map<string,SyntaxNode>();
         for(const f of run.syntax.apparatus.fragments){
             const roots=f.status==='matched'&&f.candidates.length===1?f.candidates:f.recovery?.flatMap(r=>r.candidates.length===1?r.candidates:[])??[];
-            for(const root of roots)for(const n of nodes(root,c.citation.rule))citationNodes.set(`${n.span.start}:${n.span.end}`,n);
+            for(const root of roots)for(const n of [c.citation.rule,...(c.citation.additionalCitationRules??[])].flatMap(rule=>nodes(root,rule)))citationNodes.set(`${n.span.start}:${n.span.end}`,n);
         }
         function checkIdentities(v: unknown, pth: string): void {
             if (!v || typeof v !== 'object') return;

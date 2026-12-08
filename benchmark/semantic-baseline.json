@@ -1244,5 +1244,46 @@
       "semanticVersion": "0.16",
       "sha256": "1ce7d373b862495d39daa01278eb5ff909d6eb4e70ac08a22c231b6d04b29165"
     }
+  },
+  "build55": {
+    "inherits": "build54",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.55"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.22",
+      "semanticVersion": "0.17",
+      "sha256": "5bb55ff313016f576445a13a0fb56a13279313c54dff43eaac35bc10e72d5d82"
+    },
+    "operations": {
+      "resolved": 259,
+      "unresolved": 37
+    },
+    "readingCitationAuthors": {
+      "unresolved": 137
+    },
+    "operationObservationHash": "b3824e3b73cf919a244ed3c20672e2e8544423d723263abd4368e07f2d512403",
+    "referenceObservations": {
+      "counts": {
+        "witness:unresolved": 651,
+        "witness:with-candidates": 651,
+        "author:unresolved": 147,
+        "author:with-candidates": 147,
+        "work:unresolved": 57,
+        "work:with-candidates": 52,
+        "citation-locator:other": 267,
+        "qualification:unresolved": 71,
+        "qualification:with-candidates": 61,
+        "citation-locator:volume": 13,
+        "citation-locator:page": 14,
+        "inherited-author:unresolved": 6,
+        "inherited-author:with-candidates": 6,
+        "version-member:unresolved": 3,
+        "work:ambiguous": 2
+      },
+      "observationHash": "9f998238f47e3a6a0f70235f595238d10ee7005cea4c921bc299032d4303bd5b"
+    }
   }
 }

@@ -85,5 +85,6 @@
   "critical-sign-note": "note",
   "conjecture-note": "note",
   "philo-author": "citation-author",
-  "philo-source-qualification": "qualification"
+  "philo-source-qualification": "qualification",
+  "philo-local-attribution": "note"
 }

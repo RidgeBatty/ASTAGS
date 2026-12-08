@@ -721,6 +721,38 @@ with sync_playwright() as pw:
     assert r['contextualNotes'][0]['meaning']['state'] == 'unresolved'
     assert len(r['subreadings']) == 1 and len(r['subreadings'][0]['subreadings']) == 1
     assert len(r['subreadings'][0]['subreadings'][0]['citations']) == 1
+    # Build 55: exercise custom/profile-only and built-in/evidence-bound contexts.
+    # The preceding custom-profile tests intentionally do not load edition evidence.
+    for builtin in (False, True):
+        el('#workspace-input-tab').click()
+        if builtin:
+            if el('#settings').get_attribute('open') is None: el('#settings summary').click()
+            el('#profile').select_option('genesis')
+            if evidence: expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
+            else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
+        el('#main-text').fill('α β γ δ')
+        el('#apparatus').fill('α] β (+ γ U) δ Phil I 61.2 s UFL')
+        expect(el('#parse')).to_be_enabled()
+        el('#parse').click()
+        el('#tagged-tab').click()
+        note = el('#tagged-app .semantic-tag').filter(has_text='(+ γ U)')
+        expect(note).to_have_count(1)
+        note.click()
+        expect(el('#tagged-app')).to_have_text('α] β (+ γ U) δ Phil I 61.2 s UFL')
+        el('#interpretation-tab').click()
+        expect(el('#summary')).to_contain_text('1 matched')
+        expect(el('#run-metadata')).to_contain_text('Citation evidence: bound' if builtin and evidence else 'Citation evidence: profile-only')
+        if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
+        with page.expect_download() as downloaded:
+            el('#export-run').click()
+        result = json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+        r = result['run']['semantics']['entries'][0]['readings'][0]
+        assert r['operation']['state'] == 'unresolved' and r['variantNotation']['expansion']['state'] == 'unresolved'
+        assert r['attestations'] == [] and r['subreadings'] == []
+        assert r['contextualNotes'][0]['meaning']['state'] == 'unresolved'
+        assert len(r['citations']) == 1 and len(r['citations'][0]['ranges']) == 2
+        uses = r['citations'][0].get('referenceUses', [])
+        assert sorted(u['kind'] for u in uses) == (['author-definition', 'work-definition'] if builtin and evidence else [])
     # Responsive layout: no horizontal viewport overflow.
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

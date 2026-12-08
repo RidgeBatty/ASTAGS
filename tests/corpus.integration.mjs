@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {build54Profile} from './fixtures/build54-profile.mjs';
 import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange} from '../dist/core/index.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
@@ -218,7 +219,7 @@ test('P06f: real critical-sign and conjectural evidence remain scoped; Philo sou
   }
   assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
  }
- assert.equal(signs,3);assert.equal(conjectures,1);assert.equal(philo,1); // The other source occurrence still has a locally attributed nested reading outside this grammar.
+ assert.equal(signs,3);assert.equal(conjectures,1);assert.equal(philo,2); // Build 55 recognizes the second, source-local Philo alternative.
 });
 
 // Exercise the real runtime evidence path over the same selectable App I records
@@ -229,6 +230,7 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
  const profile=loadSyntaxProfile(JSON.stringify(genesis)).profile,refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references)];
  const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id));
  const bindings=bindEditionEvidence(profile,refs,registry);
+ const baseline=build54Profile(profile),baselineBindings=bindEditionEvidence(baseline,refs,registry);
  const previous=structuredClone(profile);previous.evidenceBindings.entries=previous.evidenceBindings.entries.filter(e=>!e.context&&!e.target.qualifiedParts);
  const previousBindings=bindEditionEvidence(previous,refs,registry);
  const omitComposition=v=>JSON.parse(JSON.stringify(v,(key,value)=>(key==='compoundDefinition'&&value.definition.qualifiedParts||key==='referenceUse'&&value.definition.context)?undefined:value));
@@ -254,6 +256,10 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
   const explicit=r.association==='explicit',scope=explicit?'complete-passage':undefined,at=explicit?passage:undefined;
   const base=runSemanticWorkbench(s.mainText,s.apparatus,profile,refs,at,undefined,1,scope,explicit?header:undefined);
   const active=runSemanticWorkbench(s.mainText,s.apparatus,profile,refs,at,undefined,1,scope,explicit?header:undefined,undefined,bindings);
+  const oldBuild=runSemanticWorkbench(s.mainText,s.apparatus,baseline,refs,at,undefined,1,scope,explicit?header:undefined,undefined,baselineBindings);
+  const changedEntry=e=>i===158&&e.span.start+s.apparatus.parentSpan.start===18961&&e.span.end+s.apparatus.parentSpan.start===19018;
+  assert.deepEqual(active.semantics.entries.filter(e=>!changedEntry(e)),oldBuild.semantics.entries.filter(e=>!changedEntry(e)),`Build 55 changed unrelated entries in ${i}`);
+  if(i===158){const e=active.semantics.entries.find(changedEntry),before=oldBuild.semantics.entries.find(changedEntry);assert.ok(e&&before);assert.deepEqual(e.lemma,before.lemma);assert.equal(before.readings.length,0);assert.equal(e.readings.length,1);const rd=e.readings[0];assert.equal(rd.operation.state,'unresolved');assert.equal(rd.variantNotation.expansion.state,'unresolved');assert.deepEqual(rd.attestations,[]);assert.equal(rd.contextualNotes[0].meaning.state,'unresolved');assert.equal(rd.citations[0].referenceUses.length,2);}
   assert.equal(active.semantics.qualificationEvidence,'bound');assert.deepEqual(active.syntax,base.syntax);
   assert.deepEqual(active.semantics.kopfleiste,base.semantics.kopfleiste);
   const old=observations(base.semantics.entries),next=observations(active.semantics.entries);assert.deepEqual(next.resolved,old.resolved,`record ${i}`);
@@ -306,6 +312,6 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
   assert.equal(replay.status,'valid',JSON.stringify(replay.issues));assert.equal(replay.json,exported.json,`Bound export replay differs for record ${i}`);
   selected++;
  }
- assert.equal(contextUses,1);assert.equal(qualifiedUses,3);console.log(`New specification composition: ${contextUses} contextual, ${qualifiedUses} qualified links`);assert.equal(compoundUses,32);assert.deepEqual(compoundRules,{conjunction:30,'version-exclusion':2});console.log(`Bound compound corpus: ${compoundUses} uses ${JSON.stringify(compoundRules)}`);assert.equal(operationUses,194);assert.deepEqual(operationRules,{'arc-sign':25,addition:52,prepend:6,'omission-word':77,'transposition-sign':5,omission:22,'bare-transposition':3,'destination-transposition':2,'reading-local-omission':2});console.log(`Bound operation corpus: ${operationUses} uses ${JSON.stringify(operationRules)}`);assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);assert.equal(manuscriptUses,50);assert.equal(citationUses,45);assert.equal(authorUses,39);assert.equal(workUses,6);console.log(`Bound citation corpus: ${citationUses} uses (${authorUses} author, ${workUses} work)`);console.log(`Bound manuscript corpus: ${manuscriptUses} draft classifications`);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
- const totalUses=actualUses+contextUses+manuscriptUses+citationUses+operationUses+compoundUses+qualifiedUses;assert.equal(totalUses,364);console.log(`Combined bound corpus: ${totalUses} uses, ${selected} independently replayed records`);
+ assert.equal(contextUses,1);assert.equal(qualifiedUses,3);console.log(`New specification composition: ${contextUses} contextual, ${qualifiedUses} qualified links`);assert.equal(compoundUses,32);assert.deepEqual(compoundRules,{conjunction:30,'version-exclusion':2});console.log(`Bound compound corpus: ${compoundUses} uses ${JSON.stringify(compoundRules)}`);assert.equal(operationUses,194);assert.deepEqual(operationRules,{'arc-sign':25,addition:52,prepend:6,'omission-word':77,'transposition-sign':5,omission:22,'bare-transposition':3,'destination-transposition':2,'reading-local-omission':2});console.log(`Bound operation corpus: ${operationUses} uses ${JSON.stringify(operationRules)}`);assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);assert.equal(manuscriptUses,50);assert.equal(citationUses,47);assert.equal(authorUses,40);assert.equal(workUses,7);console.log(`Bound citation corpus: ${citationUses} uses (${authorUses} author, ${workUses} work)`);console.log(`Bound manuscript corpus: ${manuscriptUses} draft classifications`);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
+ const totalUses=actualUses+contextUses+manuscriptUses+citationUses+operationUses+compoundUses+qualifiedUses;assert.equal(totalUses,366);console.log(`Combined bound corpus: ${totalUses} uses, ${selected} independently replayed records`);
 });
