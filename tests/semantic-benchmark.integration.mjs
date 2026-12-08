@@ -10,14 +10,18 @@ test('M02-P06f extends and preserves earlier semantic snapshots: fixed records, 
  try{
   const r=json(path),base=json('benchmark/semantic-baseline.json'),expected=base.m02p06,current=base.m02p06f,adds=json('benchmark/p06d-additions.json'),next=json('benchmark/p06e-additions.json');
   assert.equal(r.format,'astags-semantic-benchmark');assert.equal(r.version,'1');assert.equal(base.status,'engineering-measurements-not-scholarly-gold');
-  assert.equal(base.m02p06b.inherits,'m02p06');assert.equal(base.m02p06c.inherits,'m02p06b');assert.equal(base.m02p06g5.inherits,'m02p06g4');assert.equal(base.m02p06h1.inherits,'m02p06g5');assert.equal(base.m02p06h2.inherits,'m02p06h1');assert.equal(base.m02p06h3.inherits,'m02p06h2');assert.equal(base.m02p06h4.inherits,'m02p06h3');assert.deepEqual(r.engine,base.m02p06h4.engine);
+  assert.equal(base.m02p06b.inherits,'m02p06');assert.equal(base.m02p06c.inherits,'m02p06b');assert.equal(base.m02p06g5.inherits,'m02p06g4');assert.equal(base.m02p06h1.inherits,'m02p06g5');assert.equal(base.m02p06h2.inherits,'m02p06h1');assert.equal(base.m02p06h3.inherits,'m02p06h2');assert.equal(base.m02p06h4.inherits,'m02p06h3');assert.deepEqual(r.engine,base.build53.engine);
   // P06g.3 changes only profile-owned binding metadata. Pin the new complete profile
   // and reconstruct the exact canonical P06f profile before checking all frozen results.
   const bindings=base.m02p06g3,consumption=base.m02p06g4,configured=json('profiles/drafts/genesis.json');
   assert.equal(bindings.inherits,'m02p06f');assert.equal(configured.evidenceBindings.version,bindings.bindingVersion);
-  assert.equal(consumption.inherits,'m02p06g3');assert.deepEqual(r.profile,base.m02p06h4.profile);assert.deepEqual(r.references,current.references);
+  assert.equal(consumption.inherits,'m02p06g3');assert.deepEqual(r.profile,base.build53.profile);assert.deepEqual(r.references,current.references);
   const rawHash=b=>createHash('sha256').update(b).digest('hex');
-  assert.equal(rawHash(read('profiles/drafts/genesis.json')),base.m02p06h4.profile.sha256);
+  assert.equal(rawHash(read('profiles/drafts/genesis.json')),base.build53.profile.sha256);
+  assert.equal(configured.evidenceBindings.entries.filter(e=>e.context).length,base.build53.contextualDefinitions);
+  assert.equal(configured.evidenceBindings.entries.filter(e=>e.target.qualifiedParts).length,base.build53.qualifiedCompoundDefinitions);
+  configured.evidenceBindings.entries=configured.evidenceBindings.entries.filter(e=>!e.context&&!e.target.qualifiedParts);
+  assert.equal(rawHash(JSON.stringify(configured,null,2)+'\n'),base.m02p06h4.profile.sha256);
   assert.equal(configured.evidenceBindings.entries.filter(e=>e.consume==='compound-definition').length,base.m02p06h4.compoundDefinitions);
   configured.evidenceBindings.entries=configured.evidenceBindings.entries.filter(e=>e.target.kind!=='compound');
   assert.equal(rawHash(JSON.stringify(configured,null,2)+'\n'),base.m02p06h3.profile.sha256);

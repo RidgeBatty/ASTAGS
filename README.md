@@ -30,6 +30,10 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**Build 53 — Specification composition (engineering preview).** The new sequential build number replaces multi-level milestone/pass names for delivered patches. Check `BUILD.json` or the workbench header; apply `ASTAGS-53.zip` to build 52 and name the resulting full archive `ASTAGS-53.tar.gz`. Two explicit uncertainty-context definitions and one qualified manuscript-link binding enrich existing interpretations without resolving identities, relationships or membership. Interchange 0.10 preserves the scoped evidence. See [Build 53](docs/builds/53.md). Use `npm run check:release` for combined acceptance.
+
+Historical checkpoints follow; their original identifiers are retained for traceability.
+
 **M02-P06h — fourth pass: compound attestation definitions (engineering preview).** Three explicit draft sign bindings enrich existing compound relationship interpretations: the linked-manuscript separator, the exact group exclusion example `C-25`, and the exact version exclusion example `Aeth-P`. Whole expressions retain the source definition only after the existing scoped interpretation supports it; no independent positive attestations, membership, physical availability or qualified-hand complements are inferred. Interchange 0.9 preserves the expression-local provenance, with exact source excerpts in the workbench. See [M02-P06h.4](docs/milestones/M02-P06h.4.md).
 
 **M02-P06h — third pass: written textual operation definitions (engineering preview).** Nine already bound operation rules now retain the structured draft sign or abbreviation definition at the exact written operator marker. Existing operation interpretation, placement, omission cause, operands and targets are unchanged; inferred substitutions/transpositions do not consume definitions. The tooltip and inspector expose the marker's own evidence and exact excerpt, and interchange 0.8 preserves it with backward-compatible validation. See [M02-P06h.3](docs/milestones/M02-P06h.3.md).

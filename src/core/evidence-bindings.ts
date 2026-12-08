@@ -10,11 +10,13 @@ import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset 
 export type EvidenceBindingTarget =
   | { readonly kind: 'qualification' | 'note'; readonly notation: string; readonly meaning: string }
   | { readonly kind: 'operation'; readonly rule: string; readonly notation: string; readonly meaning: string }
-  | { readonly kind: 'compound'; readonly rule: string; readonly notation: string; readonly meaning: CompoundMeaning }
+  | { readonly kind: 'compound'; readonly rule: string; readonly notation: string; readonly meaning: CompoundMeaning; readonly qualifiedParts?:true }
   | { readonly kind: 'remainder'; readonly rule: string; readonly notation: string }
   | { readonly kind: 'reference'; readonly dataset: VersionRef; readonly siglum: string; readonly witnessKind: string; readonly localId: string }
   | { readonly kind: 'work'; readonly dataset: VersionRef; readonly authorSiglum: string; readonly authorId: string; readonly workId: string };
+export interface QualificationContext { readonly notation:string; readonly sourceNotation:string; readonly example:string; readonly uncertaintyScope:string; readonly meaning:string }
 export interface QualificationDefinition {
+  readonly context?:QualificationContext;
   readonly meaning: string;
   readonly appliesTo: readonly WitnessKind[];
 }
@@ -23,7 +25,7 @@ export interface ManuscriptDefinition { readonly notation:string; readonly manus
 export interface CitationDefinition { readonly notation:string; readonly description:string; readonly recordKind:'greek-author-or-work' }
 export interface OperationDefinition { readonly notation:string; readonly rule:string; readonly meaning:string; readonly description:string; readonly recordKind:'sign'|'abbreviation' }
 export type CompoundMeaning = 'conjunction'|'exclusion'|'version-exclusion';
-export interface CompoundDefinition { readonly notation:string; readonly rule:string; readonly meaning:CompoundMeaning; readonly description:string; readonly recordKind:'sign' }
+export interface CompoundDefinition { readonly notation:string; readonly rule:string; readonly meaning:CompoundMeaning; readonly description:string; readonly recordKind:'sign'; readonly qualifiedParts?:true }
 export interface EvidenceBinding {
   readonly target: EvidenceBindingTarget;
   /** Supporting draft evidence, not proof of interpretation, review or passage applicability. */
@@ -53,7 +55,8 @@ function same(a:VersionRef,b:VersionRef){return a.id===b.id&&a.version===b.versi
 function key(t:EvidenceBindingTarget):string {
   switch(t.kind){
     case 'qualification': case 'note': return JSON.stringify([t.kind,t.notation,t.meaning]);
-    case 'compound': case 'operation': return JSON.stringify([t.kind,t.rule,t.notation,t.meaning]);
+    case 'compound': return JSON.stringify([t.kind,t.rule,t.notation,t.meaning,t.qualifiedParts??false]);
+    case 'operation': return JSON.stringify([t.kind,t.rule,t.notation,t.meaning]);
     case 'remainder': return JSON.stringify([t.kind,t.rule,t.notation]);
     case 'reference': return JSON.stringify([t.kind,t.dataset.id,t.dataset.version,t.siglum,t.witnessKind,t.localId]);
     case 'work': return JSON.stringify([t.kind,t.dataset.id,t.dataset.version,t.authorSiglum,t.authorId,t.workId]);
@@ -65,7 +68,7 @@ function readTarget(v:unknown):EvidenceBindingTarget {
     case 'qualification': case 'note':
       if(exact(v,['kind','notation','meaning'])&&text(v.notation)&&text(v.meaning))return Object.freeze({kind:v.kind,notation:v.notation,meaning:v.meaning});break;
     case 'compound':
-      if(exact(v,['kind','rule','notation','meaning'])&&text(v.rule)&&text(v.notation)&&(v.meaning==='conjunction'||v.meaning==='exclusion'||v.meaning==='version-exclusion'))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation,meaning:v.meaning});break;
+      if((exact(v,['kind','rule','notation','meaning'])||exact(v,['kind','rule','notation','meaning','qualifiedParts'])&&v.qualifiedParts===true&&v.meaning==='conjunction')&&text(v.rule)&&text(v.notation)&&(v.meaning==='conjunction'||v.meaning==='exclusion'||v.meaning==='version-exclusion'))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation,meaning:v.meaning,...(v.qualifiedParts===true?{qualifiedParts:true as const}:{})});break;
     case 'operation':
       if(exact(v,['kind','rule','notation','meaning'])&&text(v.rule)&&text(v.notation)&&text(v.meaning))return Object.freeze({kind:v.kind,rule:v.rule,notation:v.notation,meaning:v.meaning});break;
     case 'remainder':
@@ -132,8 +135,16 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
   }
   const index=new Map<string,EvidenceBinding>();
   for(const entry of config.entries){
-    if(!record(entry)||!(exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&(entry.consume==='qualification-definition'||entry.consume==='manuscript-definition'||entry.consume==='author-definition'||entry.consume==='work-definition'||entry.consume==='operation-definition'||entry.consume==='compound-definition'))||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
+    if(!record(entry)||!(exact(entry,['target','references','consume','context'])&&entry.consume==='qualification-definition'||exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&(entry.consume==='qualification-definition'||entry.consume==='manuscript-definition'||entry.consume==='author-definition'||entry.consume==='work-definition'||entry.consume==='operation-definition'||entry.consume==='compound-definition'))||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
     const target=readTarget(entry.target),id=key(target),label=targetLabel(target);
+    // Context is explicit, never inferred from a substring search of the source prose.
+    let context:QualificationContext|undefined;
+    if(entry.context!==undefined){
+      const x=entry.context;
+      if(target.kind!=='qualification'||entry.consume!=='qualification-definition'||!record(x)||!exact(x,['sourceNotation','example','uncertaintyScope'])||!text(x.sourceNotation)||!text(x.example)||!text(x.uncertaintyScope)||label===x.sourceNotation||!label.includes(x.sourceNotation)||!x.example.endsWith(label)||x.example.length<=label.length)return reject('invalid contextual qualification declaration');
+      context=Object.freeze({notation:label,sourceNotation:x.sourceNotation,example:x.example,uncertaintyScope:x.uncertaintyScope,meaning:target.meaning});
+    }
+    if(target.kind==='compound'&&target.qualifiedParts&&entry.consume!=='compound-definition')return reject('qualified compound must explicitly consume a definition');
     if(index.has(id))return reject('duplicate target');
     const seen=new Set<string>(),records:EvidenceRecordLocation[]=[];
     for(const ref of entry.references){
@@ -144,17 +155,18 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
       if(seen.has(refKey))return reject('duplicate record reference');seen.add(refKey);
       const location=registry.getRecord({file:ref.file,recordId:ref.recordId});
       if(!location)return reject(`missing record ${ref.file}#${ref.recordId}`);
-      if((location.record.kind??null)!==ref.recordKind||!registry.findByNotation(label,ref.file).includes(location))return reject(`incompatible record kind or written label ${ref.file}#${ref.recordId} for ${label}`);
+      if((location.record.kind??null)!==ref.recordKind||!registry.findByNotation(context?.sourceNotation??label,ref.file).includes(location))return reject(`incompatible record kind or written label ${ref.file}#${ref.recordId} for ${label}`);
       records.push(location);
     }
     let qualificationDefinition:QualificationDefinition|undefined;
     if(entry.consume==='qualification-definition'){
       if(target.kind!=='qualification'||records.length!==1)return reject('qualification consumption requires one qualification record');
       const r=records[0]!.record, kinds:readonly WitnessKind[]=['manuscript','group','version','printed-edition','patristic-source'];
-      // Only direct, witness-kind scoped definitions are supported here. No contextual prose,
-      // observations, apparatus-dependent definitions or manuscript subtypes become rules.
+      // Direct definitions and explicitly declared contextual marker examples only.
+      // No prose, observations, apparatus-dependent definitions or manuscript subtypes become rules.
       if(typeof r.meaning!=='string'||!r.meaning.trim()||!Array.isArray(r.appliesTo)||!r.appliesTo.length||!r.appliesTo.every(k=>kinds.includes(k))||new Set(r.appliesTo).size!==r.appliesTo.length)return reject('unsupported qualification definition or applicability');
-      qualificationDefinition=Object.freeze({meaning:r.meaning,appliesTo:Object.freeze([...r.appliesTo] as WitnessKind[])});
+      if(context&&(r.kind!==undefined||r.uncertaintyScope!==context.uncertaintyScope||!Array.isArray(r.notations)||!r.notations.includes(context.sourceNotation)||!Array.isArray(r.examples)||!r.examples.some(x=>record(x)&&x.written===context!.example)||r.appliesTo.length!==1||r.appliesTo[0]!=='manuscript'))return reject('unsupported contextual qualification source example or scope');
+      qualificationDefinition=Object.freeze({meaning:r.meaning,appliesTo:Object.freeze([...r.appliesTo] as WitnessKind[]),...(context?{context}:{})});
     }
     let manuscript:ManuscriptReferenceUse|undefined;
     if(entry.consume==='manuscript-definition'){
@@ -194,7 +206,7 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
       if(target.kind!=='compound'||records.length!==1)return reject('compound consumption requires one compound sign record');
       const r=records[0]!.record;
       if(r.kind!==undefined||!Array.isArray(r.notations)||!r.notations.includes(target.notation)||typeof r.meaning!=='string'||!r.meaning.trim()||r.meaning.length>2048)return reject('unsupported compound definition or exact notation');
-      compound=compoundProvenance(records[0]!,Object.freeze({notation:target.notation,rule:target.rule,meaning:target.meaning,description:r.meaning,recordKind:'sign'}));
+      compound=compoundProvenance(records[0]!,Object.freeze({notation:target.notation,rule:target.rule,meaning:target.meaning,description:r.meaning,recordKind:'sign',...(target.qualifiedParts?{qualifiedParts:true as const}:{})}));
     }
     index.set(id,Object.freeze({target,records:Object.freeze(records),...(compound?{compoundProvenance:compound}:{}),...(operation?{operationProvenance:operation}:{}),...(citation?{citationProvenance:citation}:{}),...(manuscript?{manuscriptProvenance:manuscript}:{}),...(qualificationDefinition?{qualificationDefinition,qualificationProvenance:qualificationProvenance(records[0]!,qualificationDefinition)}:{})}));
   }

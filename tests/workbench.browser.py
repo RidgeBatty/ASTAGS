@@ -6,6 +6,7 @@ and corpus-library fetch mocked; this does not verify HTTP/CSP integration. Requ
 import argparse
 import base64
 import json
+import os
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -15,7 +16,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--url', default='http://127.0.0.1:8765/')
 parser.add_argument('--offline', action='store_true')
 parser.add_argument('--require-evidence', action='store_true', help='Fail if the private Genesis evidence collection is absent')
-parser.add_argument('--chromium', help='Optional installed Chromium executable')
+parser.add_argument('--chromium', default=os.environ.get('ASTAGS_CHROMIUM'), help='Optional installed Chromium executable (or ASTAGS_CHROMIUM)')
 args = parser.parse_args()
 
 with sync_playwright() as pw:
@@ -76,10 +77,12 @@ with sync_playwright() as pw:
         page.goto(args.url)
     el = page.locator
     expect(el('#example')).to_be_enabled()
+    build=json.loads((ROOT/'BUILD.json').read_text(encoding='utf-8'))
+    expect(el('.top .version')).to_contain_text(f"Build {build['build']}")
     if evidence:
         expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
-        expect(el('#profile-status')).to_contain_text('47 draft operational reference bindings validated')
-        expect(el('#profile-status')).to_contain_text('11 witness qualification definitions enabled for interpretation')
+        expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
+        expect(el('#profile-status')).to_contain_text('13 witness qualification definitions enabled for interpretation')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
     expect(el('#mode-documents')).to_be_checked()
@@ -739,7 +742,7 @@ with sync_playwright() as pw:
         page.evaluate('globalThis.failEvidence=null')
         el('#profile').select_option('custom');el('#profile').select_option('genesis')
         if evidence:
-            expect(el('#profile-status')).to_contain_text('47 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
             page.evaluate('globalThis.failBindings=true')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text('reference bindings rejected: Evidence bindings: missing record')
@@ -750,7 +753,7 @@ with sync_playwright() as pw:
             el('#workspace-input-tab').click()
             page.evaluate('globalThis.failBindings=false')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
-            expect(el('#profile-status')).to_contain_text('47 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
             # Missing evidence must never reuse the previous consumed payload.
             el('#apparatus').fill('α] β 664c1');el('#parse').click()
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
@@ -790,7 +793,7 @@ with sync_playwright() as pw:
             page.evaluate('(bundle)=>{globalThis.failEvidence=null;globalThis.evidenceOverride=bundle}',bundle)
             before=page.evaluate('globalThis.evidenceRequests')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
-            expect(el('#profile-status')).to_contain_text('11 witness qualification definitions enabled for interpretation')
+            expect(el('#profile-status')).to_contain_text('13 witness qualification definitions enabled for interpretation')
             assert page.evaluate('globalThis.evidenceRequests')==before+1
             return before+1
         def download(button):
@@ -822,7 +825,7 @@ with sync_playwright() as pw:
             assert q==dq and q['referenceUse']['definition']['meaning']==expected
             assert q['referenceUse']['outcome']=='candidate-'+outcome
             assert bool(q['meaning']['candidates'])==(outcome=='retained')
-            assert doc['version']=='0.9' and marker not in raw.decode('utf-8')
+            assert doc['version']=='0.10' and marker not in raw.decode('utf-8')
             # Repeated export of the same invocation is byte-identical. Manual
             # reparses intentionally receive new source IDs; compare provenance.
             assert download('#export-interchange')==raw
@@ -883,7 +886,7 @@ with sync_playwright() as pw:
         assert page.evaluate('globalThis.evidenceRequests')==requests
         print('PASS: operation marker hover, exact excerpt, unresolved target and both exports')
         # Pass 4: compound definition belongs to the relation, not its individual sigla.
-        expect(el('#profile-status')).to_contain_text('3 compound definitions enabled')
+        expect(el('#profile-status')).to_contain_text('4 compound definitions enabled')
         el('#workspace-input-tab').click();el('#apparatus').fill('α] β 25-72-125');el('#parse').click()
         expect(el('#run-metadata')).to_contain_text('Compound evidence: bound')
         tag=el('#tagged-app .semantic-tag[data-role="relation"]').filter(has_text=re.compile(r'^-$')).first
@@ -899,6 +902,28 @@ with sync_playwright() as pw:
         assert link['relation']['state']=='unresolved' and link['witnessSet']['state']=='unresolved'
         assert page.evaluate('globalThis.evidenceRequests')==requests
         print('PASS: compound relation tooltip, exact excerpt, unresolved membership and both exports')
+        # Build 53: contextual uncertainty and relation-level qualified composition.
+        for notation,marker,scope,record in [('31(vid)','(vid)','reading','uncertain-reading'),('31*vid','*vid','original-or-corrected-state','uncertain-hand')]:
+            el('#workspace-input-tab').click();el('#apparatus').fill('α] β '+notation);el('#parse').click()
+            tag=el('#tagged-app .semantic-tag[data-role="qualification"]').filter(has_text=re.compile('^'+re.escape(marker)+'$'))
+            tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Context: '+scope)
+            expect(el('#annotation-tooltip')).to_contain_text('specifications.json#'+record)
+            tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
+            excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_be_visible()
+            doc=json.loads(download('#export-interchange'));diagnostic=json.loads(download('#export-run'))
+            q=doc['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]
+            assert q==diagnostic['run']['semantics']['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]
+            assert q['referenceUse']['definition']['context']['uncertaintyScope']==scope and q['meaning']['state']=='unresolved'
+        el('#workspace-input-tab').click();el('#apparatus').fill('α] β 25c-72');el('#parse').click()
+        tag=el('#tagged-app .semantic-tag[data-role="relation"]').filter(has_text=re.compile(r'^-$')).first
+        tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Qualified manuscript link')
+        tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
+        excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_be_visible()
+        doc=json.loads(download('#export-interchange'));link=doc['entries'][0]['readings'][0]['linkedAttestations'][0]
+        assert link['compoundDefinition']['definition']['qualifiedParts'] is True and link['relation']['state']=='unresolved'
+        assert link['parts'][0]['qualifications'][0]['referenceUse']['recordId']=='later-correction'
+        assert page.evaluate('globalThis.evidenceRequests')==requests
+        print('PASS: Build 53 contextual uncertainty and qualified link tooltip, excerpt and export')
         print('PASS: JSON-only change and restoration through parser, tooltip, inspector and both exports')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))

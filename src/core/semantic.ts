@@ -77,7 +77,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
       const qs=nodes(w,c.qualificationRule);
       const sigSpan=makeSpan(app,w.span.start,qs[0]?.span.start??w.span.end),raw=sourceText(app,sigSpan);
       const witness=identity(raw,sigSpan,'witness');
-      const qualifications=qs.map(q=>resolveWitnessQualificationWithProvenance(sourceText(app,q.span),q.span,c.qualificationMeanings,profileStatus,witness,evidenceBindings));
+      const qualifications=qs.map(q=>resolveWitnessQualificationWithProvenance(sourceText(app,q.span),q.span,c.qualificationMeanings,profileStatus,witness,evidenceBindings,qs.length===1&&q.span.start>w.span.start&&q.span.end===w.span.end&&referenceContext.declarations.every(d=>refs.some(r=>r.id===d.id&&r.version===d.version))));
       return {span:w.span,basis:'explicit',witness,...resolveManuscriptClassification(raw,sigSpan,witness,referenceContext,evidenceBindings),qualifications,exclusions:[],availability:missing('Kopfleiste/group availability not resolved')};
     }
     const witnessNodes=c.witnessRules.flatMap(rule=>scoped(n,rule)).sort((a,b)=>a.span.start-b.span.start);

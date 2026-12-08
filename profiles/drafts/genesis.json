@@ -8759,6 +8759,63 @@
           }
         ],
         "consume": "compound-definition"
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "(vid)",
+          "meaning": "uncertain-reading"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "uncertain-reading",
+            "recordKind": null
+          }
+        ],
+        "consume": "qualification-definition",
+        "context": {
+          "sourceNotation": "vid",
+          "example": "31(vid)",
+          "uncertaintyScope": "reading"
+        }
+      },
+      {
+        "target": {
+          "kind": "qualification",
+          "notation": "*vid",
+          "meaning": "uncertain-hand-status"
+        },
+        "references": [
+          {
+            "file": "specifications.json",
+            "recordId": "uncertain-hand",
+            "recordKind": null
+          }
+        ],
+        "consume": "qualification-definition",
+        "context": {
+          "sourceNotation": "vid",
+          "example": "31 *vid",
+          "uncertaintyScope": "original-or-corrected-state"
+        }
+      },
+      {
+        "target": {
+          "kind": "compound",
+          "rule": "linked-witnesses",
+          "notation": "-",
+          "meaning": "conjunction",
+          "qualifiedParts": true
+        },
+        "references": [
+          {
+            "file": "signs-and-operators.json",
+            "recordId": "linked-witnesses",
+            "recordKind": null
+          }
+        ],
+        "consume": "compound-definition"
       }
     ]
   }

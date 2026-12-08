@@ -119,10 +119,38 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
     for(const paragraph of location.paragraphs)assert.ok(!out.json.includes(JSON.stringify(paragraph.text)));
     const diagnostic=JSON.parse(diagnosticExport(run,profile,refs,context));assert.deepEqual(compound(diagnostic.run),item);
   }
-  for(const notation of ['25-25','25c-72','C-25-72','z-120c','C-999999','Aeth-C','25-72´']){const run=opRun('α] β '+notation,first.bindings);assert.ok(run.semantics.entries.every(e=>e.readings.every(r=>[...(r.linkedAttestations??[]),...(r.versionExclusions??[])].every(x=>!x.compoundDefinition))),notation);}
+  for(const notation of ['25-25','C-25-72','z-120c','C-999999','Aeth-C','25-72´']){const run=opRun('α] β '+notation,first.bindings);assert.ok(run.semantics.entries.every(e=>e.readings.every(r=>[...(r.linkedAttestations??[]),...(r.versionExclusions??[])].every(x=>!x.compoundDefinition))),notation);}
   const changedCompound=structuredClone(received),compoundCatalog=JSON.parse(changedCompound.files['signs-and-operators.json']);compoundCatalog.records.find(x=>x.id==='linked-witnesses').meaning='Synthetic revised link definition';changedCompound.files['signs-and-operators.json']=JSON.stringify(compoundCatalog);
   const compoundRegistry=createEvidenceRegistry(loadEditionEvidence(changedCompound,'gott-genesis-1974')),compoundBindings=bindEditionEvidence(profile,refs,compoundRegistry),oldCompound=opRun('α] β 25-72',first.bindings),newCompound=opRun('α] β 25-72',compoundBindings);
   assert.deepEqual(compound(oldCompound).relation,compound(newCompound).relation);assert.equal(compound(newCompound).compoundDefinition.definition.description,'Synthetic revised link definition');assert.equal(referenceSource(compound(oldCompound).compoundDefinition,compoundRegistry,compoundBindings),undefined);assert.equal(createInterchange(oldCompound,profile,refs,context,compoundBindings).status,'invalid');
+
+  // Build 53: contextual uncertainty and qualified-link definitions are separate evidence uses.
+  const qOf=r=>r.semantics.entries[0]?.readings[0]?.attestations[0]?.qualifications[0];
+  for(const [notation,scope,record] of [['31(vid)','reading','uncertain-reading'],['31*vid','original-or-corrected-state','uncertain-hand']]){
+    const run=opRun('α] β '+notation,first.bindings),prior=opRun('α] β '+notation),q=qOf(run),use=q.referenceUse;
+    assert.deepEqual(q.meaning,qOf(prior).meaning);assert.equal(use.definition.context.uncertaintyScope,scope);assert.equal(use.recordId,record);assert.equal(use.outcome,'candidate-retained');
+    const location=referenceSource(use,first.registry,first.bindings);assert.ok(location);assert.equal(use.definition.meaning,location.record.meaning);
+    assert.equal(collectAnnotations(run,profile.semantics).apparatus.filter(a=>a.referenceUse?.definition.context).length,1);
+    const out=createInterchange(run,profile,refs,context,first.bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(qOf({semantics:out.document}),q);
+    for(const mutate of [d=>d.version='0.9',d=>qOf({semantics:d}).referenceUse.definition.context.notation='vid',d=>qOf({semantics:d}).referenceUse.definition.context.meaning='fabricated',d=>qOf({semantics:d}).span.start--]){const bad=structuredClone(out.document);mutate(bad);assert.equal(validateInterchange(bad).status,'invalid');}
+    const priorFormat=structuredClone(out.document);delete qOf({semantics:priorFormat}).referenceUse;priorFormat.version='0.9';assert.equal(validateInterchange(priorFormat).status,'valid');
+    const altered=structuredClone(received),c=JSON.parse(altered.files['specifications.json']);c.records.find(x=>x.id===record).meaning='Changed contextual definition';altered.files['specifications.json']=JSON.stringify(c);
+    const registry=createEvidenceRegistry(loadEditionEvidence(altered,'gott-genesis-1974')),bindings=bindEditionEvidence(profile,refs,registry);assert.equal(referenceSource(use,registry,bindings),undefined);assert.equal(createInterchange(run,profile,refs,context,bindings).status,'invalid');
+    assert.equal(qOf(opRun('α] β '+notation,bindings)).referenceUse.definition.meaning,'Changed contextual definition');
+    c.records.find(x=>x.id===record).uncertaintyScope='wrong';altered.files['specifications.json']=JSON.stringify(c);assert.throws(()=>bindEditionEvidence(profile,refs,createEvidenceRegistry(loadEditionEvidence(altered,'gott-genesis-1974'))),/contextual qualification/);
+  }
+  for(const notation of ['31vid','31* (vid)','31 (vid)','Aeth(vid)','999999*vid','25c pr m(vid)'])assert.ok(!qOf(opRun('α] β '+notation,first.bindings))?.referenceUse?.definition.context,notation);
+  for(const notation of ['25c-72','25-72*','25c-72c1']){
+    const run=opRun('α] β '+notation,first.bindings),item=compound(run),use=item.compoundDefinition;
+    assert.equal(use.definition.qualifiedParts,true);assert.equal(item.relation.state,'unresolved');assert.equal(item.witnessSet.state,'unresolved');
+    assert.ok(item.parts.some(a=>a.qualifications[0]?.referenceUse?.outcome==='candidate-retained'));assert.ok(referenceSource(use,first.registry,first.bindings));
+    const out=createInterchange(run,profile,refs,context,first.bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));
+    for(const mutate of [d=>d.version='0.9',d=>delete compound({semantics:d}).compoundDefinition.definition.qualifiedParts,d=>delete compound({semantics:d}).parts.find(a=>a.qualifications.length).qualifications[0].referenceUse,d=>{const members=compound({semantics:d}).witnessSet.candidates[0].value.members;members.find(m=>m.qualification).qualification='fabricated';}]){const bad=structuredClone(out.document);mutate(bad);assert.equal(validateInterchange(bad).status,'invalid');}
+    const previous=structuredClone(profile);previous.evidenceBindings.entries=previous.evidenceBindings.entries.filter(e=>!e.context&&!e.target.qualifiedParts);
+    const oldBindings=bindEditionEvidence(previous,refs,first.registry),old=runSemanticWorkbench(main,source('α] β '+notation,'apparatus'),previous,refs,undefined,undefined,1,undefined,undefined,undefined,oldBindings);
+    const {compoundDefinition,...rest}=item;assert.deepEqual(rest,compound(old));
+  }
+  for(const notation of ['25*vid-72','25-72(vid)','25te-72','25c-25','z-120c','C-25c'])assert.ok(!compound(opRun('α] β '+notation,first.bindings))?.compoundDefinition,notation);
 
   // Alter only a copied reference JSON response, never the private on-disk files.
   const altered=structuredClone(received),catalog=JSON.parse(altered.files['specifications.json']);
@@ -187,9 +215,9 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   assert.equal(parsed.status,'complete');const profile=parsed.profile;
   const refs=loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references);
   const bound=bindEditionEvidence(profile,[refs],registry);
-  assert.equal(bound.entries.length,47);
-  assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,11);
-  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);assert.equal(bound.entries.filter(b=>b.operationProvenance).length,9);assert.equal(bound.entries.filter(b=>b.compoundProvenance).length,3);
+  assert.equal(bound.entries.length,50);
+  assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,13);
+  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);assert.equal(bound.entries.filter(b=>b.operationProvenance).length,9);assert.equal(bound.entries.filter(b=>b.compoundProvenance).length,4);
   assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='author-definition').length,5);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='work-definition').length,2);
   for(const entry of profile.evidenceBindings.entries){
     const result=bound.get(entry.target);assert.ok(result);

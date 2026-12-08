@@ -1216,5 +1216,20 @@
     "manuscriptDefinitions": 6,
     "citationDefinitions": 7,
     "compoundDefinitions": 3
+  },
+  "build53": {
+    "inherits": "m02p06h4",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.53"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "1ce7d373b862495d39daa01278eb5ff909d6eb4e70ac08a22c231b6d04b29165"
+    },
+    "contextualDefinitions": 2,
+    "qualifiedCompoundDefinitions": 1
   }
 }

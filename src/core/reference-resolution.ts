@@ -95,11 +95,19 @@ export function resolveQualificationMeaning(raw:string,span:SourceSpan,definitio
 /** Consume a direct, explicitly selected draft definition only in witness context.
  * A draft source cannot authorize selection, identity, availability or complement inference.
  */
-export function resolveWitnessQualificationWithProvenance(raw:string,span:SourceSpan,definitions:SemanticRules['qualificationMeanings'],profileStatus:ReviewStatus,witness:Interpretation<WitnessRef>,bindings?:EvidenceBindings):Qualification{
+export function resolveWitnessQualificationWithProvenance(raw:string,span:SourceSpan,definitions:SemanticRules['qualificationMeanings'],profileStatus:ReviewStatus,witness:Interpretation<WitnessRef>,bindings?:EvidenceBindings,allowContextual=false):Qualification{
   const def=definitions.find(x=>x.notation===raw);
   const bound=def&&bindings?.get({kind:'qualification',notation:raw,meaning:def.meaning});
   const definition=bound?.qualificationDefinition;
   if(!def||!bound||!definition||!bound.qualificationProvenance)return {span,meaning:resolveQualificationMeaning(raw,span,definitions,profileStatus)};
+  if(definition.context){
+    const meaning=resolveQualificationMeaning(raw,span,definitions,profileStatus);
+    const possible=witness.state==='resolved'?[witness.selected]:witness.state==='unresolved'?witness.candidates:[];
+    // Contextual source corroborates only an already mapped, local manuscript specification.
+    // Keep the prior interpretation (including membership proof) exactly intact.
+    if(!allowContextual||possible.length!==1||possible[0]!.value.kind!=='manuscript'||meaning.state!=='unresolved'||meaning.candidates.length!==1||meaning.candidates[0]!.value!==definition.context.meaning)return {span,meaning};
+    return {span,meaning,referenceUse:{...bound.qualificationProvenance,outcome:'candidate-retained'}};
+  }
   const location=bound.records[0]!;
   const candidate:Candidate<string>={value:def.meaning,evidence:[{kind:'rule',description:`${definition.meaning} · applies to: ${definition.appliesTo.join(', ')} · ${location.ref.file}#${location.ref.recordId} · ${location.document.declaration.original} · draft source evidence`,span}]};
   const possible=witness.state==='resolved'?[witness.selected]:witness.candidates;

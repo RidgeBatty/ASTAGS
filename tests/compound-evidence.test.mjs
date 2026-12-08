@@ -5,13 +5,20 @@ import {loadSyntaxProfile,loadReferenceDataset,loadEditionEvidence,createEvidenc
 import {collectAnnotations,referenceSource} from '../web/annotations.js';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
 // Synthetic source catalogue, using a contrasting separator to exercise the generic mechanism.
-function fixture(separator='~',description='Synthetic manuscript-link sign'){
+function fixture(separator='~',description='Synthetic manuscript-link sign',composition=false){
  const raw=read('../profiles/drafts/genesis.json'),edition='synthetic-compounds',sha='a'.repeat(64);
  raw.lexicalRules.find(x=>x.id==='hyphen-minus').match.value=separator;
  raw.evidenceBindings={version:'1',status:'draft',sourceEditionId:edition,entries:[{target:{kind:'compound',rule:'linked-witnesses',notation:separator,meaning:'conjunction'},references:[{file:'terms.json',recordId:'link',recordKind:null}],consume:'compound-definition'}]};
- const manifest={formatVersion:'1',edition:{id:edition},authority:'synthetic',rights:'synthetic',runtimeEnabled:false,reviewStatus:'draft',sourceDocuments:[{id:'doc',file:'source.json',original:'synthetic.rtf',sha256:sha,paragraphCount:1}],evidenceFiles:[{file:'terms.json',recordCount:1}]};
+ if(composition){
+  raw.evidenceBindings.entries.push({target:{kind:'compound',rule:'linked-witnesses',notation:separator,meaning:'conjunction',qualifiedParts:true},references:[{file:'terms.json',recordId:'link',recordKind:null}],consume:'compound-definition'});
+  raw.evidenceBindings.entries.push({target:{kind:'qualification',notation:'c',meaning:'later-correction'},references:[{file:'terms.json',recordId:'correct',recordKind:null}],consume:'qualification-definition'});
+  raw.semantics.qualificationMeanings.find(q=>q.notation==='*vid').meaning='synthetic-state';
+  raw.evidenceBindings.entries.push({target:{kind:'qualification',notation:'*vid',meaning:'synthetic-state'},references:[{file:'terms.json',recordId:'context',recordKind:null}],consume:'qualification-definition',context:{sourceNotation:'vid',example:'25*vid',uncertaintyScope:'synthetic-scope'}});
+ }
+ const manifest={formatVersion:'1',edition:{id:edition},authority:'synthetic',rights:'synthetic',runtimeEnabled:false,reviewStatus:'draft',sourceDocuments:[{id:'doc',file:'source.json',original:'synthetic.rtf',sha256:sha,paragraphCount:1}],evidenceFiles:[{file:'terms.json',recordCount:composition?3:1}]};
  const doc={id:'doc',sourceFile:'synthetic.rtf',archive:'fixture',archiveMember:'synthetic.rtf',sha256:sha,sizeBytes:10,extraction:{},paragraphs:[{id:'p1',printedPage:null,kind:'paragraph',text:'Synthetic paragraph',runs:[{text:'Synthetic paragraph',style:[]}]}]};
  const catalog={formatVersion:'1',edition,status:'draft-source-evidence',runtimeEnabled:false,description:'synthetic',records:[{id:'link',notations:[separator],meaning:description,source:{documentId:'doc',paragraphIds:['p1'],printedPages:[null]}}]};
+ if(composition){const source=catalog.records[0].source;catalog.records.push({id:'correct',notations:['c'],meaning:'Synthetic correction',appliesTo:['manuscript'],source},{id:'context',notations:['vid'],meaning:'Synthetic uncertain state',appliesTo:['manuscript'],uncertaintyScope:'synthetic-scope',examples:[{written:'25*vid'}],source});}
  const p=loadSyntaxProfile(JSON.stringify(raw));assert.equal(p.status,'complete');const profile=p.profile,refs=[loadReferenceDataset(JSON.stringify(read('../profiles/drafts/genesis-references.json')),profile.edition,profile.references)];
  const registry=createEvidenceRegistry(loadEditionEvidence({manifest:JSON.stringify(manifest),files:{'source.json':JSON.stringify(doc),'terms.json':JSON.stringify(catalog)}},edition));
  return {profile,refs,registry,bindings:bindEditionEvidence(profile,refs,registry)};
@@ -34,4 +41,17 @@ test('compound definition consumption is exact, scoped, draft and does not chang
 });
 test('compound binding rejects wrong role, disabled convention and mismatched source label',()=>{
  const f=fixture();for(const mutate of [p=>p.evidenceBindings.entries[0].target.rule='reading',p=>p.semantics.witnessSets.linked.conjunction=false,p=>p.evidenceBindings.entries[0].target.notation='-',p=>p.evidenceBindings.entries[0].target.meaning='version-exclusion',p=>p.evidenceBindings.entries[0].references.push(p.evidenceBindings.entries[0].references[0])]){const p=structuredClone(f.profile);mutate(p);assert.throws(()=>bindEditionEvidence(p,f.refs,f.registry),/Evidence bindings/);}
+});
+
+test('specification composition is explicit and profile-owned, with exact local scopes and opt-out',()=>{
+ const f=fixture('~','Synthetic link',true),linked=run(f,'25c~72'),l=links(linked)[0];assert.equal(l.compoundDefinition.definition.qualifiedParts,true);assert.equal(l.parts[0].qualifications[0].referenceUse.recordId,'correct');assert.equal(l.witnessSet.candidates[0].value.members.find(m=>m.witness.id.localId==='25').qualification,'later-correction');
+ const exp=createInterchange(linked,f.profile,f.refs,ctx,f.bindings);assert.equal(exp.status,'valid',JSON.stringify(exp.issues));assert.equal(validateInterchange(exp.document).status,'valid');
+ const plain=run(f,'25c~72',false);assert.equal(links(plain)[0].compoundDefinition,undefined);
+ for(const notation of ['25c~25','25c~999999','25te~72','25*vid~72','C~25c','25c-72'])assert.ok(links(run(f,notation)).every(x=>!x.compoundDefinition),notation);
+ const qOf=r=>r.semantics.entries[0]?.readings[0]?.attestations[0]?.qualifications[0];
+ const scoped=run(f,'25*vid'),q=qOf(scoped);assert.equal(q.referenceUse.definition.context.uncertaintyScope,'synthetic-scope');assert.equal(q.meaning.candidates[0].value,'synthetic-state');assert.deepEqual(q.meaning,qOf(run(f,'25*vid',false)).meaning);
+ assert.equal(qOf(run(f,'25vid'))?.referenceUse,undefined);assert.equal(qOf(run(f,'999999*vid'))?.referenceUse,undefined);
+ const output=createInterchange(scoped,f.profile,f.refs,ctx,f.bindings);assert.equal(output.status,'valid',JSON.stringify(output.issues));
+ assert.equal(referenceSource(q.referenceUse,f.registry,f.bindings).record.id,'context');
+ for(const mutate of [p=>p.evidenceBindings.entries[3].context.example='unwritten*vid',p=>p.evidenceBindings.entries[3].context.uncertaintyScope='other',p=>p.evidenceBindings.entries[3].context.sourceNotation='*',p=>p.evidenceBindings.entries[1].target.meaning='exclusion',p=>delete p.evidenceBindings.entries[1].consume]){const p=structuredClone(f.profile);mutate(p);assert.throws(()=>bindEditionEvidence(p,f.refs,f.registry),/Evidence bindings/);}
 });

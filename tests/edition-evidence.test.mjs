@@ -249,7 +249,7 @@ test('actual-use provenance records consumed and withheld definitions, independe
   assert.equal(qualificationOf(consumingRun(profile,refs)).referenceUse,undefined);
   const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
   assert.equal(qualificationOf(consumingRun(support,refs,bindFixture(support,refs,bundle))).referenceUse,undefined);
-  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.9');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
+  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.10');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
   assert.deepEqual(qualificationOf(JSON.parse(diagnosticExport(run,profile,refs,context)).run).referenceUse,u);
   assert.equal(createInterchange(run,profile,refs,context,first).json,e.json);
   // Editing only original paragraph typography must change the snapshot, even if the

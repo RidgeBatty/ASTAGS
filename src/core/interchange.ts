@@ -11,7 +11,7 @@ import { runSemanticWorkbench, type SemanticEntry, type LinkedAttestation, type 
 import type { Diagnostic, SyntaxNode, Lemma, Interpretation, WitnessRef, Qualification } from './interpretation.js';
 import { validKopfleisteInput, scopedRemainder } from './witness-sets.js';
 import { DEFAULT_PARSE_LIMITS, type SyntaxFragment } from './parser.js';
-export const INTERCHANGE_VERSION = '0.9' as const;
+export const INTERCHANGE_VERSION = '0.10' as const;
 export interface InterchangeFragment {
     readonly span: SourceSpan;
     readonly status: SyntaxFragment['status'];
@@ -109,9 +109,9 @@ function validate(value: unknown): Extract<ValidationResult, {
     status: 'valid';
 }> {
     const d = fields(value, '$', 'format version coordinateUnit engine profile references context sources syntaxStatus semanticStatus fragments entries diagnostics');
-    need(d.format === 'astags-interchange' && ((d.version === INTERCHANGE_VERSION || d.version === '0.8') || d.version === '0.7' || d.version === '0.6' || d.version === '0.5' || d.version === '0.4' || d.version === '0.3' || d.version === '0.2' || d.version === '0.1'), '$', 'Unsupported interchange format/version');
+    need(d.format === 'astags-interchange' && ((d.version === INTERCHANGE_VERSION || d.version === '0.9' || d.version === '0.8') || d.version === '0.7' || d.version === '0.6' || d.version === '0.5' || d.version === '0.4' || d.version === '0.3' || d.version === '0.2' || d.version === '0.1'), '$', 'Unsupported interchange format/version');
     need(d.coordinateUnit === 'UTF-16 code units; zero-based, half-open', '$.coordinateUnit', 'Unsupported coordinate system');
-    const extended=d.version!=='0.1',remainderVersion=d.version==='0.3'||d.version==='0.4'||d.version==='0.5'||d.version==='0.6'||d.version==='0.7'||(d.version===INTERCHANGE_VERSION||d.version==='0.8'),resolvedRemainderVersion=d.version==='0.4'||d.version==='0.5'||d.version==='0.6'||d.version==='0.7'||(d.version===INTERCHANGE_VERSION||d.version==='0.8');
+    const extended=d.version!=='0.1',remainderVersion=d.version==='0.3'||d.version==='0.4'||d.version==='0.5'||d.version==='0.6'||d.version==='0.7'||(d.version===INTERCHANGE_VERSION||d.version==='0.9'||d.version==='0.8'),resolvedRemainderVersion=d.version==='0.4'||d.version==='0.5'||d.version==='0.6'||d.version==='0.7'||(d.version===INTERCHANGE_VERSION||d.version==='0.9'||d.version==='0.8');
     version(d.engine, '$.engine');
     const profile = fields(d.profile, '$.profile', 'id version status semanticVersion');
     str(profile.id, '$.profile.id');
@@ -228,19 +228,24 @@ function validate(value: unknown): Extract<ValidationResult, {
             const pages=array(r.printedPages,p+'.printedPages');need(pages.length>0&&new Set(pages).size===pages.length,p,'Missing or duplicate printed pages');pages.forEach(x=>need(x===null||integer(x,p+'.printedPages')>0,p,'Invalid printed page'));
     }
     function qualification(v: unknown, p: string, outer: SourceSpan, witnessContext?: unknown) {
-        const o = fields(v, p, 'span meaning', ((d.version===INTERCHANGE_VERSION||d.version==='0.8')||d.version==='0.7'||d.version==='0.6'||d.version==='0.5') && witnessContext!==undefined?'referenceUse':'');
+        const o = fields(v, p, 'span meaning', ((d.version===INTERCHANGE_VERSION||d.version==='0.9'||d.version==='0.8')||d.version==='0.7'||d.version==='0.6'||d.version==='0.5') && witnessContext!==undefined?'referenceUse':'');
         span(o.span, p + '.span', outer); meaning(o, 'meaning', p);
         opt(o,'referenceUse',p,(v,p)=>{
             const r=fields(v,p,'kind sourceEditionId catalogFile recordId documentId sourceFile originalFile originalSha256 paragraphIds printedPages definition status outcome evidenceSha256');
             one(r.kind,['qualification-definition'],p+'.kind');one(r.status,['draft'],p+'.status');
             referenceAddress(r,p);
-            const def=fields(r.definition,p+'.definition','meaning appliesTo');str(def.meaning,p+'.definition.meaning');
+            const def=fields(r.definition,p+'.definition','meaning appliesTo',d.version===INTERCHANGE_VERSION?'context':'');str(def.meaning,p+'.definition.meaning');
             const kinds=array(def.appliesTo,p+'.definition.appliesTo');need(kinds.length>0&&new Set(kinds).size===kinds.length,p,'Missing or duplicate applicable witness kinds');kinds.forEach(x=>one(x,['manuscript','group','version','printed-edition','patristic-source'],p+'.definition.appliesTo'));
             const outcome=one(r.outcome,['candidate-retained','candidate-withheld'],p+'.outcome');
             const q=object(o.meaning,p),w=object(witnessContext,p),possible=w.state==='resolved'?[w.selected]:array(w.candidates,p);
             const incompatible=possible.length>0&&possible.every(c=>!kinds.includes(object(object(c,p).value,p).kind));
             need(q.state==='unresolved',p,'Draft consumed definition cannot resolve a qualification');
             need(outcome===(incompatible?'candidate-withheld':'candidate-retained')&&array(q.candidates,p).length===(incompatible?0:1),p,'Reference use outcome differs from witness applicability');
+            opt(def,'context',p,(v,p)=>{
+                const c=fields(v,p,'notation sourceNotation example uncertaintyScope meaning'),notation=str(c.notation,p),sourceNotation=str(c.sourceNotation,p),example=str(c.example,p);str(c.uncertaintyScope,p);
+                const anchor=rawSpan(o.span,p);need(notation===sourceText(app,anchor)&&notation!==sourceNotation&&notation.includes(sourceNotation)&&example.endsWith(notation)&&example.length>notation.length&&anchor.start>outer.start&&anchor.start<anchor.end&&anchor.end===outer.end,p,'Contextual specification notation or scope mismatch');
+                need(kinds.length===1&&kinds[0]==='manuscript'&&(w.state==='resolved'||w.state==='unresolved')&&possible.length===1&&object(object(possible[0],p).value,p).kind==='manuscript'&&outcome==='candidate-retained'&&object(array(q.candidates,p)[0],p).value===str(c.meaning,p),p,'Contextual specification requires a unique manuscript and mapped draft meaning');
+            });
         });
     }
     function witnessSet(v:unknown,p:string){
@@ -268,7 +273,7 @@ function validate(value: unknown): Extract<ValidationResult, {
         interpretation(classification,p+'.manuscriptClassification',(v,p)=>{one(v,['uncial','minuscule'],p);},sig);
         const candidates=array(classification.candidates,p);need(classification.state==='unresolved'&&candidates.length===1&&object(candidates[0],p).value===kind&&supports(candidates[0]),p,'Draft manuscript classification must retain one matching candidate');
     }
-    function attestation(v: unknown, p: string, outer: SourceSpan): SourceSpan { const o = fields(v, p, 'span basis witness qualifications exclusions availability', 'expansion'+(extended?' witnessSet':'')+((d.version===INTERCHANGE_VERSION||d.version==='0.8')||d.version==='0.7'||d.version==='0.6'?' manuscriptClassification referenceUse':'')), s = span(o.span, p + '.span', outer); one(o.basis, ['explicit', 'inferred'], p + '.basis'); interpretation(o.witness, p + '.witness', (v, p) => witness(v, p, false), s); each(o.qualifications, p + '.qualifications', (v, p) => qualification(v, p, s,o.witness)); each(o.exclusions, p + '.exclusions', (v, p) => attestation(v, p, s)); meaning(o, 'availability', p, ['available', 'unavailable', 'fragmentary']); opt(o, 'expansion', p, (v, p) => interpretation(v, p, (v, p) => each(v, p, (v, p) => witness(v, p, false)))); opt(o,'witnessSet',p,witnessSet); manuscriptUse(o,p,s); return s; }
+    function attestation(v: unknown, p: string, outer: SourceSpan): SourceSpan { const o = fields(v, p, 'span basis witness qualifications exclusions availability', 'expansion'+(extended?' witnessSet':'')+((d.version===INTERCHANGE_VERSION||d.version==='0.9'||d.version==='0.8')||d.version==='0.7'||d.version==='0.6'?' manuscriptClassification referenceUse':'')), s = span(o.span, p + '.span', outer); one(o.basis, ['explicit', 'inferred'], p + '.basis'); interpretation(o.witness, p + '.witness', (v, p) => witness(v, p, false), s); each(o.qualifications, p + '.qualifications', (v, p) => {qualification(v, p, s,o.witness);const use=object(v,p).referenceUse;if(use!==undefined&&object(object(use,p).definition,p).context!==undefined)need(array(o.qualifications,p).length===1&&o.basis==='explicit',p,'Contextual specification requires one explicit qualification');}); each(o.exclusions, p + '.exclusions', (v, p) => attestation(v, p, s)); meaning(o, 'availability', p, ['available', 'unavailable', 'fragmentary']); opt(o, 'expansion', p, (v, p) => interpretation(v, p, (v, p) => each(v, p, (v, p) => witness(v, p, false)))); opt(o,'witnessSet',p,witnessSet); manuscriptUse(o,p,s); return s; }
     function ranges(v: unknown, p: string, outer: SourceSpan) { let end = -1; each(v, p, (v, p) => { const o = fields(v, p, 'unit span value'), s = span(o.span, p + '.span', outer); one(o.unit, ['volume', 'page', 'section', 'other'], p + '.unit'); need(s.start >= end && s.start < s.end, p, 'Overlapping, empty or unordered locator'); end = s.end; need(str(o.value, p + '.value') === sourceText(app, s), p + '.value', 'Locator value differs from source'); }); }
     function citationUses(o:Obj,p:string,s:SourceSpan){
         opt(o,'referenceUses',p,(v,p)=>{
@@ -302,7 +307,7 @@ function validate(value: unknown): Extract<ValidationResult, {
         });
     }
     function citation(v: unknown, p: string, outer: SourceSpan): SourceSpan {
-        const o = fields(v, p, 'span author ranges', 'work workContinuations rangeEvidence workNotation qualifications extentNotation'+((d.version===INTERCHANGE_VERSION||d.version==='0.8')||d.version==='0.7'?' referenceUses':'')), s = span(o.span, p + '.span', outer);
+        const o = fields(v, p, 'span author ranges', 'work workContinuations rangeEvidence workNotation qualifications extentNotation'+((d.version===INTERCHANGE_VERSION||d.version==='0.9'||d.version==='0.8')||d.version==='0.7'?' referenceUses':'')), s = span(o.span, p + '.span', outer);
         interpretation(o.author, p + '.author', (v, p) => witness(v, p, true), s);
         opt(o, 'work', p, (v, p) => interpretation(v, p, (v, p) => { need(sameVersion(qualified(v, p).edition, edition), p, 'Foreign work identity'); }, s));
         ranges(o.ranges, p + '.ranges', s);
@@ -320,7 +325,8 @@ function validate(value: unknown): Extract<ValidationResult, {
         opt(x,'compoundDefinition',p,(v,p)=>{
             const r=fields(v,p,'kind sourceEditionId catalogFile recordId documentId sourceFile originalFile originalSha256 paragraphIds printedPages definition status outcome evidenceSha256');
             one(r.kind,['compound-definition'],p);one(r.status,['draft'],p);one(r.outcome,['candidate-retained'],p);referenceAddress(r,p);
-            const def=fields(r.definition,p+'.definition','notation rule meaning description recordKind');
+            const def=fields(r.definition,p+'.definition','notation rule meaning description recordKind',d.version===INTERCHANGE_VERSION?'qualifiedParts':'');
+            if(def.qualifiedParts!==undefined)need(def.qualifiedParts===true&&def.meaning==='conjunction'&&!versionLocal,p,'Invalid qualified compound scope');
             const notation=str(def.notation,p),description=str(def.description,p);str(def.rule,p);one(def.recordKind,['sign'],p);one(def.meaning,['conjunction','exclusion','version-exclusion'],p);
             need(notation.trim().length>0&&notation.length<=256&&description.trim().length>0&&description.length<=2048,p,'Invalid compound definition');
             need(versionLocal?matchesVersionDefinition(x as unknown as VersionExclusion,def as unknown as CompoundDefinition,app):matchesLinkedDefinition(x as unknown as LinkedAttestation,def as unknown as CompoundDefinition,app),p,'Compound definition lacks matching local relationship, identities or notation');
@@ -343,12 +349,12 @@ function validate(value: unknown): Extract<ValidationResult, {
             }else need(set.state==='unresolved'&&array(set.candidates,p).length===0&&x.scope===undefined,p,'Unresolved remainder must have no asserted members or scope');
             found.push(s);
         }));
-         each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation',(extended?'witnessSet':'')+(d.version===INTERCHANGE_VERSION?' compoundDefinition':'')), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); opt(x,'witnessSet',p,witnessSet); compoundUse(x,p,false); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity',d.version===INTERCHANGE_VERSION?'compoundDefinition':''), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); compoundUse(x,p,true); found.push(s); })); for (let i = 0; i < found.length; i++)
+         each(o.attestations, p + '.attestations', (v, p) => found.push(attestation(v, p, outer))); each(o.citations, p + '.citations', (v, p) => found.push(citation(v, p, outer))); opt(o, 'linkedAttestations', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span parts relation',(extended?'witnessSet':'')+((d.version===INTERCHANGE_VERSION||d.version==='0.9')?' compoundDefinition':'')), s = span(x.span, p + '.span', outer); need(array(x.parts, p + '.parts').length >= 2, p, 'Linked expression requires multiple parts'); each(x.parts, p + '.parts', (v, p) => attestation(v, p, s)); meaning(x, 'relation', p); opt(x,'witnessSet',p,witnessSet); compoundUse(x,p,false); found.push(s); })); opt(o, 'versionExclusions', p, (v, p) => each(v, p, (v, p) => { const x = fields(v, p, 'span version member meaning memberIdentity',(d.version===INTERCHANGE_VERSION||d.version==='0.9')?'compoundDefinition':''), s = span(x.span, p + '.span', outer), base = attestation(x.version, p + '.version', s), member = span(x.member, p + '.member', s); need(base.end <= member.start, p, 'Version and excluded member overlap or reversed'); meaning(x, 'meaning', p, ['exclusion']); interpretation(x.memberIdentity, p + '.memberIdentity', (v, p) => witness(v, p)); compoundUse(x,p,true); found.push(s); })); for (let i = 0; i < found.length; i++)
         for (let j = 0; j < i; j++)
             need(!overlap(found[i]!, found[j]!), p, 'Overlapping positive evidence or duplicate scope'); return found; }
     const readingIds = new Set<string>();
     function reading(v: unknown, p: string, outer: SourceSpan): SourceSpan {
-        const o = fields(v, p, 'id span operation textSpans attestations citations notes contextualNotes subreadings', 'target versionExclusions nestedScope counterEvidence variantNotation transpositionOperands placement omissionCause agreements linkedAttestations'+(remainderVersion?' remainders':'')+((d.version===INTERCHANGE_VERSION||d.version==='0.8')?' operationDefinition':'')), s = span(o.span, p + '.span', outer), id = qualified(o.id, p + '.id');
+        const o = fields(v, p, 'id span operation textSpans attestations citations notes contextualNotes subreadings', 'target versionExclusions nestedScope counterEvidence variantNotation transpositionOperands placement omissionCause agreements linkedAttestations'+(remainderVersion?' remainders':'')+((d.version===INTERCHANGE_VERSION||d.version==='0.9'||d.version==='0.8')?' operationDefinition':'')), s = span(o.span, p + '.span', outer), id = qualified(o.id, p + '.id');
         need(id.kind === 'reading' && sameVersion(id.edition, edition) && !readingIds.has(idKey(id)), p + '.id', 'Invalid or duplicate reading identity');
         readingIds.add(idKey(id));
         meaning(o, 'operation', p, ['substitution', 'addition', 'omission', 'transposition', 'other']);
