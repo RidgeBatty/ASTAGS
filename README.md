@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**M02-P06g.8 — combined reference acceptance (engineering preview).** The complete private reference path is now covered by a single `npm run check:p06g` gate: existing M02 regression suite, real local evidence HTTP integration through semantic projection and exports, and the offline Chromium workbench suite. JSON-only definition/applicability and paragraph changes must propagate consistently to actual-use provenance, tooltips, source excerpts and exports; reactivation restores the original snapshot. No new runtime features or review promotions. See [M02-P06g.8](docs/milestones/M02-P06g.8.md).
+
 **M02-P06g.7 — detailed source evidence inspector (engineering preview).** Expand **Original source excerpt** under **Reference actually used** to read the exact linked extracted paragraphs with their preserved superscripts, subscripts, italics, bold and underline. The excerpt is shown only when the semantic payload matches the active immutable binding snapshot; no notation lookup, extra requests, or export of private paragraph text. See [M02-P06g.7](docs/milestones/M02-P06g.7.md).
 
 **M02-P06g.6 — scholarly hover tooltips (engineering preview).** Hover or keyboard-focus a tagged element for a floating interpretation bubble. Actually consumed qualification references show their definition, applicability outcome, draft status, catalog/record identity, original and extracted source filenames, pages and paragraph IDs. Other roles have a concise semantic or provisional-syntax preview, explicitly without actual-use provenance. No notation lookup, new reference requests or source-text changes. Click remains the detailed inspector; Escape dismisses the bubble. See [M02-P06g.6](docs/milestones/M02-P06g.6.md).
@@ -80,6 +82,18 @@ npm run check:m02
 ```
 
 Runs strict compilation and standard tests, registry synchronization, the full private corpus suite, deterministic benchmark tests, a fresh benchmark/review, M01 structural snapshot regression on the successor, and the M02-P06e additive structural and semantic snapshot/determinism gates, including P06c provisional framing, operation targets, references and witness sets, including preservation of the frozen P05 cohort. `npm run check:m01` remains the structural regression gate; the exact original M01 candidate metadata is archived in ASTAGS-22. Requires the four original text files, frozen Genesis XML and Python 3 (for the historical XML adapter). Missing or changed inputs fail the command; there is no silent skip or substitute corpus. The normal `npm run check` remains available without private inputs. Reports remain in ignored `benchmark-results/`; the final test prints engineering acceptance and the outstanding scholarly/public-release gates. This command does not install dependencies, run the optional browser harness, or claim scholarly correctness. For browser acceptance and the scope of the snapshot see [P07d](docs/milestones/M01-P07d.md).
+
+### P06g reference acceptance gate
+
+With the original private corpus and Genesis evidence collection installed, plus Python 3 and Python Playwright/Chromium available for development testing:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+npm run check:p06g
+```
+
+To use an already installed Chromium, pass its executable path (quote paths containing spaces): `npm run check:p06g -- --chromium /path/to/chromium`. The command runs `check:m02`, the private HTTP/reference integration tests and the actual compiled workbench in the offline DOM harness. All stages must pass; required private evidence is not silently skipped. Browser network responses are mocked in this mode, while native HTTP integration is tested separately. The JSON mutation test changes only a memory copy; no private source files are edited. `npm run test:evidence` is the shorter build-and-reference test suite and does not require Playwright. For live browser acceptance, build/start the local server and run `python tests/workbench.browser.py --require-evidence` separately (without `--offline`). See [P06g.8](docs/milestones/M02-P06g.8.md).
 
 ### Semantic benchmark (CLI)
 

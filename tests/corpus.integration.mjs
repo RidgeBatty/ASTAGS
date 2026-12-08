@@ -250,19 +250,26 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
   assert.deepEqual(active.semantics.kopfleiste,base.semantics.kopfleiste);
   const old=observations(base.semantics.entries),next=observations(active.semantics.entries);assert.deepEqual(next.resolved,old.resolved,`record ${i}`);
   assert.deepEqual(next.qualification.map(x=>x[0]),old.qualification.map(x=>x[0]));
-  for(const [j,[path,meaning,use]] of next.qualification.entries())if(JSON.stringify(meaning)!==JSON.stringify(old.qualification[j][1])){
-   assert.ok(!path.includes('.citations['),'Witness definitions must not change citation qualifications');
-   assert.equal(meaning.state,'unresolved');changed++;if(!meaning.candidates.length)withheld++;
-   assert.ok(use,`missing actual use at ${path}`);actualUses++;
+  for(const [j,[path,meaning,use]] of next.qualification.entries()){
+   const differs=JSON.stringify(meaning)!==JSON.stringify(old.qualification[j][1]);
+   assert.equal(old.qualification[j][2],undefined,'Profile-only interpretation must not claim actual use');
+   if(differs){changed++;assert.ok(use,`missing actual use at ${path}`);}
+   if(!use)continue;
+   actualUses++;assert.ok(!path.includes('.citations['),'Witness definitions must not change citation qualifications');
+   assert.equal(meaning.state,'unresolved');if(!meaning.candidates.length)withheld++;
    assert.equal(use.outcome,meaning.candidates.length?'candidate-retained':'candidate-withheld');
-   const location=bindings.entries.flatMap(b=>b.records).find(x=>x.ref.file===use.catalogFile&&x.ref.recordId===use.recordId);assert.ok(location);
+   const location=bindings.entries.filter(b=>b.qualificationDefinition).flatMap(b=>b.records).find(x=>x.ref.file===use.catalogFile&&x.ref.recordId===use.recordId);assert.ok(location);
    assert.equal(use.originalFile,location.document.declaration.original);assert.deepEqual(use.paragraphIds,location.record.source.paragraphIds);assert.deepEqual(use.printedPages,location.record.source.printedPages);
    assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
-
    if(meaning.candidates.length)assert.match(meaning.candidates[0].evidence[0].description,/specifications.json#/);
   }
-  const exported=createInterchange(active,profile,refs,{mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})},bindings);
-  assert.equal(exported.status,'valid',JSON.stringify(exported.issues));selected++;
+  const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};
+  const exported=createInterchange(active,profile,refs,context,bindings);
+  assert.equal(exported.status,'valid',JSON.stringify(exported.issues));
+  const repeated=runSemanticWorkbench(s.mainText,s.apparatus,profile,refs,at,undefined,1,scope,explicit?header:undefined,undefined,bindings);
+  const replay=createInterchange(repeated,profile,refs,context,bindings);
+  assert.equal(replay.status,'valid',JSON.stringify(replay.issues));assert.equal(replay.json,exported.json,`Bound export replay differs for record ${i}`);
+  selected++;
  }
  assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
 });

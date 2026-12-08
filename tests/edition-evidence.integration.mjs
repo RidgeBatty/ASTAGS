@@ -5,7 +5,9 @@ import {readFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
-import {loadEditionEvidence,createEvidenceRegistry,loadSyntaxProfile,loadReferenceDataset,bindEditionEvidence} from '../dist/core/index.js';
+import {createHash} from 'node:crypto';
+import {collectAnnotations,referenceSource} from '../web/annotations.js';
+import {loadEditionEvidence,createEvidenceRegistry,loadSyntaxProfile,loadReferenceDataset,bindEditionEvidence,ingestText,runSemanticWorkbench,createInterchange,diagnosticExport,validateInterchange} from '../dist/core/index.js';
 test('installed Genesis evidence loads via the real loopback endpoint with exact file provenance',{timeout:15000},async t=>{
   const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
   const manifest=read('manifest.json'),m=JSON.parse(manifest),files=Object.fromEntries([...m.sourceDocuments,...m.evidenceFiles].map(d=>[d.file,read(d.file)]));
@@ -17,6 +19,49 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
   const received=await r.json();assert.deepEqual(received,{manifest,files});const evidence=loadEditionEvidence(received,'gott-genesis-1974');
   assert.deepEqual(evidence.counts,{documents:3,paragraphs:1048,catalogs:9,records:746});
   assert.ok(evidence.files['specifications.json'].records.some(r=>r.id==='first-corrector'));
+  // Exercise the real HTTP response through the actual operational chain, not
+  // just the loader. Fixed source identities allow byte-identical replay.
+  const parsed=loadSyntaxProfile(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url),'utf8'));
+  assert.equal(parsed.status,'complete');const profile=parsed.profile;
+  const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references)];
+  const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:`p06g8-${role}`},role,provenance:{origin:'synthetic acceptance',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+  const main=source('α','main-text'),app=source('α] β 664c1; γ 664te','apparatus'),context={mode:'api',section:1};
+  const project=bundle=>{
+    const registry=createEvidenceRegistry(loadEditionEvidence(bundle,'gott-genesis-1974'));
+    const bindings=bindEditionEvidence(profile,refs,registry);
+    const run=runSemanticWorkbench(main,app,profile,refs,undefined,undefined,1,undefined,undefined,undefined,bindings);
+    const q=run.semantics.entries[0].readings.map(r=>r.attestations[0].qualifications[0]);
+    const output=createInterchange(run,profile,refs,context,bindings);
+    assert.equal(output.status,'valid',JSON.stringify(output.issues));assert.equal(validateInterchange(output.document).status,'valid');
+    const diagnostic=JSON.parse(diagnosticExport(run,profile,refs,context));
+    const tags=collectAnnotations(run,profile.semantics).apparatus.filter(a=>a.referenceUse);
+    assert.equal(tags.length,2);
+    for(const [i,qualification] of q.entries()){
+      const use=qualification.referenceUse;assert.ok(use);assert.equal(tags[i].referenceUse,use);
+      assert.deepEqual(output.document.entries[0].readings[i].attestations[0].qualifications[0].referenceUse,use);
+      assert.deepEqual(diagnostic.run.semantics.entries[0].readings[i].attestations[0].qualifications[0].referenceUse,use);
+      const location=referenceSource(use,registry,bindings);assert.ok(location);
+      assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+      for(const paragraph of location.paragraphs)assert.ok(!output.json.includes(JSON.stringify(paragraph.text)), 'full source paragraph leaked into interchange');
+    }
+    return {registry,bindings,run,q,output};
+  };
+  const first=project(received),repeat=project(received);
+  assert.equal(first.q[0].referenceUse.outcome,'candidate-retained');assert.equal(first.q[1].referenceUse.outcome,'candidate-withheld');
+  assert.equal(first.output.json,repeat.output.json);
+  // Alter only a copied reference JSON response, never the private on-disk files.
+  const altered=structuredClone(received),catalog=JSON.parse(altered.files['specifications.json']);
+  const record=catalog.records.find(x=>x.id==='first-corrector');record.meaning='Synthetic acceptance definition';record.appliesTo=['printed-edition'];
+  altered.files['specifications.json']=JSON.stringify(catalog);
+  const changed=project(altered);
+  assert.deepEqual(changed.run.syntax,first.run.syntax);
+  assert.equal(changed.q[0].referenceUse.definition.meaning,record.meaning);assert.equal(changed.q[0].referenceUse.outcome,'candidate-withheld');assert.deepEqual(changed.q[0].meaning.candidates,[]);
+  assert.notEqual(changed.q[0].referenceUse.evidenceSha256,first.q[0].referenceUse.evidenceSha256);
+  assert.deepEqual(changed.q[1],first.q[1]);
+  assert.equal(referenceSource(first.q[0].referenceUse,changed.registry,changed.bindings),undefined);
+  assert.equal(createInterchange(first.run,profile,refs,context,changed.bindings).status,'invalid');
+  assert.equal(project(received).output.json,first.output.json);
+
   for(const n of ['manifest.json',...Object.keys(files)])assert.equal((await fetch(new URL('/reference-data/sources/genesis/'+n,base),{headers})).status,404);
   assert.equal((await fetch(new URL(api,base))).status,403);
   assert.equal((await fetch(new URL(api,base),{headers,method:'HEAD'})).status,200);

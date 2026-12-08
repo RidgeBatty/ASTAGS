@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--url', default='http://127.0.0.1:8765/')
 parser.add_argument('--offline', action='store_true')
+parser.add_argument('--require-evidence', action='store_true', help='Fail if the private Genesis evidence collection is absent')
 parser.add_argument('--chromium', help='Optional installed Chromium executable')
 args = parser.parse_args()
 
@@ -27,6 +28,8 @@ with sync_playwright() as pw:
         manifest = (evidence_dir/'manifest.json').read_text(encoding='utf-8')
         declarations = json.loads(manifest)
         evidence = {'manifest': manifest, 'files': {d['file']:(evidence_dir/d['file']).read_text(encoding='utf-8') for d in declarations['sourceDocuments'] + declarations['evidenceFiles']}}
+    if args.require_evidence and not evidence:
+        raise RuntimeError('Required Genesis evidence collection is missing')
     if args.offline:
         html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
         html = html.replace('<link rel="stylesheet" href="./style.css">', '').replace('<script type="module" src="./app.js"></script>', '')
@@ -52,7 +55,7 @@ with sync_playwright() as pw:
               globalThis.evidenceRequests++;
               if(globalThis.failEvidence === 'invalid') return Response.json({manifest:'{}', files:{}});
               if(globalThis.failEvidence || !evidence) return new Response('Missing',{status:404});
-              return Response.json(evidence);
+              return Response.json(globalThis.evidenceOverride ?? evidence);
             }
             if (path === '../profiles/drafts/genesis.json') {
               if(globalThis.failBindings){const altered=JSON.parse(profile);altered.evidenceBindings.entries[0].references[0].recordId='missing-binding-record';return new Response(JSON.stringify(altered));}
@@ -758,6 +761,84 @@ with sync_playwright() as pw:
             el('#tagged-app .semantic-tag').filter(has_text='c1').click()
             expect(el('#inspector-content')).to_contain_text('No actual-use reference recorded')
             assert el('#inspector-content .reference-source-excerpt').count()==0
+    # P06g.8: a JSON-only change crosses the complete browser pipeline. The
+    # fixture is a copy in memory, never a modification of private source files.
+    if args.offline and evidence:
+        import copy
+        changed=copy.deepcopy(evidence)
+        catalog=json.loads(changed['files']['specifications.json'])
+        definition=next(r for r in catalog['records'] if r['id']=='first-corrector')
+        definition['meaning']='Synthetic acceptance definition'
+        definition['appliesTo']=['printed-edition']
+        changed['files']['specifications.json']=json.dumps(catalog,ensure_ascii=False)
+        source=json.loads(changed['files']['introduction-3.json'])
+        paragraph=next(p for p in source['paragraphs'] if p['id']=='p0203')
+        marker=' <synthetic-source-marker>'
+        paragraph['text']+=marker
+        paragraph['runs'].append({'text':marker,'style':['italic']})
+        changed['files']['introduction-3.json']=json.dumps(source,ensure_ascii=False)
+        page.set_viewport_size({'width':1280,'height':900})
+        def activate(bundle):
+            el('#workspace-input-tab').click()
+            if el('#settings').get_attribute('open') is None: el('#settings summary').click()
+            page.evaluate('(bundle)=>{globalThis.failEvidence=null;globalThis.evidenceOverride=bundle}',bundle)
+            before=page.evaluate('globalThis.evidenceRequests')
+            el('#profile').select_option('custom');el('#profile').select_option('genesis')
+            expect(el('#profile-status')).to_contain_text('11 witness qualification definitions enabled for interpretation')
+            assert page.evaluate('globalThis.evidenceRequests')==before+1
+            return before+1
+        def download(button):
+            if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
+            expect(el(button)).to_be_enabled()
+            with page.expect_download() as downloaded: el(button).click()
+            return downloaded.value.path().read_bytes()
+        def observe(bundle,expected,outcome,excerpt_text):
+            requests=activate(bundle)
+            el('#main-text').fill('α');el('#apparatus').fill('α] β 664c1');el('#parse').click()
+            tag=el('#tagged-app .semantic-tag').filter(has_text='c1')
+            expect(el('#run-metadata')).to_contain_text('Qualification evidence: bound')
+            tag.hover();expect(el('#annotation-tooltip')).to_contain_text(expected)
+            expect(el('#annotation-tooltip')).to_contain_text('Candidate '+outcome)
+            expect(el('#annotation-tooltip')).to_contain_text('specifications.json#first-corrector')
+            expect(el('#annotation-tooltip')).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+            tag.click();expect(el('#inspector-content')).to_contain_text(expected)
+            excerpt=el('#inspector-content .reference-source-excerpt');excerpt.locator('summary').click()
+            quote=excerpt.locator('.reference-paragraph-text');expect(quote).to_be_visible()
+            assert quote.text_content()==excerpt_text
+            if bundle is not None:
+                assert marker in quote.locator('i').all_text_contents()
+                assert quote.locator('synthetic-source-marker').count()==0
+            assert el('#tagged-app').text_content()=='α] β 664c1'
+            raw=download('#export-interchange');doc=json.loads(raw)
+            diagnostic=json.loads(download('#export-run'))
+            q=doc['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]
+            dq=diagnostic['run']['semantics']['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]
+            assert q==dq and q['referenceUse']['definition']['meaning']==expected
+            assert q['referenceUse']['outcome']=='candidate-'+outcome
+            assert bool(q['meaning']['candidates'])==(outcome=='retained')
+            assert doc['version']=='0.5' and marker not in raw.decode('utf-8')
+            # Repeated export of the same invocation is byte-identical. Manual
+            # reparses intentionally receive new source IDs; compare provenance.
+            assert download('#export-interchange')==raw
+            el('#reparse').click()
+            again=json.loads(download('#export-interchange'))['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]
+            def stable_meaning(value):
+                # Manual run IDs are intentionally different; retain all other evidence.
+                value=copy.deepcopy(value)
+                for candidate in value.get('candidates',[]):
+                    for ev in candidate.get('evidence',[]):
+                        if 'span' in ev: ev['span']['source']['localId']='manual-run'
+                return value
+            assert again['referenceUse']==q['referenceUse'] and stable_meaning(again['meaning'])==stable_meaning(q['meaning'])
+            assert page.evaluate('globalThis.evidenceRequests')==requests
+            return q['referenceUse']
+        original_text=next(p['text'] for p in json.loads(evidence['files']['introduction-3.json'])['paragraphs'] if p['id']=='p0203')
+        initial=observe(None,'First corrector.','retained',original_text)
+        updated=observe(changed,definition['meaning'],'withheld',paragraph['text'])
+        assert updated['evidenceSha256']!=initial['evidenceSha256']
+        restored=observe(None,'First corrector.','retained',original_text)
+        assert restored==initial
+        print('PASS: JSON-only change and restoration through parser, tooltip, inspector and both exports')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()
