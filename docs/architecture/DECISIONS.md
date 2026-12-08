@@ -331,3 +331,17 @@ Accepted for engineering preview. Add optional, separately versioned `evidenceBi
 **Decision:** Keep the narrowly matched Philo-local parenthesized alternative as a structured unresolved note within the written variant, with an explicit additional citation rule in the edition profile. A local `+` and local source siglum do not establish an operation or positive attestation for the surrounding reading. Preserve the separate written variant segments and unresolved expansion; the ordinary citation evidence resolver applies only to the independently delimited citation. Do not infer the attachment, reconstruct text, resolve the local source identity or broaden locator units. The generic semantic mapping validates additional citation rule names and export checks recognize these mapped citation nodes. No new interchange field is required.
 
 **Consequences:** Profile 0.22 and semantics 0.17; unchanged reference dataset, interchange and private source material. Coordinate-pinned additions protect prior corpus results. Build identifiers are independent of incoming archive names, superseding the full-snapshot naming part of ADR-051. See [Build 55](../builds/55.md).
+
+## ADR-053 — Explicit translation and version-local catalogue evidence (Build 57)
+
+**Status:** Accepted (engineering preview).
+
+**Decision:** Extend the existing explicit reference-binding contract with `consume: "version-definition"`. Use exact existing operational version identities and a single source record of kind `translation` or `version-source`, consuming only its structured description field. Keep versions and their local sources distinct; do not generate hierarchy, membership, availability, locator grammar or excluded-member identities from description prose. Attach a draft provenance snapshot only after the independent scoped identity resolver yields a unique candidate backed by a unique non-excluded assertion. The existing author/default-work binding mechanism can also consume more exact Greek source records without modifying locator interpretation.
+
+**Consequences:** Interchange 0.11 adds optional `Attestation.versionDefinition`; old versions remain readable. Profile 0.23, semantics 0.18; no new operational reference assertions, source parser, private source changes or dependencies. Existing evidence source inspector and replay validation are extended to the new snapshot kind. Structural coverage and all earlier semantic observations remain pinned. See [Build 57](../builds/57.md).
+
+## ADR-054 — Scoped editorial markers and explicit named works (Build 58)
+
+**Decision:** Attach draft source definitions only at recognized editorial marker scopes or an explicitly addressed unique named-work candidate. Keep semantic resolution separate. No inferred grammar from abbreviations, no source parser and no evidence ordering rules until their applicability is established.
+
+**Consequences:** Interchange 0.12 adds optional scoped provenance fields. Profile 0.24, semantics 0.19; no new reference assertions. Ambiguous and unmatched content retains its prior state.

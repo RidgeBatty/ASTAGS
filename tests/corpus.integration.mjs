@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {build54Profile} from './fixtures/build54-profile.mjs';
+import {build54Profile,build56Profile,build57Profile} from './fixtures/build54-profile.mjs';
 import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange} from '../dist/core/index.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
@@ -227,7 +227,7 @@ test('P06f: real critical-sign and conjectural evidence remain scoped; Philo sou
 test('Genesis bound qualification definitions preserve syntax and resolved corpus observations, with replayable exports',()=>{
  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
  const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
- const profile=loadSyntaxProfile(JSON.stringify(genesis)).profile,refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references)];
+ const profile=loadSyntaxProfile(JSON.stringify(build56Profile(genesis))).profile,refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references)];
  const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id));
  const bindings=bindEditionEvidence(profile,refs,registry);
  const baseline=build54Profile(profile),baselineBindings=bindEditionEvidence(baseline,refs,registry);
@@ -314,4 +314,70 @@ test('Genesis bound qualification definitions preserve syntax and resolved corpu
  }
  assert.equal(contextUses,1);assert.equal(qualifiedUses,3);console.log(`New specification composition: ${contextUses} contextual, ${qualifiedUses} qualified links`);assert.equal(compoundUses,32);assert.deepEqual(compoundRules,{conjunction:30,'version-exclusion':2});console.log(`Bound compound corpus: ${compoundUses} uses ${JSON.stringify(compoundRules)}`);assert.equal(operationUses,194);assert.deepEqual(operationRules,{'arc-sign':25,addition:52,prepend:6,'omission-word':77,'transposition-sign':5,omission:22,'bare-transposition':3,'destination-transposition':2,'reading-local-omission':2});console.log(`Bound operation corpus: ${operationUses} uses ${JSON.stringify(operationRules)}`);assert.equal(selected,37);assert.equal(changed,39);assert.equal(actualUses,39);assert.equal(withheld,8);assert.equal(manuscriptUses,50);assert.equal(citationUses,47);assert.equal(authorUses,40);assert.equal(workUses,7);console.log(`Bound citation corpus: ${citationUses} uses (${authorUses} author, ${workUses} work)`);console.log(`Bound manuscript corpus: ${manuscriptUses} draft classifications`);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
  const totalUses=actualUses+contextUses+manuscriptUses+citationUses+operationUses+compoundUses+qualifiedUses;assert.equal(totalUses,366);console.log(`Combined bound corpus: ${totalUses} uses, ${selected} independently replayed records`);
+});
+
+// Build 57 must add source definitions only, not change existing interpretation.
+test('Genesis version and author evidence expansion preserves every Build 56 semantic entry and all prior actual uses',()=>{
+ const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+ const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
+ const current=loadSyntaxProfile(JSON.stringify(build57Profile(genesis))).profile,previous=loadSyntaxProfile(JSON.stringify(build56Profile(genesis))).profile;
+ const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
+ const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
+ const key=u=>JSON.stringify([u.kind,u.catalogFile,u.recordId,u.localId??u.authorId,u.workId??null]);
+ const oldKeys=new Set(oldBindings.entries.flatMap(b=>b.citationProvenance?[key(b.citationProvenance)]:[]));
+ const additional=u=>u.kind==='version-definition'||(['author-definition','work-definition'].includes(u.kind)&&!oldKeys.has(key(u)));
+ const counts={},records=new Set();let selected=0;
+ function newUses(v,out=[]){if(!v||typeof v!=='object')return out;if(typeof v.evidenceSha256==='string'){if(additional(v))out.push(v);return out;}for(const x of Object.values(v))newUses(x,out);return out;}
+ function strip(v){return JSON.parse(JSON.stringify(v,(k,x)=>{if(k==='versionDefinition')return undefined;if(k==='referenceUses'){const keep=x.filter(u=>!additional(u));return keep.length?keep:undefined;}return x;}));}
+ const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);
+ for(const [i,r] of a.records.entries()){
+  if(r.section!==1||!['passage','continuation'].includes(r.kind)||!r.chapter||!r.verse||r.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,i);}catch{continue;}
+  const passage={edition:current.edition,work:a.work,chapter:r.chapter,verse:r.verse},header=r.kopfleiste?{span:r.kopfleiste,text:sourceText(a.source,r.kopfleiste)}:undefined;
+  const explicit=r.association==='explicit',scope=explicit?'complete-passage':undefined,at=explicit?passage:undefined;
+  const run=(p,b)=>runSemanticWorkbench(s.mainText,s.apparatus,p,refs,at,undefined,1,scope,explicit?header:undefined,undefined,b);
+  const prior=run(previous,oldBindings),next=run(current,bindings);
+  const normalizeTokens=(v,p)=>JSON.parse(JSON.stringify(v,(k,x)=>{if(x?.kind==='token'&&typeof x.localId==='string'){const parts=JSON.parse(x.localId);assert.equal(parts[1],p.id);assert.equal(parts[2],p.version);parts[2]=previous.version;return {...x,localId:JSON.stringify(parts)};}return x;}));
+  assert.deepEqual(normalizeTokens(next.syntax.apparatus.fragments,current),normalizeTokens(prior.syntax.apparatus.fragments,previous));assert.deepEqual(next.semantics.kopfleiste,prior.semantics.kopfleiste);assert.deepEqual(next.diagnostics,prior.diagnostics);
+  assert.deepEqual(strip(next.semantics.entries),prior.semantics.entries,`Build 57 changed prior semantic interpretation at record ${i}`);
+  for(const use of newUses(next.semantics.entries)){
+    counts[use.kind]=(counts[use.kind]??0)+1;records.add(use.recordId);
+    const b=bindings.entries.find(b=>b.versionProvenance===use||b.citationProvenance===use);assert.ok(b);const location=b.records[0];
+    assert.equal(use.status,'draft');assert.equal(use.outcome,'candidate-retained');assert.equal(use.definition.description,location.record.definition??location.record.description);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+  }
+  const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
+ }
+ assert.equal(selected,37);assert.deepEqual(counts,{'author-definition':67,'work-definition':13,'version-definition':114});assert.equal(records.size,32);
+});
+
+// Build 58 must add source definitions only, not change existing interpretation.
+test('Genesis editorial and named-work evidence expansion preserves every Build 57 semantic entry and all prior actual uses',()=>{
+ const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+ const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
+ const current=loadSyntaxProfile(JSON.stringify(genesis)).profile,previous=loadSyntaxProfile(JSON.stringify(build57Profile(genesis))).profile;
+ const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
+ const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
+ const additional=u=>u.kind==='editorial-definition'||u.kind==='named-work-definition';
+ const counts={},records=new Set();let selected=0;
+ function newUses(v,out=[]){if(!v||typeof v!=='object')return out;if(typeof v.evidenceSha256==='string'){if(additional(v))out.push(v);return out;}for(const x of Object.values(v))newUses(x,out);return out;}
+ function strip(v){return JSON.parse(JSON.stringify(v,(k,x)=>{if(k==='editorialDefinitions')return undefined;if(k==='referenceUses'){const keep=x.filter(u=>!additional(u));return keep.length?keep:undefined;}return x;}));}
+ const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);
+ for(const [i,r] of a.records.entries()){
+  if(r.section!==1||!['passage','continuation'].includes(r.kind)||!r.chapter||!r.verse||r.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,i);}catch{continue;}
+  const passage={edition:current.edition,work:a.work,chapter:r.chapter,verse:r.verse},header=r.kopfleiste?{span:r.kopfleiste,text:sourceText(a.source,r.kopfleiste)}:undefined;
+  const explicit=r.association==='explicit',scope=explicit?'complete-passage':undefined,at=explicit?passage:undefined;
+  const run=(p,b)=>runSemanticWorkbench(s.mainText,s.apparatus,p,refs,at,undefined,1,scope,explicit?header:undefined,undefined,b);
+  const prior=run(previous,oldBindings),next=run(current,bindings);
+  const normalizeTokens=(v,p)=>JSON.parse(JSON.stringify(v,(k,x)=>{if(x?.kind==='token'&&typeof x.localId==='string'){const parts=JSON.parse(x.localId);assert.equal(parts[1],p.id);assert.equal(parts[2],p.version);parts[2]=previous.version;return {...x,localId:JSON.stringify(parts)};}return x;}));
+  assert.deepEqual(normalizeTokens(next.syntax.apparatus.fragments,current),normalizeTokens(prior.syntax.apparatus.fragments,previous));assert.deepEqual(next.semantics.kopfleiste,prior.semantics.kopfleiste);assert.deepEqual(next.diagnostics,prior.diagnostics);
+  assert.deepEqual(strip(next.semantics.entries),prior.semantics.entries,`Build 58 changed prior semantic interpretation at record ${i}`);
+  for(const use of newUses(next.semantics.entries)){
+    counts[use.kind]=(counts[use.kind]??0)+1;records.add(use.recordId);
+    const b=bindings.entries.find(b=>b.editorialProvenance===use||b.citationProvenance===use);assert.ok(b);const location=b.records[0];
+    assert.equal(use.status,'draft');assert.equal(use.outcome,'candidate-retained');assert.equal(use.definition.description,location.record.definition??location.record.description);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+  }
+  const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
+ }
+ assert.equal(selected,37);assert.deepEqual(counts,{'editorial-definition':25,'named-work-definition':16});assert.equal(records.size,20);
 });

@@ -1,5 +1,5 @@
 import type { EvidenceRecordLocation } from './evidence-registry.js';
-import type { QualificationDefinition, ManuscriptDefinition, CitationDefinition, OperationDefinition, CompoundDefinition } from './evidence-bindings.js';
+import type { QualificationDefinition, ManuscriptDefinition, VersionDefinition, CitationDefinition, EditorialDefinition, OperationDefinition, CompoundDefinition } from './evidence-bindings.js';
 import type { VersionRef } from './source.js';
 
 /** Actual use of an explicitly bound definition, including negative applicability evidence.
@@ -33,13 +33,26 @@ export interface ManuscriptReferenceUse extends Omit<QualificationReferenceUse,'
   readonly outcome:'candidate-retained';
 }
 
+/** Draft version/local-source definition for one existing identity candidate. */
+export interface VersionReferenceUse extends Omit<ManuscriptReferenceUse,'kind'|'definition'> {
+  readonly kind:'version-definition';
+  readonly definition:VersionDefinition;
+}
+
+/** Draft expansion of a written, syntactically scoped editorial marker. */
+export interface EditorialReferenceUse extends Omit<QualificationReferenceUse,'kind'|'definition'|'outcome'> {
+  readonly kind:'editorial-definition'; readonly definition:EditorialDefinition; readonly outcome:'candidate-retained';
+}
+export function editorialProvenance(location:EvidenceRecordLocation,definition:EditorialDefinition):EditorialReferenceUse {
+  return Object.freeze({...qualificationProvenance(location,{meaning:definition.description,appliesTo:[]}),kind:'editorial-definition',definition,outcome:'candidate-retained'});
+}
 /** Catalogue description retained as draft evidence for an existing author/default-work candidate. */
 export type CitationReferenceUse = Omit<QualificationReferenceUse,'kind'|'definition'|'outcome'> & {
   readonly definition:CitationDefinition;
   readonly dataset:VersionRef;
   readonly authorId:string;
   readonly outcome:'candidate-retained';
-} & ({readonly kind:'author-definition';readonly workId?:never}|{readonly kind:'work-definition';readonly workId:string});
+} & ({readonly kind:'author-definition';readonly workId?:never}|{readonly kind:'work-definition'|'named-work-definition';readonly workId:string});
 
 // Synchronous, runtime-independent SHA-256 for reproducible evidence snapshots. No I/O.
 // This is an integrity identifier, not authentication or scholarly verification.
@@ -72,10 +85,15 @@ export function manuscriptProvenance(location:EvidenceRecordLocation,definition:
   return Object.freeze({kind:'manuscript-definition',sourceEditionId:location.editionId,catalogFile:location.ref.file,recordId:location.ref.recordId,documentId:d.id,sourceFile:d.file,originalFile:d.original,originalSha256:d.sha256,paragraphIds:location.record.source.paragraphIds,printedPages:location.record.source.printedPages,definition,dataset,localId,status:'draft',outcome:'candidate-retained',evidenceSha256:sha256(JSON.stringify([location.record,location.paragraphs]))});
 }
 
+export function versionProvenance(location:EvidenceRecordLocation,definition:VersionDefinition,dataset:VersionRef,localId:string):VersionReferenceUse {
+  const d=location.document.declaration;
+  return Object.freeze({kind:'version-definition',sourceEditionId:location.editionId,catalogFile:location.ref.file,recordId:location.ref.recordId,documentId:d.id,sourceFile:d.file,originalFile:d.original,originalSha256:d.sha256,paragraphIds:location.record.source.paragraphIds,printedPages:location.record.source.printedPages,definition,dataset,localId,status:'draft',outcome:'candidate-retained',evidenceSha256:sha256(JSON.stringify([location.record,location.paragraphs]))});
+}
+
 export function citationProvenance(location:EvidenceRecordLocation,definition:CitationDefinition,dataset:VersionRef,authorId:string,workId?:string):CitationReferenceUse {
   const d=location.document.declaration;
   const base={sourceEditionId:location.editionId,catalogFile:location.ref.file,recordId:location.ref.recordId,documentId:d.id,sourceFile:d.file,originalFile:d.original,originalSha256:d.sha256,paragraphIds:location.record.source.paragraphIds,printedPages:location.record.source.printedPages,definition,dataset,authorId,status:'draft' as const,outcome:'candidate-retained' as const,evidenceSha256:sha256(JSON.stringify([location.record,location.paragraphs]))};
-  return Object.freeze(workId===undefined?{...base,kind:'author-definition' as const}:{...base,kind:'work-definition' as const,workId});
+  return Object.freeze(workId===undefined?{...base,kind:'author-definition' as const}:{...base,kind:definition.recordKind==='latin-work-label'?'named-work-definition' as const:'work-definition' as const,workId});
 }
 
 /** Draft source definition of an independently established written operation. */

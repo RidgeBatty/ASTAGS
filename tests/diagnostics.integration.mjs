@@ -25,7 +25,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],151);
   assert.equal(s.semanticCounts['operation:resolved'],sem.corpus.operations.resolved);
   assert.equal(s.semanticCounts['citation-locator:other'],sem.corpus.referenceObservations.counts['citation-locator:other']);
-  assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,50,39,366,22]);
+  assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,115,106,601,74]);
   const profile=json('profiles/drafts/genesis.json'),p='test-input/apparatus/gen.txt';
   const ingested=ingestUtf8(read(p),{id:{edition:profile.edition,kind:'source',localId:p},role:'apparatus',provenance:{origin:p,rights:'restricted'},formatting:{status:'not-provided'}});
   assert.equal(ingested.status,'complete');const text=ingested.source.text;

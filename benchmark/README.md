@@ -184,3 +184,11 @@ Whole-record primary coverage is 6982/8365 (83.47%), +181 characters over P06e; 
 ## Build 56 — Unknown-content and source evidence diagnostics
 
 Run `npm run benchmark:diagnostics` with the original private Genesis pair and the complete validated `reference-data/sources/genesis/` collection. The independent development tool produces `benchmark-results/gen-diagnostics.json` and a prioritized `benchmark-results/gen-diagnostics.md`. It uses the same fixed record cohort, eligible scalar denominator and primary/provisional role projection as the structural benchmark, with source evidence bound for the separate semantic observation queue. It lists out-of-cohort records without adding them to the coverage denominator. Exact written-label matches and explicitly source-linked review routes are non-selecting development leads; do not treat them as resolved meanings, missing-evidence determinations or scholarly gold. The source catalogue inventory distinguishes configured bindings from actual draft-use occurrences. Both reports are ignored private local outputs; do not include them in overlays. `npm run test:diagnostics` runs the two existing benchmarks and the private diagnostic integration; the combined release gate includes the new report and test. See [Build 56](../docs/builds/56.md).
+
+## Build 57 — Source-evidence expansion
+
+The same diagnostic command now inventories 84 bindings, 75 consumption-enabled entries and 560 actual draft uses across 54 distinct source records. Primary/provisional/unknown coverage and the profile-only semantic benchmark remain unchanged. The new corpus gate compares full semantic entries against the hash-pinned Build 56 profile, ignoring only the explicitly added source definitions. See [Build 57](../docs/builds/57.md).
+
+## Build 58 — Scoped editorial and named-work source evidence
+
+`npm run benchmark:diagnostics` reports 115 bindings, 106 consumption-enabled, 601 actual draft uses across 74 distinct catalogue records (25 new editorial marker uses and 16 named-work uses). Same frozen structural and semantic denominators and outcomes. Actual evidence use does not measure scholarly resolution.

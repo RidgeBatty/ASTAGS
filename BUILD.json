@@ -1,6 +1,6 @@
 {
-  "build": 56,
-  "baseBuild": 55,
-  "summary": "Evidence utilization and unknown-content diagnostics",
-  "releaseNotes": "docs/builds/56.md"
+  "build": 58,
+  "baseBuild": 57,
+  "summary": "Scoped editorial source evidence expansion",
+  "releaseNotes": "docs/builds/58.md"
 }

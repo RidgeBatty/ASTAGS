@@ -1,4 +1,4 @@
-import type { QualificationReferenceUse, ManuscriptReferenceUse, CitationReferenceUse, OperationReferenceUse } from './evidence-provenance.js';
+import type { QualificationReferenceUse, ManuscriptReferenceUse, VersionReferenceUse, CitationReferenceUse, OperationReferenceUse, EditorialReferenceUse } from './evidence-provenance.js';
 import type { ManuscriptKind } from './evidence-bindings.js';
 import type { PassageRef, QualifiedId, SourceSpan, VersionRef } from './source.js';
 export interface Evidence { readonly kind: 'source' | 'rule' | 'reference' | 'review'; readonly description: string; readonly span?: SourceSpan; readonly authority?: VersionRef }
@@ -11,7 +11,8 @@ export interface Diagnostic { readonly code: string; readonly severity: 'info' |
 export interface SyntaxNode { readonly rule: string; readonly span: SourceSpan; readonly children: readonly SyntaxItem[] }
 export type SyntaxItem = { readonly kind: 'node'; readonly node: SyntaxNode } | { readonly kind: 'token' | 'unknown'; readonly token: QualifiedId; readonly span: SourceSpan };
 export type LemmaTarget = { readonly kind: 'segments'; readonly segments: readonly [SourceSpan, ...SourceSpan[]] } | { readonly kind: 'insertion'; readonly anchor: SourceSpan };
-export interface Lemma { readonly notation: 'explicit' | 'implicit'; readonly span: SourceSpan; readonly target: Interpretation<LemmaTarget> }
+export interface EditorialMarker { readonly span:SourceSpan; readonly referenceUse:EditorialReferenceUse }
+export interface Lemma { readonly editorialDefinitions?:readonly EditorialMarker[]; readonly notation: 'explicit' | 'implicit'; readonly span: SourceSpan; readonly target: Interpretation<LemmaTarget> }
 export type WitnessKind = 'manuscript' | 'group' | 'version' | 'printed-edition' | 'patristic-source';
 export interface WitnessRef { readonly id: QualifiedId; readonly kind: WitnessKind }
 /** Membership is not attestation or availability. A qualification is a semantic meaning, not a siglum suffix. */
@@ -23,6 +24,7 @@ export interface Attestation {
   readonly witness: Interpretation<WitnessRef>;
   readonly manuscriptClassification?: Interpretation<ManuscriptKind>;
   readonly referenceUse?: ManuscriptReferenceUse;
+  readonly versionDefinition?: VersionReferenceUse;
   readonly qualifications: readonly Qualification[];
   readonly exclusions: readonly Attestation[];
   readonly availability: Interpretation<'available' | 'unavailable' | 'fragmentary'>;

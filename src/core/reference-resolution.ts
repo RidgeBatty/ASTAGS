@@ -48,9 +48,22 @@ export function resolveManuscriptClassification(raw:string,span:SourceSpan,witne
   if(!use)return {};
   return {referenceUse:use,manuscriptClassification:{state:'unresolved',reason:'Manuscript catalogue classification requires scholarly review; passage availability is separate',candidates:[{value:use.definition.manuscriptKind,evidence:[{kind:'reference',description:`Draft manuscript catalogue classification · ${use.catalogFile}#${use.recordId}`,span,authority:use.dataset}]}]}};
 }
+/** Retain the exact version catalogue definition, never expand a version-local source
+ * into a Greek manuscript, parent version or available witness. */
+export function resolveVersionDefinition(raw:string,witness:Interpretation<WitnessRef>,c:ReferenceContext,bindings?:EvidenceBindings):Pick<import('./interpretation.js').Attestation,'versionDefinition'>{
+  if(!bindings||!allSupplied(c))return {};
+  const possible=witness.state==='resolved'?[witness.selected]:witness.state==='unresolved'?witness.candidates:[];
+  if(possible.length!==1||possible[0]!.value.kind!=='version')return {};
+  const identity=possible[0]!.value.id;
+  const matches=c.datasets.flatMap(dataset=>dataset.assertions.filter(a=>a.siglum===raw&&a.witness.kind==='version'&&idKey(a.witness.id)===idKey(identity)&&referenceScope(a.scope,dataset.edition,c.passage)!=='outside').map(a=>({a,dataset})));
+  if(matches.length!==1)return {};
+  const {dataset}=matches[0]!;
+  const use=bindings.get({kind:'reference',dataset:{id:dataset.id,version:dataset.version},siglum:raw,witnessKind:'version',localId:identity.localId})?.versionProvenance;
+  return use?{versionDefinition:use}:{};
+}
 /** Consume catalogue descriptions only for uniquely supported existing author/default-work candidates.
  * No selection, locator mapping, or inherited continuation scope follows from draft descriptions. */
-export function resolveCitationDefinitions(raw:string,author:Interpretation<WitnessRef>,work:Interpretation<QualifiedId>|undefined,hasNamedWork:boolean,c:ReferenceContext,bindings?:EvidenceBindings):readonly CitationReferenceUse[]{
+export function resolveCitationDefinitions(raw:string,author:Interpretation<WitnessRef>,work:Interpretation<QualifiedId>|undefined,hasNamedWork:boolean,c:ReferenceContext,bindings?:EvidenceBindings,namedNotation?:string):readonly CitationReferenceUse[]{
   if(!bindings||!allSupplied(c))return [];
   const possible=author.state==='resolved'?[author.selected]:author.state==='unresolved'?author.candidates:[];
   if(possible.length!==1||possible[0]!.value.kind!=='patristic-source')return [];
@@ -61,12 +74,13 @@ export function resolveCitationDefinitions(raw:string,author:Interpretation<Witn
   const authorUse=bindings.get({kind:'reference',dataset:ref,siglum:raw,witnessKind:'patristic-source',localId:identity.localId})?.citationProvenance;
   const uses:CitationReferenceUse[]=authorUse?.kind==='author-definition'?[authorUse]:[];
   const works=work?.state==='resolved'?[work.selected]:work?.state==='unresolved'?work.candidates:[];
-  if(hasNamedWork||works.length!==1)return uses;
+  if(works.length!==1||hasNamedWork&&namedNotation===undefined)return uses;
   const selected=works[0]!.value;
-  const assertions=c.datasets.flatMap(d=>(d.works??[]).filter(w=>idKey(w.author)===idKey(identity)&&w.notation===undefined&&idKey(w.work)===idKey(selected)&&referenceScope(w.scope,d.edition,c.passage)!=='outside').map(w=>({w,d})));
+  const assertions=c.datasets.flatMap(d=>(d.works??[]).filter(w=>idKey(w.author)===idKey(identity)&&w.notation===(hasNamedWork?namedNotation:undefined)&&idKey(w.work)===idKey(selected)&&referenceScope(w.scope,d.edition,c.passage)!=='outside').map(w=>({w,d})));
   if(assertions.length!==1||assertions[0]!.d!==dataset)return uses;
-  const workUse=bindings.get({kind:'work',dataset:ref,authorSiglum:raw,authorId:identity.localId,workId:selected.localId})?.citationProvenance;
-  if(workUse?.kind==='work-definition')uses.push(workUse);
+  const target={dataset:ref,authorSiglum:raw,authorId:identity.localId,workId:selected.localId};
+  const workUse=bindings.get(hasNamedWork?{kind:'named-work',...target,workNotation:namedNotation!}:{kind:'work',...target})?.citationProvenance;
+  if(workUse?.kind===(hasNamedWork?'named-work-definition':'work-definition'))uses.push(workUse);
   return uses;
 }
 /** Work notation is interpreted only within the candidate author identities, never globally. */

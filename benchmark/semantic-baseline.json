@@ -1292,5 +1292,48 @@
       "id": "astags",
       "version": "0.1.0-alpha.1+build.56"
     }
+  },
+  "build57": {
+    "inherits": "build56",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.57"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.23",
+      "semanticVersion": "0.18",
+      "sha256": "0525d1ad72e6773842b208afb7923dbf105b83d4f0d348a3c2b511b9fb855ea5"
+    },
+    "evidence": {
+      "bindings": 84,
+      "consumptionConfigured": 75,
+      "uses": 560,
+      "distinctRecords": 54,
+      "versionUses": 114,
+      "authorUses": 107,
+      "workUses": 20
+    }
+  },
+  "build58": {
+    "inherits": "build57",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.58"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.24",
+      "semanticVersion": "0.19",
+      "sha256": "6f32c57e9a7a81dd810f0704f7316a06c221222ad268d1332cc3838723d1194f"
+    },
+    "evidence": {
+      "bindings": 115,
+      "consumptionConfigured": 106,
+      "uses": 601,
+      "distinctRecords": 74,
+      "editorialUses": 25,
+      "namedWorkUses": 16
+    }
   }
 }

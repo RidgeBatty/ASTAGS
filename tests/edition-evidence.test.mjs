@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile,ingestText,runSemanticWorkbench,createInterchange,diagnosticExport,validateInterchange} from '../dist/core/index.js';
 import {editionEvidence} from '../scripts/edition-evidence.mjs';
-import {referenceSource} from '../web/annotations.js';
+import {collectAnnotations,referenceSource} from '../web/annotations.js';
 
 // Contrasting synthetic edition; no private data needed by the standard suite.
 const edition='synthetic-other', sha='a'.repeat(64), encode=JSON.stringify;
@@ -249,7 +249,7 @@ test('actual-use provenance records consumed and withheld definitions, independe
   assert.equal(qualificationOf(consumingRun(profile,refs)).referenceUse,undefined);
   const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
   assert.equal(qualificationOf(consumingRun(support,refs,bindFixture(support,refs,bundle))).referenceUse,undefined);
-  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.10');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
+  const e=createInterchange(run,profile,refs,context,first);assert.equal(e.status,'valid');assert.equal(e.document.version,'0.12');assert.deepEqual(exportedQualification(e.document).referenceUse,u);
   assert.deepEqual(qualificationOf(JSON.parse(diagnosticExport(run,profile,refs,context)).run).referenceUse,u);
   assert.equal(createInterchange(run,profile,refs,context,first).json,e.json);
   // Editing only original paragraph typography must change the snapshot, even if the
@@ -442,4 +442,94 @@ test('operation consumption rejects unsupported record fields, mismatched target
   const abbreviation=structuredClone(profile);abbreviation.evidenceBindings.entries[0].references[0].recordKind='abbreviation';
   const bundle=change(fixture(),'terms.json',c=>Object.assign(c.records[0],{kind:'abbreviation',notation:'β',definition:'Synthetic abbreviation'}));
   assert.equal(bindFixture(abbreviation,[refs],bundle).entries[0].operationProvenance.definition.recordKind,'abbreviation');
+});
+
+function versionFixture(kind='translation'){
+  const {profile,refs,bundle}=consumingFixture();
+  const id={edition:profile.edition,kind:'version',localId:'other-version'};
+  refs[0].assertions=[{siglum:'β',witness:{kind:'version',id},source:'synthetic',status:'draft',scope:{kind:'unknown'}}];
+  profile.evidenceBindings.entries=[{target:{kind:'reference',dataset:profile.references[0],siglum:'β',witnessKind:'version',localId:id.localId},consume:'version-definition',references:[{file:'terms.json',recordId:'other-hand',recordKind:kind}]}];
+  change(bundle,'terms.json',d=>{const r=d.records[0];r.kind=kind;r.notation='β';r[kind==='translation'?'definition':'description']='Synthetic version source';});
+  return {profile,refs,bundle};
+}
+test('version-local evidence uses exact scoped definitions in a contrasting edition and exports without altering interpretation',()=>{
+  for(const kind of ['translation','version-source']){
+    const {profile,refs,bundle}=versionFixture(kind),registry=createEvidenceRegistry(loadEditionEvidence(bundle,edition)),bindings=bindEditionEvidence(profile,refs,registry);
+    const base=consumingRun(profile,refs),run=consumingRun(profile,refs,bindings),a=manuscriptOf(run),{versionDefinition:use,...rest}=a;
+    assert.equal(base.semantics.versionEvidence,'profile-only');assert.equal(run.semantics.versionEvidence,'bound');
+    assert.deepEqual(rest,manuscriptOf(base));assert.deepEqual(run.syntax,base.syntax);assert.equal(a.witness.state,'unresolved');assert.equal(a.availability.state,'unresolved');
+    assert.equal(use.kind,'version-definition');assert.equal(use.status,'draft');assert.deepEqual(use.definition,{notation:'β',description:'Synthetic version source',recordKind:kind});
+    assert.ok(Object.isFrozen(use.definition));const location=referenceSource(use,registry,bindings);assert.ok(location);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
+    const context={mode:'api',section:1},out=createInterchange(run,profile,refs,context,bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(out.document.entries[0].readings[0].attestations[0],a);
+    assert.equal(validateInterchange({...out.document,version:'0.10'}).status,'invalid');
+    assert.equal(validateInterchange({...createInterchange(base,profile,refs,context).document,version:'0.10'}).status,'valid');
+    assert.equal(createInterchange(run,profile,refs,context).status,'invalid');
+    assert.deepEqual(manuscriptOf(JSON.parse(diagnosticExport(run,profile,refs,context)).run).versionDefinition,use);
+    for(const mutate of [x=>x.versionDefinition.definition.notation='wrong',x=>x.versionDefinition.localId='wrong',x=>x.versionDefinition.dataset.version='wrong',x=>x.versionDefinition.definition.recordKind='uncial',x=>x.versionDefinition.evidenceSha256='invalid',x=>x.basis='inferred']){
+      const doc=structuredClone(out.document);mutate(doc.entries[0].readings[0].attestations[0]);assert.equal(validateInterchange(doc).status,'invalid');
+    }
+    const forged=structuredClone(run);manuscriptOf(forged).versionDefinition.definition.description='Invented';assert.equal(createInterchange(forged,profile,refs,context,bindings).status,'invalid');
+    const altered=change(structuredClone(bundle),'terms.json',d=>d.records[0][kind==='translation'?'definition':'description']='Changed source');
+    const nextRegistry=createEvidenceRegistry(loadEditionEvidence(altered,edition)),next=bindEditionEvidence(profile,refs,nextRegistry);
+    assert.equal(manuscriptOf(consumingRun(profile,refs,next)).versionDefinition.definition.description,'Changed source');assert.equal(referenceSource(use,nextRegistry,next),undefined);assert.equal(createInterchange(run,profile,refs,context,next).status,'invalid');
+  }
+});
+test('version definitions reject homographs, absent or competing identity evidence and malformed bindings',()=>{
+  const {profile,refs,bundle}=versionFixture();
+  const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;
+  assert.equal(manuscriptOf(consumingRun(support,refs,bindFixture(support,refs,bundle))).versionDefinition,undefined);
+  const ambiguous=structuredClone(refs);ambiguous[0].assertions.push({...ambiguous[0].assertions[0],witness:{kind:'manuscript',id:{edition:profile.edition,kind:'manuscript',localId:'other-ms'}}});
+  const a=manuscriptOf(consumingRun(profile,ambiguous,bindFixture(profile,ambiguous,bundle)));assert.equal(a.witness.state,'ambiguous');assert.equal(a.versionDefinition,undefined);
+  const outside=structuredClone(refs),at={edition:profile.edition,work:'other',chapter:'1',verse:'1'};outside[0].assertions[0].scope={kind:'interval',from:at,through:at};
+  const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+  const o=manuscriptOf(runSemanticWorkbench(source('β','main-text'),source('ββββ','apparatus'),profile,outside,{...at,verse:'2'},undefined,1,undefined,undefined,undefined,bindFixture(profile,outside,bundle)));assert.equal(o.witness.state,'unresolved');assert.equal(o.versionDefinition,undefined);
+  for(const value of [undefined,'',123,'x'.repeat(2049)])assert.throws(()=>bindFixture(profile,refs,change(structuredClone(bundle),'terms.json',c=>c.records[0].definition=value)),/unsupported version definition|record 1/);
+  assert.throws(()=>bindFixture(profile,refs,change(structuredClone(bundle),'terms.json',c=>c.records[0].notation='χ')),/exact notation/);
+  const wrong=structuredClone(profile);wrong.evidenceBindings.entries[0].references[0].recordKind='abbreviation';assert.throws(()=>bindFixture(wrong,refs,change(structuredClone(bundle),'terms.json',c=>c.records[0].kind='abbreviation')),/unsupported version definition/);
+  assert.throws(()=>bindFixture(profile,[],bundle),/missing or duplicate operational dataset/);
+});
+
+// Contrasting synthetic edition: the same spelling occurs as lemma, variant and
+// note. Only the exact direct terminal in the configured structured note is used.
+test('editorial marker definitions are grammar-scoped, draft, replayable and source-local',()=>{
+ const {profile,refs}=bindingFixture(),rule=name=>({kind:'rule',name}),token={kind:'token',tokenKind:'word',ruleId:'letter',literal:'β'};
+ for(const [name,children] of [['entry',['lemma','reading']],['reading',['variant','note']],['note',['comment']]])profile.grammar.rules.find(r=>r.name===name).alternatives=[children.map(rule)];
+ profile.grammar.rules.push({name:'comment',alternatives:[[token]]});profile.semantics.structuredNotes=[{rule:'comment',meaning:'editorial-comment',source:'synthetic'}];
+ const target={kind:'editorial',scope:'note',rule:'comment',notation:'β'};
+ profile.evidenceBindings.entries=[{target,references:[{file:'terms.json',recordId:'other-hand',recordKind:'abbreviation'}],consume:'editorial-definition'}];
+ const bundle=change(fixture(),'terms.json',x=>Object.assign(x.records[0],{kind:'abbreviation',notation:'β',definition:'Synthetic abbreviation'}));
+ const registry=createEvidenceRegistry(loadEditionEvidence(bundle,edition)),parsed=loadSyntaxProfile(JSON.stringify(profile)).profile,bindings=bindEditionEvidence(parsed,[refs],registry);
+ const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+ const main=source('β','main-text'),app=source('βββ','apparatus'),run=b=>runSemanticWorkbench(main,app,parsed,[refs],undefined,undefined,1,undefined,undefined,undefined,b);
+ const before=run(),after=run(bindings),note=r=>r.semantics.entries[0].readings[0].contextualNotes[0],x=note(after),{editorialDefinitions,...rest}=x;
+ assert.deepEqual(rest,note(before));assert.equal(x.meaning.state,'unresolved');assert.equal(editorialDefinitions.length,1);const [marker]=editorialDefinitions;
+ assert.deepEqual([marker.span.start,marker.span.end],[2,3]);assert.equal(marker.referenceUse.definition.description,'Synthetic abbreviation');assert.equal(marker.referenceUse.status,'draft');assert.ok(referenceSource(marker.referenceUse,registry,bindings));assert.equal(after.semantics.editorialEvidence,'bound');const tags=collectAnnotations(after,parsed.semantics).apparatus.filter(a=>a.referenceUse===marker.referenceUse);assert.equal(tags.length,1);assert.deepEqual(tags[0].span,marker.span);
+ const context={mode:'api',section:1},out=createInterchange(after,parsed,[refs],context,bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));assert.deepEqual(out.document.entries,after.semantics.entries);
+ const wrong=structuredClone(out.document);wrong.entries[0].readings[0].contextualNotes[0].editorialDefinitions[0].referenceUse.definition.scope='counter';assert.equal(validateInterchange(wrong).status,'invalid');
+ const down=structuredClone(out.document);down.version='0.11';assert.equal(validateInterchange(down).status,'invalid');delete down.entries[0].readings[0].contextualNotes[0].editorialDefinitions;assert.equal(validateInterchange(down).status,'valid');
+ const forged=structuredClone(after);note(forged).editorialDefinitions[0].referenceUse.definition.description='Invented';assert.equal(createInterchange(forged,parsed,[refs],context,bindings).status,'invalid');assert.equal(createInterchange(after,parsed,[refs],context).status,'invalid');
+ const revised=change(structuredClone(bundle),'terms.json',c=>c.records[0].definition='Revised abbreviation'),nextRegistry=createEvidenceRegistry(loadEditionEvidence(revised,edition)),next=bindEditionEvidence(parsed,[refs],nextRegistry);
+ assert.equal(note(run(next)).editorialDefinitions[0].referenceUse.definition.description,'Revised abbreviation');assert.equal(referenceSource(marker.referenceUse,nextRegistry,next),undefined);
+ for(const mutate of [p=>p.evidenceBindings.entries[0].target.rule='variant',p=>p.evidenceBindings.entries[0].target.scope='counter',p=>p.evidenceBindings.entries[0].target.notation='χ']){const p=structuredClone(profile);mutate(p);assert.throws(()=>bindFixture(p,[refs],bundle),/editorial|note marker|counter-attestation/);}
+});
+
+test('named work consumption requires explicit source heading, exact local work, unique candidate and matching title',()=>{
+ const {profile,refs}=bindingFixture(),rule=name=>({kind:'rule',name}),token={kind:'token',tokenKind:'word',ruleId:'letter',literal:'β'};
+ for(const [name,children] of [['entry',['lemma','reading']],['reading',['variant','cite']],['cite',['author','named','page']]])profile.grammar.rules.find(r=>r.name===name).alternatives=[children.map(rule)];
+ profile.grammar.rules.push({name:'named',alternatives:[[token]]});profile.semantics.citation.workRules=['named'];refs.works[0].notation='β';
+ const target={kind:'named-work',dataset:profile.references[0],authorSiglum:'β',authorId:'other-author',workId:'other-work',workNotation:'β'};
+ profile.evidenceBindings.entries=[{target,references:[{file:'terms.json',recordId:'other-hand',recordKind:'latin-work-label'}],consume:'named-work-definition',namedWorkSource:{sourceLabel:'β (work)',authorSourceLabel:'β (author)',authorHeadingId:'heading'}}];
+ const bundle=change(fixture(),null,m=>m.evidenceFiles[0].recordCount=2);
+ change(bundle,'terms.json',c=>{const r=c.records[0];Object.assign(r,{kind:'latin-work-label',writtenLabel:'β (work)',description:'Synthetic work',labelTypography:'italic',precedingAuthorHeadingCandidate:'heading'});c.records.unshift({id:'heading',kind:'latin-author-or-source-label',writtenLabel:'β (author)',description:'Synthetic author',source:r.source});});
+ const parsed=loadSyntaxProfile(JSON.stringify(profile)).profile,registry=createEvidenceRegistry(loadEditionEvidence(bundle,edition)),bindings=bindEditionEvidence(parsed,[refs],registry);
+ const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+ const main=source('β','main-text'),app=source('βββββ','apparatus'),run=(b,d=[refs])=>runSemanticWorkbench(main,app,parsed,d,undefined,undefined,1,undefined,undefined,undefined,b),base=run(),after=run(bindings),c=citationOf(after),{referenceUses,...rest}=c;
+ assert.deepEqual(rest,citationOf(base));assert.equal(c.author.state,'unresolved');assert.equal(c.work.state,'unresolved');assert.deepEqual(c.ranges.map(x=>[x.value,x.unit]),[['β','other']]);assert.equal(referenceUses.length,1);const [use]=referenceUses;assert.equal(use.kind,'named-work-definition');assert.equal(use.definition.sourceLabel,'β (work)');assert.ok(referenceSource(use,registry,bindings));const tags=collectAnnotations(after,parsed.semantics).apparatus.filter(a=>a.referenceUse===use);assert.equal(tags.length,1);assert.deepEqual(tags[0].span,c.workNotation[0]);
+ const out=createInterchange(after,parsed,[refs],{mode:'api',section:1},bindings);assert.equal(out.status,'valid',JSON.stringify(out.issues));
+ const changed=structuredClone(out.document);changed.entries[0].readings[0].citations[0].workNotation=[c.ranges[0].span];assert.equal(validateInterchange(changed).status,'invalid');
+ const down=structuredClone(out.document);down.version='0.11';assert.equal(validateInterchange(down).status,'invalid');delete down.entries[0].readings[0].citations[0].referenceUses;assert.equal(validateInterchange(down).status,'valid');
+ for(const mutate of [r=>r.description='Wrong title',r=>r.precedingAuthorHeadingCandidate='missing',r=>r.labelTypography='roman'])assert.throws(()=>bindFixture(profile,[refs],change(structuredClone(bundle),'terms.json',c=>mutate(c.records[1]))),/named work source label, title or author heading mismatch|label typography/);
+ const ambiguous=structuredClone(refs);ambiguous.works.push({...ambiguous.works[0],work:{...ambiguous.works[0].work,localId:'other-work-2'}});
+ const amb=citationOf(run(bindFixture(profile,[ambiguous],bundle),[ambiguous]));assert.equal(amb.work.candidates.length,2);assert.equal(amb.referenceUses,undefined);
+ const forged=structuredClone(after);citationOf(forged).referenceUses[0].definition.description='Invented';assert.equal(createInterchange(forged,parsed,[refs],{mode:'api',section:1},bindings).status,'invalid');
 });

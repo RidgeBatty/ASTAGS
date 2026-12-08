@@ -28,7 +28,7 @@ function usesIn(v,out=[]){
   return out;
 }
 const sorted=v=>v.map(x=>JSON.stringify(x)).sort();
-const modes=['qualificationEvidence','manuscriptEvidence','citationEvidence','operationEvidence','compoundEvidence'];
+const modes=['qualificationEvidence','manuscriptEvidence','versionEvidence','citationEvidence','operationEvidence','compoundEvidence','editorialEvidence'];
 const digest=location=>createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex');
 function verify(run,{registry,bindings}){
   assert.deepEqual(run.syntax.apparatus.fragments.map(f=>f.status),['matched']);
@@ -64,9 +64,9 @@ test('combined reference consumption: all categories, scope, fallback, projectio
   assert.equal(createInterchange(base,profile,refs,context,active.bindings).status,'invalid');
   assert.equal(createInterchange(base,profile,refs,context).status,'valid');
   const disposition=Object.fromEntries(Object.entries(Object.groupBy(profile.evidenceBindings.entries,e=>e.consume??'support-only')).map(([k,v])=>[k,v.length]));
-  assert.deepEqual(disposition,{'qualification-definition':13,'support-only':11,'operation-definition':9,'manuscript-definition':6,'author-definition':5,'work-definition':2,'compound-definition':4});
-  const support=active.bindings.entries.filter(e=>!e.qualificationProvenance&&!e.manuscriptProvenance&&!e.citationProvenance&&!e.operationProvenance&&!e.compoundProvenance);
-  assert.equal(support.length,11);
+  assert.deepEqual(disposition,{'qualification-definition':13,'support-only':9,'operation-definition':9,'manuscript-definition':6,'version-definition':19,'author-definition':21,'work-definition':3,'compound-definition':4,'editorial-definition':9,'named-work-definition':22});
+  const support=active.bindings.entries.filter(e=>!e.qualificationProvenance&&!e.manuscriptProvenance&&!e.versionProvenance&&!e.citationProvenance&&!e.operationProvenance&&!e.compoundProvenance&&!e.editorialProvenance);
+  assert.equal(support.length,9);
   const [addition,citation,readingUncertainty,withheld,versionExclusion,groupExclusion,handUncertainty]=run.semantics.entries[0].readings;
   assert.equal(addition.linkedAttestations[0].relation.state,'unresolved');
   assert.equal(addition.linkedAttestations[0].witnessSet.state,'unresolved');

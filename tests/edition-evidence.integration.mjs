@@ -80,7 +80,7 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
     const diagnostic=JSON.parse(diagnosticExport(run,profile,refs,context));assert.deepEqual(diagnostic.run.semantics.entries[0].readings[0].citations[0].referenceUses,referenceUses);
     for(const use of referenceUses){const location=referenceSource(use,first.registry,first.bindings);assert.ok(location);assert.equal(use.definition.description,location.record.description);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));for(const paragraph of location.paragraphs)assert.ok(!out.json.includes(JSON.stringify(paragraph.text)));}
   }
-  const unbound=citationRun('Tht I 169 III 72',first.bindings).semantics.entries[0].readings[0].citations[0];assert.equal(unbound.referenceUses,undefined);assert.deepEqual(unbound.ranges.map(r=>r.unit),['volume','page','volume','page']);
+  const boundTht=citationRun('Tht I 169 III 72',first.bindings).semantics.entries[0].readings[0].citations[0];assert.deepEqual(boundTht.referenceUses.map(u=>u.kind),['author-definition','work-definition']);assert.deepEqual(boundTht.ranges.map(r=>r.unit),['volume','page','volume','page']);
   const changedCitation=structuredClone(received),cCatalog=JSON.parse(changedCitation.files['citation-evidence.json']);cCatalog.records.find(x=>x.id==='greek-citation-0527').description='Synthetic revised bibliographic description';changedCitation.files['citation-evidence.json']=JSON.stringify(cCatalog);
   const changedRegistry=createEvidenceRegistry(loadEditionEvidence(changedCitation,'gott-genesis-1974')),changedBindings=bindEditionEvidence(profile,refs,changedRegistry),oldRun=citationRun('Ios I 72',first.bindings),newRun=citationRun('Ios I 72',changedBindings);
   const oldCitation=oldRun.semantics.entries[0].readings[0].citations[0],newCitation=newRun.semantics.entries[0].readings[0].citations[0];
@@ -109,9 +109,9 @@ test('installed Genesis evidence loads via the real loopback endpoint with exact
     const run=opRun('α] β '+notation,first.bindings),base=opRun('α] β '+notation),item=compound(run),{compoundDefinition:use,...rest}=item,prior=compound(base);
     assert.equal(run.semantics.compoundEvidence,'bound');assert.deepEqual(run.syntax,base.syntax);
     // Child manuscript classification is separate from the compound definition.
-    const strip=a=>{const {referenceUse,manuscriptClassification,...out}=a;return out;};
+    const strip=a=>{const {referenceUse,manuscriptClassification,versionDefinition,...out}=a;return out;};
     if(rest.parts){assert.deepEqual(rest.relation,prior.relation);assert.deepEqual(rest.witnessSet,prior.witnessSet);assert.deepEqual(rest.parts.map(strip),prior.parts);assert.equal(rest.relation.state,'unresolved');}
-    else{assert.deepEqual(rest,prior);assert.equal(rest.memberIdentity.state,'unresolved');}
+    else{assert.deepEqual({...rest,version:strip(rest.version)},prior);assert.equal(rest.memberIdentity.state,'unresolved');}
     assert.equal(use.definition.meaning,meaning);assert.equal(use.recordId,record);assert.equal(use.status,'draft');
     const location=referenceSource(use,first.registry,first.bindings);assert.ok(location);assert.equal(use.definition.description,location.record.meaning);assert.equal(use.evidenceSha256,createHash('sha256').update(JSON.stringify([location.record,location.paragraphs])).digest('hex'));
     const tags=collectAnnotations(run,profile.semantics).apparatus.filter(a=>a.referenceUse?.kind==='compound-definition');assert.equal(tags.length,1);assert.deepEqual(tags[0].span,item.span);assert.equal(tags[0].referenceUse,use);
@@ -215,10 +215,10 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   assert.equal(parsed.status,'complete');const profile=parsed.profile;
   const refs=loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references);
   const bound=bindEditionEvidence(profile,[refs],registry);
-  assert.equal(bound.entries.length,50);
+  assert.equal(bound.entries.length,115);assert.equal(bound.entries.filter(b=>b.versionProvenance).length,19);
   assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,13);
   assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);assert.equal(bound.entries.filter(b=>b.operationProvenance).length,9);assert.equal(bound.entries.filter(b=>b.compoundProvenance).length,4);
-  assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='author-definition').length,5);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='work-definition').length,2);
+  assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='author-definition').length,21);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='work-definition').length,3);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='named-work-definition').length,22);assert.equal(bound.entries.filter(b=>b.editorialProvenance).length,9);
   for(const entry of profile.evidenceBindings.entries){
     const result=bound.get(entry.target);assert.ok(result);
     assert.deepEqual(result.records.map(x=>x.ref),entry.references.map(({file,recordId})=>({file,recordId})));

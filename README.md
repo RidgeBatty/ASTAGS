@@ -30,6 +30,10 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**Build 58 — Scoped editorial and named-work evidence (engineering preview).** Draft definitions at recognized editorial marker and explicit named-work scopes. Interchange 0.12, profile 0.24. Source use rises to 601 occurrences across 74 distinct records; structural and semantic resolution metrics remain unchanged. See [Build 58](docs/builds/58.md).
+
+**Build 57 — Version-local and patristic source evidence expansion (engineering preview).** Explicit draft version/source definitions, more Greek author descriptions and an additional default-work binding. Interchange 0.11 preserves scoped version provenance. Existing grammar, identity/availability decisions and benchmark coverage remain unchanged; actual source evidence use rises to 560 occurrences across 54 distinct records. See [Build 57](docs/builds/57.md).
+
 **Build 56 — Evidence utilization and unknown-content diagnostics (engineering preview).** A development-only report inventories structural gaps, provisional framing, unresolved semantic fields and source-catalogue utilization for the fixed Genesis App I cohort. Run `npm run benchmark:diagnostics`; inspect the Markdown summary and JSON under the ignored `benchmark-results/` directory. No parser or evidence interpretation changes, and all prior metrics remain frozen. See [Build 56](docs/builds/56.md).
 
 **Build 55 — Scoped Philo manuscript alternative (engineering preview).** Recognizes a bounded parenthesized alternative in a Philo citation while keeping its source-local siglum, exact attachment and reading expansion unresolved. Profile 0.22, semantics 0.17; interchange remains 0.10. Incoming archive filenames are arbitrary snapshot labels; development numbering uses the verified internal checkpoint. Delivered overlays use `ASTAGS-build-<number>.zip`. See [Build 55](docs/builds/55.md).

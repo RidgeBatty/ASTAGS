@@ -15,7 +15,7 @@ test('M01 structural snapshot regression on M02-P06f: fixed benchmark and review
  const benchPath='benchmark-results/gen.json',reviewPath='benchmark-results/gen-review.json';
  const b=json(benchPath),r=json(reviewPath),manifest=json('benchmark/manifest.json').gen;
  assert.equal(b.format,'astags-legacy-benchmark');assert.equal(b.version,'1');assert.equal(b.book,'gen');assert.equal(b.section,1);
- assert.deepEqual(b.engine,ENGINE_VERSION);assert.equal(b.profile.version,'0.22');assert.equal(b.references.version,'0.9');
+ assert.deepEqual(b.engine,ENGINE_VERSION);assert.equal(b.profile.version,'0.24');assert.equal(b.references.version,'0.9');
  assert.equal(b.profile.sha256,hash(read('profiles/drafts/genesis.json')));
  assert.equal(b.references.sha256,hash(read('profiles/drafts/genesis-references.json')));
  assert.equal(b.roleMapHash,hash(read('benchmark/genesis-roles.json')));

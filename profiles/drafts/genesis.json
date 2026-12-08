@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.22",
+  "version": "0.24",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -7546,7 +7546,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.17",
+    "version": "0.19",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -8745,7 +8745,8 @@
             "recordId": "translation-0404",
             "recordKind": "translation"
           }
-        ]
+        ],
+        "consume": "version-definition"
       },
       {
         "target": {
@@ -8764,7 +8765,8 @@
             "recordId": "translation-0426",
             "recordKind": "translation"
           }
-        ]
+        ],
+        "consume": "version-definition"
       },
       {
         "target": {
@@ -8948,6 +8950,1402 @@
           }
         ],
         "consume": "compound-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Arab",
+          "witnessKind": "version",
+          "localId": "Arab"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0406",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Arm",
+          "witnessKind": "version",
+          "localId": "Arm"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0410",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Ach",
+          "witnessKind": "version",
+          "localId": "Ach"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0414",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Bo",
+          "witnessKind": "version",
+          "localId": "Bo"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0416",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Sa",
+          "witnessKind": "version",
+          "localId": "Sa"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0420",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "La",
+          "witnessKind": "version",
+          "localId": "La"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0422",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "LaE",
+          "witnessKind": "version",
+          "localId": "LaE"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0428",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "LaI",
+          "witnessKind": "version",
+          "localId": "LaI"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0432",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Pal",
+          "witnessKind": "version",
+          "localId": "Pal"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0444",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Syh",
+          "witnessKind": "version",
+          "localId": "Syh"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0450",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Vulg",
+          "witnessKind": "version",
+          "localId": "Vulg"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0464",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "LaA",
+          "witnessKind": "version",
+          "localId": "LaA"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0434",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "LaM",
+          "witnessKind": "version",
+          "localId": "LaM"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0436",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "BoK",
+          "witnessKind": "version",
+          "localId": "BoK"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "version-source-0576",
+            "recordKind": "version-source"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "BoL",
+          "witnessKind": "version",
+          "localId": "BoL"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "version-source-0572",
+            "recordKind": "version-source"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "BoW",
+          "witnessKind": "version",
+          "localId": "BoW"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "version-source-0570",
+            "recordKind": "version-source"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Sa1",
+          "witnessKind": "version",
+          "localId": "Sa1"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "version-source-0588",
+            "recordKind": "version-source"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Tht",
+          "witnessKind": "patristic-source",
+          "localId": "theodoret"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0557",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Adam",
+          "witnessKind": "patristic-source",
+          "localId": "Adam"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0465",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Ath",
+          "witnessKind": "patristic-source",
+          "localId": "Ath"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0475",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "BasSel",
+          "witnessKind": "patristic-source",
+          "localId": "BasSel"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0480",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Chr",
+          "witnessKind": "patristic-source",
+          "localId": "Chr"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0482",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Clem",
+          "witnessKind": "patristic-source",
+          "localId": "Clem"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0496",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Cyr",
+          "witnessKind": "patristic-source",
+          "localId": "Cyr"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0500",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Epiph",
+          "witnessKind": "patristic-source",
+          "localId": "Epiph"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0510",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Genn",
+          "witnessKind": "patristic-source",
+          "localId": "Genn"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0516",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "GregNys",
+          "witnessKind": "patristic-source",
+          "localId": "GregNys"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0518",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Hipp",
+          "witnessKind": "patristic-source",
+          "localId": "Hipp"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0520",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Iust",
+          "witnessKind": "patristic-source",
+          "localId": "Iust"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0531",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Mac",
+          "witnessKind": "patristic-source",
+          "localId": "Mac"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0533",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Meth",
+          "witnessKind": "patristic-source",
+          "localId": "Meth"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0537",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Nil",
+          "witnessKind": "patristic-source",
+          "localId": "Nil"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0539",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Or",
+          "witnessKind": "patristic-source",
+          "localId": "Or"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0541",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "author-definition"
+      },
+      {
+        "target": {
+          "kind": "work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Tht",
+          "authorId": "theodoret",
+          "workId": "theodoret-pg"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "greek-citation-0557",
+            "recordKind": "greek-author-or-work"
+          }
+        ],
+        "consume": "work-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "lemma-occurrence",
+          "rule": "occurrence",
+          "notation": "ult"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0361",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "cross-reference",
+          "notation": "cf"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0272",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "bibliographic-cross-reference",
+          "notation": "cf"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0272",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "editorial-comment",
+          "notation": "homoiot"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0298",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "editorial-comment",
+          "notation": "homoiar"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0296",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "editorial-comment",
+          "notation": "haplogr"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0294",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "editorial-comment",
+          "notation": "dittogr"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0284",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "note",
+          "rule": "editorial-comment",
+          "notation": "mend"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0306",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "editorial",
+          "scope": "counter",
+          "rule": "counter-marker",
+          "notation": "sed hab"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0347",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "editorial-definition"
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ambr",
+          "authorId": "Ambr",
+          "workId": "ambrose-noe",
+          "workNotation": "Noe"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0086",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Noe (Noe)",
+          "authorSourceLabel": "Ambr (AM)",
+          "authorHeadingId": "latin-citation-0060"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ambr",
+          "authorId": "Ambr",
+          "workId": "ambrose-sacr",
+          "workNotation": "Sacr"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0100",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Sacr (sa)",
+          "authorSourceLabel": "Ambr (AM)",
+          "authorHeadingId": "latin-citation-0060"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ambr",
+          "authorId": "Ambr",
+          "workId": "ambrose-off-min",
+          "workNotation": "Off min"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0090",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Off min (off)",
+          "authorSourceLabel": "Ambr (AM)",
+          "authorHeadingId": "latin-citation-0060"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ambr",
+          "authorId": "Ambr",
+          "workId": "ambrose-exam",
+          "workNotation": "Exam"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0068",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Exam (ex)",
+          "authorSourceLabel": "Ambr (AM)",
+          "authorHeadingId": "latin-citation-0060"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ambr",
+          "authorId": "Ambr",
+          "workId": "ambrose-ps-duod",
+          "workNotation": "Ps duod"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0096",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Ps duod (Ps)",
+          "authorSourceLabel": "Ambr (AM)",
+          "authorHeadingId": "latin-citation-0060"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Aug",
+          "authorId": "Aug",
+          "workId": "augustine-gen-ad-litt",
+          "workNotation": "Gen ad litt"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0137",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Gen ad litt (Gn li)",
+          "authorSourceLabel": "Aug (AU)",
+          "authorHeadingId": "latin-citation-0115"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Aug",
+          "authorId": "Aug",
+          "workId": "augustine-gen-c-man",
+          "workNotation": "Gen c Man"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0139",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Gen c Man (Gn Ma)",
+          "authorSourceLabel": "Aug (AU)",
+          "authorHeadingId": "latin-citation-0115"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Aug",
+          "authorId": "Aug",
+          "workId": "augustine-loc-in-hept",
+          "workNotation": "Loc in hept"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0153",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Loc in hept (loc)",
+          "authorSourceLabel": "Aug (AU)",
+          "authorHeadingId": "latin-citation-0115"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Aug",
+          "authorId": "Aug",
+          "workId": "augustine-c-adim",
+          "workNotation": "C Adim"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0117",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "C Adim (Ad)",
+          "authorSourceLabel": "Aug (AU)",
+          "authorHeadingId": "latin-citation-0115"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Aug",
+          "authorId": "Aug",
+          "workId": "augustine-ep",
+          "workNotation": "Ep"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0133",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Ep (ep)",
+          "authorSourceLabel": "Aug (AU)",
+          "authorHeadingId": "latin-citation-0115"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Hi",
+          "authorId": "Hi",
+          "workId": "jerome-eph",
+          "workNotation": "Eph"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0265",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Eph (Eph)",
+          "authorSourceLabel": "Hi (HI)",
+          "authorHeadingId": "latin-citation-0253"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Hi",
+          "authorId": "Hi",
+          "workId": "jerome-is",
+          "workNotation": "Is"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0275",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Is (Is)",
+          "authorSourceLabel": "Hi (HI)",
+          "authorHeadingId": "latin-citation-0253"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Hi",
+          "authorId": "Hi",
+          "workId": "jerome-ep",
+          "workNotation": "Ep"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0263",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Ep (ep)",
+          "authorSourceLabel": "Hi (HI)",
+          "authorHeadingId": "latin-citation-0253"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Hi",
+          "authorId": "Hi",
+          "workId": "jerome-or-is-hom",
+          "workNotation": "Or in Is hom"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0285",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Or in Is hom (Is h)",
+          "authorSourceLabel": "Hi (HI)",
+          "authorHeadingId": "latin-citation-0253"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ruf",
+          "authorId": "Ruf",
+          "workId": "rufinus-or-gen",
+          "workNotation": "Gen"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0452",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Gen (Gn)",
+          "authorSourceLabel": "Ruf (RUF)",
+          "authorHeadingId": "latin-citation-0440"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Ruf",
+          "authorId": "Ruf",
+          "workId": "rufinus-om-bas",
+          "workNotation": "Om S Bas"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0460",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Om S Bas (Bas)",
+          "authorSourceLabel": "Ruf (RUF)",
+          "authorHeadingId": "latin-citation-0440"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Tert",
+          "authorId": "Tert",
+          "workId": "tertullian-adv-herm",
+          "workNotation": "Adv Herm"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0474",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Adv Herm (Her)",
+          "authorSourceLabel": "Tert (TE)",
+          "authorHeadingId": "latin-citation-0472"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "GregIl",
+          "authorId": "GregIl",
+          "workId": "gregory-elvira-tr",
+          "workNotation": "Tr"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0249",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Tr (tr)",
+          "authorSourceLabel": "GregIl (GR-I)",
+          "authorHeadingId": "latin-citation-0245"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Prisc",
+          "authorId": "Prisc",
+          "workId": "priscillian-tr",
+          "workNotation": "Tr"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0391",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Tr (tr)",
+          "authorSourceLabel": "Prisc (PRIS)",
+          "authorHeadingId": "latin-citation-0389"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "MarVic",
+          "authorId": "MarVic",
+          "workId": "marius-victorinus-c-ar",
+          "workNotation": "C Ar"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0340",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "C Ar (Ar)",
+          "authorSourceLabel": "MarVic (MAR)",
+          "authorHeadingId": "latin-citation-0338"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "VigilTh",
+          "authorId": "VigilTh",
+          "workId": "vigilius-c-arian",
+          "workNotation": "C Arian"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0505",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "C Arian (Ar)",
+          "authorSourceLabel": "VigilTh (VIG-T)",
+          "authorHeadingId": "latin-citation-0503"
+        }
+      },
+      {
+        "target": {
+          "kind": "named-work",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "authorSiglum": "Quodv",
+          "authorId": "Quodv",
+          "workId": "quodvultdeus-serm",
+          "workNotation": "Serm"
+        },
+        "references": [
+          {
+            "file": "citation-evidence.json",
+            "recordId": "latin-citation-0438",
+            "recordKind": "latin-work-label"
+          }
+        ],
+        "consume": "named-work-definition",
+        "namedWorkSource": {
+          "sourceLabel": "Serm (s)",
+          "authorSourceLabel": "Quodv (QU)",
+          "authorHeadingId": "latin-citation-0432"
+        }
       }
     ]
   }

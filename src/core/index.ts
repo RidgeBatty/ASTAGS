@@ -20,4 +20,4 @@ export * from './edition-evidence.js';
 export * from './evidence-registry.js';
 export * from './evidence-bindings.js';
 
-export type { QualificationReferenceUse, ManuscriptReferenceUse, CitationReferenceUse, OperationReferenceUse, CompoundReferenceUse } from './evidence-provenance.js';
+export type { EditorialReferenceUse, QualificationReferenceUse, ManuscriptReferenceUse, VersionReferenceUse, CitationReferenceUse, OperationReferenceUse, CompoundReferenceUse } from './evidence-provenance.js';

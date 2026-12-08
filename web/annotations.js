@@ -24,14 +24,15 @@ export function collectAnnotations(result,semanticRules){
   function add(doc,output,span,role,entry,details=[],reading,extra={}){if(!valid(doc,span))return;output.push({id:++serial,span,role,entry,details,reading,...extra});}
   const a=(span,role,entry,details,reading,extra)=>add(app,apparatus,span,role,entry,details,reading,extra);
   const state=(label,value)=>({label,value});
+  function editorial(owner,role,entry,details,reading){for(const x of owner.editorialDefinitions??[])a(x.span,role,entry,details,reading,{referenceUse:x.referenceUse});}
   function quals(list,entry,reading){for(const q of list??[])a(q.span,'qualification',entry,[state('Meaning',q.meaning)],reading,q.referenceUse?{referenceUse:q.referenceUse}:undefined);}
-  function attestation(w,entry,reading){a(w.span,'witness',entry,[state('Identity',w.witness),state('Manuscript classification',w.manuscriptClassification),state('Passage availability',w.availability),state('Membership (not attestation)',w.witnessSet),state('Expansion',w.expansion)],reading,w.referenceUse?{referenceUse:w.referenceUse}:undefined);quals(w.qualifications,entry,reading);for(const x of w.exclusions??[])attestation(x,entry,reading);}
+  function attestation(w,entry,reading){a(w.span,'witness',entry,[state('Identity',w.witness),state('Manuscript classification',w.manuscriptClassification),state('Passage availability',w.availability),state('Membership (not attestation)',w.witnessSet),state('Expansion',w.expansion)],reading,w.referenceUse||w.versionDefinition?{referenceUse:w.referenceUse??w.versionDefinition}:undefined);quals(w.qualifications,entry,reading);for(const x of w.exclusions??[])attestation(x,entry,reading);}
   function evidence(ev,entry,reading){
     for(const x of ev.remainders??[])a(x.span,'relation',entry,[state('Remainder attestation',x.meaning),state('Remaining witnesses',x.witnessSet),...(x.scope?[{label:'Calculation scope',text:`Exclusive variation unit: ${x.scope.available.length} available − ${x.scope.excluded.length} explicit`},{label:'Subtracted witnesses',text:x.scope.excluded.map(w=>w.id.localId).join(', ')}]:[])],reading);
     for(const w of ev.attestations??[])attestation(w,entry,reading);
     for(const link of ev.linkedAttestations??[]){a(link.span,'relation',entry,[state('Linked relationship',link.relation),state('Membership (not attestation)',link.witnessSet)],reading,link.compoundDefinition?{referenceUse:link.compoundDefinition}:undefined);for(const w of link.parts)attestation(w,entry,reading);}
     for(const x of ev.versionExclusions??[]){a(x.span,'relation',entry,[state('Exclusion meaning',x.meaning)],reading,x.compoundDefinition?{referenceUse:x.compoundDefinition}:undefined);attestation(x.version,entry,reading);a(x.member,'witness',entry,[state('Excluded member identity',x.memberIdentity)],reading);}
-    for(const c of ev.citations??[]){a(c.span,'citation',entry,[state('Author identity',c.author),state('Work / edition',c.work),{label:'Locator notation',text:c.ranges.map(r=>`${r.value} (${r.unit==='other'?'unit unverified':r.unit})`).join(' · ')},{label:'Locator evidence',text:c.rangeEvidence}],reading,c.referenceUses?{referenceUses:c.referenceUses}:undefined);quals(c.qualifications,entry,reading);for(const x of c.workContinuations??[]){a(x.span,'citation',entry,[state('Inherited author scope',x.authorScope),{label:'Locator notation',text:x.ranges.map(r=>r.value).join(' · ')}],reading);quals(x.qualifications,entry,reading);}}
+    for(const c of ev.citations??[]){a(c.span,'citation',entry,[state('Author identity',c.author),state('Work / edition',c.work),{label:'Locator notation',text:c.ranges.map(r=>`${r.value} (${r.unit==='other'?'unit unverified':r.unit})`).join(' · ')},{label:'Locator evidence',text:c.rangeEvidence}],reading,c.referenceUses?.some(u=>u.kind!=='named-work-definition')?{referenceUses:c.referenceUses.some(u=>u.kind==='named-work-definition')?c.referenceUses.filter(u=>u.kind!=='named-work-definition'):c.referenceUses}:undefined);for(const use of c.referenceUses??[])if(use.kind==='named-work-definition'&&c.workNotation?.length===1)a(c.workNotation[0],'citation',entry,[state('Work / edition',c.work),state('Author identity',c.author)],reading,{referenceUse:use});quals(c.qualifications,entry,reading);for(const x of c.workContinuations??[]){a(x.span,'citation',entry,[state('Inherited author scope',x.authorScope),{label:'Locator notation',text:x.ranges.map(r=>r.value).join(' · ')}],reading);quals(x.qualifications,entry,reading);}}
   }
   function read(r,entry){
     const details=[state('Operation',r.operation),state('Operation target',r.target),state('Variant expansion',r.variantNotation?.expansion),state('Attachment scope',r.nestedScope),state('Placement',r.placement),state('Omission cause',r.omissionCause)];
@@ -57,14 +58,14 @@ export function collectAnnotations(result,semanticRules){
     // Contextually inferred operations with multiple evidence anchors have no
     // independent written operator; their meanings remain in the reading details.
     evidence(r,entry,r);
-    for(const n of r.contextualNotes??[])a(n.span,'note',entry,[state('Meaning',n.meaning),state('Reference',n.reference)],r);
+    for(const n of r.contextualNotes??[]){const d=[state('Meaning',n.meaning),state('Reference',n.reference)];a(n.span,'note',entry,d,r);editorial(n,'note',entry,d,r);}
     for(const x of r.agreements??[])a(x.span,'relation',entry,[state('Agreement',x.meaning),state('Scope',x.scope)],r);
-    for(const x of r.counterEvidence??[]){a(x.span,'relation',entry,[state('Counter-evidence',x.meaning),state('Relation / scope',x.relation)],r);evidence(x,entry,r);}
+    for(const x of r.counterEvidence??[]){a(x.span,'relation',entry,[state('Counter-evidence',x.meaning),state('Relation / scope',x.relation)],r);editorial(x,'relation',entry,[state('Counter-evidence',x.meaning),state('Relation / scope',x.relation)],r);evidence(x,entry,r);}
     for(const child of r.subreadings??[])read(child,entry);
   }
   result.semantics.entries.forEach((e,i)=>{
     const l=e.lemma;
-    if(l){const details=[state('Main-text alignment',l.target),{label:'Lemma notation',text:l.notation}];if(l.notation==='explicit')a(l.span,'lemma',i,details);if(l.target.state==='resolved'&&l.target.selected.value.kind==='segments')for(const s of l.target.selected.value.segments)add(main,mainText,s,'lemma',i,details,undefined,{linked:true});}
+    if(l){const details=[state('Main-text alignment',l.target),{label:'Lemma notation',text:l.notation}];if(l.notation==='explicit')a(l.span,'lemma',i,details);editorial(l,'lemma',i,details);if(l.target.state==='resolved'&&l.target.selected.value.kind==='segments')for(const s of l.target.selected.value.segments)add(main,mainText,s,'lemma',i,details,undefined,{linked:true});}
     if(e.lemmaEvidence)evidence(e.lemmaEvidence,i);
     for(const r of e.readings)read(r,i);
     for(const s of e.unsupported)a(s,'unsupported',i,[{label:'Status',text:'No complete interpretation for this portion.'}]);
@@ -120,7 +121,7 @@ export function describeValue(value,docs){
 // binding snapshot that supplied it. Do not select by notation or by a record ID
 // alone: another activation may have the same ID but different source text.
 export function referenceSource(use,registry,bindings){
-  if(!use||!registry||!bindings||!['qualification-definition','manuscript-definition','author-definition','work-definition','operation-definition','compound-definition'].includes(use.kind)||
+  if(!use||!registry||!bindings||!['qualification-definition','manuscript-definition','version-definition','author-definition','work-definition','named-work-definition','operation-definition','compound-definition','editorial-definition'].includes(use.kind)||
     use.sourceEditionId!==registry.editionId||use.sourceEditionId!==bindings.sourceEditionId)return;
   const location=registry.getRecord({file:use.catalogFile,recordId:use.recordId});
   if(!location)return;
@@ -129,7 +130,7 @@ export function referenceSource(use,registry,bindings){
   // The binder already computed the fingerprint over this exact registry
   // record and its ordered paragraphs. No second interpretation or hashing.
   const matches=bindings.entries.some(b=>{
-    const bound=use.kind==='manuscript-definition'?b.manuscriptProvenance:use.kind==='operation-definition'?b.operationProvenance:use.kind==='compound-definition'?b.compoundProvenance:b.citationProvenance;
+    const bound=use.kind==='manuscript-definition'?b.manuscriptProvenance:use.kind==='version-definition'?b.versionProvenance:use.kind==='operation-definition'?b.operationProvenance:use.kind==='compound-definition'?b.compoundProvenance:use.kind==='editorial-definition'?b.editorialProvenance:b.citationProvenance;
     const proof=use.kind==='qualification-definition'?b.qualificationProvenance:bound&&Object.fromEntries(Object.entries(bound).filter(([k])=>k!=='outcome'));
     return proof&&b.records.length===1&&b.records[0]===location&&
       Object.keys(snapshot).length===Object.keys(proof).length&&

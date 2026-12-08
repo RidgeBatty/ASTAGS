@@ -81,7 +81,7 @@ with sync_playwright() as pw:
     expect(el('.top .version')).to_contain_text(f"Build {build['build']}")
     if evidence:
         expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
-        expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
+        expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
         expect(el('#profile-status')).to_contain_text('13 witness qualification definitions enabled for interpretation')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
@@ -728,7 +728,7 @@ with sync_playwright() as pw:
         if builtin:
             if el('#settings').get_attribute('open') is None: el('#settings summary').click()
             el('#profile').select_option('genesis')
-            if evidence: expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
+            if evidence: expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
             else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
         el('#main-text').fill('α β γ δ')
         el('#apparatus').fill('α] β (+ γ U) δ Phil I 61.2 s UFL')
@@ -774,7 +774,7 @@ with sync_playwright() as pw:
         page.evaluate('globalThis.failEvidence=null')
         el('#profile').select_option('custom');el('#profile').select_option('genesis')
         if evidence:
-            expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
             page.evaluate('globalThis.failBindings=true')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text('reference bindings rejected: Evidence bindings: missing record')
@@ -785,7 +785,7 @@ with sync_playwright() as pw:
             el('#workspace-input-tab').click()
             page.evaluate('globalThis.failBindings=false')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
-            expect(el('#profile-status')).to_contain_text('50 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
             # Missing evidence must never reuse the previous consumed payload.
             el('#apparatus').fill('α] β 664c1');el('#parse').click()
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
@@ -857,7 +857,7 @@ with sync_playwright() as pw:
             assert q==dq and q['referenceUse']['definition']['meaning']==expected
             assert q['referenceUse']['outcome']=='candidate-'+outcome
             assert bool(q['meaning']['candidates'])==(outcome=='retained')
-            assert doc['version']=='0.10' and marker not in raw.decode('utf-8')
+            assert doc['version']=='0.12' and marker not in raw.decode('utf-8')
             # Repeated export of the same invocation is byte-identical. Manual
             # reparses intentionally receive new source IDs; compare provenance.
             assert download('#export-interchange')==raw
@@ -881,7 +881,7 @@ with sync_playwright() as pw:
         assert restored==initial
         # P06h pass 2: one citation can consume two explicitly bound descriptions.
         requests=activate(None)
-        expect(el('#profile-status')).to_contain_text('7 citation definitions enabled')
+        expect(el('#profile-status')).to_contain_text('46 citation definitions enabled')
         el('#main-text').fill('α');el('#apparatus').fill('α] β Ios I 72');el('#parse').click()
         expect(el('#run-metadata')).to_contain_text('Citation evidence: bound')
         tag=el('#tagged-app .semantic-tag').filter(has_text='Ios')
@@ -901,6 +901,23 @@ with sync_playwright() as pw:
         assert c['ranges'][-1]['value']=='72' and c['ranges'][-1]['unit']=='other'
         assert page.evaluate('globalThis.evidenceRequests')==requests
         print('PASS: citation author/default-work hover, exact excerpts and both exports')
+        # Build 57: local version provenance is attached to the written siglum only.
+        expect(el('#profile-status')).to_contain_text('19 version definitions enabled')
+        el('#workspace-input-tab').click();el('#apparatus').fill('α] β BoK');el('#parse').click()
+        expect(el('#run-metadata')).to_contain_text('Version evidence: bound')
+        tag=el('#tagged-app .semantic-tag').filter(has_text=re.compile(r'^BoK$'))
+        tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft version/local-source definition')
+        expect(el('#annotation-tooltip')).to_contain_text('version-source-0576')
+        tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
+        excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_contain_text('Papyrus Bodmer III')
+        assert el('#tagged-app').text_content()=='α] β BoK'
+        doc=json.loads(download('#export-interchange'));diagnostic=json.loads(download('#export-run'))
+        w=doc['entries'][0]['readings'][0]['attestations'][0]
+        dw=diagnostic['run']['semantics']['entries'][0]['readings'][0]['attestations'][0]
+        assert w==dw and w['versionDefinition']['recordId']=='version-source-0576'
+        assert w['versionDefinition']['status']=='draft'
+        assert page.evaluate('globalThis.evidenceRequests')==requests
+        print('PASS: version-local source tooltip, excerpt and both exports')
         # P06h pass 3: source definition follows only the written operator marker.
         expect(el('#profile-status')).to_contain_text('9 operation definitions enabled')
         el('#workspace-input-tab').click();el('#apparatus').fill('α] tr post β 125');el('#parse').click()
@@ -989,7 +1006,7 @@ with sync_playwright() as pw:
         raw = download('#export-interchange')
         inter = json.loads(raw)
         diag = json.loads(download('#export-run'))
-        assert inter['version']=='0.10' and inter['engine']==diag['engine']
+        assert inter['version']=='0.12' and inter['engine']==diag['engine']
         assert inter['engine']['version'].endswith(f"+build.{build['build']}")
         assert inter['entries']==diag['run']['semantics']['entries']
         actual = list(uses(inter['entries']))
