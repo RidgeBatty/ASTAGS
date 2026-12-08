@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {mkdtempSync,writeFileSync,rmSync,symlinkSync,truncateSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile} from '../dist/core/index.js';
+import {loadEvidenceManifest,loadEditionEvidence,createEvidenceRegistry,bindEditionEvidence,loadSyntaxProfile,ingestText,runSemanticWorkbench,createInterchange,diagnosticExport} from '../dist/core/index.js';
 import {editionEvidence} from '../scripts/edition-evidence.mjs';
 
 // Contrasting synthetic edition; no private data needed by the standard suite.
@@ -180,4 +180,58 @@ test('binding configuration rejects stale targets, mismatched source records, du
   assert.throws(()=>bindFixture(profile,[refs,refs]),/missing or duplicate operational dataset/);
   const dup=structuredClone(refs);dup.assertions.push(dup.assertions[0]);assert.throws(()=>bindFixture(profile,[dup]),/nonunique reference assertion/);
   const other=change(fixture(),'terms.json',c=>{c.records[0].notations=['Β'];delete c.records[0].formsInDefinition;});assert.throws(()=>bindFixture(profile,[refs],other),/incompatible record kind or written label/);
+});
+
+// Actual semantic consumption in a contrasting edition: all terminals and the
+// complete grammar are synthetic, not a derivative of Genesis witness notation.
+function consumingFixture(){
+  const {profile,refs}=bindingFixture(),rule=(name)=>({kind:'rule',name}),token={kind:'token',tokenKind:'word',ruleId:'letter'};
+  for(const [name,alternatives] of [['entry',[[rule('lemma'),rule('reading')]]],['reading',[[rule('variant'),rule('witness')]]],['witness',[[token,rule('qual')]]]])profile.grammar.rules.find(r=>r.name===name).alternatives=alternatives;
+  // Retain only the qualification binding for this independent semantic test.
+  profile.evidenceBindings.entries=[{...profile.evidenceBindings.entries[0],consume:'qualification-definition'}];
+  refs.assertions=[{siglum:'β',witness:{kind:'manuscript',id:{edition:profile.edition,kind:'manuscript',localId:'other-ms'}},source:'synthetic',status:'synthetic',scope:{kind:'edition-wide'}}];
+  refs.works=[];
+  const bundle=change(fixture(),'terms.json',c=>c.records[0].appliesTo=['manuscript']);
+  const parsed=loadSyntaxProfile(JSON.stringify(profile));assert.equal(parsed.status,'complete');
+  return {profile:parsed.profile,refs:[refs],bundle};
+}
+function consumingRun(profile,refs,bindings){
+  const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+  return runSemanticWorkbench(source('β','main-text'),source('ββββ','apparatus'),profile,refs,undefined,undefined,1,undefined,undefined,undefined,bindings);
+}
+const meaningOf=r=>r.semantics.entries[0].readings[0].attestations[0].qualifications[0].meaning;
+test('parser consumes bound JSON definition and applicability, without promoting draft evidence',()=>{
+  const {profile,refs,bundle}=consumingFixture(),first=bindFixture(profile,refs,bundle);
+  assert.ok(Object.isFrozen(first.entries[0].qualificationDefinition));assert.ok(Object.isFrozen(first.entries[0].qualificationDefinition.appliesTo));
+  const base=consumingRun(profile,refs),run=consumingRun(profile,refs,first);
+  assert.equal(base.semantics.qualificationEvidence,'profile-only');assert.equal(meaningOf(base).state,'resolved');
+  assert.equal(run.semantics.qualificationEvidence,'bound');const m=meaningOf(run);
+  assert.equal(m.state,'unresolved');assert.equal(m.candidates[0].value,'different-state');assert.match(m.candidates[0].evidence[0].description,/Different notation.*terms.json#other-hand.*other.rtf/);
+  assert.deepEqual(run.syntax,base.syntax);assert.deepEqual(run.semantics.entries[0].lemma,base.semantics.entries[0].lemma);
+  change(bundle,'terms.json',c=>c.records[0].meaning='Changed only in reference JSON');
+  const changed=bindFixture(profile,refs,bundle),changedRun=consumingRun(profile,refs,changed);
+  assert.match(meaningOf(changedRun).candidates[0].evidence[0].description,/Changed only in reference JSON/);assert.deepEqual(meaningOf(consumingRun(profile,refs,first)),m);
+  change(bundle,'terms.json',c=>c.records[0].appliesTo=['printed-edition']);
+  const wrongKind=consumingRun(profile,refs,bindFixture(profile,refs,bundle));assert.deepEqual(meaningOf(wrongKind).candidates,[]);assert.match(meaningOf(wrongKind).reason,/does not apply.*printed-edition/);
+  const unknown=structuredClone(refs);unknown[0].assertions=[];const unknownRun=consumingRun(profile,unknown,bindFixture(profile,unknown,bundle));assert.equal(meaningOf(unknownRun).candidates.length,1);assert.match(meaningOf(unknownRun).reason,/requires established witness identity/);
+  const mixed=structuredClone(refs);mixed[0].assertions.push({...mixed[0].assertions[0],witness:{kind:'printed-edition',id:{edition:profile.edition,kind:'printed-edition',localId:'other-ed'}}});
+  const mixedRun=consumingRun(profile,mixed,bindFixture(profile,mixed,bundle));assert.equal(meaningOf(mixedRun).state,'unresolved');assert.equal(meaningOf(mixedRun).candidates.length,1);
+  const context={mode:'api',section:1};assert.equal(createInterchange(run,profile,refs,context,first).status,'valid');
+  assert.equal(createInterchange(run,profile,refs,context).status,'invalid');assert.equal(createInterchange(run,profile,refs,context,changed).status,'invalid');
+  assert.equal(JSON.parse(diagnosticExport(run,profile,refs,context)).run.semantics.qualificationEvidence,'bound');
+  const tampered=structuredClone(run);meaningOf(tampered).candidates[0].evidence[0].description='invented';assert.equal(createInterchange(tampered,profile,refs,context,first).status,'invalid');
+});
+test('operational consumption rejects malformed fields, unsupported targets and stale snapshots',()=>{
+  const {profile,refs,bundle}=consumingFixture();
+  for(const value of [undefined,[],['unknown'],['manuscript','manuscript'],42]){
+    const invalid=change(structuredClone(bundle),'terms.json',c=>c.records[0].appliesTo=value);
+    assert.throws(()=>bindFixture(profile,refs,invalid),/qualification definition or applicability|record 1: appliesTo/);
+  }
+  assert.throws(()=>bindFixture(profile,refs,change(structuredClone(bundle),'terms.json',c=>delete c.records[0].meaning)),/qualification definition or applicability|record 1: appliesTo/);
+  const invalid=structuredClone(profile);invalid.evidenceBindings.entries[0].consume='guess';assert.throws(()=>bindFixture(invalid,refs,bundle),/invalid entry/);
+  const note=structuredClone(profile);note.evidenceBindings.entries[0].target={kind:'note',notation:'β',meaning:'one'};assert.throws(()=>bindFixture(note,refs,bundle),/requires one qualification record/);
+  const bindings=bindFixture(profile,refs,bundle),stale=structuredClone(profile);stale.semantics.qualificationMeanings[0].meaning='changed';
+  assert.equal(consumingRun(stale,refs,bindings).semantics.status,'failed');
+  const staleRefs=structuredClone(refs);staleRefs[0].assertions[0].source='changed';assert.equal(consumingRun(profile,staleRefs,bindings).semantics.status,'failed');
+  const support=structuredClone(profile);delete support.evidenceBindings.entries[0].consume;assert.deepEqual(meaningOf(consumingRun(support,refs,bindFixture(support,refs,bundle))),meaningOf(consumingRun(support,refs)));
 });

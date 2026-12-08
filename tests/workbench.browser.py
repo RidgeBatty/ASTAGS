@@ -75,6 +75,7 @@ with sync_playwright() as pw:
     if evidence:
         expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
         expect(el('#profile-status')).to_contain_text('44 draft operational reference bindings validated')
+        expect(el('#profile-status')).to_contain_text('11 witness qualification definitions enabled for interpretation')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
     expect(el('#mode-documents')).to_be_checked()
@@ -117,6 +118,25 @@ with sync_playwright() as pw:
     expect(el('#inspector-content')).to_contain_text('Remainder attestation')
     expect(el('#inspector-content')).to_contain_text('Remaining witnesses · unresolved')
     expect(el('#export-interchange')).to_be_enabled()
+    # P06g.4: inspect the actual parsed qualification, not an independent UI lookup.
+    if evidence:
+        el('#workspace-input-tab').click()
+        el('#apparatus').fill('α] β 664c1')
+        el('#parse').click()
+        expect(el('#tagged-app')).to_have_text('α] β 664c1')
+        expect(el('#run-metadata')).to_contain_text('Qualification evidence: bound')
+        el('#tagged-app .semantic-tag').filter(has_text='c1').click()
+        expect(el('#inspector-content')).to_contain_text('First corrector.')
+        expect(el('#inspector-content')).to_contain_text('specifications.json#first-corrector')
+        expect(el('#inspector-content')).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+        expect(el('#export-interchange')).to_be_enabled()
+        if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
+        with page.expect_download() as downloaded:
+            el('#export-run').click()
+        result=json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+        assert result['run']['semantics']['qualificationEvidence']=='bound'
+        q=result['run']['semantics']['entries'][0]['readings'][0]['attestations'][0]['qualifications'][0]['meaning']
+        assert q['state']=='unresolved' and 'specifications.json#first-corrector' in q['candidates'][0]['evidence'][0]['description']
     # P06e: dense wrapped inline buttons must leave clearance for selection and
     # keyboard focus decoration, without changing the displayed source text.
     el('#workspace-input-tab').click()
@@ -602,6 +622,7 @@ with sync_playwright() as pw:
             expect(el('#parse')).to_be_enabled()
             el('#parse').click()
             expect(el('#summary')).to_contain_text('1 matched')
+            expect(el('#run-metadata')).to_contain_text('Qualification evidence: profile-only')
             el('#workspace-input-tab').click()
         page.evaluate('globalThis.failEvidence=null')
         el('#profile').select_option('custom');el('#profile').select_option('genesis')
@@ -613,6 +634,7 @@ with sync_playwright() as pw:
             expect(el('#profile-status')).to_contain_text('746 records')
             expect(el('#parse')).to_be_enabled();el('#parse').click()
             expect(el('#summary')).to_contain_text('1 matched')
+            expect(el('#run-metadata')).to_contain_text('Qualification evidence: profile-only')
             el('#workspace-input-tab').click()
             page.evaluate('globalThis.failBindings=false')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')

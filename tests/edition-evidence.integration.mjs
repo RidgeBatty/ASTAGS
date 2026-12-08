@@ -61,6 +61,7 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   const refs=loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references);
   const bound=bindEditionEvidence(profile,[refs],registry);
   assert.equal(bound.entries.length,44);
+  assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,11);
   for(const entry of profile.evidenceBindings.entries){
     const result=bound.get(entry.target);assert.ok(result);
     assert.deepEqual(result.records.map(x=>x.ref),entry.references.map(({file,recordId})=>({file,recordId})));
@@ -68,6 +69,9 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   }
   const get=(kind,notation,meaning)=>bound.get({kind,notation,meaning}).records[0];
   assert.equal(get('qualification','c1','first-corrector').record.id,'first-corrector');
+  const c1=bound.get({kind:'qualification',notation:'c1',meaning:'first-corrector'}).qualificationDefinition;
+  assert.deepEqual(c1,{meaning:'First corrector.',appliesTo:['manuscript']});
+  assert.equal(bound.get({kind:'qualification',notation:'cat',meaning:'catena-reading'}).qualificationDefinition,undefined);
   assert.equal(get('qualification','cat','catena-reading').record.id,'catena-commentary-I');
   assert.equal(get('note','↓','metobelus').record.id,'metobelus');
   assert.equal(get('note','↓','apparatus-II-reference').record.id,'cross-apparatus-reference');

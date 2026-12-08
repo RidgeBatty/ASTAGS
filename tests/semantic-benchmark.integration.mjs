@@ -10,14 +10,17 @@ test('M02-P06f extends and preserves earlier semantic snapshots: fixed records, 
  try{
   const r=json(path),base=json('benchmark/semantic-baseline.json'),expected=base.m02p06,current=base.m02p06f,adds=json('benchmark/p06d-additions.json'),next=json('benchmark/p06e-additions.json');
   assert.equal(r.format,'astags-semantic-benchmark');assert.equal(r.version,'1');assert.equal(base.status,'engineering-measurements-not-scholarly-gold');
-  assert.equal(base.m02p06b.inherits,'m02p06');assert.equal(base.m02p06c.inherits,'m02p06b');assert.deepEqual(r.engine,current.engine);
+  assert.equal(base.m02p06b.inherits,'m02p06');assert.equal(base.m02p06c.inherits,'m02p06b');assert.deepEqual(r.engine,base.m02p06g4.engine);
   // P06g.3 changes only profile-owned binding metadata. Pin the new complete profile
   // and reconstruct the exact canonical P06f profile before checking all frozen results.
-  const bindings=base.m02p06g3,configured=json('profiles/drafts/genesis.json');
+  const bindings=base.m02p06g3,consumption=base.m02p06g4,configured=json('profiles/drafts/genesis.json');
   assert.equal(bindings.inherits,'m02p06f');assert.equal(configured.evidenceBindings.version,bindings.bindingVersion);
-  assert.deepEqual(r.profile,bindings.profile);assert.deepEqual(r.references,current.references);
+  assert.equal(consumption.inherits,'m02p06g3');assert.deepEqual(r.profile,consumption.profile);assert.deepEqual(r.references,current.references);
   const rawHash=b=>createHash('sha256').update(b).digest('hex');
-  assert.equal(rawHash(read('profiles/drafts/genesis.json')),bindings.profile.sha256);
+  assert.equal(rawHash(read('profiles/drafts/genesis.json')),consumption.profile.sha256);
+  assert.equal(configured.evidenceBindings.entries.filter(e=>e.consume==='qualification-definition').length,consumption.qualificationDefinitions);
+  for(const entry of configured.evidenceBindings.entries)delete entry.consume;
+  assert.equal(rawHash(JSON.stringify(configured,null,2)+'\n'),bindings.profile.sha256);
   delete configured.evidenceBindings;
   assert.equal(rawHash(JSON.stringify(configured,null,2)+'\n'),current.profile.sha256);
   assert.deepEqual({sha256:r.synthetic.sha256,counts:r.synthetic.counts},expected.synthetic);assert.equal(r.synthetic.counts.falseResolved,0);assert.equal(r.synthetic.counts.fullMatches,19);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport} from '../dist/core/index.js';
+import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange} from '../dist/core/index.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
 const isaiah={...genesis,id:'isaiah-preservation-test-only',edition:{id:'isaiah-preservation-test-only',version:'1'},documentLayout:{format:'accordance-plain-v1',work:'Isaiah',mainPrefix:'Is.',apparatusVolume:'XIV'}};
@@ -219,4 +219,44 @@ test('P06f: real critical-sign and conjectural evidence remain scoped; Philo sou
   assert.equal(reconstructSource(s.apparatus,r.syntax.apparatus.tokens),s.apparatus.text);
  }
  assert.equal(signs,3);assert.equal(conjectures,1);assert.equal(philo,1); // The other source occurrence still has a locally attributed nested reading outside this grammar.
+});
+
+// Exercise the real runtime evidence path over the same selectable App I records
+// as the frozen benchmark. The old profile-only benchmark remains a separate gate.
+test('Genesis bound qualification definitions preserve syntax and resolved corpus observations, with replayable exports',()=>{
+ const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+ const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
+ const profile=loadSyntaxProfile(JSON.stringify(genesis)).profile,refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references)];
+ const bindings=bindEditionEvidence(profile,refs,createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)));
+ assert.equal(bindings.entries.filter(b=>b.qualificationDefinition).length,11);
+ const m=indexDocument(load('maintext/gen.txt',profile,'main-text').doc,profile),a=indexDocument(load('apparatus/gen.txt',profile,'apparatus').doc,profile);
+ let selected=0,changed=0,withheld=0;
+ function observations(v,path='',out={resolved:[],qualification:[]}){
+  if(!v||typeof v!=='object')return out;
+  if(Array.isArray(v)){v.forEach((x,i)=>observations(x,`${path}[${i}]`,out));return out;}
+  if(v.state==='resolved')out.resolved.push([path,v.selected.value]);
+  if(path.includes('.qualifications[')&&v.span&&v.meaning)out.qualification.push([path,v.meaning]);
+  for(const [k,x] of Object.entries(v))if(!['evidence','candidates','selected'].includes(k))observations(x,`${path}.${k}`,out);
+  return out;
+ }
+ for(const [i,r] of a.records.entries()){
+  if(r.section!==1||!['passage','continuation'].includes(r.kind)||!r.chapter||!r.verse||r.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,i);}catch{continue;}
+  const passage={edition:profile.edition,work:a.work,chapter:r.chapter,verse:r.verse},header=r.kopfleiste?{span:r.kopfleiste,text:sourceText(a.source,r.kopfleiste)}:undefined;
+  const explicit=r.association==='explicit',scope=explicit?'complete-passage':undefined,at=explicit?passage:undefined;
+  const base=runSemanticWorkbench(s.mainText,s.apparatus,profile,refs,at,undefined,1,scope,explicit?header:undefined);
+  const active=runSemanticWorkbench(s.mainText,s.apparatus,profile,refs,at,undefined,1,scope,explicit?header:undefined,undefined,bindings);
+  assert.equal(active.semantics.qualificationEvidence,'bound');assert.deepEqual(active.syntax,base.syntax);
+  assert.deepEqual(active.semantics.kopfleiste,base.semantics.kopfleiste);
+  const old=observations(base.semantics.entries),next=observations(active.semantics.entries);assert.deepEqual(next.resolved,old.resolved,`record ${i}`);
+  assert.deepEqual(next.qualification.map(x=>x[0]),old.qualification.map(x=>x[0]));
+  for(const [j,[path,meaning]] of next.qualification.entries())if(JSON.stringify(meaning)!==JSON.stringify(old.qualification[j][1])){
+   assert.ok(!path.includes('.citations['),'Witness definitions must not change citation qualifications');
+   assert.equal(meaning.state,'unresolved');changed++;if(!meaning.candidates.length)withheld++;
+   else assert.match(meaning.candidates[0].evidence[0].description,/specifications.json#/);
+  }
+  const exported=createInterchange(active,profile,refs,{mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})},bindings);
+  assert.equal(exported.status,'valid',JSON.stringify(exported.issues));selected++;
+ }
+ assert.equal(selected,37);assert.ok(changed>0);console.log(`Bound qualification corpus: ${selected} records, ${changed} changed qualification observations, ${withheld} withheld candidate(s)`);
 });

@@ -1133,5 +1133,20 @@
       "sha256": "f98aa8bf0c21bf9f2245fc042291a72e5cc77c1a9db13d63f40bc97fe3c75923"
     },
     "bindingVersion": "1"
+  },
+  "m02p06g4": {
+    "inherits": "m02p06g3",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+m02p06g4"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.21",
+      "semanticVersion": "0.16",
+      "sha256": "61975df02e9fe6fbf8e74b1eb87e3b1e93b0657800705b37f343983e7da9def7"
+    },
+    "bindingVersion": "1",
+    "qualificationDefinitions": 11
   }
 }

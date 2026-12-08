@@ -1,3 +1,4 @@
+import type { EvidenceBindings } from './evidence-bindings.js';
 import { idKey, makeSpan, sourceText, type SourceDocument, type SourceSpan, type VersionRef } from './source.js';
 import { invalidUtf16Offset } from './ingestion.js';
 import { ENGINE_VERSION, type DiagnosticContext } from './diagnostic-export.js';
@@ -340,7 +341,7 @@ function validate(value: unknown): Extract<ValidationResult, {
     return { status: 'valid', interpretations: counts };
 }
 /** Validate the actual run before projecting it. Reference snapshots remain in diagnostic export. */
-export function createInterchange(run: SemanticWorkbenchResult, inputProfile: unknown, datasets: readonly unknown[], context: DiagnosticContext): InterchangeResult {
+export function createInterchange(run: SemanticWorkbenchResult, inputProfile: unknown, datasets: readonly unknown[], context: DiagnosticContext, evidenceBindings?: EvidenceBindings): InterchangeResult {
     try {
         need(run.syntax.status !== 'failed' && run.syntax.apparatus.status !== 'failed' && run.syntax.mainTokens.status !== 'failed', '$.run.syntax', 'Failed syntax run is diagnostic-only');
         need(run.semantics.status === 'complete' || run.semantics.status === 'partial', '$.run.semantics', 'Failed or unconfigured semantics are diagnostic-only');
@@ -428,13 +429,15 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
             const lemmas = arcs.length === 1 ? nodes(arcs[0]!, c.arcOmission!.lemmaRule) : transpositions.length === 1 ? nodes(transpositions[0]!, c.transposition!.targetRule) : nodes(head, c.lemmaRule);
             need(e.lemma && (implicit.length === 1 ? e.lemma.notation === 'implicit' && sameSpan(e.lemma.span, makeSpan(app, implicit[0]!.span.start, implicit[0]!.span.start)) : e.lemma.notation === 'explicit' && lemmas.length === 1 && sameSpan(e.lemma.span, lemmas[0]!.span)), '$.entries', 'Semantic lemma span does not match syntax');
         }
-        if(c.witnessSets||c.remainder){
-            // Re-evaluate the exact invocation before exporting new set/availability evidence.
+        const replayRequired=!!(c.witnessSets||c.remainder||run.semantics.qualificationEvidence==='bound'||evidenceBindings?.entries.some(b=>b.qualificationDefinition));
+        if(replayRequired){
+            // Re-evaluate the exact invocation before exporting set/availability or bound qualification evidence.
             // This also checks that link parts and qualifications have not been fabricated or moved across scopes.
             const at=context.association==='explicit'||context.mode==='api'?context.passage:undefined;
             const header=run.semantics.kopfleiste?.input;
             if(header)need(at&&context.kopfleiste&&JSON.stringify(header)===JSON.stringify(context.kopfleiste)&&validKopfleisteInput(header,app),'$.context.kopfleiste','Header evidence differs from the original invocation');
-            const expected=runSemanticWorkbench(main,app,inputProfile,datasets,at,run.semantics.witnessSetLimits,context.section,completePassage?'complete-passage':undefined,header,run.semantics.completeApparatusUnits?'complete-units':undefined);
+            const expected=runSemanticWorkbench(main,app,inputProfile,datasets,at,run.semantics.witnessSetLimits,context.section,completePassage?'complete-passage':undefined,header,run.semantics.completeApparatusUnits?'complete-units':undefined,evidenceBindings);
+            need(expected.semantics.status===run.semantics.status&&expected.semantics.qualificationEvidence===run.semantics.qualificationEvidence,'$.entries','Semantic evidence invocation mode differs');
             need(JSON.stringify(expected.semantics.entries)===JSON.stringify(run.semantics.entries)&&JSON.stringify(expected.semantics.kopfleiste)===JSON.stringify(run.semantics.kopfleiste),'$.entries','Semantic evidence differs from scoped parser/reference interpretation');
         }
         const document: InterchangeDocument = { format: 'astags-interchange', version: INTERCHANGE_VERSION, coordinateUnit: 'UTF-16 code units; zero-based, half-open', engine: ENGINE_VERSION, profile: { id: p.id, version: p.version, status: p.status, semanticVersion: c.version }, references: run.semantics.references, context, sources: [main, app], syntaxStatus: run.syntax.status, semanticStatus: run.semantics.status, fragments: run.syntax.apparatus.fragments.map(f => ({ span: f.span, status: f.status, candidateCount: f.candidates.length, ...(f.recovery ? { recovery: f.recovery.map(r => ({ span: r.span, role: r.role, candidateCount: r.candidates.length })) } : {}) })), entries: run.semantics.entries.map(e => { need(e.lemma, '$.entries', 'Semantic entry lacks lemma'); return { ...e, lemma: e.lemma }; }), diagnostics: run.diagnostics };
@@ -492,7 +495,7 @@ export function createInterchange(run: SemanticWorkbenchResult, inputProfile: un
                 const exported=array(o.workContinuations??[],pth);need(exported.length===continuations.length,pth,'Missing work continuation');
                 for(const [i,n] of continuations.entries()){const x=object(exported[i],pth);need(sameSpan(rawSpan(x.span,pth),n.span)&&JSON.stringify(x.ranges)===JSON.stringify(citationRanges(n,app,cfg,x.qualifications as readonly Qualification[])),pth,'Continuation locators differ from syntax or lack reviewed convention');}
             }
-            if(o.meaning&&o.span&&pth.includes('.qualifications[')){
+            if(!replayRequired&&o.meaning&&o.span&&pth.includes('.qualifications[')){
                 const s=rawSpan(o.span,pth),expected=resolveQualificationMeaning(sourceText(app,s),s,c!.qualificationMeanings,p.status);
                 need(JSON.stringify(o.meaning)===JSON.stringify(expected),pth,'Qualification meaning lacks matching mapping/review evidence');
             }

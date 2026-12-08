@@ -7981,7 +7981,8 @@
             "recordId": "original-hand",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -7995,7 +7996,8 @@
             "recordId": "later-correction",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8009,7 +8011,8 @@
             "recordId": "margin-without-text",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8023,7 +8026,8 @@
             "recordId": "manuscript-margin",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8037,7 +8041,8 @@
             "recordId": "manuscript-text",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8107,7 +8112,8 @@
             "recordId": "printed-text",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8121,7 +8127,8 @@
             "recordId": "printed-apparatus",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8135,7 +8142,8 @@
             "recordId": "first-hand-correction",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8149,7 +8157,8 @@
             "recordId": "first-hand-correction",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8163,7 +8172,8 @@
             "recordId": "first-corrector",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {
@@ -8177,7 +8187,8 @@
             "recordId": "second-corrector",
             "recordKind": null
           }
-        ]
+        ],
+        "consume": "qualification-definition"
       },
       {
         "target": {

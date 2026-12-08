@@ -1,5 +1,6 @@
-import type { SyntaxProfile } from './grammar-profile.js';
+import { validateSyntaxProfile, type SyntaxProfile } from './grammar-profile.js';
 import type { ReferenceDataset } from './profile.js';
+import type { WitnessKind } from './interpretation.js';
 import type { VersionRef } from './source.js';
 import type { EvidenceRegistry, EvidenceRecordLocation } from './evidence-registry.js';
 import { readSemanticRules, readReferenceDeclarations, validateReferenceDataset } from './semantic-profile.js';
@@ -11,16 +12,23 @@ export type EvidenceBindingTarget =
   | { readonly kind: 'remainder'; readonly rule: string; readonly notation: string }
   | { readonly kind: 'reference'; readonly dataset: VersionRef; readonly siglum: string; readonly witnessKind: string; readonly localId: string }
   | { readonly kind: 'work'; readonly dataset: VersionRef; readonly authorSiglum: string; readonly authorId: string; readonly workId: string };
+export interface QualificationDefinition {
+  readonly meaning: string;
+  readonly appliesTo: readonly WitnessKind[];
+}
 export interface EvidenceBinding {
   readonly target: EvidenceBindingTarget;
   /** Supporting draft evidence, not proof of interpretation, review or passage applicability. */
   readonly records: readonly EvidenceRecordLocation[];
+  /** Explicitly opted-in draft definition; not a reviewed semantic assertion. */
+  readonly qualificationDefinition?: QualificationDefinition;
 }
 export interface EvidenceBindings {
   readonly editionId: string;
   readonly sourceEditionId: string;
   readonly version: '1';
   readonly entries: readonly EvidenceBinding[];
+  matches(profile: SyntaxProfile, datasets: readonly ReferenceDataset[]): boolean;
   get(target: EvidenceBindingTarget): EvidenceBinding | undefined;
 }
 const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
@@ -57,8 +65,8 @@ function readTarget(v:unknown):EvidenceBindingTarget {
 
 /**
  * Validate the optional profile-owned binding set as a unit against the loaded edition.
- * The result indexes support links only. It never mutates the profile, activates source evidence,
- * modifies review status, picks an ambiguous identity, or changes grammar/semantic output.
+ * Most links are support metadata. Explicit consumption validates only the supported fields;
+ * it never mutates source evidence, promotes review status or derives executable rules from prose.
  */
 export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly ReferenceDataset[],registry:EvidenceRegistry):EvidenceBindings|undefined {
   const config=profile.evidenceBindings;
@@ -107,7 +115,7 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
   }
   const index=new Map<string,EvidenceBinding>();
   for(const entry of config.entries){
-    if(!record(entry)||!exact(entry,['target','references'])||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
+    if(!record(entry)||!(exact(entry,['target','references'])||exact(entry,['target','references','consume'])&&entry.consume==='qualification-definition')||!Array.isArray(entry.references)||entry.references.length===0||entry.references.length>64)return reject('invalid entry');
     const target=readTarget(entry.target),id=key(target),label=targetLabel(target);
     if(index.has(id))return reject('duplicate target');
     const seen=new Set<string>(),records:EvidenceRecordLocation[]=[];
@@ -122,7 +130,19 @@ export function bindEditionEvidence(profile:SyntaxProfile,datasets:readonly Refe
       if((location.record.kind??null)!==ref.recordKind||!registry.findByNotation(label,ref.file).includes(location))return reject(`incompatible record kind or written label ${ref.file}#${ref.recordId} for ${label}`);
       records.push(location);
     }
-    index.set(id,Object.freeze({target,records:Object.freeze(records)}));
+    let qualificationDefinition:QualificationDefinition|undefined;
+    if(entry.consume==='qualification-definition'){
+      if(target.kind!=='qualification'||records.length!==1)return reject('qualification consumption requires one qualification record');
+      const r=records[0]!.record, kinds:readonly WitnessKind[]=['manuscript','group','version','printed-edition','patristic-source'];
+      // Only direct, witness-kind scoped definitions are supported here. No contextual prose,
+      // observations, apparatus-dependent definitions or manuscript subtypes become rules.
+      if(typeof r.meaning!=='string'||!r.meaning.trim()||!Array.isArray(r.appliesTo)||!r.appliesTo.length||!r.appliesTo.every(k=>kinds.includes(k))||new Set(r.appliesTo).size!==r.appliesTo.length)return reject('unsupported qualification definition or applicability');
+      qualificationDefinition=Object.freeze({meaning:r.meaning,appliesTo:Object.freeze([...r.appliesTo] as WitnessKind[])});
+    }
+    index.set(id,Object.freeze({target,records:Object.freeze(records),...(qualificationDefinition?{qualificationDefinition}:{})}));
   }
-  return Object.freeze({editionId:profile.edition.id,sourceEditionId:registry.editionId,version:'1',entries:Object.freeze([...index.values()]),get:(target:EvidenceBindingTarget)=>index.get(key(target))});
+  const validated=validateSyntaxProfile(profile);
+  if(validated.status!=='complete')return reject('invalid syntax profile');
+  const snapshot=JSON.stringify([validated.profile,datasets]);
+  return Object.freeze({editionId:profile.edition.id,sourceEditionId:registry.editionId,version:'1',entries:Object.freeze([...index.values()]),matches:(p:SyntaxProfile,d:readonly ReferenceDataset[])=>JSON.stringify([p,d])===snapshot,get:(target:EvidenceBindingTarget)=>index.get(key(target))});
 }

@@ -1,3 +1,4 @@
+import type { EvidenceBindings } from './evidence-bindings.js';
 import type { ReferenceDataset, ReferenceScope, ReviewStatus, WorkAssertion } from './profile.js';
 import type { Candidate, Interpretation, WitnessRef, Evidence, Citation, SyntaxNode, Qualification } from './interpretation.js';
 import { idKey, makeSpan, sourceText, type SourceDocument, type QualifiedId, type PassageRef, type SourceSpan, type VersionRef } from './source.js';
@@ -52,6 +53,21 @@ export function resolveQualificationMeaning(raw:string,span:SourceSpan,definitio
   const evidence:Candidate<string>={value:def.meaning,evidence:[{kind:'rule',description:`${def.source}${def.status?' · '+def.status:''}${def.reviewer?' · reviewer: '+def.reviewer:''}`,span}]};
   // Older profiles lack review metadata; preserve their prior mapping behavior.
   return def.status===undefined||reviewAllows(def,profileStatus)?{state:'resolved',selected:evidence}:{state:'unresolved',reason:'Qualification mapping requires scholarly review',candidates:[evidence]};
+}
+
+/** Consume a direct, explicitly selected draft definition only in witness context.
+ * A draft source cannot authorize selection, identity, availability or complement inference.
+ */
+export function resolveWitnessQualification(raw:string,span:SourceSpan,definitions:SemanticRules['qualificationMeanings'],profileStatus:ReviewStatus,witness:Interpretation<WitnessRef>,bindings?:EvidenceBindings):Interpretation<string>{
+  const def=definitions.find(x=>x.notation===raw);
+  const bound=def&&bindings?.get({kind:'qualification',notation:raw,meaning:def.meaning});
+  const definition=bound?.qualificationDefinition;
+  if(!def||!bound||!definition)return resolveQualificationMeaning(raw,span,definitions,profileStatus);
+  const location=bound.records[0]!;
+  const candidate:Candidate<string>={value:def.meaning,evidence:[{kind:'rule',description:`${definition.meaning} · applies to: ${definition.appliesTo.join(', ')} · ${location.ref.file}#${location.ref.recordId} · ${location.document.declaration.original} · draft source evidence`,span}]};
+  const possible=witness.state==='resolved'?[witness.selected]:witness.candidates;
+  if(possible.length&&possible.every(c=>!definition.appliesTo.includes(c.value.kind)))return {state:'unresolved',reason:`Qualification definition does not apply to the candidate witness kinds (applies to: ${definition.appliesTo.join(', ')}; ${location.ref.file}#${location.ref.recordId})`,candidates:[]};
+  return {state:'unresolved',reason:witness.state!=='resolved'||!definition.appliesTo.includes(witness.selected.value.kind)?'Qualification applicability requires established witness identity and scholarly review':'Qualification definition requires scholarly review',candidates:[candidate]};
 }
 
 export type CitationUnits=NonNullable<WorkAssertion['rangeUnits']>&{source:string};

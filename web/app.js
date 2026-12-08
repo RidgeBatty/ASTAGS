@@ -223,13 +223,13 @@ function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure){
   const r=loadSyntaxProfile(raw);
   if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');$('settings').open=true;}
   else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?`Göttingen Genesis · draft ${profile.version}`:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}let evidenceStatus='no edition evidence configured';
-    if(evidenceBundle!==undefined){try{if(profile.edition.id!=='svtg-genesis-1974')throw Error('Operational edition does not match configured evidence collection');editionEvidence=createEvidenceRegistry(loadEditionEvidence(evidenceBundle,'gott-genesis-1974'));const c=editionEvidence.collection.counts;evidenceStatus=`${c.catalogs} evidence catalogs · ${c.records} records · ${c.documents} source documents (${c.paragraphs} paragraphs) loaded in memory; indexed for reference lookup; draft, not used for interpretation yet`;}catch(e){evidenceStatus=`edition evidence rejected: ${e.message}`;}}
-    else if(evidenceFailure)evidenceStatus=`edition evidence unavailable: ${evidenceFailure}; existing parser unchanged`;
+    if(evidenceBundle!==undefined){try{if(profile.edition.id!=='svtg-genesis-1974')throw Error('Operational edition does not match configured evidence collection');editionEvidence=createEvidenceRegistry(loadEditionEvidence(evidenceBundle,'gott-genesis-1974'));const c=editionEvidence.collection.counts;evidenceStatus=`${c.catalogs} evidence catalogs · ${c.records} records · ${c.documents} source documents (${c.paragraphs} paragraphs) loaded in memory; indexed for reference lookup; draft source evidence`;}catch(e){evidenceStatus=`edition evidence rejected: ${e.message}`;}}
+    else if(evidenceFailure)evidenceStatus=`edition evidence unavailable: ${evidenceFailure}; profile-only fallback`;
     let bindingStatus='';
     if(profile.evidenceBindings!==undefined){
-      if(!editionEvidence)bindingStatus=' · reference bindings unavailable; existing parser unchanged';
-      else try{editionBindings=bindEditionEvidence(profile,references,editionEvidence);bindingStatus=` · ${editionBindings.entries.length} draft operational reference bindings validated (not consumed by parser yet)`;}
-      catch(e){editionBindings=undefined;bindingStatus=` · reference bindings rejected: ${e.message}; existing parser unchanged`;}
+      if(!editionEvidence)bindingStatus=' · reference bindings unavailable; profile-only fallback';
+      else try{editionBindings=bindEditionEvidence(profile,references,editionEvidence);bindingStatus=` · ${editionBindings.entries.length} draft operational reference bindings validated · ${editionBindings.entries.filter(b=>b.qualificationDefinition).length} witness qualification definitions enabled for interpretation`;}
+      catch(e){editionBindings=undefined;bindingStatus=` · reference bindings rejected: ${e.message}; profile-only fallback`;}
     }
     text($('profile-status'),`${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}`);
     const framing=profile.grammar.framing,boundary=profile.lexicalRules.find(r=>r.id===framing?.boundaryRuleId);
@@ -394,9 +394,9 @@ function parseCurrent(){
     if(inputs.some(r=>r.source.text.length>MAX_TEXT)){text($('input-status'),`Preview limit: ${MAX_TEXT} UTF-16 code units per source. Original inputs unchanged.`);return;}
     const r=mode==='documents'?corpus.selection.record:null;
     const context={mode,locator:mode==='documents'?corpus.selection.locator:$('locator').value,...(r?{passage:{edition:profile.edition,work:profile.documentLayout.work,chapter:r.chapter,verse:r.verse},page:r.page,section:r.section,association:r.association,...(r.kopfleiste?{kopfleiste:{span:r.kopfleiste,text:sourceText(corpus.app.index.source,r.kopfleiste)}}:{})}:{})};
-    const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined);
+    const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined,undefined,editionBindings);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
-    currentExport.interchange=createInterchange(run,profile,references,context);
+    currentExport.interchange=createInterchange(run,profile,references,context,editionBindings);
     text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);$('export-run').disabled=false;
     const interchange=currentExport.interchange;
     $('export-interchange').disabled=interchange.status!=='valid';
@@ -408,7 +408,7 @@ function parseCurrent(){
       for(const issue of interchange.issues)$('diagnostics').append(element('div',`INTERCHANGE: ${issue.path} · ${issue.message}`,'diagnostic error'));
       text($('diagnostic-count'),`(${run.diagnostics.length+interchange.issues.length})`);
     }
-    text($('run-metadata'),[`${profile.id} · ${profile.version}`, ...(mode==='documents'?[`Apparatus page: ${corpus.selection.record.page??'unknown'}`,...(context.kopfleiste?[`Kopfleiste: ${context.kopfleiste.text}`]:[])]:[]), ...inputs.map(({source:s})=>`${s.role}: ${s.provenance.origin}${s.provenance.locator?' · '+s.provenance.locator:''}${s.parentSpan?' · parent span ['+s.parentSpan.start+', '+s.parentSpan.end+')':''}`)].join('\n'));
+    text($('run-metadata'),[`${profile.id} · ${profile.version}`, ...(run.semantics.qualificationEvidence?[`Qualification evidence: ${run.semantics.qualificationEvidence}`]:[]), ...(mode==='documents'?[`Apparatus page: ${corpus.selection.record.page??'unknown'}`,...(context.kopfleiste?[`Kopfleiste: ${context.kopfleiste.text}`]:[])]:[]), ...inputs.map(({source:s})=>`${s.role}: ${s.provenance.origin}${s.provenance.locator?' · '+s.provenance.locator:''}${s.parentSpan?' · parent span ['+s.parentSpan.start+', '+s.parentSpan.end+')':''}`)].join('\n'));
 
   }catch(e){invalidate();text($('input-status'),`Unexpected processing error: ${e.message}`);text($('run-status'),'Failed');$('run-status').dataset.state='failed';}
 }

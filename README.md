@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**M02-P06g.4 — reference-backed witness qualifications (engineering preview).** Eleven explicitly selected Genesis definitions now supply their text and witness-kind applicability from the loaded reference JSON to the semantic resolver. Draft evidence cannot resolve a qualification; incompatible candidate kinds withhold the meaning candidate. The existing inspector and exports receive the actual parser evidence. Profile-only fallback is explicit; interchange creation replays the same binding snapshot. No new importer, grammar, source JSON changes or hover tooltip. See [M02-P06g.4](docs/milestones/M02-P06g.4.md).
+
 **M02-P06g.3 — explicit operational evidence bindings (engineering preview).** The Genesis profile declares 44 draft links to exact source records. A generic binder validates target identities, record kinds and labels and retains source locations once per activation; no parser consumption, review promotion or tooltip yet. Use `npm run test:evidence` for the dedicated evidence suite (includes build). See [M02-P06g.3](docs/milestones/M02-P06g.3.md).
 
 **M02-P06g.2 — in-memory evidence registry (engineering preview).** Exact catalog/record and document/paragraph lookup, plus non-selecting written-notation candidate lookup, over the validated private evidence collection. Source filenames, pages and formatting remain accessible in memory. No operational binding or semantic activation yet. See [M02-P06g.2](docs/milestones/M02-P06g.2.md).
