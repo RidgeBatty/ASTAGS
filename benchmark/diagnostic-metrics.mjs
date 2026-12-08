@@ -1,0 +1,182 @@
+// Development-only observations. Never imported by the parser or used to select interpretations.
+import {chars,excluded,currentRoles} from './metrics.mjs';
+
+const STATES=new Set(['resolved','unresolved','ambiguous','invalid']);
+const overlap=(a,b)=>a.start<b.end&&b.start<a.end;
+const key=({file,recordId})=>JSON.stringify([file,recordId]);
+const increment=(counts,k,n=1)=>counts[k]=(counts[k]??0)+n;
+
+// Runs contain only contiguous eligible scalar values with the same classification.
+// Offset units are UTF-16, counts are Unicode scalar values (including combining marks).
+export function coverageRuns(text,span,primary,provisional){
+ const runs=[];
+ for(const {c,offset} of chars(text.slice(span.start,span.end),span.start)){
+  if(excluded(c))continue;
+  const state=primary.has(offset)?'primary':provisional.has(offset)?'provisional':'unknown';
+  const role=primary.get(offset)??provisional.get(offset)??null;
+  const prev=runs.at(-1),end=offset+c.length;
+  if(prev&&prev.end===offset&&prev.state===state&&prev.role===role){prev.end=end;prev.characters++;}
+  else runs.push({start:offset,end,state,role,characters:1});
+ }
+ return runs;
+}
+
+function syntaxNodes(fragment){
+ const rows=[];
+ function visit(node,origin){rows.push({rule:node.rule,start:node.span.start,end:node.span.end,origin});for(const child of node.children)if(child.kind==='node')visit(child.node,origin);}
+ if(fragment.status==='matched'&&fragment.candidates.length===1)visit(fragment.candidates[0],'primary');
+ for(const part of fragment.recovery??[])if(part.role!=='separator'&&part.candidates.length===1)visit(part.candidates[0],'recovery');
+ return rows;
+}
+export function structuralGaps(parse,roleMap){
+ const primary=currentRoles(parse,roleMap),provisional=currentRoles({...parse,fragments:parse.fragments.flatMap(f=>f.framingRecovery??[])},roleMap);
+ const summary={eligible:0,primary:0,provisional:0,unknown:0},gaps=[];
+ for(const f of parse.fragments){
+  const runs=coverageRuns(parse.source.text,f.span,primary,provisional);
+  for(const r of runs){summary.eligible+=r.characters;summary[r.state]+=r.characters;}
+  const missing=runs.filter(r=>r.state!=='primary');if(!missing.length)continue;
+  const diagnostics=parse.diagnostics.filter(d=>d.span&&overlap(d.span,f.span)).map(d=>({code:d.code,span:d.span,message:d.message}));
+  const classes=[];
+  if(f.status==='ambiguous'||diagnostics.some(d=>d.code==='PARSE_AMBIGUOUS'))classes.push('competing-syntax');
+  if(f.status==='incomplete')classes.push('search-budget-or-incomplete');
+  if(diagnostics.some(d=>d.code.startsWith('PARSE_FRAMING')||d.code==='PARSE_BOUNDARY_UNCERTAIN'))classes.push('framing-and-source-review');
+  if(diagnostics.some(d=>d.code==='LEX_UNKNOWN'))classes.push('lexical-review');
+  if(f.status==='unmatched')classes.push('grammar-and-recovery-review');
+  if(f.status==='matched')classes.push('role-projection-review');
+  if(!classes.length)classes.push('unclassified-structure-review');
+  const nodes=syntaxNodes(f);
+  gaps.push({span:f.span,status:f.status,classes,diagnostics,runs,primaryGapCharacters:missing.reduce((n,r)=>n+r.characters,0),
+   provisionalCharacters:missing.filter(r=>r.state==='provisional').reduce((n,r)=>n+r.characters,0),
+   unknownCharacters:missing.filter(r=>r.state==='unknown').reduce((n,r)=>n+r.characters,0),
+   recovery:(f.recovery??[]).map(p=>({role:p.role,span:p.span,candidateRules:p.candidates.map(c=>c.rule)})),
+   framingCandidates:(f.framingRecovery??[]).map(p=>({status:p.status,span:p.span,candidateRules:p.candidates.map(c=>c.rule)})),
+   // The deepest enclosing grammar node(s) for each unclassified run; a role-map omission is not proof of missing syntax.
+   enclosingRules:missing.map(r=>({start:r.start,end:r.end,rules:nodes.filter(n=>n.start<=r.start&&n.end>=r.end).sort((a,b)=>(a.end-a.start)-(b.end-b.start)).slice(0,4)}))});
+ }
+ if(summary.eligible!==summary.primary+summary.provisional+summary.unknown||summary.primary!==primary.size)throw Error('Coverage accounting mismatch');
+ if(gaps.reduce((n,g)=>n+g.primaryGapCharacters,0)!==summary.eligible-summary.primary)throw Error('Gap accounting mismatch');
+ return {summary,gaps};
+}
+
+// Only exact written labels, bounded by complete lexical tokens, not substring guesses,
+// case folding, fuzzy matches, prose mining, or a parser for the introduction.
+export function createEvidenceSearch(registry,profile,dataset){
+ const bindingIndex=new Map(),catalogs=[],labels=new Set(),assertions=new Map();
+ for(const b of profile.evidenceBindings?.entries??[])for(const ref of b.references){
+  const k=key(ref);if(!bindingIndex.has(k))bindingIndex.set(k,[]);
+  bindingIndex.get(k).push({target:b.target,disposition:b.consume??'support-only'});
+ }
+ for(const d of registry.collection.manifest.evidenceFiles){
+  const records=registry.collection.files[d.file].records.map(r=>{
+   const location=registry.getRecord({file:d.file,recordId:r.id});
+   const writtenLabels=[...new Set([r.notation,r.writtenLabel,...(r.notations??[]),...(r.writtenLabels??[])].filter(x=>typeof x==='string'))];
+   for(const l of writtenLabels)labels.add(l);
+   return {file:d.file,recordId:r.id,kind:r.kind??null,labels:writtenLabels,source:location.record.source,bindings:bindingIndex.get(key(location.ref))??[]};
+  });catalogs.push({file:d.file,records});
+ }
+ for(const a of dataset.assertions){labels.add(a.siglum);if(!assertions.has(a.siglum))assertions.set(a.siglum,[]);assertions.get(a.siglum).push({localId:a.witness.id.localId,kind:a.witness.kind,status:a.status,scope:a.scope});}
+ const byRef=new Map(catalogs.flatMap(c=>c.records.map(r=>[key(r),r])));
+ const maxLength=Math.max(0,...[...labels].map(s=>s.length));
+ function find(text,tokens,span,gapRuns=[]){
+  const within=tokens.filter(t=>t.span.start>=span.start&&t.span.end<=span.end),matches=[];
+  for(let i=0;i<within.length;i++){
+   if(/^\s+$/u.test(within[i].raw))continue;
+   const start=within[i].span.start;
+   for(let j=i;j<within.length;j++){
+    const end=within[j].span.end;if(end-start>maxLength)break;
+    if(/^\s+$/u.test(within[j].raw))continue;
+    const notation=text.slice(start,end);if(!labels.has(notation))continue;
+    const records=registry.findByNotation(notation).map(l=>byRef.get(key(l.ref)));
+    matches.push({start,end,notation,overlapsGap:gapRuns.some(r=>overlap(r,{start,end})),
+     records:records.map(r=>({file:r.file,recordId:r.recordId,bindingState:r.bindings.some(b=>b.disposition!=='support-only')?'consumption-configured':r.bindings.length?'support-only':'unbound'})),
+     operationalCandidates:assertions.get(notation)??[],
+     operationalIdentityLookup:assertions.has(notation)?'exact-siglum-candidates':'no-exact-siglum-candidate'});
+   }
+  }
+  return matches;
+ }
+ return {catalogs,find};
+}
+
+// Enumerate interpretation occurrences by their model path and owning source span.
+// Do not descend into candidate values, evidence, reference-use objects, or duplicate candidate projections.
+export function semanticObservations(semantics,headerSpan){
+ const rows=[],uses=[],counts={},scopeCounts={};
+ const isSpan=v=>v&&typeof v==='object'&&v.source&&Number.isInteger(v.start)&&Number.isInteger(v.end);
+ function visit(v,path,owner){
+  if(!v||typeof v!=='object')return;
+  if(Array.isArray(v)){v.forEach((x,i)=>visit(x,[...path,i],owner));return;}
+  if(isSpan(v))return;
+  if(typeof v.evidenceSha256==='string'&&typeof v.recordId==='string'){
+   uses.push({path,span:owner,kind:v.kind,recordId:v.recordId,evidenceSha256:v.evidenceSha256,outcome:v.outcome??null});return;
+  }
+  const span=isSpan(v.span)?v.span:owner;
+  const field=String(path.at(-1));
+  if(STATES.has(v.state)&&('selected'in v||Array.isArray(v.candidates))){
+   const candidates=v.state==='resolved'?[v.selected]:v.candidates;
+   increment(counts,`${field}:${v.state}`);
+   increment(scopeCounts,`${path.filter(x=>typeof x==='string').join('.')}:${v.state}`);
+   if(v.state!=='resolved')rows.push({path,field,span,state:v.state,reason:v.reason,candidateCount:candidates.length,
+    candidates:candidates.map(c=>c.value),disposition:v.state==='ambiguous'?'competing-interpretations-review':v.state==='invalid'?'invalid-interpretation-review':candidates.length?'candidate-authority-and-scope-review':'evidence-or-context-review'});
+   return;
+  }
+  if(v.unit==='other'&&isSpan(v.span)&&typeof v.value==='string'){
+   increment(counts,'citation-locator:other');increment(scopeCounts,`${path.filter(x=>typeof x==='string').join('.')}:generic-other`);rows.push({path,field:'citation-locator',span,state:'generic-other',reason:'Locator unit is not specialized',candidateCount:0,disposition:'citation-convention-review'});
+  }
+  if(Array.isArray(v.unsupported))for(const [i,s] of v.unsupported.entries()){
+   increment(counts,'unsupported:unprojected');increment(scopeCounts,`${path.filter(x=>typeof x==='string').join('.')}.unsupported:unprojected`);rows.push({path:[...path,'unsupported',i],field:'unsupported',span:s,state:'unprojected',reason:'Semantic entry retains unsupported source span',candidateCount:0,disposition:'semantic-projection-review'});
+  }
+  for(const [k,x] of Object.entries(v))if(!['span','unsupported','evidence','candidates','selected','input'].includes(k))visit(x,[...path,k],span);
+ }
+ for(const [i,e] of semantics.entries.entries())visit(e,['entries',i],e.span);
+ if(semantics.kopfleiste)visit(semantics.kopfleiste,['kopfleiste'],headerSpan);
+ for(const row of [...rows,...uses])if(!isSpan(row.span))throw Error(`Missing semantic source location: ${row.path.join('.')}`);
+ return {rows,uses,counts,scopeCounts};
+}
+
+// The separately authored review routes link catalogues without selecting an interpretation.
+export function createReviewRoutes(config,registry){
+ if(config.version!=='1'||!Array.isArray(config.routes))throw Error('Invalid diagnostic review routes');
+ const ids=new Set();
+ for(const r of config.routes){
+  if(typeof r.id!=='string'||ids.has(r.id)||!r.review||!r.references?.length||!(r.labels?.length||r.fields?.length||r.classes?.length||r.header))throw Error('Invalid diagnostic review route');
+  ids.add(r.id);
+  for(const [file,recordId] of r.references)if(!registry.getRecord({file,recordId}))throw Error(`Unknown diagnostic review record ${file}/${recordId}`);
+ }
+ return ({matches=[],field,classes=[],header=false})=>{
+  const labels=new Set(matches.map(m=>m.notation));
+  return config.routes.filter(r=>r.labels?.some(l=>labels.has(l))||r.fields?.includes(field)||r.classes?.some(c=>classes.includes(c))||r.header&&header).map(r=>r.id);
+ };
+}
+
+// A compact human-readable companion to the full machine-readable local inventory.
+export function renderDiagnosticSummary(report){
+ const s=report.summary,e=s.evidence,lines=[
+  '# Genesis unknown-content diagnostics',
+  '',`Engine: ${report.engine.version}. Private engineering triage; not scholarly adjudication.`,
+  '',`Selected App I records: ${s.records}. Primary: ${s.primary}/${s.eligible} (${(100*s.primary/s.eligible).toFixed(2)}%); additional provisional: ${s.provisional}; still unclassified: ${s.unknown}.`,
+  '',`Source inventory: ${e.records} records in ${e.catalogs} catalogues; ${e.bindingEntries} binding entries (${e.consumptionConfiguredEntries} configured for consumption); ${e.actualUseOccurrences} actual draft uses of ${e.distinctActuallyUsedRecords} distinct records.`,
+  '', '## Structural review queue (largest primary gaps first)',
+  '', '| Record / passage | Original UTF-16 span | Primary gap | Provisional | Unknown | Review classes | Evidence leads |',
+  '|---|---|---:|---:|---:|---|---|'
+ ];
+ const gaps=report.records.flatMap(r=>r.structural.gaps.map(g=>({r,g}))).sort((a,b)=>b.g.primaryGapCharacters-a.g.primaryGapCharacters||a.r.record-b.r.record||a.g.originalSpan.start-b.g.originalSpan.start);
+ for(const {r,g} of gaps)lines.push(`| ${r.record} / ${r.chapter}:${r.verse} | ${g.originalSpan.start}–${g.originalSpan.end} | ${g.primaryGapCharacters} | ${g.provisionalCharacters} | ${g.unknownCharacters} | ${g.classes.join(', ')} | ${g.evidenceDisposition}; ${g.reviewRoutes.join(', ')||'no topic route'} |`);
+ lines.push('', '## Semantic review (field occurrences, not characters)', '', '| Disposition | Occurrences |','|---|---:|');
+ for(const [k,n] of Object.entries(s.semanticDispositions).sort((a,b)=>b[1]-a[1]))lines.push(`| ${k} | ${n} |`);
+ lines.push('', '### Largest unresolved model scopes', '', '| Model scope and state | Occurrences |','|---|---:|');
+ for(const [k,n] of Object.entries(s.semanticScopeCounts).filter(([k])=>!k.endsWith(':resolved')).sort((a,b)=>b[1]-a[1]).slice(0,20))lines.push(`| ${k} | ${n} |`);
+ lines.push('', '## Catalogue utilization', '', '| Catalogue | Records | Unbound | Support only | Consumption configured | Actually used |','|---|---:|---:|---:|---:|---:|');
+ for(const c of report.catalogInventory){const n=c.counts;lines.push(`| ${c.file} | ${n.records} | ${n.unbound} | ${n.supportOnly} | ${n.consumptionConfigured} | ${n.actuallyUsed} |`);}
+ lines.push('', '## Outside the structural cohort (not scored)', '', '| Scope | Records | Eligible content characters |','|---|---:|---:|');
+ for(const [k,n] of Object.entries(s.outsideCohort))lines.push(`| ${k} | ${n.records} | ${n.eligibleCharacters} |`);
+ lines.push('', '## Interpretation limits', '',...report.cautions.map(x=>`- ${x}`),'','See the companion JSON for exact source spans, candidate IDs, catalogue locations, review routes, semantic model paths and out-of-cohort records.','');
+ return lines.join('\n');
+}
+
+export function evidenceDisposition(matches){
+ const records=matches.flatMap(m=>m.records);
+ if(records.some(r=>r.bindingState==='unbound'||r.bindingState==='support-only'))return 'unbound-or-support-only-labels';
+ if(records.length)return 'consumption-configured-labels';
+ return 'no-exact-catalog-label';
+}

@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "status": "development-review-links-only; not operational bindings or adjudicated interpretations",
+  "routes": [
+    {"id":"availability-and-header","fields":["availability","membership","universe"],"header":true,"references":[["conventions.json","header-fragment"],["conventions.json","header-absence"],["conventions.json","header-al"],["conventions.json","header-verss"]],"review":"Check passage availability, lacunae and the header universe separately from identity and group membership."},
+    {"id":"group-o","labels":["O"],"references":[["review-notes.json","GROUP-O-DIFFERENCE"]],"review":"Compare the independent group formulae; do not reconcile them automatically."},
+    {"id":"group-z","labels":["z"],"references":[["review-notes.json","GROUP-Z-DIFFERENCE"]],"review":"Compare membership and the separate passage-specific witness description."},
+    {"id":"group-t","labels":["t"],"references":[["review-notes.json","GROUP-T-BOUNDARY"]],"review":"Verify the passage boundary against the printed edition."},
+    {"id":"group-c","labels":["C","C´","C’","C´’","cI","cII"],"references":[["review-notes.json","GROUP-C-PRIMES"]],"review":"Keep prime and apostrophe glyphs and their possible typography distinctions; verify source forms."},
+    {"id":"patristic-locators","fields":["author","work","authorScope","citation-locator"],"references":[["conventions.json","patristic-order"],["conventions.json","patristic-citation-caution"]],"review":"Check author/work-specific locator conventions; a bibliography does not establish a locator unit."},
+    {"id":"latin-evidence","labels":["Lat","La","LaM","LaC"],"references":[["conventions.json","apparatus-I-order"],["conventions.json","old-latin-aggregate"],["conventions.json","translation-language-limitations"]],"review":"Check local version/author scope and potentially lost superscript distinctions; do not infer Greek readings."},
+    {"id":"counter-evidence","labels":["sed hab"],"references":[["conventions.json","counter-attestation"]],"review":"Check the preceding attestation scope rather than assigning the counter-evidence to the entire variant."},
+    {"id":"philo-local","labels":["Phil"],"references":[["conventions.json","philo-manuscript-evidence"]],"review":"Check local source notation, without treating local manuscript letters as independent Greek witnesses."},
+    {"id":"remainder","labels":["rell"],"references":[["review-notes.json","RELL-SCOPE"]],"review":"An abbreviation definition is not a complete witness universe; verify available and excluded sets."},
+    {"id":"uncertainty","labels":["vid"],"references":[["review-notes.json","VID-HOMOGRAPH"],["conventions.json","qualified-reading-uncertainty"]],"review":"Distinguish uncertainty about a reading from uncertainty about a hand."},
+    {"id":"supplement-homograph","labels":["s"],"references":[["review-notes.json","S-HOMOGRAPH"],["conventions.json","supplement-no-counterpart"]],"review":"Check scope and witness kind before deciding group, supplement or abbreviation; typography may be missing."},
+    {"id":"correction-typography","labels":["txt","mg","(mg)"],"references":[["review-notes.json","TXT-MG-TRANSCRIPTION"]],"review":"Verify the transcribed definitions and original typography before interpreting correction combinations."},
+    {"id":"arrow-homograph","labels":["↓"],"references":[["review-notes.json","ARROW-HOMOGRAPH"],["conventions.json","cross-apparatus-arrow"]],"review":"Distinguish metobelus and cross-apparatus reference using context; no glyph-only selection."},
+    {"id":"framing-line-break","classes":["framing-and-source-review"],"references":[["signs-and-operators.json","line-break"],["signs-and-operators.json","leaf-column-break"]],"review":"Check source framing and the dual use of bars; provisional boundaries are not established."}
+  ]
+}

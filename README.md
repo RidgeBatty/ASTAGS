@@ -30,6 +30,8 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Project status
 
+**Build 56 — Evidence utilization and unknown-content diagnostics (engineering preview).** A development-only report inventories structural gaps, provisional framing, unresolved semantic fields and source-catalogue utilization for the fixed Genesis App I cohort. Run `npm run benchmark:diagnostics`; inspect the Markdown summary and JSON under the ignored `benchmark-results/` directory. No parser or evidence interpretation changes, and all prior metrics remain frozen. See [Build 56](docs/builds/56.md).
+
 **Build 55 — Scoped Philo manuscript alternative (engineering preview).** Recognizes a bounded parenthesized alternative in a Philo citation while keeping its source-local siglum, exact attachment and reading expansion unresolved. Profile 0.22, semantics 0.17; interchange remains 0.10. Incoming archive filenames are arbitrary snapshot labels; development numbering uses the verified internal checkpoint. Delivered overlays use `ASTAGS-build-<number>.zip`. See [Build 55](docs/builds/55.md).
 
 **Build 54 — Reference-consumption acceptance and closure (engineering preview).** The reference-consumption workstream is engineering-complete within its explicit draft scope. Combined evidence tests verify all six actual-use categories, snapshot invalidation and restoration, profile-only fallback, annotation projection and both exports. The release gate also checks build-number consistency. Interchange stays 0.10; no scholarly promotion or new parser rules. See [Build 54](docs/builds/54.md). Check `BUILD.json` before applying `ASTAGS-54.zip` to build 53; use `npm run check:release`.
