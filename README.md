@@ -30,9 +30,11 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Source integrity
 
-ASTAGS preserves supplied apparatus and main text even when OCR or transcription defects are suspected. It does not silently correct them or encode errors as edition grammar. Future bounded reconstruction will use virtual candidates, explicit provenance and separate coverage metrics; uncertainty remains visible. See [ADR-056](docs/architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61).
+ASTAGS preserves supplied apparatus and main text even when OCR or transcription defects are suspected. It does not silently correct them or encode errors as edition grammar. Bounded reconstruction uses virtual candidates, explicit provenance and separate coverage metrics; uncertainty remains visible. Build 63 implements a first diagnostic-only guard-delimiter search, not automatic repair. See [ADR-056](docs/architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61).
 
 ## Project status
+
+**Build 63 — Bounded virtual delimiter reconstruction (engineering preview).** Diagnostic report v3 explores profile-defined guard insertions, deletions and substitutions with exact original-span provenance. Gen 1:6 yields 54 partial hypotheses within a truncated 192-trial search; 25 previously unknown characters possibly recognized, separately from 94 previously provisional characters. Strict primary coverage remains 7,453/8,365 (89.10%). No selected repair or semantic promotion. See [Build 63](docs/builds/63.md).
 
 **Build 62 — Mapped continuation context and source anomaly diagnostics (engineering preview).** Diagnostic report v2 tests same-section boundary fragments across records/pages with explicit original-span mappings and inventories guard/lexical anomalies without proposing source edits. Two unconfirmed candidate joins, one unmatched join and two separated boundaries in the Genesis App I cohort. Strict primary coverage remains 7,453/8,365 (89.10%). No grammar or semantic/interchange changes. See [Build 62](docs/builds/62.md).
 

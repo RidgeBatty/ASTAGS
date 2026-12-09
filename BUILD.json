@@ -1,6 +1,6 @@
 {
-  "build": 62,
-  "baseBuild": 61,
-  "summary": "Mapped continuation context and source anomaly diagnostics",
-  "releaseNotes": "docs/builds/62.md"
+  "build": 63,
+  "baseBuild": 62,
+  "summary": "Bounded virtual delimiter reconstruction and candidate-only coverage",
+  "releaseNotes": "docs/builds/63.md"
 }

@@ -179,6 +179,17 @@ export function renderDiagnosticSummary(report){
   lines.push('',`Main-text unrecognized characters: ${c.mainLexicalObservations.length} distinct original spans in selected passages (lexical review only).`, '', '| Record / passage | Original UTF-16 span | Observation |', '|---|---|---|');
   for(const r of report.records)for(const a of r.sourceAnomalies)lines.push(`| ${r.record} / ${r.chapter}:${r.verse} | ${a.span.start}–${a.span.end} | ${a.kind} |`);
  }
+ if(report.sourceReconstruction){
+  const {summary:s,reviews}=report.sourceReconstruction;
+  lines.push('', '## Virtual delimiter reconstruction (candidate-only)', '',
+   `Searched records: ${s.records}; truncated: ${s.truncatedRecords}; trials: ${s.trials}; retained hypotheses: ${s.candidates}.`,
+   `Complete: ${s.candidateCounts.complete}; partial: ${s.candidateCounts.partial}; syntactically ambiguous with no unmatched units: ${s.candidateCounts.ambiguous}.`,
+   `Previously unknown original characters possibly recognized (union across hypotheses): ${s.unknownUnion}; maximum in one hypothesis per record summed: ${s.maxUnknownPerRecordSum}. Existing provisional characters recognized in at least one hypothesis: ${s.provisionalUnion}.`,
+   'These are separate reconstruction-assisted possibilities, not additions to the primary or provisional score, not consensus, and not a selected repair.', '',
+   '| Record / passage | Search status | Trials | Hypotheses | Maximum previously unknown in one hypothesis | Unknown union |', '|---|---|---:|---:|---:|---:|');
+  for(const r of reviews){const rec=report.records.find(x=>x.record===r.record);lines.push(`| ${r.record} / ${rec.chapter}:${rec.verse} | ${r.status} | ${r.trials} | ${r.candidates.length} | ${r.coverage.maxUnknownInOneCandidate} | ${r.coverage.unknownUnion} |`);}
+  lines.push('', 'The JSON records all retained edit hypotheses, original anchors, mapped syntax, residual unmatched fragments and candidate role observations.');
+ }
  lines.push('', '## Interpretation limits', '',...report.cautions.map(x=>`- ${x}`),'','See the companion JSON for exact source spans, candidate IDs, catalogue locations, review routes, semantic model paths and out-of-cohort records.','');
  return lines.join('\n');
 }

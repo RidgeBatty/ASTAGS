@@ -44,7 +44,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
-  assert.equal(r.version,'2');const ctx=r.sourceContext;
+  assert.equal(r.version,'3');const ctx=r.sourceContext;
   assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
   assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
@@ -62,6 +62,22 @@ test('private diagnostics are deterministic, account for every gap and retain so
   const anomalyRows=r.records.flatMap(rec=>rec.sourceAnomalies.map(a=>({rec,a})));assert.deepEqual(anomalyRows.map(({rec,a})=>[rec.chapter,rec.verse,a.kind,text.slice(a.span.start,a.span.end)]),[['1','6','unexpected-closer',')'],['1','6','unclosed-guard','[']]);
   for(const {rec,a} of anomalyRows){assert.deepEqual(a.span.source,ingested.source.id);assert.ok(a.span.start>=rec.span.start&&a.span.end<=rec.span.end);}
   for(const rec of r.records)for(const g of rec.structural.gaps){assert.ok(g.sourceAnomalyIndices.every(i=>rec.sourceAnomalies[i]));assert.ok(g.continuationReviewRecords.every(i=>ctx.continuations.some(c=>c.record===i)));}
+  // Build 63: original-only candidate coverage, no virtual edits in ordinary scores.
+  const recon=r.sourceReconstruction;assert.deepEqual(recon.summary,{records:1,truncatedRecords:1,trials:192,candidates:54,candidateCounts:{complete:0,partial:54,ambiguous:0},maxUnknownPerRecordSum:25,unknownUnion:25,provisionalUnion:94});
+  const rr=recon.reviews[0],rec=recById.get(rr.record);assert.equal(rec.verse,'6');assert.equal(rr.status,'truncated');assert.equal(rr.trials,rr.limits.maxTrials);assert.equal(rr.candidates.length+Object.values(rr.rejected).reduce((a,b)=>a+b,0),rr.trials);
+  assert.ok(rr.steps<=rr.limits.maxSteps);const unknownUnion=new Set(),provisionalUnion=new Set();
+  const states=new Map(rec.structural.gaps.flatMap(g=>g.runs.flatMap(run=>chars(text.slice(rec.span.start+run.start,rec.span.start+run.end),rec.span.start+run.start).map(x=>[x.offset,run.state]))));
+  for(const c of rr.candidates){
+   assert.equal(c.status,'proposed');assert.equal(c.reviewStatus,'unreviewed');assert.equal(c.match,'partial');assert.ok(c.fragments.some(f=>f.status==='unmatched'));assert.ok(c.edits.length<=rr.limits.maxEdits);
+   let cursor=rr.span.start,virtual='';
+   for(const e of c.edits){const o=e.originalSpan;assert.deepEqual(o.source,ingested.source.id);assert.ok(o.start>=cursor&&o.end<=rr.span.end);assert.equal(e.original,text.slice(o.start,o.end));assert.ok(rec.sourceAnomalies.some(a=>a.span.start===e.anomalySpan.start&&a.span.end===e.anomalySpan.end));if(e.operation==='insert')assert.equal(o.start,o.end);virtual+=text.slice(cursor,o.start)+e.proposed;cursor=o.end;}
+   virtual+=text.slice(cursor,rr.span.end);assert.equal(c.virtualText,virtual);
+   for(const seg of c.segments){assert.equal(text.slice(seg.original.start,seg.original.end),virtual.slice(seg.start,seg.end));assert.deepEqual(seg.original.source,ingested.source.id);}
+   const offsets=new Set(),counts={unknown:0,provisional:0};
+   for(const run of c.coverage.runs){const points=chars(text.slice(run.start,run.end),run.start);assert.equal(points.length,run.characters);for(const x of points){assert.ok(!excluded(x.c));assert.ok(!offsets.has(x.offset));offsets.add(x.offset);assert.equal(states.get(x.offset),run.prior);assert.ok(c.segments.some(seg=>seg.original.start<=x.offset&&x.offset+x.c.length<=seg.original.end));assert.ok(c.edits.every(e=>e.originalSpan.start===e.originalSpan.end||x.offset<e.originalSpan.start||x.offset>=e.originalSpan.end));counts[run.prior]++;(run.prior==='unknown'?unknownUnion:provisionalUnion).add(x.offset);}}
+   assert.equal(counts.unknown,c.coverage.unknown);assert.equal(counts.provisional,c.coverage.previousProvisional);assert.equal(c.coverage.roleConflicts,0);
+  }
+  assert.equal(unknownUnion.size,rr.coverage.unknownUnion);assert.equal(provisionalUnion.size,rr.coverage.provisionalUnion);assert.equal(Math.max(...rr.candidates.map(c=>c.coverage.unknown)),rr.coverage.maxUnknownInOneCandidate);
   const mainPath='test-input/maintext/gen.txt',main=ingestUtf8(read(mainPath),{id:{edition:profile.edition,kind:'source',localId:mainPath},role:'main-text',provenance:{origin:mainPath,rights:'restricted'},formatting:{status:'not-provided'}}).source;
   assert.equal(ctx.mainLexicalObservations.length,3);assert.equal(new Set(ctx.mainLexicalObservations.map(x=>x.span.start)).size,3);
   for(const row of ctx.mainLexicalObservations){assert.deepEqual(row.span.source,main.id);assert.ok(main.text.slice(row.span.start,row.span.end));assert.ok(row.records.every(id=>recById.has(id)));}
