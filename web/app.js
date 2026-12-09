@@ -1,6 +1,8 @@
+import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus } from './presentation.js';
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
+const showEditionStatus = (phase, options = {}) => displayStatus($('edition-status'), editionStatus({phase, ...options}));
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 512 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
 let profile, structuralRoles, editionEvidence, editionBindings, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
 const fields = [
@@ -36,19 +38,19 @@ function showTagTooltip(button,tags,docs){
     const detail=a.details.find(d=>d.value)??a.details.find(d=>d.text);
     if(detail?.value){
       const v=detail.value;
-      group.append(element('p',`${detail.label} · ${v.state}`,'tooltip-state'));
+      group.append(element('p',`${detail.label} · ${interpretationLabel(v.state)}`,'tooltip-state'));
       const candidates=v.state==='resolved'?[v.selected]:v.candidates??[];
       if(candidates.length&&(!a.referenceUse||['manuscript-definition','version-definition','compound-definition','editorial-definition'].includes(a.referenceUse.kind)))group.append(element('p',candidates.slice(0,2).map(c=>describeValue(c.value,docs)).join(' / ')+(candidates.length>2?' …':''),'tooltip-preview'));
       if(v.reason&&(!a.referenceUse||['manuscript-definition','version-definition','compound-definition','editorial-definition'].includes(a.referenceUse.kind)))group.append(element('p',v.reason,'tooltip-preview'));
     }else if(detail?.text)group.append(element('p',detail.text,'tooltip-preview'));
     if(referenceUses(a).length){for(const use of referenceUses(a)){
       const source=element('div',undefined,'tooltip-reference');
-      source.append(element('strong',`Reference actually used · ${use.status}`),element('p',referenceDescription(use)),element('p',referenceOutcome(use),'tooltip-state'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'tooltip-state'));
+      source.append(element('strong',`${copy.reference} · ${use.status==='draft'?'provisional':use.status}`),element('p',referenceDescription(use)),element('p',referenceOutcome(use),'tooltip-state'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'tooltip-state'));
       group.append(source);
-    }}else group.append(element('p','No actual-use reference recorded for this role.','tooltip-state'));
+    }}else group.append(element('p',copy.noReference,'tooltip-state'));
     tooltipBody.append(group);
   }
-  tooltipBody.append(element('p','Select the annotation for detailed inspection.','tooltip-footer'));
+  tooltipBody.append(element('p','Select for details.','tooltip-footer'));
   tagTooltip.hidden=false;
   // CSSOM property assignments work under the existing same-origin CSP.
   const r=button.getBoundingClientRect(),width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
@@ -84,7 +86,7 @@ window.addEventListener('scroll',e=>{if(!(e.target instanceof Node)||!tagTooltip
 function describe(d){return `${d.severity.toUpperCase()} · ${d.code}: ${d.message}${d.span?` · ${d.span.source.localId} [${d.span.start}, ${d.span.end})`:''}${d.byteOffset!==undefined?` (byte ${d.byteOffset})`:''}${d.utf16Offset!==undefined?` (UTF-16 ${d.utf16Offset})`:''}`;}
 function tabs(id){const buttons=[...$(id).querySelectorAll('[role=tab]')];function select(button,focus=false){if(button.disabled)return;hideTagTooltip();for(const b of buttons){const active=b===button;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}if(focus)button.focus();}buttons.forEach(b=>{b.addEventListener('click',()=>select(b));b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.disabled),i=available.indexOf(b);let next;if(e.key==='ArrowRight')next=available[(i+1)%available.length];else if(e.key==='ArrowLeft')next=available[(i-1+available.length)%available.length];else if(e.key==='Home')next=available[0];else if(e.key==='End')next=available.at(-1);if(next){e.preventDefault();select(next,true);}});});return key=>select($(key));}
 const showWorkspace=tabs('workspace-tabs'), showResult=tabs('result-tabs');
-function invalidate(){hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; text($('run-status'),'Not run'); delete $('run-status').dataset.state; text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
+function invalidate(){hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -101,7 +103,7 @@ function updateFile(f){
   f.text.readOnly=!!f.bytes; f.clear.disabled=!f.bytes&&!f.loading;
   if(f.bytes&&profile){const r=ingest(f,'preview');f.text.value=r.status==='complete'?r.source.text:'';text(f.info,r.status==='complete'?`${f.name} · ${f.bytes.length} bytes retained · read-only preview`:`${f.name} · ${r.diagnostics.map(describe).join('; ')} · original bytes retained`);}
   else if(f.bytes){f.text.value='';text(f.info,`${f.name} · bytes retained; select a valid profile to preview`);}
-  else if(!f.loading)text(f.info,'Text field input · no original byte encoding claimed');
+  else if(!f.loading)text(f.info,'');
 }
 function detach(f){f.epoch++;f.loading=false;f.bytes=null;f.name='';f.synthetic=false;f.file.value='';f.text.value='';updateFile(f);invalidate();canParse();}
 for(const f of fields){
@@ -126,12 +128,12 @@ function refreshCorpus(){
   clearSelection();corpus.records=[];corpus.eligible=[];$('apparatus-sections').replaceChildren();$('record-choice').hidden=true;syncNavigation();options('corpus-chapter',[]);options('corpus-verse',[]);options('corpus-record',[]);
   for(const key of ['main','app']){const d=corpus[key];text($(`corpus-${key}-info`),corpus.errors[key]??(corpus.pending.has(key)?'Reading…':d?`${d.name} · ${d.bytes.length} bytes retained`:'No file selected'));}
   const available=!!profile?.documentLayout;$('corpus-main').disabled=!available;$('corpus-app').disabled=!available;$('open-corpus').disabled=!available;
-  text($('corpus-title'),corpus.title??(corpus.main&&corpus.app?'Custom source pair':'No corpus open'));
-  text($('corpus-pair'),corpus.main&&corpus.app?`${corpus.main.name} + ${corpus.app.name}`:'Open a paired main text and apparatus from your local library.');
+  text($('corpus-title'),corpus.title??(corpus.main&&corpus.app?'Custom source pair':copy.noCorpus));
+  text($('corpus-pair'),corpus.main&&corpus.app?`${corpus.main.name} + ${corpus.app.name}`:copy.chooseCorpus);
   if(!available){text($('corpus-status'),'Selected profile has no supported full-document layout. Use Manual excerpt.');return;}
-  if(corpus.pending.size){text($('corpus-status'),'Reading local documents…');return;}
+  if(corpus.pending.size){text($('corpus-status'),'Opening source documents…');return;}
   if(Object.keys(corpus.errors).length){text($('corpus-status'),'A document could not be loaded. Select a replacement file.');return;}
-  if(!corpus.main||!corpus.app){text($('corpus-status'),'Open a corpus to begin.');return;}
+  if(!corpus.main||!corpus.app){text($('corpus-status'),'');return;}
   const {main,app}=corpus;
   const errors=[...main.index.diagnostics,...app.index.diagnostics].filter(d=>d.severity==='error');if(errors.length){text($('corpus-status'),errors.map(describe).join('; '));return;}
   corpus.records=app.index.records.map((r,i)=>({r,i})).filter(({r})=>r.chapter&&r.verse&&['passage','continuation'].includes(r.kind));
@@ -166,7 +168,7 @@ function syncNavigation(){
   text($('navigation-book'),profile?.documentLayout?.work??'');
   $('previous-passage').disabled=index<=0;$('next-passage').disabled=index<0||index>=passages.length-1;
   const ranges=corpus.records.filter(({r})=>r.throughVerse).length,unpaired=corpus.records.length-ranges-corpus.eligible.length;
-  text($('navigation-status'),passages.length?`${passages.length} indexed passages · ${ranges?ranges+' range records not yet selectable · ':''}${unpaired?unpaired+' unpaired records · ':''}Navigate available apparatus passages`:'');
+  text($('navigation-status'),passages.length?`${passages.length} available passages${ranges?' · '+ranges+' verse ranges not yet supported':''}${unpaired?' · '+unpaired+' records without matching main text':''}`:'');
 }
 function populateVerses(){
   const verses=availablePassages().filter(p=>p.chapter===$('corpus-chapter').value).map(p=>p.verse);
@@ -236,17 +238,17 @@ function renderLibraryDetail(){
 }
 function renderLibraryBooks(){
   const books=libraryFolders.find(f=>f.folder===libraryFolder.value)?.books??[];
-  libraryBook.replaceChildren();for(const book of books)libraryBook.add(new Option(`${bookLabel(book.stem)}${libraryProblem(book)?' · unavailable':' · paired'}`,book.stem));
+  libraryBook.replaceChildren();for(const book of books)libraryBook.add(new Option(`${bookLabel(book.stem)}${libraryProblem(book)?' · unavailable':' · available'}`,book.stem));
   libraryBook.disabled=libraryBusy||!books.length;const first=books.find(b=>!libraryProblem(b));if(first)libraryBook.value=first.stem;renderLibraryDetail();
 }
 function busyLibrary(busy){libraryBusy=busy;libraryFolder.disabled=busy||!libraryFolders.length;libraryBook.disabled=busy||!libraryBook.options.length;$('library-refresh').disabled=busy;renderLibraryDetail();}
 async function localFetch(url){const response=await fetch(url,{headers:libraryHeaders,cache:'no-store'});if(!response.ok)throw Error(`Local library request failed (HTTP ${response.status}).`);return response;}
 async function refreshLibrary(){
-  const epoch=++libraryEpoch,previous=libraryFolder.value;libraryFolders=[];libraryFolder.replaceChildren();libraryBook.replaceChildren();busyLibrary(true);text($('library-status'),'Looking for paired source files…');
+  const epoch=++libraryEpoch,previous=libraryFolder.value;libraryFolders=[];libraryFolder.replaceChildren();libraryBook.replaceChildren();busyLibrary(true);text($('library-status'),'Loading available corpora…');
   try{const response=await localFetch('/api/corpora'),data=await response.json();if(epoch!==libraryEpoch||!libraryDialog.open)return;
     libraryFolders=data.folders;for(const folder of libraryFolders)libraryFolder.add(new Option(folder.folder||`${data.rootLabel||'Library'} (root)`,folder.folder));
     const preferred=libraryFolders.find(f=>f.folder===previous&&f.books.length)||libraryFolders.find(f=>f.books.some(b=>!libraryProblem(b)))||libraryFolders[0];if(preferred)libraryFolder.value=preferred.folder;
-    renderLibraryBooks();text($('library-status'),libraryFolders.some(f=>f.books.length)?'Choose a corpus. Both files will be loaded together.':'No text pairs found. Add files to maintext/ and apparatus/ under the library root, configure ASTAGS_CORPUS_ROOT at startup, or use Individual files.');
+    renderLibraryBooks();text($('library-status'),libraryFolders.some(f=>f.books.length)?'Select a corpus.':'No corpora found. Check the local library configuration or open individual files.');
   }catch(e){if(epoch===libraryEpoch&&libraryDialog.open)text($('library-status'),`${e.message} Use Individual files (advanced) or check the local server.`);}
   finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
 }
@@ -259,7 +261,7 @@ libraryFolder.addEventListener('change',renderLibraryBooks);
 libraryBook.addEventListener('change',renderLibraryDetail);
 async function loadLibraryPair(){
   const book=librarySelection();if(libraryBusy||!book||libraryProblem(book))return;
-  const folder=libraryFolder.value,epoch=++libraryEpoch,selectedProfile=profile;busyLibrary(true);text($('library-status'),'Reading and indexing both documents…');
+  const folder=libraryFolder.value,epoch=++libraryEpoch,selectedProfile=profile;busyLibrary(true);text($('library-status'),'Opening corpus…');
   try{
     const loaded=await Promise.all(['main','app'].map(async role=>{const query=new URLSearchParams({folder,book:book.stem,role});const response=await localFetch(`/api/corpus?${query}`);const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length>MAX_CORPUS_BYTES)throw Error('Full document exceeds 8 MiB');return bytes;}));
     if(epoch!==libraryEpoch||profile!==selectedProfile||!libraryDialog.open)return;
@@ -288,11 +290,11 @@ dragHeader.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest(
 dragHeader.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const rect=libraryDialog.getBoundingClientRect();libraryDialog.style.margin='0';libraryDialog.style.left=`${Math.max(0,Math.min(innerWidth-rect.width,e.clientX-drag.x))}px`;libraryDialog.style.top=`${Math.max(0,Math.min(innerHeight-rect.height,e.clientY-drag.y))}px`;});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])dragHeader.addEventListener(type,()=>{drag=null;});
 window.addEventListener('resize',()=>{libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';});
-function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;structuralRoles=undefined;references=[];editionEvidence=undefined;editionBindings=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
+function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;structuralRoles=undefined;references=[];editionEvidence=undefined;editionBindings=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No edition selected');showEditionStatus('choose');text($('profile-status'),'No edition profile loaded.');invalidate();canParse();}
 function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure,roleConfig){
   const r=loadSyntaxProfile(raw);
-  if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');$('settings').open=true;}
-  else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?`Göttingen Genesis · draft ${profile.version}`:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}let evidenceStatus='no edition evidence configured';
+  if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');showEditionStatus('failed');$('settings').open=true;}
+  else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?copy.edition:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}let evidenceStatus='no edition evidence configured';
     if(evidenceBundle!==undefined){try{if(profile.edition.id!=='svtg-genesis-1974')throw Error('Operational edition does not match configured evidence collection');editionEvidence=createEvidenceRegistry(loadEditionEvidence(evidenceBundle,'gott-genesis-1974'));const c=editionEvidence.collection.counts;evidenceStatus=`${c.catalogs} evidence catalogs · ${c.records} records · ${c.documents} source documents (${c.paragraphs} paragraphs) loaded in memory; indexed for reference lookup; draft source evidence`;}catch(e){evidenceStatus=`edition evidence rejected: ${e.message}`;}}
     else if(evidenceFailure)evidenceStatus=`edition evidence unavailable: ${evidenceFailure}; profile-only fallback`;
     let bindingStatus='';
@@ -302,13 +304,14 @@ function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure,roleConfi
       catch(e){editionBindings=undefined;bindingStatus=` · reference bindings rejected: ${e.message}; profile-only fallback`;}
     }
     let roleStatus='';if(roleConfig!==undefined){try{structuralRoles=bindStructuralRoles(roleConfig,profile);roleStatus=` · ${structuralRoles.entries.length} structural terminal selectors validated`;}catch(e){structuralRoles=undefined;roleStatus=` · structural role configuration rejected: ${e.message}`;}}
-    text($('profile-status'),`${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}${roleStatus}`);
+    text($('profile-status'),`${profile.id} · ${profile.version} · ${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}${roleStatus}`);
+    showEditionStatus('ready',{draft:profile.status==='draft',limited:!references.length || !editionEvidence || (profile.evidenceBindings!==undefined&&!editionBindings) || ($('profile').value==='genesis'&&!structuralRoles)});
     const framing=profile.grammar.framing,boundary=profile.lexicalRules.find(r=>r.id===framing?.boundaryRuleId);
     text($('framing-info'),boundary?`Structural framing follows the profile's ${JSON.stringify(boundary.match.value)} boundary convention${framing.boundaryContext==='padding-or-edge'?' with whitespace/edge context':''}, outside configured guards. A syntax boundary is not a verified semantic variation unit.`:'This profile treats input as one entry.');}
   fields.forEach(updateFile);refreshCorpus();canParse();
 }
 async function builtin(){
-  const epoch=++profileEpoch;beginProfile();text($('profile-status'),'Loading profile and edition evidence…');
+  const epoch=++profileEpoch;beginProfile();showEditionStatus('loading');text($('profile-status'),'Loading profile and edition evidence…');
   try{
     const response=await fetch('../profiles/drafts/genesis.json',{cache:'no-store'});if(!response.ok)throw Error(`HTTP ${response.status}`);const raw=await response.text();
     const [referenceResult,evidenceResult,roleResult]=await Promise.allSettled([
@@ -317,24 +320,24 @@ async function builtin(){
       fetch('../profiles/drafts/genesis-structural-roles.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();})
     ]);
     if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined,roleResult.status==='fulfilled'?roleResult.value:undefined);
-  }catch(e){if(epoch===profileEpoch)text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}
+  }catch(e){if(epoch===profileEpoch){showEditionStatus('failed');$('settings').open=true;text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}}
   finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;}}
 }
 $('profile').addEventListener('change',()=>{profileEpoch++;beginProfile();$('custom-wrap').hidden=$('profile').value!=='custom';if($('profile').value==='genesis')builtin();else{text($('profile-status'),'Choose a local profile JSON file.');$('custom').value='';}});
-$('custom').addEventListener('change',async()=>{const file=$('custom').files[0];if(!file)return;const epoch=++profileEpoch;beginProfile();if(file.size>MAX_PROFILE_BYTES){text($('profile-status'),`Profile exceeds ${MAX_PROFILE_BYTES} bytes.`);return;}try{const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(epoch===profileEpoch)selectProfile(raw);}catch(e){if(epoch===profileEpoch)text($('profile-status'),`Cannot load profile: ${e.message}`);}});
+$('custom').addEventListener('change',async()=>{const file=$('custom').files[0];if(!file)return;const epoch=++profileEpoch;beginProfile();showEditionStatus('loading');if(file.size>MAX_PROFILE_BYTES){showEditionStatus('failed');text($('profile-status'),`Profile exceeds ${MAX_PROFILE_BYTES} bytes.`);return;}try{const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(epoch===profileEpoch)selectProfile(raw);}catch(e){if(epoch===profileEpoch){showEditionStatus('failed');text($('profile-status'),`Cannot load profile: ${e.message}`);}}});
 $('locator').addEventListener('input',invalidate);
 $('example').addEventListener('click',()=>{fields.forEach(detach);fields.forEach(f=>f.synthetic=true);fields[0].text.value='λόγος ἀγαθός φωνή';fields[1].text.value='λόγος ἀγαθός] ῥῆμα 11 22; φωνή 33 | φωνή] ἦχος 44 |';$('locator').value='Synthetic demonstration';setMode('manual');if($('profile').value!=='genesis'||!profile){$('profile').value='genesis';$('custom-wrap').hidden=true;builtin();}});
 function locationText(doc,span){const c=spanCoordinates(doc,span);return `excerpt [${span.start}, ${span.end})${c.original?` · original [${c.original.start}, ${c.original.end})`:''}`;}
 function tree(node,doc){const li=element('li');li.append(element('strong',node.rule),document.createTextNode(` · ${locationText(doc,node.span)}`));if(node.children.length){const ul=element('ul');for(const child of node.children){if(child.kind==='node')ul.append(tree(child.node,doc));else ul.append(element('li',`${JSON.stringify(sourceText(doc,child.span))} · ${locationText(doc,child.span)}`,'leaf'));}li.append(ul);}return li;}
 function tokenTable(target,tokens,doc){const table=element('table'),head=element('thead'),row=element('tr');for(const title of ['#','Raw token','Kind / lexical rule','UTF-16 coordinates','Comparison'])row.append(element('th',title));head.append(row);table.append(head);const body=element('tbody');tokens.forEach((t,i)=>{const tr=element('tr');[String(i+1),JSON.stringify(t.raw),`${t.kind} / ${t.ruleId??'—'}`,locationText(doc,t.span),JSON.stringify(t.comparison?.map(c=>c.text).join('')??t.raw)].forEach((value,j)=>tr.append(element('td',value,j===1||j===4?'raw-token':undefined)));body.append(tr);});table.append(body);target.replaceChildren(table);}
 function prepareTable(target,tokens,doc){const details=target.closest('details');details.open=false;target.replaceChildren();let rendered=false;function show(){if(details.open&&!rendered){tokenTable(target,tokens,doc);rendered=true;}}details.ontoggle=show;}
-function interpretationLine(label,value,format=String){const div=element('div',undefined,'meaning');const title=element('div',undefined,'meaning-title');title.append(element('strong',label),element('span',value.state,'meaning-state '+value.state));div.append(title);if(value.state==='resolved')div.append(element('p',format(value.selected.value)));else{div.append(element('p',value.reason,'hint'));if(value.candidates?.length){const list=element('ul');for(const c of value.candidates)list.append(element('li',format(c.value)));div.append(list);}}return div;}
+function interpretationLine(label,value,format=String){const div=element('div',undefined,'meaning');const title=element('div',undefined,'meaning-title');title.append(element('strong',label),element('span',interpretationLabel(value.state),'meaning-state '+value.state));div.append(title);if(value.state==='resolved')div.append(element('p',format(value.selected.value)));else{div.append(element('p',value.reason,'hint'));if(value.candidates?.length){const list=element('ul');for(const c of value.candidates)list.append(element('li',format(c.value)));div.append(list);}}return div;}
 function renderSemantics(result){const {syntax,semantics}=result, app=syntax.apparatus.source, main=syntax.mainText, container=$('semantic-entry');container.replaceChildren();const entries=semantics.entries;
-  text($('semantic-summary'),`${semantics.status==='not-configured'?'Semantic rules not configured for this input':semantics.status==='failed'?'Semantic processing failed':semantics.status==='complete'?'Supported interpretation complete':'Partial interpretation'} · ${entries.length} interpretable fragment${entries.length===1?'':'s'} · ${entries.reduce((n,e)=>n+e.readings.length,0)} readings · draft, not scholarly validation`);
+  text($('semantic-summary'),`${analysisStatus(semantics.status,syntax.status).label} · ${entries.length} variation unit${entries.length===1?'':'s'} · ${entries.reduce((n,e)=>n+e.readings.length,0)} readings`);
   $('semantic-select-wrap').hidden=entries.length<=1;const select=$('semantic-select');select.replaceChildren();entries.forEach((e,i)=>select.add(new Option(`${i+1}. ${(e.lemma?.notation==='implicit'?'Implicit lemma':sourceText(app,e.lemma?.span??e.span))} · ${e.syntax}`,String(i))));
   const witness=w=>`${w.kind}: ${w.id.localId}`;
   const memberSet=s=>`${s.complete?'Membership formula':'Incomplete membership formula'}: ${s.members.map(m=>`${witness(m.witness)}${m.qualification?' ('+m.qualification+')':''}`).join('; ')||'(empty)'}`;
-  function appendSet(parent,value){if(!value)return;const d=element('details');d.append(element('summary','Membership / linked set · '+value.state),interpretationLine('Membership (not passage availability)',value,memberSet));parent.append(d);}
+  function appendSet(parent,value){if(!value)return;const d=element('details');d.append(element('summary','Membership / linked set · '+interpretationLabel(value.state)),interpretationLine('Membership (not passage availability)',value,memberSet));parent.append(d);}
   function appendEvidence(parent,evidence){
     for(const x of evidence.remainders??[]){parent.append(interpretationLine(`Remainder attestation · ${sourceText(app,x.span)}`,x.meaning),interpretationLine('Remaining witnesses',x.witnessSet,memberSet));if(x.scope)parent.append(element('p',`Exclusive variation unit: ${x.scope.available.length} available − ${x.scope.excluded.length} explicitly attested elsewhere in this unit.`, 'hint'));}
     for(const a of evidence.attestations){
@@ -433,10 +436,10 @@ function renderTagged(result,context){
   if(apparatus.length||mainText.length)legend.append(element('span','Dashed underline: interpretation needs review','hint'));
   if(apparatus.some(a=>a.provisional))legend.append(element('span','Double underline: provisional syntax only','hint'));
   const uncertain=a=>a.provisional||a.role==='unsupported'||a.details.some(d=>d.value&&d.value.state!=='resolved');
-  function reset(){inspector.replaceChildren(element('p','Select a tagged element or a linked word in the main text to inspect its meaning and evidence.','hint'));clear.disabled=true;for(const {button} of buttons){button.setAttribute('aria-pressed','false');button.classList.remove('related');}}
+  function reset(){inspector.replaceChildren(element('p',copy.selectAnnotation,'hint'));clear.disabled=true;for(const {button} of buttons){button.setAttribute('aria-pressed','false');button.classList.remove('related');}}
   function showInterpretation(parent,d){
     if(!d.value){if(d.text){parent.append(element('h4',d.label),element('p',d.text));}return;}
-    const v=d.value,title=element('h4',`${d.label} · ${v.state}`);title.dataset.state=v.state;parent.append(title);
+    const v=d.value,title=element('h4',`${d.label} · ${interpretationLabel(v.state)}`);title.dataset.state=v.state;parent.append(title);
     if(v.reason)parent.append(element('p',v.reason,'hint'));
     const candidates=v.state==='resolved'?[v.selected]:v.candidates??[];
     for(const c of candidates){const detail=element('details',undefined,'inspector-evidence');detail.append(element('summary',describeValue(c.value,docs)));for(const e of c.evidence??[])detail.append(element('p',`${e.description}${e.authority?' · '+e.authority.id+' '+e.authority.version:''}`,'hint'));parent.append(detail);}
@@ -453,16 +456,16 @@ function renderTagged(result,context){
       if(referenceUses(a).length){for(const use of referenceUses(a)){
         const source=element('details',undefined,'inspector-evidence');
         source.open=true;
-        source.append(element('summary','Reference actually used · draft'),element('p',referenceDescription(use)),element('p',referenceOutcome(use),'hint'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'hint'));
+        source.append(element('summary',`${copy.reference} · provisional`),element('p',referenceDescription(use)),element('p',referenceOutcome(use),'hint'),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')}`,'hint'));
         source.append(renderReferenceSource(use));
-        const snapshot=element('details');snapshot.append(element('summary','Evidence snapshot identifiers'),element('p',`Source edition: ${use.sourceEditionId} · document: ${use.documentId}`,'hint'),element('p',`Original SHA-256 metadata: ${use.originalSha256}`,'hint'),element('p',`Evidence SHA-256: ${use.evidenceSha256}`,'hint'));source.append(snapshot);section.append(source);
-      }}else section.append(element('p','No actual-use reference recorded for this role.','hint'));
+        const snapshot=element('details');snapshot.append(element('summary','Reference identifiers and provenance'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'hint'),element('p',`Source edition: ${use.sourceEditionId} · document: ${use.documentId}`,'hint'),element('p',`Original SHA-256 metadata: ${use.originalSha256}`,'hint'),element('p',`Evidence SHA-256: ${use.evidenceSha256}`,'hint'));source.append(snapshot);section.append(source);
+      }}else section.append(element('p',copy.noReference,'hint'));
       const diagnostics=result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(a.span.source)&&d.span.start<a.span.end&&d.span.end>a.span.start);
       if(diagnostics.length){const d=element('details');d.append(element('summary',`${diagnostics.length} overlapping diagnostics`));for(const x of diagnostics)d.append(element('p',x.message,'hint'));section.append(d);}
       const technical=element('details');technical.append(element('summary','Source coordinates'),element('p',locationText(doc,a.span),'hint'));section.append(technical);
       if(index===0)inspector.append(section);else{const more=element('details');more.append(element('summary',`Overlapping tag · ${roles[a.role]}`),section);inspector.append(more);}
     }
-    for(const entry of entries){const go=element('button',`View structured variation unit ${entry+1}`,'secondary');go.type='button';go.addEventListener('click',()=>{$('semantic-select').value=String(entry);$('semantic-select').dispatchEvent(new Event('change'));showResult('interpretation-tab');if(mode==='documents')documentView='interpretation-tab';$('interpretation-tab').focus();});inspector.append(go);}
+    for(const entry of entries){const go=element('button',`View variation unit ${entry+1}`,'secondary');go.type='button';go.addEventListener('click',()=>{$('semantic-select').value=String(entry);$('semantic-select').dispatchEvent(new Event('change'));showResult('interpretation-tab');if(mode==='documents')documentView='interpretation-tab';$('interpretation-tab').focus();});inspector.append(go);}
   }
   function renderSource(target,doc,annotations){
     target.replaceChildren();for(const part of partition(doc,annotations)){
@@ -476,12 +479,12 @@ function renderTagged(result,context){
   const recovered=result.syntax.apparatus.fragments.flatMap(f=>f.framingRecovery??[]).filter(f=>f.status==='matched').length;
   const provisional=apparatus.some(a=>a.provisional);
   text($('tagged-coverage'),`${units} interpreted unit${units===1?'':'s'} · ${links} linked lemma${links===1?'':'s'}${provisional?` · ${recovered} provisional units`:''}`);
-  text($('tagged-notice'),result.semantics.status==='not-configured'?'Source only · semantic tagging is not configured for this section. Syntax and diagnostics remain available.':result.semantics.status==='failed'?'Semantic processing failed. The original source is retained.':context.association==='inherited'?`Continuation candidate${corpus.selection?.record.continuationAnchor?.crossesPage?' from page '+corpus.selection.record.continuationAnchor.page:''} · passage association is not confirmed. Source parts remain separate; no inferred availability or cross-page lemma links. Tags are draft interpretations.`:'Tags identify roles, not scholarly approval. Uncolored text retains original notation; uninterpreted portions are marked where reported.');
-  if(provisional)text($('tagged-notice'),$('tagged-notice').textContent+' Provisional syntax after damaged notation is double-underlined; boundaries are unconfirmed and no semantic links or witness calculations are inferred.');
+  text($('tagged-notice'),result.semantics.status==='not-configured'?'Source only: semantic interpretation is not available for this section. Syntax and diagnostics remain available.':result.semantics.status==='failed'?'Analysis failed. The original source remains available.':context.association==='inherited'?`Continuation candidate${corpus.selection?.record.continuationAnchor?.crossesPage?' from page '+corpus.selection.record.continuationAnchor.page:''} · passage association is not confirmed. Source parts remain separate; no inferred availability or cross-page lemma links.`:copy.annotationNotice);
+  if(provisional)text($('tagged-notice'),$('tagged-notice').textContent+' '+copy.provisionalNotice);
   const header=result.semantics.kopfleiste;$('tagged-header').hidden=!context.kopfleiste;$('tagged-header').open=false;text($('tagged-header-text'),context.kopfleiste?.text??'');text($('tagged-header-state'),header?`${header.syntax} notation · ${header.universe.state} availability. No inference from absent terms.`:'Original header only · availability not interpreted for this selection.');
 }
 
-function render(result,context){const run=result.syntax,a=run.apparatus; $('result').hidden=false;text($('run-status'),result.semantics.status==='failed'||run.status==='failed'?'Failed':result.semantics.status==='complete'?'Interpretation complete':result.semantics.status==='not-configured'?'Syntax only':'Partial interpretation');$('run-status').dataset.state=result.semantics.status==='complete'?'complete':result.semantics.status==='failed'||run.status==='failed'?'failed':'partial';const counts={matched:0,ambiguous:0,unmatched:0,incomplete:0};for(const f of a.fragments)if(Object.hasOwn(counts,f.status))counts[f.status]++;text($('summary'),`${counts.matched} matched · ${counts.ambiguous} ambiguous · ${counts.unmatched} unsupported · ${counts.incomplete} incomplete`);text($('syntax-stats'),`${a.steps} search steps · ${a.fragments.filter(f=>f.recovery).length} fragments with hierarchical recovery`);text($('raw-app'),a.source.text);text($('raw-main'),run.mainText.text);const container=$('fragments');container.replaceChildren();$('selected').hidden=true;const buttons=[];
+function render(result,context){const run=result.syntax,a=run.apparatus; $('result').hidden=false;displayStatus($('run-status'),analysisStatus(result.semantics.status,run.status));const counts={matched:0,ambiguous:0,unmatched:0,incomplete:0};for(const f of a.fragments)if(Object.hasOwn(counts,f.status))counts[f.status]++;text($('summary'),`${counts.matched} matched · ${counts.ambiguous} ambiguous · ${counts.unmatched} unsupported · ${counts.incomplete} incomplete`);text($('syntax-stats'),`${a.steps} search steps · ${a.fragments.filter(f=>f.recovery).length} fragments with hierarchical recovery`);text($('raw-app'),a.source.text);text($('raw-main'),run.mainText.text);const container=$('fragments');container.replaceChildren();$('selected').hidden=true;const buttons=[];
   function inspect(f,index){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));$('selected').hidden=false;text($('fragment-title'),`Fragment ${index+1} · ${f.status} · ${locationText(a.source,f.span)}`);text($('fragment-raw'),sourceText(a.source,f.span));const trees=$('trees');trees.replaceChildren();function showCandidate(candidate,label){const box=element('div',undefined,'candidate');box.append(element('strong',label));const ul=element('ul',undefined,'tree');ul.append(tree(candidate,a.source));box.append(ul);trees.append(box);}if(!f.candidates.length)trees.append(element('p','No complete syntax tree. Original source and raw tokens are retained.','hint'));f.candidates.forEach((candidate,i)=>showCandidate(candidate,`Candidate ${i+1} of ${f.candidates.length}`));if(f.recovery){trees.append(element('h3','Hierarchical recovery (partial)'));for(const part of f.recovery){if(part.role==='separator')continue;trees.append(element('p',`${part.role}: ${sourceText(a.source,part.span)} · ${part.candidates.length} candidate(s)`,'hint'));part.candidates.forEach((c,i)=>showCandidate(c,`Recovered ${part.role} ${i+1}`));}}if(f.framingRecovery){trees.append(element('h3','Alternative framing — provisional syntax only'));for(const part of f.framingRecovery){if(['boundary','padding'].includes(part.status))continue;trees.append(element('p',`${part.status}: ${sourceText(a.source,part.span)}`,'hint'));part.candidates.forEach((c,i)=>showCandidate(c,`Provisional unit candidate ${i+1}`));for(const r of part.recovery??[])r.candidates.forEach((c,i)=>showCandidate(c,`Provisional ${r.role} candidate ${i+1}`));}}}
   a.fragments.forEach((f,i)=>{const b=element('button',undefined,'fragment');b.type='button';b.dataset.state=f.status;b.setAttribute('aria-pressed','false');b.append(element('span',f.status,'state'),element('span',sourceText(a.source,f.span)||'(empty)'));b.addEventListener('click',()=>inspect(f,i));buttons.push(b);container.append(b);});const first=a.fragments.findIndex(f=>!['boundary','padding'].includes(f.status));if(first>=0)inspect(a.fragments[first],first);else if(a.fragments.length)inspect(a.fragments[0],0);else container.append(element('p','No syntax fragments.','hint'));
   const diags=$('diagnostics');diags.replaceChildren();if(!result.diagnostics.length)diags.append(element('p','No recorded diagnostics.','hint'));for(const d of result.diagnostics){const doc=d.span&&[a.source,run.mainText].find(s=>idKey(s.id)===idKey(d.span.source));diags.append(element('div',`${describe(d)}${doc?.parentSpan?` · ${locationText(doc,d.span)}`:''}`,`diagnostic ${d.severity}`));}text($('app-count'),`(${a.tokens.length})`);text($('main-count'),`(${run.mainTokens.tokens.length})`);prepareTable($('app-tokens'),a.tokens,a.source);prepareTable($('main-tokens'),run.mainTokens.tokens,run.mainText);renderSemantics(result);renderTagged(result,context);text($('diagnostic-count'),`(${result.diagnostics.length})`);$('workspace-results-tab').disabled=false;showResult(mode==='documents'?documentView:'tagged-tab');showWorkspace('workspace-results-tab');
@@ -493,7 +496,7 @@ function parseCurrent(){
   if($('parse').disabled||!profile)return;invalidate();const revision=`browser-run-${++runNumber}`;
   try{
     const inputs=mode==='documents'?[{status:'complete',source:corpus.selection.mainText},{status:'complete',source:corpus.selection.apparatus}]:fields.map(f=>ingest(f,revision));
-    if(inputs.some(r=>r.status==='failed')){text($('input-status'),inputs.filter(r=>r.status==='failed').flatMap(r=>r.diagnostics.map(d=>`${r.metadata.role}: ${describe(d)}`)).join('; '));text($('run-status'),'Input rejected');$('run-status').dataset.state='failed';return;}
+    if(inputs.some(r=>r.status==='failed')){text($('input-status'),inputs.filter(r=>r.status==='failed').flatMap(r=>r.diagnostics.map(d=>`${r.metadata.role}: ${describe(d)}`)).join('; '));text($('run-status'),'Input could not be read');$('run-status').dataset.state='failed';return;}
     if(inputs.some(r=>r.source.text.length>MAX_TEXT)){text($('input-status'),`Preview limit: ${MAX_TEXT} UTF-16 code units per source. Original inputs unchanged.`);return;}
     const r=mode==='documents'?corpus.selection.record:null;
     const context={mode,locator:mode==='documents'?corpus.selection.locator:$('locator').value,...(r?{passage:{edition:profile.edition,work:profile.documentLayout.work,chapter:r.chapter,verse:r.verse},page:r.page,section:r.section,association:r.association,...(r.kopfleiste?{kopfleiste:{span:r.kopfleiste,text:sourceText(corpus.app.index.source,r.kopfleiste)}}:{})}:{})};
@@ -513,7 +516,7 @@ function parseCurrent(){
     }
     text($('run-metadata'),[`${profile.id} · ${profile.version}`, ...(run.semantics.qualificationEvidence?[`Qualification evidence: ${run.semantics.qualificationEvidence}`]:[]), ...(run.semantics.manuscriptEvidence?[`Manuscript evidence: ${run.semantics.manuscriptEvidence}`]:[]), ...(run.semantics.versionEvidence?[`Version evidence: ${run.semantics.versionEvidence}`]:[]), ...(run.semantics.citationEvidence?[`Citation evidence: ${run.semantics.citationEvidence}`]:[]), ...(run.semantics.operationEvidence?[`Operation evidence: ${run.semantics.operationEvidence}`]:[]), ...(run.semantics.compoundEvidence?[`Compound evidence: ${run.semantics.compoundEvidence}`]:[]), ...(run.semantics.editorialEvidence?[`Editorial evidence: ${run.semantics.editorialEvidence}`]:[]), ...(mode==='documents'?[`Apparatus page: ${corpus.selection.record.page??'unknown'}`,...(context.kopfleiste?[`Kopfleiste: ${context.kopfleiste.text}`]:[])]:[]), ...inputs.map(({source:s})=>`${s.role}: ${s.provenance.origin}${s.provenance.locator?' · '+s.provenance.locator:''}${s.parentSpan?' · parent span ['+s.parentSpan.start+', '+s.parentSpan.end+')':''}`)].join('\n'));
 
-  }catch(e){invalidate();text($('input-status'),`Unexpected processing error: ${e.message}`);text($('run-status'),'Failed');$('run-status').dataset.state='failed';}
+  }catch(e){invalidate();text($('input-status'),`Analysis failed: ${e.message}`);text($('run-status'),'Failed');$('run-status').dataset.state='failed';}
 }
 $('parse').addEventListener('click',()=>{parseCurrent();if(!$('result').hidden)$('result-heading').focus();});
 $('reparse').addEventListener('click',()=>{parseCurrent();if(!$('result').hidden)$('reparse').focus();});

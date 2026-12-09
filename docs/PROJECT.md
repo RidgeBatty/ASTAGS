@@ -213,6 +213,8 @@ AI is a potential adjunct, not a substitute for the core. It may help suggest in
 
 ## 10. Development roadmap and acceptance criteria
 
+**Current priority: [M03 — Researcher Beta & Web Readiness](milestones/M03.md).** Pause core expansion at the Build 70 engine checkpoint and prepare researcher evaluation. [M03-P01](milestones/M03-P01.md) establishes the presentation foundation, followed by identity, corpus selection, reading UI, technical views, review notes, hosted mode and acceptance. The engine checkpoint, user snapshot sequence and milestone overlay naming are independent. Previous numbered-build delivery instructions below describe historical practice.
+
 The phases are proposed increments, not scheduled commitments. The development corpus and tests grow throughout; early validation and UI inspection should accompany the core rather than being deferred until the end.
 
 | Phase | Deliverables and exit criteria |

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASTAGS · Scholarly passage workspace</title>
+  <title>ASTAGS · Research beta</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="brand"><strong>ASTAGS</strong><span>Critical edition workspace</span></div><span class="version">Build 70 · Scholarly preview</span></header>
+  <header class="top"><div class="brand"><strong>ASTAGS</strong></div><span class="release-stage">Research beta</span></header>
   <main>
-    <div class="intro"><div><p class="eyebrow">TEXTUAL CRITICISM</p><h1>Read &amp; explore</h1><p>Explore the main text, critical apparatus and their semantic relationships.</p></div><button id="example" class="secondary" type="button" disabled>Load synthetic example</button></div>
-    <nav id="workspace-tabs" class="tabs workspace-tabs" role="tablist" aria-label="Workbench">
-      <button id="workspace-input-tab" type="button" role="tab" aria-selected="true" aria-controls="workspace-input">Sources &amp; settings</button>
+    <div class="intro"><h1>Sources</h1><button id="example" class="secondary" type="button" disabled>Example passage</button></div>
+    <nav id="workspace-tabs" class="tabs workspace-tabs" role="tablist" aria-label="Workspace">
+      <button id="workspace-input-tab" type="button" role="tab" aria-selected="true" aria-controls="workspace-input">Sources</button>
       <button id="workspace-results-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-results" tabindex="-1" disabled>Passage</button>
     </nav>
     <nav id="passage-navigation" class="passage-navigation" aria-label="Passage navigation" hidden>
@@ -26,17 +26,18 @@
       <p id="navigation-status" class="hint" role="status"></p>
     </nav>
     <section id="workspace-input" class="panel" role="tabpanel" aria-labelledby="workspace-input-tab">
-      <div class="section-title"><h2 id="input-heading">Source input</h2><span id="edition-name" class="edition-name">Göttingen Genesis · draft 0.22</span></div>
+      <div class="section-title"><h2 id="input-heading">Source selection</h2><span id="edition-name" class="edition-name">Göttingen Genesis</span></div>
+      <p id="edition-status" class="edition-status" role="status" data-state="neutral">Loading edition…</p>
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
-        <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis · draft 0.22</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
-        <p id="framing-info" class="hint">Framing is determined by the edition profile; ambiguous notation remains visible in diagnostics.</p>
+        <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
+        <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P01</p></div>
       </details>
-      <p class="hint" id="profile-status" role="status">Loading profile…</p>
-      <fieldset class="mode-switch"><legend>Input mode</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Source documents</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
+      <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
-        <div class="corpus-bar"><div><h3 id="corpus-title">No corpus open</h3><p class="hint" id="corpus-pair">Open a paired main text and apparatus from your local library.</p></div><button id="open-corpus" type="button" disabled>Open corpus…</button></div>
+        <div class="corpus-bar"><div><h3 id="corpus-title">No corpus open</h3><p class="hint" id="corpus-pair">Select a corpus to begin.</p></div><button id="open-corpus" type="button" disabled>Open corpus…</button></div>
         <details id="individual-files"><summary>Individual files (advanced)</summary><div class="sources"><label>Full main text<input type="file" id="corpus-main" accept=".txt,text/plain"><span class="hint file-state" id="corpus-main-info"></span></label><label>Full apparatus<input type="file" id="corpus-app" accept=".txt,text/plain"><span class="hint file-state" id="corpus-app-info"></span></label></div></details>
-        <p id="corpus-status" class="hint" role="status">Open a corpus to begin.</p>
+        <p id="corpus-status" class="hint" role="status"></p>
         <p id="selection-status" class="hint" role="status"></p>
         <details id="document-preview" hidden><summary>Selected source excerpts</summary>
           <div class="sources"><div><h3>Main text</h3><pre id="document-main" class="raw"></pre></div><div><h3>Apparatus excerpt</h3><pre id="document-app" class="raw"></pre></div></div>
@@ -44,26 +45,26 @@
         </details>
       </div>
       <div id="manual-panel" hidden>
-        <p class="hint">Paste an excerpt or load a UTF-8 excerpt file. File previews retain original bytes; pasted text may normalize line endings. Typography is not supplied.</p>
+        <p class="hint">Enter an excerpt or open a plain-text file (UTF-8). Pasted text may normalize line endings; typographical distinctions are not supplied.</p>
         <label>Passage / source locator (optional)<input id="locator" type="text" placeholder="e.g. Genesis 20:4"></label>
         <div class="sources manual-sources">
           <div class="source"><label for="main-text">Main text</label><textarea id="main-text" rows="6" spellcheck="false" placeholder="Associated main text"></textarea><div class="file-actions"><label class="file-label">Load UTF-8 file<input type="file" id="main-file" accept=".txt,text/plain"></label><button id="main-clear" class="text-button" type="button" disabled>Detach file</button></div><p class="hint" id="main-info"></p></div>
           <div class="source"><label for="apparatus">Apparatus excerpt</label><textarea id="apparatus" rows="6" spellcheck="false" placeholder="Explicit lemma and readings"></textarea><div class="file-actions"><label class="file-label">Load UTF-8 file<input type="file" id="app-file" accept=".txt,text/plain"></label><button id="app-clear" class="text-button" type="button" disabled>Detach file</button></div><p class="hint" id="app-info"></p></div>
         </div>
       </div>
-      <div class="actions"><button id="parse" type="button" disabled>Parse apparatus</button><span class="hint">Draft interpretation · source is preserved</span></div>
+      <div class="actions"><button id="parse" type="button" disabled>Analyze apparatus</button></div>
       <p id="input-status" role="status" class="hint"></p>
     </section>
-    <section id="workspace-results" class="panel" role="tabpanel" aria-labelledby="workspace-results-tab" hidden><div class="section-title"><h2 id="result-heading" tabindex="-1">Passage</h2><span id="run-status" class="status" role="status">Not run</span></div>
+    <section id="workspace-results" class="panel" role="tabpanel" aria-labelledby="workspace-results-tab" hidden><div class="section-title"><h2 id="result-heading" tabindex="-1">Passage</h2><span id="run-status" class="status" role="status">Not analyzed</span></div>
       <div id="result" hidden>
-        <div class="result-toolbar"><span id="result-locator" class="hint"></span><details class="export-menu"><summary>Export JSON</summary><div class="export-actions"><button id="export-interchange" type="button" disabled>Export interchange JSON</button><button id="export-run" type="button" class="secondary">Export diagnostic JSON</button></div></details><button id="reparse" class="text-button" type="button">Reparse</button></div>
+        <div class="result-toolbar"><span id="result-locator" class="hint"></span><details class="export-menu"><summary>Export JSON</summary><div class="export-actions"><button id="export-interchange" type="button" disabled>Structured data (JSON)</button><button id="export-run" type="button" class="secondary">Analysis details (JSON)</button></div></details><button id="reparse" class="text-button" type="button">Analyze again</button></div>
         <nav id="result-tabs" class="tabs" role="tablist" aria-label="Result views">
-          <button id="tagged-tab" type="button" role="tab" aria-selected="true" aria-controls="tagged-view">Tagged</button>
-          <button id="interpretation-tab" type="button" role="tab" aria-selected="false" aria-controls="interpretation-view" tabindex="-1">Structured</button>
-          <button id="syntax-tab" type="button" role="tab" aria-selected="false" aria-controls="syntax-view" tabindex="-1">Syntax</button>
+          <button id="tagged-tab" type="button" role="tab" aria-selected="true" aria-controls="tagged-view">Annotated</button>
+          <button id="interpretation-tab" type="button" role="tab" aria-selected="false" aria-controls="interpretation-view" tabindex="-1">Readings</button>
+          <button id="syntax-tab" class="technical-tab" type="button" role="tab" aria-selected="false" aria-controls="syntax-view" tabindex="-1">Syntax</button>
           <button id="diagnostics-tab" type="button" role="tab" aria-selected="false" aria-controls="diagnostics-view" tabindex="-1">Diagnostics <span id="diagnostic-count"></span></button>
-          <button id="tokens-tab" type="button" role="tab" aria-selected="false" aria-controls="tokens-view" tabindex="-1">Tokens</button>
-          <button id="source-tab" type="button" role="tab" aria-selected="false" aria-controls="source-view" tabindex="-1">Original</button>
+          <button id="tokens-tab" class="technical-tab" type="button" role="tab" aria-selected="false" aria-controls="tokens-view" tabindex="-1">Tokens</button>
+          <button id="source-tab" type="button" role="tab" aria-selected="false" aria-controls="source-view" tabindex="-1">Source text</button>
         </nav>
         <div id="tagged-view" class="tab-panel" role="tabpanel" aria-labelledby="tagged-tab">
           <div class="reading-layout">
@@ -71,14 +72,14 @@
               <div class="reading-section"><h3>Main text</h3><div id="tagged-main" class="edition-text" aria-label="Main text with linked lemmas"></div></div>
               <div class="reading-section apparatus-section"><div class="section-title"><h3 id="tagged-app-title">Critical apparatus</h3><span id="tagged-coverage" class="hint"></span></div><div id="tagged-app" class="edition-text" aria-label="Semantically tagged apparatus"></div><p id="tagged-notice" class="hint"></p></div>
               <div id="tag-legend" class="tag-legend" aria-label="Semantic role legend"></div>
-              <details id="tagged-header" hidden><summary>Kopfleiste · witness availability context</summary><pre id="tagged-header-text" class="metadata"></pre><p id="tagged-header-state" class="hint"></p></details>
+              <details id="tagged-header" hidden><summary>Kopfleiste · witness availability</summary><pre id="tagged-header-text" class="metadata"></pre><p id="tagged-header-state" class="hint"></p></details>
             </div>
-            <aside class="element-inspector" aria-labelledby="inspector-heading"><div class="section-title"><h3 id="inspector-heading">Element inspector</h3><button id="clear-inspector" class="text-button" type="button" disabled>Clear</button></div><div id="inspector-content" aria-live="polite"></div></aside>
+            <aside class="element-inspector" aria-labelledby="inspector-heading"><div class="section-title"><h3 id="inspector-heading">Interpretation</h3><button id="clear-inspector" class="text-button" type="button" disabled>Clear</button></div><div id="inspector-content" aria-live="polite"></div></aside>
           </div>
         </div>
         <div id="interpretation-view" class="tab-panel" role="tabpanel" aria-labelledby="interpretation-tab" hidden>
           <p id="semantic-summary" class="hint" role="status"></p>
-          <label id="semantic-select-wrap" hidden>Entry fragment<select id="semantic-select"></select></label>
+          <label id="semantic-select-wrap" hidden>Variation unit<select id="semantic-select"></select></label>
           <div id="semantic-entry"></div>
         </div>
         <div id="syntax-view" class="tab-panel" role="tabpanel" aria-labelledby="syntax-tab" hidden>
@@ -92,20 +93,20 @@
           <details><summary>Raw main-text tokens <span id="main-count"></span></summary><div id="main-tokens" class="table-scroll"></div></details>
         </div>
         <div id="source-view" class="tab-panel" role="tabpanel" aria-labelledby="source-tab" hidden><div class="original-reading"><h3>Main text</h3><pre id="raw-main" class="edition-text"></pre><h3>Apparatus source</h3><pre id="raw-app" class="edition-text"></pre></div><details><summary>Source provenance &amp; coordinates</summary><pre id="run-metadata" class="metadata"></pre></details></div>
-        <details id="run-details" class="run-details"><summary>Technical run summary</summary><p id="summary" class="hint">Select a passage or parse a manual excerpt.</p><p id="interchange-status" class="hint" role="status"></p></details>
+        <details id="run-details" class="run-details"><summary>Analysis details</summary><p id="summary" class="hint">Select a passage or analyze an excerpt.</p><p id="interchange-status" class="hint" role="status"></p></details>
       </div>
     </section>
-    <footer>ASTAGS · Local scholarly preview · Draft interpretation, not independently verified.</footer>
+    <footer>ASTAGS · Research beta · Automated interpretations have not been independently verified.</footer>
   </main>
 <dialog id="corpus-dialog" aria-labelledby="library-heading" class="corpus-dialog">
-  <div class="dialog-header" id="library-drag"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Local corpus library · select a paired source</p></div><button id="library-close" type="button" class="secondary" aria-label="Close corpus library">Close</button></div>
+  <div class="dialog-header" id="library-drag"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Select an available corpus from the local library.</p></div><button id="library-close" type="button" class="secondary" aria-label="Close corpus library">Close</button></div>
   <div class="dialog-body">
     <label>Folder<select id="library-folder" disabled><option value="">Loading…</option></select></label>
     <label>Corpus<select id="library-book" size="5" disabled aria-describedby="library-detail"></select></label>
     <div id="library-detail" class="library-detail" aria-live="polite"></div>
     <p id="library-status" class="hint" role="status">Loading library…</p>
   </div>
-  <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary">Refresh</button><button id="library-load" type="button" disabled>Load corpus</button></div>
+  <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary">Refresh</button><button id="library-load" type="button" disabled>Open corpus</button></div>
 </dialog>
 <div id="annotation-tooltip" role="tooltip" hidden><div id="annotation-tooltip-body"></div></div>
 </body>

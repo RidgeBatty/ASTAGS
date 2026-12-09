@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         local_app = ROOT/'test-input/apparatus/gen.txt'
         pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
                 'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-        page.evaluate('''async ({modules, app, annotations, profile, references, structuralRoles, pair, evidence}) => {
+        page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, pair, evidence}) => {
           const urls = new Map();
           function moduleUrl(name) {
             if (urls.has(name)) return urls.get(name);
@@ -71,15 +71,25 @@ with sync_playwright() as pw:
             throw Error('Unexpected offline request: '+path);
           };
           const annotationUrl = URL.createObjectURL(new Blob([annotations.replace('../dist/core/structural-roles.js', moduleUrl('structural-roles.js'))], {type:'text/javascript'}));
-          const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl);
+          const presentationUrl = URL.createObjectURL(new Blob([presentation], {type:'text/javascript'}));
+          const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl).replace('./presentation.js', presentationUrl);
           await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
     else:
         page.goto(args.url)
     el = page.locator
     expect(el('#example')).to_be_enabled()
     build=json.loads((ROOT/'BUILD.json').read_text(encoding='utf-8'))
-    expect(el('.top .version')).to_contain_text(f"Build {build['build']}")
+    expect(el('.top .release-stage')).to_have_text('Research beta')
+    expect(el('.engine-version')).to_contain_text(f"Build {build['build']}")
+    expect(el('.engine-version')).to_be_hidden()
+    expect(el('#profile-status')).to_be_hidden()
+    expect(el('#edition-status')).to_be_visible()
+    expect(el('#edition-status')).to_have_attribute('data-state', 'neutral' if evidence else 'partial')
+    expect(el('#parse')).to_have_text('Analyze apparatus')
+    expect(el('#tagged-tab')).to_have_text('Annotated')
+    expect(el('#interpretation-tab')).to_have_text('Readings')
+    expect(el('#source-tab')).to_have_text('Source text')
     if evidence:
         expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
         expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
@@ -101,7 +111,7 @@ with sync_playwright() as pw:
     expect(el('#syntax-view')).to_be_hidden()
     assert el('#tagged-app').text_content() == el('#raw-app').text_content()
     el('#tagged-main .semantic-tag').first.click()
-    expect(el('#inspector-content')).to_contain_text('Main-text alignment · resolved')
+    expect(el('#inspector-content')).to_contain_text('Main-text alignment · Resolved')
     expect(el('#tagged-app .semantic-tag.related').first).to_be_visible()
     el('#clear-inspector').click()
     assert el('#tagged-app .semantic-tag.related').count() == 0
@@ -134,7 +144,7 @@ with sync_playwright() as pw:
     expect(el('#tagged-app')).to_have_text('α 25] β rell: cf Thack 174')
     el('#tagged-app .semantic-tag').filter(has_text='rell').click()
     expect(el('#inspector-content')).to_contain_text('Remainder attestation')
-    expect(el('#inspector-content')).to_contain_text('Remaining witnesses · unresolved')
+    expect(el('#inspector-content')).to_contain_text('Remaining witnesses · Unresolved')
     expect(el('#export-interchange')).to_be_enabled()
     # P06g.4: inspect the actual parsed qualification, not an independent UI lookup.
     if evidence:
@@ -152,7 +162,7 @@ with sync_playwright() as pw:
             tag.hover()
             expect(tooltip).to_be_visible()
             expect(tooltip).to_contain_text('First corrector.')
-            expect(tooltip).to_contain_text('Reference actually used · draft')
+            expect(tooltip).to_contain_text('Reference evidence · provisional')
             expect(tooltip).to_contain_text('Candidate retained')
             expect(tooltip).to_contain_text('specifications.json#first-corrector')
             expect(tooltip).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
@@ -191,7 +201,7 @@ with sync_playwright() as pw:
         tag.hover();expect(tooltip).to_contain_text('First corrector.')
         tag.click();expect(tooltip).to_be_hidden()
         expect(el('#inspector-content')).to_contain_text('First corrector.')
-        expect(el('#inspector-content')).to_contain_text('Reference actually used · draft')
+        expect(el('#inspector-content')).to_contain_text('Reference evidence · provisional')
         expect(el('#inspector-content')).to_contain_text('Printed pages: 65')
         expect(el('#inspector-content')).to_contain_text('Candidate retained')
         expect(el('#inspector-content')).to_contain_text('specifications.json#first-corrector')
@@ -379,11 +389,11 @@ with sync_playwright() as pw:
         expect(el('#tagged-app [data-role=citation]')).to_have_text('Ios I 27')
         expect(el('#tagged-app [data-role=witness]')).to_have_text('664')
         el('#tagged-app [data-role=citation]').click()
-        expect(el('#inspector-content')).to_contain_text('Author identity · unresolved')
+        expect(el('#inspector-content')).to_contain_text('Author identity · Unresolved')
         expect(el('#inspector-content')).to_contain_text('27 (unit unverified)')
         expect(el('#tagged-main .semantic-tag.related')).to_have_count(1)
         el('#tagged-app [data-role=note]').click()
-        expect(el('#inspector-content')).to_contain_text('Meaning · ambiguous')
+        expect(el('#inspector-content')).to_contain_text('Meaning · Ambiguous')
         el('#tagged-main .semantic-tag').click()
         expect(el('#tagged-app [data-role=lemma].related')).to_have_count(1)
         el('#inspector-content button').click()
@@ -391,7 +401,7 @@ with sync_playwright() as pw:
         expect(el('#semantic-entry')).to_contain_text('josephus')
         expect(el('#semantic-entry')).to_contain_text('664')
         expect(el('#semantic-entry')).to_contain_text('original [20, 28)')
-        expect(el('#semantic-entry')).to_contain_text('ambiguous')
+        expect(el('#semantic-entry')).to_contain_text('Ambiguous')
         el('.export-menu summary').click()
         with page.expect_download() as downloaded:
             el('#export-run').click()
@@ -444,7 +454,7 @@ with sync_playwright() as pw:
         expect(candidate).to_have_count(1)
         candidate.hover()
         expect(el('#annotation-tooltip')).to_contain_text('Provisional syntax only')
-        expect(el('#annotation-tooltip')).not_to_contain_text('Reference actually used')
+        expect(el('#annotation-tooltip')).not_to_contain_text('Reference evidence')
         candidate.click()
         expect(el('#annotation-tooltip')).to_be_hidden()
         expect(el('#inspector-content')).to_contain_text('Provisional grammar role')
@@ -471,7 +481,8 @@ with sync_playwright() as pw:
         # Syntax-only Apparatus II remains diagnostic-only, with an explicit reason.
         expect(el('#apparatus-sections [data-section="2"]')).to_contain_text('source only')
         el('#apparatus-sections [data-section="2"]').click()
-        expect(el('#run-status')).to_have_text('Syntax only')
+        expect(el('#run-status')).to_have_text('Source only')
+        expect(el('#run-status')).to_have_attribute('data-state','neutral')
         expect(el('#tagged-notice')).to_contain_text('Source only')
         assert el('#tagged-app .semantic-tag').count() == 0
         expect(el('#export-interchange')).to_be_disabled()
@@ -532,6 +543,7 @@ with sync_playwright() as pw:
     expect(el('#parse')).to_be_disabled()
     el('#custom').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{}'})
     expect(el('#edition-name')).to_have_text('Invalid profile')
+    expect(el('#edition-status')).to_have_attribute('data-state','failed')
     el('#custom').set_input_files({'name':'too-big.json','mimeType':'application/json','buffer':b' ' * (512 * 1024 + 1)})
     expect(el('#profile-status')).to_contain_text('Profile exceeds 524288 bytes')
     expect(el('#parse')).to_be_disabled()
@@ -777,6 +789,7 @@ with sync_playwright() as pw:
             el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text(expected)
             expect(el('#profile-status')).to_contain_text('reference bindings unavailable')
+            expect(el('#edition-status')).to_have_attribute('data-state','partial')
             expect(el('#parse')).to_be_enabled()
             el('#parse').click()
             expect(el('#summary')).to_contain_text('1 matched')
@@ -800,18 +813,18 @@ with sync_playwright() as pw:
             # Missing evidence must never reuse the previous consumed payload.
             el('#apparatus').fill('α] β 664c1');el('#parse').click()
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
-            expect(el('#annotation-tooltip')).to_contain_text('Reference actually used')
+            expect(el('#annotation-tooltip')).to_contain_text('Reference evidence')
             el('#workspace-input-tab').click();expect(el('#annotation-tooltip')).to_be_hidden()
             page.evaluate("globalThis.failEvidence='missing'")
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
             el('#parse').click()
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
-            expect(el('#annotation-tooltip')).to_contain_text('No actual-use reference recorded')
-            expect(el('#annotation-tooltip')).not_to_contain_text('Reference actually used')
+            expect(el('#annotation-tooltip')).to_contain_text('No linked reference evidence was used')
+            expect(el('#annotation-tooltip')).not_to_contain_text('Reference evidence')
             expect(el('#annotation-tooltip')).not_to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
             el('#tagged-app .semantic-tag').filter(has_text='c1').click()
-            expect(el('#inspector-content')).to_contain_text('No actual-use reference recorded')
+            expect(el('#inspector-content')).to_contain_text('No linked reference evidence was used')
             assert el('#inspector-content .reference-source-excerpt').count()==0
     # P06g.8: a JSON-only change crosses the complete browser pipeline. The
     # fixture is a copy in memory, never a modification of private source files.
@@ -952,7 +965,7 @@ with sync_playwright() as pw:
         tag=el('#tagged-app .semantic-tag[data-role="relation"]').filter(has_text=re.compile(r'^-$')).first
         tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft compound notation definition')
         expect(el('#annotation-tooltip')).to_contain_text('Links manuscripts belonging to a group.')
-        expect(el('#annotation-tooltip')).to_contain_text('Linked relationship · unresolved')
+        expect(el('#annotation-tooltip')).to_contain_text('Linked relationship · Unresolved')
         tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
         excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_be_visible()
         assert el('#tagged-app').text_content()=='α] β 25-72-125'
