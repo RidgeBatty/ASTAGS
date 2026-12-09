@@ -49,12 +49,12 @@
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
         <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
         <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
-        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P02</p></div>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P03</p></div>
       </details>
       <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
         <div class="corpus-bar"><div><h3 id="corpus-title">No corpus open</h3><p class="hint" id="corpus-pair">Select a corpus to begin.</p></div><button id="open-corpus" type="button" disabled>Open corpus…</button></div>
-        <details id="individual-files"><summary>Individual files (advanced)</summary><div class="sources"><label>Full main text<input type="file" id="corpus-main" accept=".txt,text/plain"><span class="hint file-state" id="corpus-main-info"></span></label><label>Full apparatus<input type="file" id="corpus-app" accept=".txt,text/plain"><span class="hint file-state" id="corpus-app-info"></span></label></div></details>
+        <details id="individual-files"><summary>Individual files (local development)</summary><div class="sources"><label>Full main text<input type="file" id="corpus-main" accept=".txt,text/plain"><span class="hint file-state" id="corpus-main-info"></span></label><label>Full apparatus<input type="file" id="corpus-app" accept=".txt,text/plain"><span class="hint file-state" id="corpus-app-info"></span></label></div></details>
         <p id="corpus-status" class="hint" role="status"></p>
         <p id="selection-status" class="hint" role="status"></p>
         <details id="document-preview" hidden><summary>Selected source excerpts</summary>
@@ -118,14 +118,13 @@
     <footer>ASTAGS · Research beta · Automated interpretations have not been independently verified.</footer>
   </main>
 <dialog id="corpus-dialog" aria-labelledby="library-heading" class="corpus-dialog">
-  <div class="dialog-header" id="library-drag"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Select an available corpus from the local library.</p></div><button id="library-close" type="button" class="secondary" aria-label="Close corpus library">Close</button></div>
+  <div class="dialog-header"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Select an available critical edition.</p></div><button id="library-close" type="button" class="secondary" aria-label="Close corpus catalogue" autofocus>Cancel</button></div>
   <div class="dialog-body">
-    <label>Folder<select id="library-folder" disabled><option value="">Loading…</option></select></label>
-    <label>Corpus<select id="library-book" size="5" disabled aria-describedby="library-detail"></select></label>
+    <fieldset id="library-books" class="catalogue-options" disabled><legend class="catalogue-legend">Available editions</legend><div id="library-book" class="catalogue-list"></div></fieldset>
     <div id="library-detail" class="library-detail" aria-live="polite"></div>
-    <p id="library-status" class="hint" role="status">Loading library…</p>
+    <p id="library-status" class="hint" role="status">Loading catalogue…</p>
   </div>
-  <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary">Refresh</button><button id="library-load" type="button" disabled>Open corpus</button></div>
+  <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary" hidden>Try again</button><button id="library-load" type="button" disabled>Open corpus</button></div>
 </dialog>
 <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-heading">
   <header class="about-header"><div class="about-title"><img src="./assets/astags-mark.svg" width="40" height="40" alt=""><div><h2 id="about-heading">About ASTAGS</h2><p class="hint">Research beta</p></div></div><button id="about-close" type="button" class="secondary" autofocus>Close</button></header>

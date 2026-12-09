@@ -70,9 +70,11 @@ with sync_playwright() as pw:
                 }
                 if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
                 if (path === '../profiles/drafts/genesis-structural-roles.json') return new Response(structuralRoles);
-                const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
-                if(path==='/api/corpora')return Response.json({rootLabel:'test-input',folders:[{folder:'',books:[makeBook('gen'),makeBook('isa'),{stem:'missing',main:{name:'maintext/missing.txt',size:1},app:null}]},{folder:'other',books:[makeBook('gen','other/')]}]});
-                if(path.startsWith('/api/corpus?')){const params=new URLSearchParams(path.split('?')[1]);if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
+                if(path==='/api/catalogue'){
+                  if(globalThis.failCatalogue)return new Response('Unavailable',{status:503});
+                  return Response.json({corpora:[{id:'genesis-1974',title:'Genesis',edition:'Göttingen Septuagint',editor:'John William Wevers',year:1974,profileId:'svtg-genesis-1974-profile',editionId:'svtg-genesis-1974',work:'Genesis',coverage:'Sample apparatus passages',available:!globalThis.missingCorpus,...(globalThis.missingCorpus?{reason:'Source files are not available.'}:{sourceNames:{main:'maintext/gen.txt',app:'apparatus/gen.txt'}})},{id:'isaiah',title:'Isaiah',edition:'Göttingen Septuagint',available:false,reason:'No supported edition profile.'}]});
+                }
+                if(path.startsWith('/api/catalogue-source?')){const params=new URLSearchParams(path.split('?')[1]);if(params.get('id')!=='genesis-1974')throw Error('Unexpected corpus ID');if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
                 throw Error('Unexpected offline request: '+path);
               };
               const annotationUrl = URL.createObjectURL(new Blob([annotations.replace('../dist/core/structural-roles.js', moduleUrl('structural-roles.js'))], {type:'text/javascript'}));
@@ -395,28 +397,23 @@ with sync_playwright() as pw:
         el('#open-corpus').click()
         expect(el('#corpus-dialog')).to_be_visible()
         expect(el('#library-load')).to_be_enabled()
-        expect(el('#library-detail')).to_contain_text('maintext/gen.txt')
-        expect(el('#library-detail')).to_contain_text('apparatus/gen.txt')
-        if args.offline or (ROOT/'test-input/maintext/isa.txt').is_file():
-            el('#library-book').select_option('isa')
-            expect(el('#library-load')).to_be_disabled()
-            expect(el('#library-detail')).to_contain_text('Isaiah has no active semantic profile')
+        expect(el('#library-detail')).to_contain_text('Sample apparatus passages')
+        expect(el('#library-detail')).to_contain_text('Apparatus II · Source text')
+        expect(el('#library-folder')).to_have_count(0)
+        expect(el('#library-book')).not_to_contain_text('maintext/gen.txt')
+        expect(el('#library-refresh')).to_be_hidden()
+        assert el('.dialog-body').evaluate('(d)=>d.scrollHeight <= d.clientHeight+1')
+        el('input[name="catalogue-book"][value="isaiah"]').check()
+        expect(el('#library-load')).to_be_disabled()
+        expect(el('#library-detail')).to_contain_text('No supported edition profile')
+        el('input[name="catalogue-book"][value="genesis-1974"]').check()
+        expect(el('#library-load')).to_be_enabled()
         if args.offline:
-            el('#library-book').select_option('missing')
-            expect(el('#library-load')).to_be_disabled()
-            expect(el('#library-detail')).to_contain_text('Incomplete pair')
-            el('#library-folder').select_option('other')
-            expect(el('#library-detail')).to_contain_text('other/maintext/gen.txt')
-            el('#library-folder').select_option('')
-        el('#library-book').select_option('gen')
-        # Drag the header and confirm the dialog actually moves.
-        bounds=el('#corpus-dialog').bounding_box();header=el('#library-heading').bounding_box()
-        page.mouse.move(header['x']+8,header['y']+8);page.mouse.down();page.mouse.move(header['x']+48,header['y']+28);page.mouse.up()
-        assert el('#corpus-dialog').bounding_box()['x'] > bounds['x']
-        assert el('#corpus-dialog').evaluate('(d)=>getComputedStyle(d).resize')=='both'
-        resized=el('#corpus-dialog').bounding_box()
-        page.mouse.move(resized['x']+resized['width']-4,resized['y']+resized['height']-4);page.mouse.down();page.mouse.move(resized['x']+resized['width']+45,resized['y']+resized['height']+35);page.mouse.up()
-        assert el('#corpus-dialog').bounding_box()['width']>resized['width']
+            el('#library-close').click();page.evaluate('globalThis.failCatalogue=true')
+            el('#open-corpus').click();expect(el('#library-status')).to_contain_text('HTTP 503');expect(el('#library-load')).to_be_disabled()
+            page.evaluate('globalThis.failCatalogue=false;globalThis.missingCorpus=true');el('#library-refresh').click()
+            expect(el('#library-detail')).to_contain_text('Source files are not available');expect(el('#library-load')).to_be_disabled()
+            page.evaluate('globalThis.missingCorpus=false');el('#library-refresh').click();expect(el('#library-load')).to_be_enabled()
         el('#library-close').click()
         expect(el('#corpus-dialog')).to_be_hidden()
         expect(el('#parse')).to_be_disabled()
@@ -438,8 +435,11 @@ with sync_playwright() as pw:
             expect(el('#tagged-view')).to_be_visible()
             assert el('#tagged-app').text_content()==before
             page.evaluate('globalThis.failCorpusRead=false')
-        page.set_viewport_size({'width':390,'height':844});el('#navigation-open').click();expect(el('#library-load')).to_be_enabled()
+        page.set_viewport_size({'width':390,'height':420});el('#navigation-open').click();expect(el('#library-load')).to_be_enabled()
         assert el('#corpus-dialog').bounding_box()['width']<=390
+        assert el('#corpus-dialog').bounding_box()['height']<=420
+        assert el('.dialog-body').evaluate('(d)=>d.scrollHeight > d.clientHeight')
+        assert el('#library-load').bounding_box()['y']+el('#library-load').bounding_box()['height']<=420
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         el('#library-close').click();page.set_viewport_size({'width':1280,'height':900})
     el('#workspace-input-tab').click()

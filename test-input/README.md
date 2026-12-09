@@ -17,7 +17,7 @@ test-input/
 | `maintext/isa.txt` | `5184799c4881c354e897276f70115f93c897d35a3b0e27c6d096cd24d2ab5aab` |
 | `apparatus/isa.txt` | `c6605753293a74b89e1f91a8f88b35eab9526f053633d51d243dc117c196c59d` |
 
-Main texts cover the books; apparatuses are samples. Preserve the exact bytes (including line endings). The original edition, transcription provenance and licensing are discussed in `docs/research/SHAREPOINT_AUDIT.md` (private research material). Access for local testing is not a redistribution license. The server intentionally returns 404 for static URLs in this directory. The local-only P07c-UI corpus library reads matching regular text pairs through a constrained read-only API; the legacy XML and other private files remain unserved. Open corpus in the app or use the individual-file fallback.
+Main texts cover the books; apparatuses are samples. Preserve the exact bytes (including line endings). The original edition, transcription provenance and licensing are discussed in `docs/research/SHAREPOINT_AUDIT.md` (private research material). Access for local testing is not a redistribution license. The server intentionally returns 404 for static URLs in this directory. The default M03-P03 catalogue reads only the explicitly configured Genesis pair through a constrained read-only API; the legacy XML and other private files remain unserved. Open corpus in the app or use the individual-file fallback.
 
 Run `npm run test:corpus` after installing the originals. It requires all four files and verifies their hashes, so a missing or changed corpus fails explicitly. `npm run check` remains independently runnable without the private corpus. Run both before subsequent parser passes where these files are available. Isaiah is tested only for lossless ingestion, lexical preservation and document organization with a separate test-only profile identity; no Isaiah semantic profile is established.
 
@@ -29,7 +29,7 @@ The P06 local overlay restores the missing XML at the exact required path. Do no
 
 ## Optional organization for additional local corpora
 
-No migration of the existing four originals or the pinned XML is needed. Their paths and hashes are part of the private tests. A different library root may contain the same layout or immediate child corpus folders:
+No migration of the existing four originals or the pinned XML is needed. Their paths and hashes are part of the private tests. A different trusted local root may contain the same fixed layout, with additional sources kept separately:
 
 ```
 my-corpus-library/
@@ -40,4 +40,4 @@ my-corpus-library/
     apparatus/gen.txt
 ```
 
-The app lists folders containing text candidates, matches exact `.txt` basenames and displays both file roles. It does not recursively scan arbitrary directories or infer scholarly identity from filenames. Use the edition profile appropriate to the contents; only Genesis has a built-in semantic profile. Set `ASTAGS_CORPUS_ROOT` when starting the local server to select a different root. Do not move benchmark inputs from `test-input/`. Keep these files private and out of distributable overlays.
+The app no longer lists folders. The fixed catalogue uses only the root Genesis pair; Isaiah remains unsupported. Use **Individual files (local development)** and an appropriate profile for other local sources. The historical discovery API is disabled by default; local developer tools may opt in using `ASTAGS_LOCAL_DISCOVERY=1`, never in a hosted deployment. Set `ASTAGS_CORPUS_ROOT` when starting the local server to select a different fixed root, or `off` to disable server corpus access. Do not move benchmark inputs from `test-input/`. Keep these files private and out of distributable overlays.
