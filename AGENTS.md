@@ -4,7 +4,7 @@
 
 ASTAGS is scientific software for automatically interpreting critical apparatuses and providing reliable research data. Read [README.md](README.md) and [docs/PROJECT.md](docs/PROJECT.md) before making architectural or semantic changes. These documents describe the proposed successor, not the current capabilities of the historical prototype.
 
-Treat the 2019 Kauhanen–Kalavainen paper, supplied XS:SVTG schema, edition introductions, witness lists and verified examples as domain references. Job Purho's 2020 prototype is a historical experiment and a useful source of edge cases, not a normative specification. Preserve its source and research data unchanged. Do not port its implementation wholesale.
+Treat the 2019 Kauhanen–Kalavainen paper, supplied XS:SVTG schema, edition introductions, witness lists and verified examples as domain references. Josi Purhonen's 2020 prototype is a historical experiment and a useful source of edge cases, not a normative specification. Preserve its source and research data unchanged. Do not port its implementation wholesale.
 
 ## Non-negotiable engineering rules
 

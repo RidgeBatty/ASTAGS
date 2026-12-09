@@ -49,7 +49,7 @@
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
         <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
         <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
-        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P03</p></div>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P04</p></div>
       </details>
       <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
@@ -89,10 +89,10 @@
             <div class="reading-surface">
               <div class="reading-section"><h3>Main text</h3><div id="tagged-main" class="edition-text" aria-label="Main text with linked lemmas"></div></div>
               <div class="reading-section apparatus-section"><div class="section-title"><h3 id="tagged-app-title">Critical apparatus</h3><span id="tagged-coverage" class="hint"></span></div><div id="tagged-app" class="edition-text" aria-label="Semantically tagged apparatus"></div><p id="tagged-notice" class="hint"></p></div>
-              <div id="tag-legend" class="tag-legend" aria-label="Semantic role legend"></div>
+              <div class="selection-actions"><button id="inspect-selection" type="button" class="secondary" hidden>View interpretation ↓</button></div><div id="tag-legend" class="tag-legend" aria-label="Semantic role legend"></div>
               <details id="tagged-header" hidden><summary>Kopfleiste · witness availability</summary><pre id="tagged-header-text" class="metadata"></pre><p id="tagged-header-state" class="hint"></p></details>
             </div>
-            <aside class="element-inspector" aria-labelledby="inspector-heading"><div class="section-title"><h3 id="inspector-heading">Interpretation</h3><button id="clear-inspector" class="text-button" type="button" disabled>Clear</button></div><div id="inspector-content" aria-live="polite"></div></aside>
+            <aside class="element-inspector" aria-labelledby="inspector-heading"><div class="section-title"><h3 id="inspector-heading" tabindex="-1">Interpretation</h3><button id="clear-inspector" class="text-button" type="button" disabled>Clear</button></div><p id="inspector-announcement" class="sr-only" role="status"></p><button id="return-to-selection" class="text-button" type="button" hidden>Return to selected text ↑</button><div id="inspector-content"></div></aside>
           </div>
         </div>
         <div id="interpretation-view" class="tab-panel" role="tabpanel" aria-labelledby="interpretation-tab" hidden>
@@ -132,7 +132,7 @@
     <p class="about-expansion">Automated Semantic Tagging of the Göttingen Septuagint Apparatus</p>
     <section aria-labelledby="about-project-heading"><h3 id="about-project-heading">The project</h3>
       <p>ASTAGS identifies lemmas, variant readings, witnesses, citations and other elements in critical apparatuses and links them to the associated main text. It builds on the research of Tuukka Kauhanen and Hannu Kalavainen, presented in 2019, and develops an edition-independent interpretation engine.</p>
-      <p>The historical 2020 Python proof of concept by Job Purho informs the current implementation.</p>
+      <p>The historical 2020 Python proof of concept by Josi Purhonen (GitHub: JobPurho) informs the current implementation.</p>
     </section>
     <section aria-labelledby="about-edition-heading"><h3 id="about-edition-heading">Current edition and limitations</h3>
       <p>The available edition profile is based on John William Wevers’s <cite>Genesis</cite> (Göttingen Septuagint, 1974). The local corpus contains sample apparatus passages, not a complete annotated edition. Apparatus I supports automated interpretation; Apparatus II is displayed as source text.</p>
@@ -140,7 +140,7 @@
     </section>
     <section aria-labelledby="about-cite-heading"><h3 id="about-cite-heading">How to cite</h3>
       <p>For the research foundation:</p>
-      <p class="citation-text">Kauhanen, Tuukka, and Hannu Kalavainen. “Automated Semantic Tagging of the Göttingen Septuagint Apparatus.” Paper presented at the SBL Annual Meeting, San Diego, 2019.</p>
+      <p class="citation-text">Tuukka Kauhanen and Hannu Kalavainen. “Automated Semantic Tagging of the Göttingen Septuagint Apparatus.” Paper presented at the SBL Annual Meeting, San Diego, 2019.</p>
       <p>When citing the application, include ASTAGS (Research beta), the edition and passage, the engine and edition-profile versions, the URL used and the date of access. Retain the analysis JSON when reproducibility is needed. Version information is available in Sources → Edition &amp; advanced settings and in the Analysis details (JSON) export.</p>
     </section>
   </div>

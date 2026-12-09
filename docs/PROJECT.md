@@ -95,7 +95,7 @@ The historical assets are valuable but have different roles:
 
 - The 2019 paper supplies the research objectives, terminology, example cases and conceptual algorithm.
 - The supplied XS:SVTG XSD files (`document.xsd`, `nontei.xsd`, `teibased.xsd`, `xml.xsd`, `dcr.xsd`) describe a TEI-derived representation, including custom elements such as `segRange`, `segImplied`, `segOperator`, `attest`, `witGrp`, `witSpec` and `segExclusion`. Review namespace declarations, schema dependencies and conformance before treating them as production validators.
-- Job Purho's Python prototype (30 May 2020 snapshot, commit `8199637c1f55789e230de4eb3cc71acb97ba477d`) contains Genesis and Isaiah input/output examples, contextual heuristics, pointer handling, recursive XML generation, tests and Finnish-language documentation. Its documented requirements and known problems supply useful test cases.
+- Josi Purhonen's Python prototype (30 May 2020 snapshot, commit `8199637c1f55789e230de4eb3cc71acb97ba477d`) contains Genesis and Isaiah input/output examples, contextual heuristics, pointer handling, recursive XML generation, tests and Finnish-language documentation. Its documented requirements and known problems supply useful test cases.
 
 The prototype demonstrates that meaningful partial tagging is achievable. It also illustrates architectural risks. Its parsing rules are distributed among regular expressions, modules and configuration files; pointer information is embedded in intermediate strings; XML-element selection drives much of its interpretation; and first-match recognition can misclassify ambiguous content. Purho's own TODO notes discuss replacing the intermediate string structure, incomplete multiword implicit lemma handling, general attestation, testing and validation.
 
@@ -213,7 +213,7 @@ AI is a potential adjunct, not a substitute for the core. It may help suggest in
 
 ## 10. Development roadmap and acceptance criteria
 
-**Current priority: [M03 — Researcher Beta & Web Readiness](milestones/M03.md).** Pause core expansion at the Build 70 engine checkpoint and prepare researcher evaluation. [M03-P01](milestones/M03-P01.md) establishes the presentation foundation and [M03-P02](milestones/M03-P02.md) adds identity, welcome and citation guidance; [M03-P03](milestones/M03-P03.md) establishes the fixed corpus catalogue and isolates local file discovery. Next: reading UI, technical views, review notes, hosted mode and acceptance. The engine checkpoint, user snapshot sequence and milestone overlay naming are independent. Previous numbered-build delivery instructions below describe historical practice.
+**Current priority: [M03 — Researcher Beta & Web Readiness](milestones/M03.md).** Pause core expansion at the Build 70 engine checkpoint and prepare researcher evaluation. [M03-P01](milestones/M03-P01.md) establishes the presentation foundation and [M03-P02](milestones/M03-P02.md) adds identity, welcome and citation guidance; [M03-P03](milestones/M03-P03.md) establishes the fixed corpus catalogue and isolates local file discovery. [M03-P04](milestones/M03-P04.md) improves the reading UI, annotation interaction and inspector. Next: scholarly and technical views, review notes, hosted mode and acceptance. The engine checkpoint, user snapshot sequence and milestone overlay naming are independent. Previous numbered-build delivery instructions below describe historical practice.
 
 The phases are proposed increments, not scheduled commitments. The development corpus and tests grow throughout; early validation and UI inspection should accompany the core rather than being deferred until the end.
 
@@ -267,7 +267,7 @@ Automate interpretations justified by the available evidence, expose those that 
 
 ## Source basis
 
-1. Kauhanen, Tuukka, and Hannu Kalavainen. “Automated Semantic Tagging of the Göttingen Septuagint Apparatus.” SBL Annual Meeting, San Diego, 2019. Presentation manuscript, version 20 November 2019. Supplied as `Kauhanen_and_Kalavainen_SBL_San_Diego_20.11.2019.docx`. Particularly the sections on SVTG electronic text, the XML schema, use cases and automated tagging.
+1. Tuukka Kauhanen and Hannu Kalavainen. “Automated Semantic Tagging of the Göttingen Septuagint Apparatus.” SBL Annual Meeting, San Diego, 2019. Presentation manuscript, version 20 November 2019. Supplied as `Kauhanen_and_Kalavainen_SBL_San_Diego_20.11.2019.docx`. Particularly the sections on SVTG electronic text, the XML schema, use cases and automated tagging.
 2. `Schema.zip`: supplied XS:SVTG schema files. Their elements and namespaces inform the proposed semantic requirements; schema validity and reuse rights remain to be confirmed for the new application.
 3. Purho, Job. ASTAGS Python prototype, archive `astags-master.zip`, snapshot 30 May 2020, commit `8199637c1f55789e230de4eb3cc71acb97ba477d`. See `docs/vaatimusmaarittely.md`, `docs/ongelmat.md`, `docs/todo.md`, and the `astags/domain/` modules. Repository: https://github.com/jobpurho/astags.
 

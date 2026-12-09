@@ -1,6 +1,6 @@
 # ASTAGS legacy benchmark v1
 
-Compare the successor's actual parsing engine against Job Purho's frozen 30 May 2020 XML output. This is a local CLI engineering benchmark, not a correctness oracle or a speed competition. The browser and parser do not depend on these tools or legacy data.
+Compare the successor's actual parsing engine against Josi Purhonen's frozen 30 May 2020 XML output. This is a local CLI engineering benchmark, not a correctness oracle or a speed competition. The browser and parser do not depend on these tools or legacy data.
 
 ## Run
 

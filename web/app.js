@@ -49,7 +49,10 @@ function showTagTooltip(button,tags,docs){
     }else if(detail?.text)group.append(element('p',detail.text,'tooltip-preview'));
     if(referenceUses(a).length){for(const use of referenceUses(a)){
       const source=element('div',undefined,'tooltip-reference');
-      source.append(element('strong',`${copy.reference} · ${use.status==='draft'?'provisional':use.status}`),element('p',referenceDescription(use)),element('p',referenceOutcome(use),'tooltip-state'),element('p',`${use.catalogFile}#${use.recordId}`),element('p',use.originalFile),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')} · ${use.sourceFile} · paragraphs: ${use.paragraphIds.join(', ')}`,'tooltip-state'));
+      // Retain actual-use identity for traceability, but reserve technical
+      // filenames and coordinates for the inspector's provenance disclosure.
+      source.dataset.recordId=use.recordId;source.dataset.catalogFile=use.catalogFile;source.dataset.originalFile=use.originalFile;
+      source.append(element('strong',`${copy.reference} · ${use.status==='draft'?'provisional':use.status}`),element('p',referenceDescription(use)),element('p',referenceOutcome(use),'tooltip-state'),element('p',`Printed pages: ${use.printedPages.map(p=>p??'unknown').join(', ')}`,'tooltip-state'));
       group.append(source);
     }}else group.append(element('p',copy.noReference,'tooltip-state'));
     tooltipBody.append(group);
@@ -59,14 +62,18 @@ function showTagTooltip(button,tags,docs){
   // CSSOM property assignments work under the existing same-origin CSP.
   const r=button.getBoundingClientRect(),width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
   const gap=10,edge=8;
-  const above=Math.max(0,r.top-gap-edge),below=Math.max(0,height-r.bottom-gap-edge);
-  tooltipBody.style.maxHeight=`${Math.max(0,Math.min(360,Math.max(above,below)))}px`;
+  // Keep the bubble out of the result tabs and sticky passage navigation.
+  const nav=$('passage-navigation'),navRect=nav.getBoundingClientRect();
+  const topEdge=Math.max(edge,$('result-tabs').getBoundingClientRect().bottom+edge,!nav.hidden&&getComputedStyle(nav).position==='sticky'?navRect.bottom+edge:edge);
+  const above=Math.max(0,r.top-gap-topEdge),below=Math.max(0,height-r.bottom-gap-edge);
+  if(Math.max(above,below)<70||r.bottom<=topEdge||r.top>=height){hideTagTooltip();return;}
+  tooltipBody.style.maxHeight=`${Math.max(0,Math.min(244,Math.max(above,below)-2))}px`;
   const size=tagTooltip.getBoundingClientRect();
   const topSide=above>=size.height||above>=below;
   const left=Math.max(edge,Math.min(width-size.width-edge,(r.left+r.right-size.width)/2));
   const top=topSide?r.top-gap-size.height:r.bottom+gap;
   tagTooltip.dataset.side=topSide?'above':'below';
-  tagTooltip.style.left=`${left}px`;tagTooltip.style.top=`${Math.max(edge,Math.min(height-size.height-edge,top))}px`;
+  tagTooltip.style.left=`${left}px`;tagTooltip.style.top=`${Math.max(topEdge,Math.min(height-size.height-edge,top))}px`;
   tagTooltip.style.setProperty('--arrow-x',`${Math.max(14,Math.min(size.width-14,(r.left+r.right)/2-left))}px`);
   button.setAttribute('aria-describedby',tagTooltip.id);
 }
@@ -101,7 +108,7 @@ $('welcome-example').addEventListener('click',()=>{enterWorkspace();$('example')
 const aboutDialog=$('about-dialog');
 $('header-about').addEventListener('click',()=>{hideTagTooltip();aboutDialog.showModal();});
 $('about-close').addEventListener('click',()=>aboutDialog.close());
-function invalidate(){hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
+function invalidate(){hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -448,25 +455,37 @@ function renderReferenceSource(use){
 function renderTagged(result,context){
   const {apparatus,mainText}=collectAnnotations(result,profile?.semantics,structuralRoles),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
   const inspector=$('inspector-content'),clear=$('clear-inspector'),buttons=[];
+  const inspectAction=$('inspect-selection'),returnAction=$('return-to-selection'),announcement=$('inspector-announcement');
+  let selectedButton=null;
+  function goToInspector(){hideTagTooltip();$('inspector-heading').focus({preventScroll:true});$('inspector-heading').scrollIntoView({block:'start'});}
+  function returnToText(){if(!selectedButton?.isConnected)return;hideTagTooltip();selectedButton.focus({preventScroll:true});selectedButton.scrollIntoView({block:'center'});hideTagTooltip();}
+  inspectAction.onclick=goToInspector;returnAction.onclick=returnToText;
   const legend=$('tag-legend');legend.replaceChildren();
   for(const [role,label] of Object.entries(roles))if([...apparatus,...mainText].some(a=>a.role===role)){const item=element('span',label,'tag-key');item.dataset.role=role;legend.append(item);}
   if(apparatus.length||mainText.length)legend.append(element('span','Dashed underline: interpretation needs review','hint'));
   if(apparatus.some(a=>a.provisional))legend.append(element('span','Double underline: provisional syntax only','hint'));
   const uncertain=a=>a.provisional||a.role==='unsupported'||a.details.some(d=>d.value&&d.value.state!=='resolved');
-  function reset(){inspector.replaceChildren(element('p',copy.selectAnnotation,'hint'));clear.disabled=true;for(const {button} of buttons){button.setAttribute('aria-pressed','false');button.classList.remove('related');}}
+  function reset(){hideTagTooltip();selectedButton=null;inspector.replaceChildren(element('p',copy.selectAnnotation,'inspector-empty'));clear.disabled=true;inspectAction.hidden=true;returnAction.hidden=true;text(announcement,'');for(const {button} of buttons){button.setAttribute('aria-pressed','false');button.classList.remove('related','active-selection');}}
   function showInterpretation(parent,d){
     if(!d.value){if(d.text){parent.append(element('h4',d.label),element('p',d.text));}return;}
-    const v=d.value,title=element('h4',`${d.label} · ${interpretationLabel(v.state)}`);title.dataset.state=v.state;parent.append(title);
+    const v=d.value,title=element('h4',undefined,'interpretation-heading');title.dataset.state=v.state;
+    title.append(element('span',`${d.label} · `),element('span',interpretationLabel(v.state),'interpretation-state'));parent.append(title);
     if(v.reason)parent.append(element('p',v.reason,'hint'));
     const candidates=v.state==='resolved'?[v.selected]:v.candidates??[];
     for(const c of candidates){const detail=element('details',undefined,'inspector-evidence');detail.append(element('summary',describeValue(c.value,docs)));for(const e of c.evidence??[])detail.append(element('p',`${e.description}${e.authority?' · '+e.authority.id+' '+e.authority.version:''}`,'hint'));parent.append(detail);}
   }
-  function select(tags){
+  function select(tags,anchor){
+    selectedButton=anchor;inspectAction.hidden=false;returnAction.hidden=false;
+    text(announcement,`${roles[tags[0].role]} selected. See interpretation details.`);
     const entries=[...new Set(tags.map(a=>a.entry).filter(e=>e!==null))];inspector.replaceChildren();clear.disabled=false;
-    for(const {button,tags:other} of buttons){const exact=other.some(x=>tags.some(t=>t.id===x.id));button.setAttribute('aria-pressed',String(exact));button.classList.toggle('related',!exact&&other.some(a=>entries.includes(a.entry)));}
+    for(const {button,tags:other} of buttons){const exact=other.some(x=>tags.some(t=>t.id===x.id));button.setAttribute('aria-pressed',String(exact));button.classList.toggle('related',!exact&&other.some(a=>entries.includes(a.entry)));button.classList.toggle('active-selection',button===anchor);}
     for(const [index,a] of tags.entries()){
       const doc=a.linked?main:app,section=element('section',undefined,'inspector-item');
-      section.append(element('p',`${roles[a.role]}${a.provisional?' · provisional syntax':''}${a.linked?' · main text link':''}${a.entry!==null?' · variation unit '+(a.entry+1):''}`,'hint'),element('h3',sourceText(doc,a.span),'inspector-raw'));
+      const heading=element('div',undefined,'inspector-selection');
+      const role=element('span',roles[a.role],'tag-key');role.dataset.role=a.role;
+      heading.append(role,element('p',`${a.provisional?'Provisional syntax · ':''}${a.linked?'Main text link · ':''}${a.entry!==null?'Variation unit '+(a.entry+1):'Source notation'}`,'hint'),element('h3',sourceText(doc,a.span),'inspector-raw'));
+      if(index===0&&anchor.textContent!==sourceText(doc,a.span))heading.append(element('p',`Selected segment: ${anchor.textContent}`,'hint'));
+      section.append(heading);
       if(a.reading){const reading=a.reading;section.append(element('p',`Reading: ${reading.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no written variant)'}`,'hint'));}
       if(a.entry!==null){const lemma=result.semantics.entries[a.entry]?.lemma;if(lemma?.notation==='explicit'&&a.role!=='lemma')section.append(element('p',`Lemma: ${sourceText(app,lemma.span)}`,'hint'));if(lemma?.target.state!=='resolved'&&lemma&&a.role!=='lemma')showInterpretation(section,{label:'Lemma alignment',value:lemma.target});}
       for(const d of a.details)showInterpretation(section,d);
@@ -487,10 +506,10 @@ function renderTagged(result,context){
   function renderSource(target,doc,annotations){
     target.replaceChildren();for(const part of partition(doc,annotations)){
       if(!part.tags.length){target.append(document.createTextNode(part.text));continue;}
-      const a=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${roles[a.role]}: ${part.text}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',()=>{hideTagTooltip();select(part.tags);});buttons.push({button,tags:part.tags});target.append(button);
+      const a=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','inspector-content');button.setAttribute('aria-label',`${roles[a.role]}: ${part.text}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',e=>{hideTagTooltip();select(part.tags,button);if(e.pointerType==='touch'&&matchMedia('(max-width: 850px)').matches)goToInspector();});button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const local=[...target.querySelectorAll('.semantic-tag')],i=local.indexOf(button),next=e.key==='Home'?local[0]:e.key==='End'?local.at(-1):local[i+(e.key==='ArrowRight'?1:-1)];if(next){e.preventDefault();next.focus();}});buttons.push({button,tags:part.tags});target.append(button);
     }
   }
-  renderSource($('tagged-main'),main,mainText);renderSource($('tagged-app'),app,apparatus);reset();clear.onclick=reset;
+  renderSource($('tagged-main'),main,mainText);renderSource($('tagged-app'),app,apparatus);reset();clear.onclick=()=>{returnToText();reset();};
   text($('tagged-app-title'),context.section?`Apparatus ${context.section===2?'II':'I'}`:'Critical apparatus');
   const units=result.semantics.entries.length,links=new Set(mainText.map(a=>a.entry)).size;
   const recovered=result.syntax.apparatus.fragments.flatMap(f=>f.framingRecovery??[]).filter(f=>f.status==='matched').length;

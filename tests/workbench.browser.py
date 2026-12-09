@@ -107,7 +107,10 @@ with sync_playwright() as pw:
     el('#header-about').click()
     expect(el('#about-dialog')).to_be_visible()
     expect(el('#about-close')).to_be_focused()
-    expect(el('#about-dialog')).to_contain_text('Kauhanen, Tuukka, and Hannu Kalavainen')
+    expect(el('.citation-text')).to_contain_text('Tuukka Kauhanen and Hannu Kalavainen')
+    expect(el('#about-dialog')).to_contain_text('Josi Purhonen (GitHub: JobPurho)')
+    expect(el('#about-dialog')).not_to_contain_text('Job Purho')
+    expect(el('#about-dialog')).not_to_contain_text('Kauhanen, Tuukka')
     expect(el('#about-dialog')).to_contain_text('Apparatus II is displayed as source text')
     assert el('#about-dialog').bounding_box()['height']<=650
     assert el('.about-body').evaluate('(body)=>body.scrollHeight>body.clientHeight')
@@ -245,9 +248,11 @@ with sync_playwright() as pw:
             expect(tooltip).to_contain_text('First corrector.')
             expect(tooltip).to_contain_text('Reference evidence · provisional')
             expect(tooltip).to_contain_text('Candidate retained')
-            expect(tooltip).to_contain_text('specifications.json#first-corrector')
-            expect(tooltip).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+            expect(tooltip.locator('[data-catalog-file="specifications.json"][data-record-id="first-corrector"]')).to_have_count(1)
+            expect(tooltip.locator('[data-original-file="LXXG-PENT Gen-Einleitung3.rtf"]')).to_have_count(1)
             expect(tooltip).to_contain_text('Printed pages: 65')
+            expect(tooltip).not_to_contain_text('specifications.json#first-corrector')
+            expect(tooltip).not_to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
             expect(tag).to_have_attribute('aria-describedby','annotation-tooltip')
             assert tag.get_attribute('title') is None
             assert el('#tagged-app').text_content()=='α] β 664c1'
@@ -275,8 +280,8 @@ with sync_playwright() as pw:
         # Bound parent witness uses its own catalogue record, never the qualification's evidence.
         el('#tagged-app .semantic-tag').filter(has_text='664').hover()
         expect(tooltip).to_contain_text('664 · minuscule')
-        expect(tooltip).to_contain_text('witness-evidence.json#gr-witness-0271')
-        expect(tooltip).not_to_contain_text('first-corrector')
+        expect(tooltip.locator('[data-catalog-file="witness-evidence.json"][data-record-id="gr-witness-0271"]')).to_have_count(1)
+        expect(tooltip.locator('[data-record-id="first-corrector"]')).to_have_count(0)
         tag.hover();expect(tooltip).to_contain_text('First corrector.')
         page.mouse.move(1,1);expect(tooltip).to_be_hidden()
         tag.hover();expect(tooltip).to_contain_text('First corrector.')
@@ -333,7 +338,7 @@ with sync_playwright() as pw:
         el('#apparatus').fill('α] β 664te');el('#parse').click()
         el('#tagged-app .semantic-tag').filter(has_text='te').hover()
         expect(tooltip).to_contain_text('Candidate withheld')
-        expect(tooltip).to_contain_text('specifications.json#printed-text')
+        expect(tooltip.locator('[data-catalog-file="specifications.json"][data-record-id="printed-text"]')).to_have_count(1)
         el('#source-tab').click();expect(tooltip).to_be_hidden()
         el('#tagged-tab').click()
         el('#tagged-app .semantic-tag').filter(has_text='te').click()
@@ -709,6 +714,45 @@ with sync_playwright() as pw:
     el('#main-text').fill('α β α')
     el('#apparatus').fill('α 1o◠2o 125 = 𝔐')
     el('#parse').click()
+    # M03-P04: the middle of three touching annotated runs must paint above
+    # both neighbours, including the reported same-background case. Temporarily
+    # use the lemma colors on the operator to simulate that case; no source or
+    # parser change. Sample the actual Chromium-painted pixels on both sides.
+    arc=el('#tagged-app .semantic-tag').filter(has_text=re.compile(r'^◠$'))
+    color=arc.evaluate('''e => {
+      const a=e.previousElementSibling,b=e.nextElementSibling;
+      if(!a||!b||a.dataset.role!=='lemma'||b.dataset.role!=='lemma')throw Error('Missing adjacent lemma runs');
+      const style=getComputedStyle(a);for(const v of ['--tag-bg','--tag-fg'])e.style.setProperty(v,style.getPropertyValue(v));
+      return style.getPropertyValue('--tag-fg').trim();
+    }''')
+    arc.hover();page.keyboard.press('Escape')
+    assert arc.evaluate('''e=>{const a=e.previousElementSibling.getBoundingClientRect(),b=e.nextElementSibling.getBoundingClientRect(),r=e.getBoundingClientRect();return Math.abs(a.right-r.left)<1&&Math.abs(b.left-r.right)<1&&[e.previousElementSibling,e.nextElementSibling].every(n=>Number(getComputedStyle(n).zIndex)<Number(getComputedStyle(e).zIndex));}''')
+    bounds=arc.bounding_box()
+    pixels=page.evaluate('''async ({png,r})=>{
+      const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'}));
+      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
+      const y=Math.round(r.y+5);return [Math.floor(r.x)-1,Math.ceil(r.x+r.width)].map(x=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3));
+    }''',{'png':base64.b64encode(page.screenshot()).decode(),'r':bounds})
+    rgb=[int(color[i:i+2],16) for i in (1,3,5)]
+    assert all(max(abs(a-b) for a,b in zip(pixel,rgb))<=20 for pixel in pixels),(pixels,rgb,bounds)
+    arc.evaluate("e=>{e.style.removeProperty('--tag-bg');e.style.removeProperty('--tag-fg')}")
+    arc.click();expect(arc).to_have_class(re.compile('active-selection'))
+    expect(el('#tagged-main .semantic-tag.related')).to_have_count(2)
+    arc.press('ArrowRight');expect(el('#tagged-app .semantic-tag').filter(has_text=re.compile('^2o$'))).to_be_focused()
+    expect(arc).to_have_attribute('aria-pressed','true')
+    page.keyboard.press('ArrowLeft')
+    expect(arc).to_be_focused()
+    page.set_viewport_size({'width':390,'height':900})
+    el('#inspect-selection').click();expect(el('#inspector-heading')).to_be_focused()
+    el('#return-to-selection').click();expect(arc).to_be_focused()
+    expect(el('#tagged-app')).to_have_text('α 1o◠2o 125 = 𝔐')
+    assert el('#tagged-app').text_content()==el('#raw-app').text_content()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    el('#clear-inspector').click();expect(arc).to_be_focused();expect(arc).to_have_attribute('aria-pressed','false')
+    expect(el('#inspect-selection')).to_be_hidden();expect(el('#return-to-selection')).to_be_hidden()
+    page.set_viewport_size({'width':1280,'height':900})
+    print('PASS: same-colour adjacent paint, selection persistence, keyboard navigation and mobile inspector round trip')
     el('#interpretation-tab').click()
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#semantic-entry')).to_contain_text('homoioteleuton')
@@ -901,7 +945,7 @@ with sync_playwright() as pw:
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
             expect(el('#annotation-tooltip')).to_contain_text('No linked reference evidence was used')
             expect(el('#annotation-tooltip')).not_to_contain_text('Reference evidence')
-            expect(el('#annotation-tooltip')).not_to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+            expect(el('#annotation-tooltip').locator('[data-original-file]')).to_have_count(0)
             el('#tagged-app .semantic-tag').filter(has_text='c1').click()
             expect(el('#inspector-content')).to_contain_text('No linked reference evidence was used')
             assert el('#inspector-content .reference-source-excerpt').count()==0
@@ -943,8 +987,8 @@ with sync_playwright() as pw:
             expect(el('#run-metadata')).to_contain_text('Qualification evidence: bound')
             tag.hover();expect(el('#annotation-tooltip')).to_contain_text(expected)
             expect(el('#annotation-tooltip')).to_contain_text('Candidate '+outcome)
-            expect(el('#annotation-tooltip')).to_contain_text('specifications.json#first-corrector')
-            expect(el('#annotation-tooltip')).to_contain_text('LXXG-PENT Gen-Einleitung3.rtf')
+            expect(el('#annotation-tooltip').locator('[data-catalog-file="specifications.json"][data-record-id="first-corrector"]')).to_have_count(1)
+            expect(el('#annotation-tooltip').locator('[data-original-file="LXXG-PENT Gen-Einleitung3.rtf"]')).to_have_count(1)
             tag.click();expect(el('#inspector-content')).to_contain_text(expected)
             excerpt=el('#inspector-content .inspector-item').first.locator('.reference-source-excerpt');excerpt.locator('summary').click()
             quote=excerpt.locator('.reference-paragraph-text');expect(quote).to_be_visible()
@@ -990,7 +1034,7 @@ with sync_playwright() as pw:
         tag=el('#tagged-app .semantic-tag').filter(has_text='Ios')
         tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft author catalogue description')
         expect(el('#annotation-tooltip')).to_contain_text('Draft default-work catalogue description')
-        expect(el('#annotation-tooltip')).to_contain_text('greek-citation-0527')
+        expect(el('#annotation-tooltip').locator('[data-record-id="greek-citation-0527"]').first).to_be_attached()
         tag.click();expect(el('#inspector-content')).to_contain_text('Draft default-work catalogue description')
         excerpts=el('#inspector-content .reference-source-excerpt');assert excerpts.count()==2
         for i in range(2):
@@ -1010,7 +1054,7 @@ with sync_playwright() as pw:
         expect(el('#run-metadata')).to_contain_text('Version evidence: bound')
         tag=el('#tagged-app .semantic-tag').filter(has_text=re.compile(r'^BoK$'))
         tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Draft version/local-source definition')
-        expect(el('#annotation-tooltip')).to_contain_text('version-source-0576')
+        expect(el('#annotation-tooltip').locator('[data-record-id="version-source-0576"]').first).to_be_attached()
         tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
         excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_contain_text('Papyrus Bodmer III')
         assert el('#tagged-app').text_content()=='α] β BoK'
@@ -1059,7 +1103,7 @@ with sync_playwright() as pw:
             el('#workspace-input-tab').click();el('#apparatus').fill('α] β '+notation);el('#parse').click()
             tag=el('#tagged-app .semantic-tag[data-role="qualification"]').filter(has_text=re.compile('^'+re.escape(marker)+'$'))
             tag.hover();expect(el('#annotation-tooltip')).to_contain_text('Context: '+scope)
-            expect(el('#annotation-tooltip')).to_contain_text('specifications.json#'+record)
+            expect(el('#annotation-tooltip').locator(f'[data-catalog-file="specifications.json"][data-record-id="{record}"]')).to_have_count(1)
             tag.click();excerpt=el('#inspector-content .reference-source-excerpt');assert excerpt.count()==1
             excerpt.locator('summary').click();expect(excerpt.locator('.reference-paragraph-text')).to_be_visible()
             doc=json.loads(download('#export-interchange'));diagnostic=json.loads(download('#export-run'))
@@ -1126,7 +1170,7 @@ with sync_playwright() as pw:
             page.wait_for_timeout(150)
             tag.hover()
             tooltip = el('#annotation-tooltip')
-            expect(tooltip).to_contain_text(record)
+            expect(tooltip.locator(f'[data-record-id="{record}"]').first).to_be_attached()
             expect(tag).to_have_attribute('aria-describedby','annotation-tooltip')
             page.keyboard.press('Escape')
             expect(tooltip).to_be_hidden()
@@ -1150,11 +1194,22 @@ with sync_playwright() as pw:
         # Keyboard access uses the very same tooltip, not a separate lookup.
         tag=el('#tagged-app .semantic-tag[data-role="qualification"]').filter(has_text=re.compile(r'^\*vid$'))
         tag.focus();page.keyboard.press('Shift+Tab');page.keyboard.press('Tab')
-        expect(tag).to_be_focused();expect(el('#annotation-tooltip')).to_contain_text('uncertain-hand')
+        expect(tag).to_be_focused();expect(el('#annotation-tooltip').locator('[data-record-id="uncertain-hand"]').first).to_be_attached()
         page.keyboard.press('Escape');expect(el('#annotation-tooltip')).to_be_hidden()
         assert download('#export-interchange')==raw
         if args.offline: assert page.evaluate('globalThis.evidenceRequests')==requests
         print(f'PASS: combined evidence ({len(actual)} uses), exact excerpts, keyboard tooltip and both exports')
+    touch=browser.new_page(viewport={'width':390,'height':760},has_touch=True,is_mobile=True)
+    touch.on('pageerror', lambda error: errors.append(str(error)))
+    load_app(touch); te=touch.locator
+    te('#welcome-example').tap();te('#main-text').fill('α β α');te('#apparatus').fill('α 1o◠2o 125 = 𝔐');te('#parse').tap()
+    tag=te('#tagged-app .semantic-tag').filter(has_text=re.compile('^◠$'))
+    tag.tap();expect(te('#inspector-heading')).to_be_focused();expect(tag).to_have_attribute('aria-pressed','true');expect(te('#annotation-tooltip')).to_be_hidden()
+    assert touch.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    te('#return-to-selection').tap();expect(tag).to_be_focused();expect(tag).to_have_attribute('aria-pressed','true')
+    te('#clear-inspector').tap();expect(tag).to_be_focused();expect(tag).to_have_attribute('aria-pressed','false')
+    touch.close()
+    print('PASS: touch selection, inspector focus, return and clear')
     assert not errors, errors
     print('PASS: app-owned corpus library, workspace and result tabs, diagnostic download, recovery, mode isolation, bar diagnostics, custom profiles and mobile layout' + (' (offline DOM)' if args.offline else ' (HTTP browser)'))
     browser.close()

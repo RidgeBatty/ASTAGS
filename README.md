@@ -4,7 +4,7 @@
 
 ASTAGS aims to turn the densely encoded information in scholarly critical apparatuses into reliable, searchable and computationally usable data. Its starting point is the Göttingen Septuagint (SVTG), but the long-term goal is an edition-independent parsing platform that can be adapted to other textual traditions.
 
-The project takes its name and scientific foundation from Tuukka Kauhanen and Hannu Kalavainen's 2019 SBL presentation, *Automated Semantic Tagging of the Göttingen Septuagint Apparatus*. The new application will build on that research, the associated XS:SVTG schema and lessons from Job Purho's 2020 Python proof of concept.
+The project takes its name and scientific foundation from Tuukka Kauhanen and Hannu Kalavainen's 2019 SBL presentation, *Automated Semantic Tagging of the Göttingen Septuagint Apparatus*. The new application will build on that research, the associated XS:SVTG schema and lessons from Josi Purhonen's 2020 Python proof of concept.
 
 ## Why ASTAGS?
 
@@ -34,7 +34,7 @@ ASTAGS preserves supplied apparatus and main text even when OCR or transcription
 
 ## Project status
 
-**Current development priority — M03: Researcher Beta & Web Readiness.** [M03-P01](docs/milestones/M03-P01.md) establishes the researcher-facing presentation; [M03-P02](docs/milestones/M03-P02.md) adds the application identity, welcome state and About/citation guidance. [M03-P03](docs/milestones/M03-P03.md) replaces the folder chooser with a fixed corpus catalogue. All retain the Build 70 engine checkpoint. The user-provided full snapshots are independently numbered; overlay deliveries use milestone/purpose names. See the [M03 plan](docs/milestones/M03.md). The hosted beta is not yet released.
+**Current development priority — M03: Researcher Beta & Web Readiness.** [M03-P01](docs/milestones/M03-P01.md) establishes the researcher-facing presentation; [M03-P02](docs/milestones/M03-P02.md) adds the application identity, welcome state and About/citation guidance. [M03-P03](docs/milestones/M03-P03.md) replaces the folder chooser with a fixed corpus catalogue. [M03-P04](docs/milestones/M03-P04.md) improves the passage layout, annotation interaction and inspector. All retain the Build 70 engine checkpoint. The user-provided full snapshots are independently numbered; overlay deliveries use milestone/purpose names. See the [M03 plan](docs/milestones/M03.md). The hosted beta is not yet released.
 
 **Build 66 — Reviewed ordinal counting contract (engineering preview).** Diagnostic report v6 evaluates 29 conditional complete lemma targets and 15 dependent reading targets; Genesis activation is deferred pending review of the counting convention. Ordinary structural and semantic results remain unchanged. See [Build 66](docs/builds/66.md).
 
