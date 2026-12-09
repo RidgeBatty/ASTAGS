@@ -187,6 +187,18 @@ export function renderDiagnosticSummary(report){
   for(const rec of records){const r=report.records.find(r=>r.record===rec.record);for(const x of rec.reviews){const checks=x.kind==='explicit'?x.checks:x.kind==='implicit'?[x]:[];lines.push(`| ${rec.record} / ${r.chapter}:${r.verse} | ${x.entry} | ${x.kind} | ${x.bounds.status} | ${checks.filter(c=>c.ordinalStatus==='disagree').length} | ${checks.reduce((n,c)=>n+c.windows.candidates.length,0)} |`);}}
   lines.push('', 'Occurrence numbers are counted over the full supplied excerpt in each ordinary comparison mode; bounds do not renumber occurrences. Later endpoints are not constrained by lemma-start bounds. Relaxed windows and positional lexical differences are review leads only; implicit variants are expected to differ from the main text. No candidate establishes an OCR error, a correction or a semantic target.');
  }
+ if(report.availabilityReview){
+  const a=report.availabilityReview,s=a.summary;
+  lines.push('', '## Passage extent and Kopfleiste evidence (draft review only)', '',
+   `${s.assertions} manually extracted assertions for ${s.subjects} exact written subjects; ${s.distinctApplicableAssertions} applicable assertions in ${s.extentOccurrences} passage-record observations.`,
+   `Observations with header terms: ${s.withHeaderTerms}; projected header-universe candidates: ${s.withHeaderUniverse}; explicit notation: ${s.withExplicitNotation} (${s.explicitNotationOccurrences} assertion-to-notation links, ${s.distinctExplicitNotationSpans} distinct original spans).`,
+   `${s.distinctHeaderTerms} distinct original header term/source-definition links; repeated record-level links remain separate in the JSON.`,
+   `${s.flaggedSubjects} subjects with review flags; ${s.flaggedGroupOnly} flagged observations with group-member header terms only (${s.distinctFlaggedHeaderSubjectLinks} distinct header-term/subject links). ${s.missingTextWithUnavailableHeader} missing-text observations also have unavailable header candidates (compatible evidence, not proof).`,
+   'Physical extent, supplementation, collation, unsafe silence and word boundaries are separate facts. Header terms are page-scoped; group membership candidates and missing header terms do not establish availability or absence. Review flags are tensions, not verified contradictions.', '',
+   '| Record / passage | Subject | Extent kind | Review flag | Header terms | Explicit notations |','|---|---|---|---|---:|---:|');
+  for(const rec of a.records){const r=report.records.find(r=>r.record===rec.record);for(const x of rec.observations)for(const f of x.reviewFlags)lines.push(`| ${rec.record} / ${r.chapter}:${r.verse} | ${x.siglum} | ${x.kind} | ${f} | ${x.header.length} | ${x.attestations.length} |`);}
+  lines.push('', 'See availabilityReview in the JSON for all interval assertions, exact source anchors, header selectors, candidate membership paths, and explicit notation coordinates. No ordinary availability or complement was modified.');
+ }
  if(report.ordinalAlignment){
   const o=report.ordinalAlignment;
   lines.push('', '## Conditional ordinal alignment (not activated for Genesis)', '', `Unreviewed full-entry hypotheses: ${o.summary.targets}; dependent reading-local targets: ${o.summary.readingTargets}. Only complete-passage, uniquely matched explicit entries are eligible. The exact single-word ledger must be empty; the configured ordinal must exist. No new ordinary targets or coverage.`, `Context: ${o.summary.context.within??0} within independent bounds, ${o.summary.context.outside??0} outside, ${o.summary.context['not-constrained']??0} unconstrained.`, '', '| Record | Entry | Dependent markers | Context | Reading-local targets |','|---|---:|---|---|---:|');

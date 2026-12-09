@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {loadEditionEvidence,createEvidenceRegistry,bindAvailabilityEvidence,inspectAvailability,ingestText,excerptDocument,makeSpan,runSemanticWorkbench,reconstructSource} from '../dist/core/index.js';
+const json=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url))),profile=json('profiles/drafts/genesis.json'),refs=json('profiles/drafts/genesis-references.json');
+const sha='a'.repeat(64),sourceEdition='synthetic-extent-catalogue';
+const point=(chapter,verse,inclusive=true)=>({chapter,verse,inclusive});
+function fixture(){
+ const manifest={formatVersion:'1',edition:{id:sourceEdition},authority:'synthetic',rights:'synthetic',runtimeEnabled:false,reviewStatus:'draft',sourceDocuments:[{id:'doc',file:'source.json',original:'synthetic.rtf',sha256:sha,paragraphCount:1}],evidenceFiles:[{file:'terms.json',recordCount:5}]};
+ const doc={id:'doc',sourceFile:'synthetic.rtf',archive:'fixture',archiveMember:'synthetic.rtf',sha256:sha,sizeBytes:10,extraction:{},paragraphs:[{id:'p1',printedPage:null,kind:'paragraph',text:'𐀀 synthetic extent descriptions',runs:[{text:'𐀀 synthetic extent descriptions',style:[]}]}]};
+ const link={documentId:'doc',paragraphIds:['p1'],printedPages:[null]};
+ const records=['B','56','246','68'].map(notation=>({id:'m'+notation,notation,source:link}));records.push({id:'header',meaning:'Synthetic page-header convention',source:link});
+ const catalog={formatVersion:'1',edition:sourceEdition,status:'draft-source-evidence',runtimeEnabled:false,description:'synthetic',records};
+ const files={'source.json':JSON.stringify(doc),'terms.json':JSON.stringify(catalog)},hashes=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,createHash('sha256').update(v).digest('hex')]));
+ const registry=createEvidenceRegistry(loadEditionEvidence({manifest:JSON.stringify(manifest),files},sourceEdition));
+ const fact=(siglum,catalogueSiglum,kind,from,through)=>({id:siglum+'-'+kind,siglum,catalogueSiglum,kind,from,through,source:{file:'terms.json',recordId:'m'+catalogueSiglum,paragraphId:'p1',start:2,end:doc.paragraphs[0].text.length},note:'Synthetic evidence only'});
+ const data={id:'synthetic-extent',version:'1',status:'draft',edition:refs.edition,work:'Genesis',references:{id:refs.id,version:refs.version},sourceEditionId:sourceEdition,sourceSnapshots:hashes,assertions:[fact('B','B','original-text-missing',point(1,1),point(1,3,false)),fact('Bs','B','supplemented-content',point(1,1),point(1,3,false)),fact('56','56','missing-text',point(1,1),point(1,2,false)),fact('56','56','word-boundary',point(1,2),point(1,2)),fact('246','246','missing-text',point(1,1),point(1,4)),fact('68','68','not-collated',point(1,1),point(50,1,false))],headerDefinitions:[{id:'start',notation:'starts',source:{file:'terms.json',recordId:'header'},note:'Synthetic begins on page'},{id:'aggregate',notation:'opaque',raw:'al',source:{file:'terms.json',recordId:'header'},note:'Synthetic aggregate'},{id:'exclusion',notation:'excluded',source:{file:'terms.json',recordId:'header'},note:'Synthetic exclusion'}]};
+ return {data,registry,hashes};
+}
+const src=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'synthetic availability test',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+function run(head,text,verse='1',complete=true){const parent=src(head+'\n'+text,'apparatus'),header={text:head,span:makeSpan(parent,0,head.length)},app=excerptDocument(parent,makeSpan(parent,head.length+1,parent.text.length),'synthetic passage');const at={edition:profile.edition,work:'Genesis',chapter:'1',verse};return {parent,run:runSemanticWorkbench(src('α','main-text'),app,profile,[refs],at,undefined,1,complete?'complete-passage':undefined,header)};}
+const bind=({data,registry,hashes},r=refs)=>bindAvailabilityEvidence(data,r,registry,hashes);
+test('draft extent binding validates source snapshots, exact registry subjects, UTF-16 anchors and interval boundaries',()=>{
+ const f=fixture(),b=bind(f);assert.equal(b.assertions.length,6);assert.ok(Object.isFrozen(b.assertions[0].source));assert.equal(b.assertions[1].qualification,'supplement-or-restoration');assert.deepEqual(b.assertions[0].witness,b.assertions[1].witness);
+ for(const mutate of [d=>d.status='reviewed',d=>d.edition.id='wrong',d=>d.references.version='wrong',d=>d.sourceSnapshots={'source.json':f.hashes['source.json']},d=>d.assertions[0].source.start=1,d=>d.assertions[0].source.end=999,d=>d.assertions[0].source.recordId='missing',d=>d.assertions[0].siglum='A',d=>d.assertions[0].through=point(1,1,false),d=>d.assertions[0].from=point(0,1),d=>d.assertions.push(structuredClone(d.assertions[0])),d=>d.headerDefinitions.push({...d.headerDefinitions[0],id:'duplicate'}),d=>d.headerDefinitions[0].source.recordId='missing']){
+  const x={...f,data:structuredClone(f.data)};mutate(x.data);assert.throws(()=>bind(x));
+ }
+ assert.throws(()=>bindAvailabilityEvidence(f.data,refs,f.registry,{...f.hashes,'terms.json':'b'.repeat(64)}),/snapshot/);
+ const changed=structuredClone(refs);changed.assertions.push({...changed.assertions.find(a=>a.siglum==='56')});assert.throws(()=>bind(f,changed),/uniquely/);
+});
+test('extent observations distinguish qualified aliases, fragment boundaries, no collation and no passage',()=>{
+ const b=bind(fixture());const {run:r,parent}=run('MSS: B f-246 (56-) al','α] β B; γ Bs; δ 56');const before=structuredClone(r),o=inspectAvailability(r,b,refs);
+ assert.equal(o.status,'draft-observations');assert.deepEqual(r,before);assert.equal(reconstructSource(r.syntax.apparatus.source,r.syntax.apparatus.tokens),'α] β B; γ Bs; δ 56');
+ const get=s=>o.observations.find(x=>x.siglum===s);assert.equal(get('B').kind,'original-text-missing');assert.equal(get('Bs').kind,'supplemented-content');assert.ok(get('B').header.some(x=>x.raw==='B'));assert.ok(!get('Bs').header.some(x=>x.raw==='B'));assert.equal(get('68').kind,'not-collated');assert.deepEqual(get('68').headerUniverse,[]);assert.ok(o.headerDefinitions.some(x=>x.id==='start'&&x.raw==='56'));assert.ok(o.headerDefinitions.some(x=>x.id==='aggregate'&&x.raw==='al'));
+ for(const x of o.observations)for(const a of x.attestations)assert.equal(parent.text.slice(a.siglumSpan.start,a.siglumSpan.end),x.siglum);
+ const boundary=inspectAvailability(run('MSS: B f','α] β 56','2').run,b,refs);assert.equal(boundary.observations.find(x=>x.siglum==='56').kind,'word-boundary');assert.ok(!boundary.observations.find(x=>x.siglum==='56').reviewFlags.length);
+ const later=inspectAvailability(run('MSS: B f','α] β 56','3').run,b,refs);assert.ok(!later.observations.some(x=>x.siglum==='B'||x.siglum==='Bs'||x.siglum==='56'));
+ assert.equal(inspectAvailability(run('MSS: B','α] β B','1',false).run,b,refs).status,'passage-not-established');const altered=structuredClone(refs);altered.assertions[0].source+=' changed';assert.equal(inspectAvailability(r,b,altered).status,'references-not-matched');
+});
+test('group membership and negative header observations remain candidates; no mutation or remainder inference',()=>{
+ const b=bind(fixture());const {run:r}=run('MSS: f-246','α] β 56');const o=inspectAvailability(r,b,refs),m=o.observations.find(x=>x.siglum==='56'),e=o.observations.find(x=>x.siglum==='246');
+ assert.ok(m.header.some(h=>h.basis==='group-member-candidate'&&h.raw==='f'));assert.ok(m.headerUniverse.some(x=>x.availability==='available'&&x.state==='unresolved'));assert.ok(m.reviewFlags.includes('header-candidate-vs-missing-text'));assert.ok(m.reviewFlags.includes('explicit-notation-vs-missing-text'));assert.ok(e.header.some(h=>h.notation==='excluded'&&h.raw==='246'));assert.ok(e.headerUniverse.some(x=>x.availability==='unavailable'));assert.ok(!e.reviewFlags.includes('header-candidate-vs-missing-text'));assert.equal(r.semantics.kopfleiste.universe.state,'unresolved');assert.deepEqual(inspectAvailability(r,b,refs),o);
+});

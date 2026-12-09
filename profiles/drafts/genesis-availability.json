@@ -1,0 +1,3030 @@
+{
+  "id": "svtg-genesis-1974-availability-review",
+  "version": "0.1",
+  "status": "draft",
+  "edition": {
+    "id": "svtg-genesis-1974",
+    "version": "0.1"
+  },
+  "work": "Genesis",
+  "references": {
+    "id": "svtg-genesis-1974-references",
+    "version": "0.9"
+  },
+  "sourceEditionId": "gott-genesis-1974",
+  "sourceSnapshots": {
+    "witness-evidence.json": "804b4632ad37b5dbf5795321cdce4eb8f5e175b77869f109704c909367c94ceb",
+    "introduction-1.json": "77ffe479362ae631e7bfcf3cf18950f45c6f7a2ca50b1d0581f3f1590a5c8211",
+    "conventions.json": "1143f6658bcceb8654c3bb52552439030ca921fed61ebbfd4c129c8040cd7d39",
+    "introduction-3.json": "dbe7c1733cdb8a0d2fae4edb98eea0bbab11ed78f244f1db7bbc342a255c0868"
+  },
+  "assertions": [
+    {
+      "id": "A-01",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "described-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 14,
+        "verse": 14,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Description states completeness except specified losses; before first reported loss."
+    },
+    {
+      "id": "A-02",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 14,
+        "verse": 14,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 14,
+        "verse": 17,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "A-03",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 15,
+        "verse": 1,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 15,
+        "verse": 5,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "A-04",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 15,
+        "verse": 16,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 15,
+        "verse": 19,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "A-05",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 16,
+        "verse": 6,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 16,
+        "verse": 9,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "A-06",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 14,
+        "verse": 14,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 14,
+        "verse": 14,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "A-07",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 14,
+        "verse": 17,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 14,
+        "verse": 17,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "A-08",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 15,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 15,
+        "verse": 1,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "A-09",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 15,
+        "verse": 16,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 15,
+        "verse": 16,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "A-10",
+      "siglum": "A",
+      "catalogueSiglum": "A",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 16,
+        "verse": 6,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 16,
+        "verse": 6,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0040",
+        "paragraphId": "p0040",
+        "start": 198,
+        "end": 324
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "B-01",
+      "siglum": "B",
+      "catalogueSiglum": "B",
+      "kind": "original-text-missing",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 46,
+        "verse": 28,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0042",
+        "paragraphId": "p0042",
+        "start": 62,
+        "end": 273
+      },
+      "note": "Vaticanus proper lacks this original text; the later supplement is separately described."
+    },
+    {
+      "id": "B-02",
+      "siglum": "B",
+      "catalogueSiglum": "B",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 46,
+        "verse": 28,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 46,
+        "verse": 28,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0042",
+        "paragraphId": "p0042",
+        "start": 62,
+        "end": 273
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "Bs-01",
+      "siglum": "Bs",
+      "catalogueSiglum": "B",
+      "kind": "supplemented-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 46,
+        "verse": 28,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0042",
+        "paragraphId": "p0042",
+        "start": 62,
+        "end": 273
+      },
+      "note": "Later supplement for the lost original, designated by this qualified notation."
+    },
+    {
+      "id": "Bs-02",
+      "siglum": "Bs",
+      "catalogueSiglum": "B",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 46,
+        "verse": 28,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 46,
+        "verse": 28,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0042",
+        "paragraphId": "p0042",
+        "start": 62,
+        "end": 273
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "M-01",
+      "siglum": "M",
+      "catalogueSiglum": "M",
+      "kind": "described-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 34,
+        "verse": 2,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0073",
+        "paragraphId": "p0073",
+        "start": 40,
+        "end": 94
+      },
+      "note": "Description states completeness apart from the later missing span."
+    },
+    {
+      "id": "M-02",
+      "siglum": "M",
+      "catalogueSiglum": "M",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 34,
+        "verse": 2,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 38,
+        "verse": 24,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0073",
+        "paragraphId": "p0073",
+        "start": 40,
+        "end": 94
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "M-03",
+      "siglum": "M",
+      "catalogueSiglum": "M",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 34,
+        "verse": 2,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 34,
+        "verse": 2,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0073",
+        "paragraphId": "p0073",
+        "start": 40,
+        "end": 94
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "M-04",
+      "siglum": "M",
+      "catalogueSiglum": "M",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 38,
+        "verse": 24,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 38,
+        "verse": 24,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0073",
+        "paragraphId": "p0073",
+        "start": 40,
+        "end": 94
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "M-05",
+      "siglum": "M",
+      "catalogueSiglum": "M",
+      "kind": "described-content",
+      "from": {
+        "chapter": 38,
+        "verse": 24,
+        "inclusive": false
+      },
+      "through": null,
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0073",
+        "paragraphId": "p0073",
+        "start": 40,
+        "end": 94
+      },
+      "note": "After the reported missing span; description states otherwise complete."
+    },
+    {
+      "id": "D-01",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "described-content",
+      "from": {
+        "chapter": 1,
+        "verse": 16,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 19,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0051",
+        "start": 0,
+        "end": 24
+      },
+      "note": "Verse range listed in the published editions of the witness; no inference about complete wording."
+    },
+    {
+      "id": "D-02",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "described-content",
+      "from": {
+        "chapter": 1,
+        "verse": 26,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 28,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0051",
+        "start": 0,
+        "end": 24
+      },
+      "note": "Verse range listed in the published editions of the witness; no inference about complete wording."
+    },
+    {
+      "id": "D-03",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 13,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 14,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0047",
+        "start": 691,
+        "end": 989
+      },
+      "note": "Word-bounded text reported in the older Peiresc copies; surviving leaf may be fragmentary."
+    },
+    {
+      "id": "D-04",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 16,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 19,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0055",
+        "start": 18,
+        "end": 43
+      },
+      "note": "Photographic collation starts and ends within verses; range-level evidence only."
+    },
+    {
+      "id": "D-05",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 26,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 28,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0055",
+        "start": 44,
+        "end": 71
+      },
+      "note": "Photographic collation of a word-bounded stretch; range-level evidence only."
+    },
+    {
+      "id": "F-01",
+      "siglum": "F",
+      "catalogueSiglum": "F",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 31,
+        "verse": 15,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 31,
+        "verse": 15,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0067",
+        "paragraphId": "p0067",
+        "start": 0,
+        "end": 669
+      },
+      "note": "First described content boundary; no negative inference outside the listed extent."
+    },
+    {
+      "id": "G-01",
+      "siglum": "G",
+      "catalogueSiglum": "G",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 31,
+        "verse": 53,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 31,
+        "verse": 53,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0069",
+        "paragraphId": "p0069",
+        "start": 0,
+        "end": 209
+      },
+      "note": "First described content boundary; no negative inference outside the listed extent."
+    },
+    {
+      "id": "L-01",
+      "siglum": "L",
+      "catalogueSiglum": "L",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 4,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 4,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0071",
+        "paragraphId": "p0071",
+        "start": 0,
+        "end": 629
+      },
+      "note": "First described content boundary; no negative inference outside the listed extent."
+    },
+    {
+      "id": "S-01",
+      "siglum": "S",
+      "catalogueSiglum": "S",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 23,
+        "verse": 19,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 23,
+        "verse": 19,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0075",
+        "paragraphId": "p0075",
+        "start": 0,
+        "end": 431
+      },
+      "note": "First described content boundary; no negative inference outside the listed extent."
+    },
+    {
+      "id": "29-01",
+      "siglum": "29",
+      "catalogueSiglum": "29",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 43,
+        "verse": 15,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 43,
+        "verse": 15,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0096",
+        "paragraphId": "p0096",
+        "start": 0,
+        "end": 104
+      },
+      "note": "First described content boundary; no negative inference outside the listed extent."
+    },
+    {
+      "id": "30-01",
+      "siglum": "30",
+      "catalogueSiglum": "30",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 24,
+        "verse": 13,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 24,
+        "verse": 13,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0098",
+        "paragraphId": "p0098",
+        "start": 0,
+        "end": 77
+      },
+      "note": "First described content boundary; no negative inference outside the listed extent."
+    },
+    {
+      "id": "18-01",
+      "siglum": "18",
+      "catalogueSiglum": "18",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 18,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0090",
+        "paragraphId": "p0090",
+        "start": 53,
+        "end": 154
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "18-02",
+      "siglum": "18",
+      "catalogueSiglum": "18",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 1,
+        "verse": 18,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 18,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0090",
+        "paragraphId": "p0090",
+        "start": 53,
+        "end": 154
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "18-03",
+      "siglum": "18",
+      "catalogueSiglum": "18",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 18,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 24,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0090",
+        "paragraphId": "p0090",
+        "start": 53,
+        "end": 154
+      },
+      "note": "A few letters survive somewhere within this verse range, not necessarily every verse."
+    },
+    {
+      "id": "18-04",
+      "siglum": "18",
+      "catalogueSiglum": "18",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 24,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 5,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0090",
+        "paragraphId": "p0090",
+        "start": 53,
+        "end": 154
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "18-05",
+      "siglum": "18",
+      "catalogueSiglum": "18",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 2,
+        "verse": 5,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 5,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0090",
+        "paragraphId": "p0090",
+        "start": 53,
+        "end": 154
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "18-06",
+      "siglum": "18",
+      "catalogueSiglum": "18",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 5,
+        "verse": 25,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 31,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0090",
+        "paragraphId": "p0090",
+        "start": 155,
+        "end": 177
+      },
+      "note": "Explicit complete verse range reported missing."
+    },
+    {
+      "id": "46-01",
+      "siglum": "46",
+      "catalogueSiglum": "46",
+      "kind": "original-text-missing",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 7,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0105",
+        "paragraphId": "p0105",
+        "start": 42,
+        "end": 68
+      },
+      "note": "Original opening text is reported missing; the later supplement is separately described."
+    },
+    {
+      "id": "46-02",
+      "siglum": "46",
+      "catalogueSiglum": "46",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 2,
+        "verse": 7,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 7,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0105",
+        "paragraphId": "p0105",
+        "start": 42,
+        "end": 68
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "46-03",
+      "siglum": "46",
+      "catalogueSiglum": "46",
+      "kind": "supplemented-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 6,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0105",
+        "paragraphId": "p0105",
+        "start": 69,
+        "end": 202
+      },
+      "note": "A later supplement is described separately as 46s; no identity alias is created here."
+    },
+    {
+      "id": "46-04",
+      "siglum": "46",
+      "catalogueSiglum": "46",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 6,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 6,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0105",
+        "paragraphId": "p0105",
+        "start": 69,
+        "end": 202
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "58-01",
+      "siglum": "58",
+      "catalogueSiglum": "58",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 30,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0119",
+        "paragraphId": "p0119",
+        "start": 0,
+        "end": 175
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "64-01",
+      "siglum": "64",
+      "catalogueSiglum": "64",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 15,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0123",
+        "paragraphId": "p0123",
+        "start": 0,
+        "end": 143
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "64-02",
+      "siglum": "64",
+      "catalogueSiglum": "64",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 15,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 15,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0123",
+        "paragraphId": "p0123",
+        "start": 0,
+        "end": 143
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "71-01",
+      "siglum": "71",
+      "catalogueSiglum": "71",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 20,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0125",
+        "paragraphId": "p0125",
+        "start": 0,
+        "end": 90
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "71-02",
+      "siglum": "71",
+      "catalogueSiglum": "71",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 20,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 20,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0125",
+        "paragraphId": "p0125",
+        "start": 0,
+        "end": 90
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "84-01",
+      "siglum": "84",
+      "catalogueSiglum": "84",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 28,
+        "verse": 2,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0146",
+        "paragraphId": "p0146",
+        "start": 0,
+        "end": 194
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "84-02",
+      "siglum": "84",
+      "catalogueSiglum": "84",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 28,
+        "verse": 2,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 28,
+        "verse": 2,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0146",
+        "paragraphId": "p0146",
+        "start": 0,
+        "end": 194
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "85-01",
+      "siglum": "85",
+      "catalogueSiglum": "85",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 48,
+        "verse": 3,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0148",
+        "paragraphId": "p0148",
+        "start": 0,
+        "end": 116
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "85-02",
+      "siglum": "85",
+      "catalogueSiglum": "85",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 48,
+        "verse": 3,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 48,
+        "verse": 3,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0148",
+        "paragraphId": "p0148",
+        "start": 0,
+        "end": 116
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "118-01",
+      "siglum": "118",
+      "catalogueSiglum": "118",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 28,
+        "verse": 9,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0156",
+        "paragraphId": "p0156",
+        "start": 0,
+        "end": 75
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "118-02",
+      "siglum": "118",
+      "catalogueSiglum": "118",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 28,
+        "verse": 9,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 28,
+        "verse": 9,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0156",
+        "paragraphId": "p0156",
+        "start": 0,
+        "end": 75
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "128-01",
+      "siglum": "128",
+      "catalogueSiglum": "128",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 10,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0169",
+        "paragraphId": "p0169",
+        "start": 0,
+        "end": 67
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "130-01",
+      "siglum": "130",
+      "catalogueSiglum": "130",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 21,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0173",
+        "paragraphId": "p0173",
+        "start": 0,
+        "end": 184
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "130-02",
+      "siglum": "130",
+      "catalogueSiglum": "130",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 2,
+        "verse": 21,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 21,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0173",
+        "paragraphId": "p0173",
+        "start": 0,
+        "end": 184
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "318-01",
+      "siglum": "318",
+      "catalogueSiglum": "318",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 1,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0187",
+        "paragraphId": "p0187",
+        "start": 0,
+        "end": 291
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "318-02",
+      "siglum": "318",
+      "catalogueSiglum": "318",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 1,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0187",
+        "paragraphId": "p0187",
+        "start": 0,
+        "end": 291
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "370-01",
+      "siglum": "370",
+      "catalogueSiglum": "370",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0204",
+        "paragraphId": "p0204",
+        "start": 0,
+        "end": 117
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "370-02",
+      "siglum": "370",
+      "catalogueSiglum": "370",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0204",
+        "paragraphId": "p0204",
+        "start": 0,
+        "end": 117
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "376-01",
+      "siglum": "376",
+      "catalogueSiglum": "376",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 4,
+        "verse": 2,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0206",
+        "paragraphId": "p0206",
+        "start": 0,
+        "end": 119
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "381-01",
+      "siglum": "381",
+      "catalogueSiglum": "381",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 19,
+        "verse": 15,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0208",
+        "paragraphId": "p0208",
+        "start": 0,
+        "end": 108
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "381-02",
+      "siglum": "381",
+      "catalogueSiglum": "381",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 19,
+        "verse": 15,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 19,
+        "verse": 15,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0208",
+        "paragraphId": "p0208",
+        "start": 0,
+        "end": 108
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "407-01",
+      "siglum": "407",
+      "catalogueSiglum": "407",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 10,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0214",
+        "paragraphId": "p0214",
+        "start": 0,
+        "end": 184
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "407-02",
+      "siglum": "407",
+      "catalogueSiglum": "407",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 10,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 10,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0214",
+        "paragraphId": "p0214",
+        "start": 0,
+        "end": 184
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "426-01",
+      "siglum": "426",
+      "catalogueSiglum": "426",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0231",
+        "paragraphId": "p0231",
+        "start": 0,
+        "end": 122
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "426-02",
+      "siglum": "426",
+      "catalogueSiglum": "426",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0231",
+        "paragraphId": "p0231",
+        "start": 0,
+        "end": 122
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "458-01",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 19,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "458-02",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 5,
+        "verse": 19,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 19,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "618-01",
+      "siglum": "618",
+      "catalogueSiglum": "618",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 19,
+        "verse": 30,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0260",
+        "paragraphId": "p0260",
+        "start": 0,
+        "end": 74
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "708-01",
+      "siglum": "708",
+      "catalogueSiglum": "708",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 16,
+        "verse": 5,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0278",
+        "paragraphId": "p0278",
+        "start": 0,
+        "end": 64
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "708-02",
+      "siglum": "708",
+      "catalogueSiglum": "708",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 16,
+        "verse": 5,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 16,
+        "verse": 5,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0278",
+        "paragraphId": "p0278",
+        "start": 0,
+        "end": 64
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "619-01",
+      "siglum": "619",
+      "catalogueSiglum": "619",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 4,
+        "verse": 8,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0262",
+        "paragraphId": "p0262",
+        "start": 0,
+        "end": 186
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "619-02",
+      "siglum": "619",
+      "catalogueSiglum": "619",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 4,
+        "verse": 8,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 4,
+        "verse": 16,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0262",
+        "paragraphId": "p0262",
+        "start": 0,
+        "end": 186
+      },
+      "note": "Fragmentary remnants reported somewhere in this range."
+    },
+    {
+      "id": "619-03",
+      "siglum": "619",
+      "catalogueSiglum": "619",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 4,
+        "verse": 16,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 8,
+        "verse": 13,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0262",
+        "paragraphId": "p0262",
+        "start": 0,
+        "end": 186
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "619-04",
+      "siglum": "619",
+      "catalogueSiglum": "619",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 8,
+        "verse": 13,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 8,
+        "verse": 13,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0262",
+        "paragraphId": "p0262",
+        "start": 0,
+        "end": 186
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "537-01",
+      "siglum": "537",
+      "catalogueSiglum": "537",
+      "kind": "supplemented-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 7,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0246",
+        "paragraphId": "p0246",
+        "start": 0,
+        "end": 161
+      },
+      "note": "Earlier part is written by another hand; endpoint is word-bounded."
+    },
+    {
+      "id": "537-02",
+      "siglum": "537",
+      "catalogueSiglum": "537",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 1,
+        "verse": 7,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 7,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0246",
+        "paragraphId": "p0246",
+        "start": 0,
+        "end": 161
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "664-01",
+      "siglum": "664",
+      "catalogueSiglum": "664",
+      "kind": "supplemented-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 2,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0271",
+        "paragraphId": "p0271",
+        "start": 0,
+        "end": 229
+      },
+      "note": "Early text supplied in a later century."
+    },
+    {
+      "id": "664-02",
+      "siglum": "664",
+      "catalogueSiglum": "664",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 2,
+        "verse": 2,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 2,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0271",
+        "paragraphId": "p0271",
+        "start": 0,
+        "end": 229
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "56-01",
+      "siglum": "56",
+      "catalogueSiglum": "56",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 11,
+        "verse": 8,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 15,
+        "verse": 18,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0115",
+        "paragraphId": "p0115",
+        "start": 0,
+        "end": 218
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "56-02",
+      "siglum": "56",
+      "catalogueSiglum": "56",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 11,
+        "verse": 8,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 11,
+        "verse": 8,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0115",
+        "paragraphId": "p0115",
+        "start": 0,
+        "end": 218
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "56-03",
+      "siglum": "56",
+      "catalogueSiglum": "56",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 15,
+        "verse": 18,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 15,
+        "verse": 18,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0115",
+        "paragraphId": "p0115",
+        "start": 0,
+        "end": 218
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "246-01",
+      "siglum": "246",
+      "catalogueSiglum": "246",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 26,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 8,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0181",
+        "paragraphId": "p0181",
+        "start": 0,
+        "end": 164
+      },
+      "note": "Physical loss described; word-level endpoint verses are excluded."
+    },
+    {
+      "id": "246-02",
+      "siglum": "246",
+      "catalogueSiglum": "246",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 1,
+        "verse": 26,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 26,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0181",
+        "paragraphId": "p0181",
+        "start": 0,
+        "end": 164
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "246-03",
+      "siglum": "246",
+      "catalogueSiglum": "246",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 3,
+        "verse": 8,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 8,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0181",
+        "paragraphId": "p0181",
+        "start": 0,
+        "end": 164
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "400-01",
+      "siglum": "400",
+      "catalogueSiglum": "400",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 7,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0212",
+        "paragraphId": "p0212",
+        "start": 61,
+        "end": 101
+      },
+      "note": "Explicit initial verse range reported missing."
+    },
+    {
+      "id": "341-01",
+      "siglum": "341",
+      "catalogueSiglum": "341",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 5,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 13,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0193",
+        "paragraphId": "p0193",
+        "start": 0,
+        "end": 143
+      },
+      "note": "Single leaf, with several unreadable letters at the left margin; no complete-verse claim."
+    },
+    {
+      "id": "912-01",
+      "siglum": "912",
+      "catalogueSiglum": "912",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 5,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0367",
+        "paragraphId": "p0367",
+        "start": 0,
+        "end": 319
+      },
+      "note": "Small fragment containing two text versions on its reverse; no mapping of the composite siglum to one version."
+    },
+    {
+      "id": "68-01",
+      "siglum": "68",
+      "catalogueSiglum": "68",
+      "kind": "not-collated",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 50,
+        "verse": 1,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0292",
+        "paragraphId": "p0292",
+        "start": 0,
+        "end": 114
+      },
+      "note": "Collation explicitly restricted to chapter 50; no claim about physical absence."
+    },
+    {
+      "id": "552-01",
+      "siglum": "552",
+      "catalogueSiglum": "552",
+      "kind": "not-collated",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 50,
+        "verse": 1,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0310",
+        "paragraphId": "p0310",
+        "start": 0,
+        "end": 110
+      },
+      "note": "Collation explicitly restricted to chapter 50; no claim about physical absence."
+    },
+    {
+      "id": "666-01",
+      "siglum": "666",
+      "catalogueSiglum": "666",
+      "kind": "described-content",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 7,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0316",
+        "paragraphId": "p0316",
+        "start": 0,
+        "end": 86
+      },
+      "note": "Listed contents of the copy; not proof it was collated."
+    },
+    {
+      "id": "666-02",
+      "siglum": "666",
+      "catalogueSiglum": "666",
+      "kind": "not-collated",
+      "from": {
+        "chapter": 1,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 7,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0316",
+        "paragraphId": "p0290",
+        "start": 0,
+        "end": 95
+      },
+      "note": "The preceding catalogue heading classifies these later copies as uncollated."
+    },
+    {
+      "id": "458-03",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 5,
+        "verse": 19,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 21,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "458-04",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 5,
+        "verse": 29,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 30,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "458-05",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 6,
+        "verse": 6,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 6,
+        "verse": 6,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "458-06",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 6,
+        "verse": 16,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 6,
+        "verse": 16,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "458-07",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 7,
+        "verse": 3,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 7,
+        "verse": 3,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "458-08",
+      "siglum": "458",
+      "catalogueSiglum": "458",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 7,
+        "verse": 11,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 7,
+        "verse": 12,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0233",
+        "paragraphId": "p0233",
+        "start": 0,
+        "end": 207
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "400-02",
+      "siglum": "400",
+      "catalogueSiglum": "400",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 2,
+        "verse": 8,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 15,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0212",
+        "paragraphId": "p0212",
+        "start": 0,
+        "end": 531
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "400-03",
+      "siglum": "400",
+      "catalogueSiglum": "400",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 2,
+        "verse": 19,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 19,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0212",
+        "paragraphId": "p0212",
+        "start": 0,
+        "end": 531
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "400-04",
+      "siglum": "400",
+      "catalogueSiglum": "400",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 11,
+        "verse": 19,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 11,
+        "verse": 27,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0212",
+        "paragraphId": "p0212",
+        "start": 0,
+        "end": 531
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "400-05",
+      "siglum": "400",
+      "catalogueSiglum": "400",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 18,
+        "verse": 10,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 18,
+        "verse": 21,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0212",
+        "paragraphId": "p0212",
+        "start": 0,
+        "end": 531
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "400-06",
+      "siglum": "400",
+      "catalogueSiglum": "400",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 24,
+        "verse": 9,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 24,
+        "verse": 9,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0212",
+        "paragraphId": "p0212",
+        "start": 0,
+        "end": 531
+      },
+      "note": "Introduction expressly prohibits arguments from silence here."
+    },
+    {
+      "id": "128-02",
+      "siglum": "128",
+      "catalogueSiglum": "128",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 1,
+        "verse": 10,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 10,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0169",
+        "paragraphId": "p0169",
+        "start": 0,
+        "end": 67
+      },
+      "note": "Description gives a word-level or incompletely specified boundary; no whole-verse inference."
+    },
+    {
+      "id": "29-02",
+      "siglum": "29",
+      "catalogueSiglum": "29",
+      "kind": "described-content",
+      "from": {
+        "chapter": 43,
+        "verse": 15,
+        "inclusive": false
+      },
+      "through": null,
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0096",
+        "paragraphId": "p0096",
+        "start": 0,
+        "end": 104
+      },
+      "note": "Interior of the explicitly described content range; not complete reading or collation evidence."
+    },
+    {
+      "id": "30-02",
+      "siglum": "30",
+      "catalogueSiglum": "30",
+      "kind": "described-content",
+      "from": {
+        "chapter": 24,
+        "verse": 13,
+        "inclusive": false
+      },
+      "through": null,
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0098",
+        "paragraphId": "p0098",
+        "start": 0,
+        "end": 77
+      },
+      "note": "Interior of the explicitly described content range; not complete reading or collation evidence."
+    },
+    {
+      "id": "G-02",
+      "siglum": "G",
+      "catalogueSiglum": "G",
+      "kind": "described-content",
+      "from": {
+        "chapter": 31,
+        "verse": 53,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 36,
+        "verse": 18,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0069",
+        "paragraphId": "p0069",
+        "start": 0,
+        "end": 209
+      },
+      "note": "Interior of the explicitly described content range; not complete reading or collation evidence."
+    },
+    {
+      "id": "L-02",
+      "siglum": "L",
+      "catalogueSiglum": "L",
+      "kind": "described-content",
+      "from": {
+        "chapter": 3,
+        "verse": 4,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 24,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0071",
+        "paragraphId": "p0071",
+        "start": 0,
+        "end": 629
+      },
+      "note": "Interior of the explicitly described content range; not complete reading or collation evidence."
+    },
+    {
+      "id": "D-06",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "described-content",
+      "from": {
+        "chapter": 1,
+        "verse": 14,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 14,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0051",
+        "start": 0,
+        "end": 3
+      },
+      "note": "Verse listed in the published editions of the witness."
+    },
+    {
+      "id": "D-07",
+      "siglum": "D",
+      "catalogueSiglum": "D",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 14,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 14,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0047",
+        "paragraphId": "p0055",
+        "start": 0,
+        "end": 17
+      },
+      "note": "Word-bounded photographic collation."
+    },
+    {
+      "id": "911-01",
+      "siglum": "911",
+      "catalogueSiglum": "911",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 1,
+        "verse": 16,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 1,
+        "verse": 22,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0365",
+        "paragraphId": "p0365",
+        "start": 256,
+        "end": 326
+      },
+      "note": "The catalogue explicitly describes every listed verse as very fragmentary."
+    },
+    {
+      "id": "911-02",
+      "siglum": "911",
+      "catalogueSiglum": "911",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 2,
+        "verse": 5,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 9,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0365",
+        "paragraphId": "p0365",
+        "start": 256,
+        "end": 326
+      },
+      "note": "The catalogue explicitly describes every listed verse as very fragmentary."
+    },
+    {
+      "id": "911-03",
+      "siglum": "911",
+      "catalogueSiglum": "911",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 2,
+        "verse": 11,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 22,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0365",
+        "paragraphId": "p0365",
+        "start": 256,
+        "end": 326
+      },
+      "note": "The catalogue explicitly describes every listed verse as very fragmentary."
+    },
+    {
+      "id": "911-04",
+      "siglum": "911",
+      "catalogueSiglum": "911",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 2,
+        "verse": 23,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 2,
+        "verse": 24,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0365",
+        "paragraphId": "p0365",
+        "start": 256,
+        "end": 326
+      },
+      "note": "The catalogue explicitly describes every listed verse as very fragmentary."
+    },
+    {
+      "id": "911-05",
+      "siglum": "911",
+      "catalogueSiglum": "911",
+      "kind": "fragmentary-content",
+      "from": {
+        "chapter": 3,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 24,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0365",
+        "paragraphId": "p0365",
+        "start": 256,
+        "end": 326
+      },
+      "note": "The catalogue explicitly describes every listed verse as very fragmentary."
+    },
+    {
+      "id": "537-03",
+      "siglum": "537",
+      "catalogueSiglum": "537",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 1,
+        "verse": 8,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 19,
+        "verse": 5,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0246",
+        "paragraphId": "p0246",
+        "start": 0,
+        "end": 161
+      },
+      "note": "Loss after the early material written by another hand, up to the word-level restart."
+    },
+    {
+      "id": "537-04",
+      "siglum": "537",
+      "catalogueSiglum": "537",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 19,
+        "verse": 5,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 19,
+        "verse": 5,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0246",
+        "paragraphId": "p0246",
+        "start": 0,
+        "end": 161
+      },
+      "note": "Word-level restart; no complete-verse claim."
+    },
+    {
+      "id": "370-03",
+      "siglum": "370",
+      "catalogueSiglum": "370",
+      "kind": "supplemented-content",
+      "from": {
+        "chapter": 1,
+        "verse": 31,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 25,
+        "verse": 5,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0204",
+        "paragraphId": "p0204",
+        "start": 0,
+        "end": 117
+      },
+      "note": "Later supplement explicitly described; word-bounded endpoints."
+    },
+    {
+      "id": "370-04",
+      "siglum": "370",
+      "catalogueSiglum": "370",
+      "kind": "word-boundary",
+      "from": {
+        "chapter": 25,
+        "verse": 5,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 25,
+        "verse": 5,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0204",
+        "paragraphId": "p0204",
+        "start": 0,
+        "end": 117
+      },
+      "note": "Word-level end of later supplement."
+    },
+    {
+      "id": "664-03",
+      "siglum": "664",
+      "catalogueSiglum": "664",
+      "kind": "missing-text",
+      "from": {
+        "chapter": 11,
+        "verse": 31,
+        "inclusive": false
+      },
+      "through": {
+        "chapter": 13,
+        "verse": 11,
+        "inclusive": false
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0271",
+        "paragraphId": "p0271",
+        "start": 0,
+        "end": 229
+      },
+      "note": "Missing range starts and ends within the boundary verses."
+    },
+    {
+      "id": "84-03",
+      "siglum": "84",
+      "catalogueSiglum": "84",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 28,
+        "verse": 2,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 28,
+        "verse": 15,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0146",
+        "paragraphId": "p0146",
+        "start": 0,
+        "end": 194
+      },
+      "note": "Introduction expressly prohibits arguments from silence for this leaf."
+    },
+    {
+      "id": "318-03",
+      "siglum": "318",
+      "catalogueSiglum": "318",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 3,
+        "verse": 20,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 3,
+        "verse": 21,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0187",
+        "paragraphId": "p0187",
+        "start": 0,
+        "end": 291
+      },
+      "note": "Partially preserved stretch; no arguments from silence permitted."
+    },
+    {
+      "id": "318-04",
+      "siglum": "318",
+      "catalogueSiglum": "318",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 4,
+        "verse": 18,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 4,
+        "verse": 22,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0187",
+        "paragraphId": "p0187",
+        "start": 0,
+        "end": 291
+      },
+      "note": "Partially preserved stretch; no arguments from silence permitted."
+    },
+    {
+      "id": "318-05",
+      "siglum": "318",
+      "catalogueSiglum": "318",
+      "kind": "silence-unsafe",
+      "from": {
+        "chapter": 5,
+        "verse": 1,
+        "inclusive": true
+      },
+      "through": {
+        "chapter": 5,
+        "verse": 3,
+        "inclusive": true
+      },
+      "source": {
+        "file": "witness-evidence.json",
+        "recordId": "gr-witness-0187",
+        "paragraphId": "p0187",
+        "start": 0,
+        "end": 291
+      },
+      "note": "Partially preserved stretch; no arguments from silence permitted."
+    }
+  ],
+  "headerDefinitions": [
+    {
+      "id": "header-present",
+      "notation": "present",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-order"
+      },
+      "note": "The header lists witnesses used on the page, not automatically witnesses to each reading."
+    },
+    {
+      "id": "header-fragmentary",
+      "notation": "fragmentary",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-fragment"
+      },
+      "note": "Parenthesized witness denotes fragmentary text."
+    },
+    {
+      "id": "header-start",
+      "notation": "starts",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-fragment"
+      },
+      "note": "Text begins on this page; exact verse boundary is not supplied by the header alone."
+    },
+    {
+      "id": "header-end",
+      "notation": "ends",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-fragment"
+      },
+      "note": "Text ends on this page; exact verse boundary is not supplied by the header alone."
+    },
+    {
+      "id": "header-exclusion",
+      "notation": "excluded",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-absence"
+      },
+      "note": "A scoped group exclusion can represent external loss, not an ordinary omission. Scope and original typography require verification."
+    },
+    {
+      "id": "header-ungrouped",
+      "notation": "opaque",
+      "raw": "al",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-al"
+      },
+      "note": "Ungrouped witnesses; no membership list is inferred."
+    },
+    {
+      "id": "header-versions",
+      "notation": "opaque",
+      "raw": "verss",
+      "source": {
+        "file": "conventions.json",
+        "recordId": "header-verss"
+      },
+      "note": "Throughout-preserved translations; no membership or passage availability inferred."
+    }
+  ]
+}
