@@ -1,6 +1,6 @@
 {
-  "build": 68,
-  "baseBuild": 67,
-  "summary": "Conditional passage availability and witness-set reconciliation",
-  "releaseNotes": "docs/builds/68.md"
+  "build": 69,
+  "baseBuild": 68,
+  "summary": "Comprehensive coverage and reconstruction audit",
+  "releaseNotes": "docs/builds/69.md"
 }
