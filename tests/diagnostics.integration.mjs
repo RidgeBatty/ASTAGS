@@ -44,7 +44,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
-  assert.equal(r.version,'4');const ctx=r.sourceContext;
+  assert.equal(r.version,'5');const ctx=r.sourceContext;
   assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
   assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
@@ -99,6 +99,21 @@ test('private diagnostics are deterministic, account for every gap and retain so
   assert.equal(ctx.mainLexicalObservations.length,3);assert.equal(new Set(ctx.mainLexicalObservations.map(x=>x.span.start)).size,3);
   for(const row of ctx.mainLexicalObservations){assert.deepEqual(row.span.source,main.id);assert.ok(main.text.slice(row.span.start,row.span.end));assert.ok(row.records.every(id=>recById.has(id)));}
 
+  // Build 65: all unresolved lemma targets, distinct from reading-local targets.
+  const ar=r.alignmentReview;assert.equal(ar.records.length,37);
+  assert.deepEqual(ar.summary,{targets:93,reviewKinds:{implicit:28,explicit:46,deferred:19},bounds:{'one-sided':38,'two-sided':28,unavailable:27},ordinalChecks:{disagree:46,unavailable:4,'not-requested':15,agree:2},windowOccurrences:{'relaxed-same-order':226,'single-scalar-difference':7,'relaxed-reordered':1},targetsWithWindows:42,deferredReasons:{'Cross-passage repeated anchor requires another verified passage selection':6,'Complex or independently scoped implicit reading':1,'No ordinary word endpoints':8,'No supported endpoint word and marker structure':2,'Only uniquely matched syntax is eligible':2}});
+  const exact=(w,source,container)=>{assert.deepEqual(w.span.source,source.id);assert.ok(w.span.start>=container.start&&w.span.end<=container.end);assert.equal(w.text,source.text.slice(w.span.start,w.span.end));};
+  for(const a of ar.records){const rec=recById.get(a.record);assert.equal(a.association,rec.association);assert.deepEqual(a.mainSpan.source,main.id);
+   const rows=rec.semantic.rows.filter(x=>x.path.length===4&&x.path[2]==='lemma'&&x.field==='target');assert.equal(a.reviews.length,rows.length);
+   assert.equal(new Set(a.reviews.map(x=>x.entry)).size,rows.length);
+   for(const x of a.reviews){const prior=rows.find(y=>y.path[1]===x.entry);assert.ok(prior);assert.equal(x.priorState,prior.state);assert.equal(x.priorCandidateCount,prior.candidateCount);assert.equal(x.reason,prior.reason);assert.deepEqual([x.lemma.span.start,x.lemma.span.end],[prior.originalSpan.start,prior.originalSpan.end]);exact(x.lemma,ingested.source,rec.span);assert.equal(x.status,'unreviewed-candidates');
+    for(const anchor of [x.bounds.previous,x.bounds.following].filter(Boolean)){exact(anchor.lemma,ingested.source,rec.span);exact(anchor.main,main,a.mainSpan);}
+    for(const c of x.kind==='explicit'?x.checks:x.kind==='implicit'?[x]:[]){exact(c.query,ingested.source,rec.span);if(c.marker)exact(c.marker,ingested.source,rec.span);
+     for(const l of c.comparisons??[]){if(l.status!=='complete')continue;for(const w of l.occurrences)exact(w,main,a.mainSpan);const at=c.ordinal==='last'?l.occurrences.length-1:typeof c.ordinal==='number'?c.ordinal-1:-1;assert.deepEqual(l.requestedOccurrence,l.occurrences[at]??null);}
+     for(const w of c.windows.candidates){exact(w.main,main,a.mainSpan);for(const q of w.words){exact(q.apparatus,ingested.source,rec.span);exact(q.main,main,a.mainSpan);}}
+    }
+   }
+  }
   const docs='reference-data/sources/genesis/';for(const [file,digest] of Object.entries(r.configuration.evidenceFileHashes))assert.equal(hash(read(docs+file)),digest);
   assert.equal(r.catalogInventory.reduce((n,c)=>n+c.records.length,0),746);
   assert.equal(s.outsideCohort['App II outside-selected-App-I-cohort'].eligibleCharacters,5256);

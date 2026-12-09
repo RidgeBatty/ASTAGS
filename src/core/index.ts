@@ -27,3 +27,5 @@ export * from './source-context.js';
 export * from './source-reconstruction.js';
 
 export * from './reconstruction-scopes.js';
+
+export * from './alignment-review.js';

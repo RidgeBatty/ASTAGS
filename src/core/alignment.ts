@@ -138,3 +138,12 @@ export function alignWordOccurrence(words:SyntaxNode,marker:SyntaxNode|undefined
     if(!candidates.length)return missing(forms.abbreviationRule&&nodes(words,forms.abbreviationRule).length?'Abbreviated lemma: no matching strict word-prefix expansion':'No matching main-text occurrence for a lemma endpoint');
     return choose(candidates,'Multiple main-text occurrences; no occurrence inferred');
 }
+
+/** Review-only occurrence ledger. Uses the identical ordinary endpoint scanner,
+ * without selecting an ordinal or changing a semantic target. */
+export function inspectWordOccurrences(words:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],appTokens:readonly LexicalToken[],config:SemanticRules){
+  const modes:('exact'|'configured'|'legacy-guard')[]=['exact'];
+  if(config.alignment)modes.push('configured');
+  if(config.lemmaForms?.comparisonCheck==='case-and-acute-grave'&&(!config.alignment||config.alignment.comparison==='exact'))modes.push('legacy-guard');
+  return modes.map(mode=>({mode,...scan(words,main,mainTokens,appTokens,config,mode)}));
+}

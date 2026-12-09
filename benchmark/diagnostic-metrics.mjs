@@ -179,6 +179,14 @@ export function renderDiagnosticSummary(report){
   lines.push('',`Main-text unrecognized characters: ${c.mainLexicalObservations.length} distinct original spans in selected passages (lexical review only).`, '', '| Record / passage | Original UTF-16 span | Observation |', '|---|---|---|');
   for(const r of report.records)for(const a of r.sourceAnomalies)lines.push(`| ${r.record} / ${r.chapter}:${r.verse} | ${a.span.start}–${a.span.end} | ${a.kind} |`);
  }
+ if(report.alignmentReview){
+  const {summary:a,records}=report.alignmentReview;
+  lines.push('', '## Main-text alignment review (candidate-only)', '', `Unresolved targets accounted for: ${a.targets}; explicit endpoint review: ${a.reviewKinds.explicit??0}; implicit word-sequence review: ${a.reviewKinds.implicit??0}; deferred: ${a.reviewKinds.deferred??0}.`,
+   `Ordinal checks with differing requested occurrences: ${a.ordinalChecks.disagree??0}. Counts are individual endpoint checks, not resolved lemmas. Targets with at least one relaxed window: ${a.targetsWithWindows}.`,
+   '', '| Record / passage | Entry | Review kind | Anchor bounds | Ordinal disagreements | Candidate windows |', '|---|---:|---|---|---:|---:|');
+  for(const rec of records){const r=report.records.find(r=>r.record===rec.record);for(const x of rec.reviews){const checks=x.kind==='explicit'?x.checks:x.kind==='implicit'?[x]:[];lines.push(`| ${rec.record} / ${r.chapter}:${r.verse} | ${x.entry} | ${x.kind} | ${x.bounds.status} | ${checks.filter(c=>c.ordinalStatus==='disagree').length} | ${checks.reduce((n,c)=>n+c.windows.candidates.length,0)} |`);}}
+  lines.push('', 'Occurrence numbers are counted over the full supplied excerpt in each ordinary comparison mode; bounds do not renumber occurrences. Later endpoints are not constrained by lemma-start bounds. Relaxed windows and positional lexical differences are review leads only; implicit variants are expected to differ from the main text. No candidate establishes an OCR error, a correction or a semantic target.');
+ }
  if(report.sourceReconstruction){
   const {summary:s,reviews}=report.sourceReconstruction;
   lines.push('', '## Virtual delimiter reconstruction (candidate-only)', '',

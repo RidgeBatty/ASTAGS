@@ -34,6 +34,8 @@ ASTAGS preserves supplied apparatus and main text even when OCR or transcription
 
 ## Project status
 
+**Build 65 — Contextual lemma alignment review (engineering preview).** Diagnostic report v5 accounts for all 93 unresolved lemma targets; 46 explicit endpoint reviews, 28 implicit reviews and 19 deferred. Separate occurrence ledgers, independent anchor bounds and bounded relaxed comparisons preserve both sources. 46 ordinal checks disagree; no semantic promotion or strict score change. See [Build 65](docs/builds/65.md).
+
 **Build 64 — Reconstruction hypothesis agreement and scoped dependency diagnostics (engineering preview).** Diagnostic report v4 compares all retained hypotheses on original source scalars, separating role agreement from mapped grammar-scope agreement, abstentions, competing alternatives and edit dependencies. Gen 1:6: 77 provisional characters have shared role and scope paths; none of the 25 potentially recognized unknown characters is shared across all 54 retained hypotheses. The search remains truncated; no semantic promotion or strict score change. See [Build 64](docs/builds/64.md).
 
 **Build 63 — Bounded virtual delimiter reconstruction (engineering preview).** Diagnostic report v3 explores profile-defined guard insertions, deletions and substitutions with exact original-span provenance. Gen 1:6 yields 54 partial hypotheses within a truncated 192-trial search; 25 previously unknown characters possibly recognized, separately from 94 previously provisional characters. Strict primary coverage remains 7,453/8,365 (89.10%). No selected repair or semantic promotion. See [Build 63](docs/builds/63.md).

@@ -14,7 +14,7 @@ const ambiguous=(reason:string,candidates:Candidate<LemmaTarget>[]):Interpretati
 const MAX_WORDS=12, MAX_STEPS=100_000, MAX_CANDIDATES=64, MAX_WORD_LENGTH=64, MAX_EDIT_CELLS=1_000_000;
 // This relaxed representation is exclusively for inferred readings, never explicit lemmas.
 // Remove accents and breathings, but preserve diaeresis, subscript and other marks.
-const key=(t:LexicalToken)=>(t.comparison?.map(c=>c.text).join('')??t.raw).normalize('NFD').toLowerCase().replace(/[\u0300\u0301\u0342\u0313\u0314]/gu,'').replaceAll('ς','σ').normalize('NFC');
+export const contextualComparisonKey=(t:LexicalToken)=>(t.comparison?.map(c=>c.text).join('')??t.raw).normalize('NFD').toLowerCase().replace(/[\u0300\u0301\u0342\u0313\u0314]/gu,'').replaceAll('ς','σ').normalize('NFC');
 const same=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 function distance(a:string,b:string):number {
   const x=Array.from(a),y=Array.from(b);let row=y.map((_,i)=>i+1);row.unshift(0);
@@ -25,7 +25,7 @@ export function contextualAlignment(slots:readonly ContextSlot[],main:SourceDocu
   const policy=config.contextualAlignment;if(!policy)return slots;
   const words=new Set(config.wordRuleIds),gaps=new Set(config.gapRuleIds),punct=new Set(config.alignment?.mainTextPunctuationRuleIds??[]);
   const isWord=(t:LexicalToken)=>words.has(t.ruleId??'');
-  const mainKeys=mainTokens.map(t=>isWord(t)?key(t):undefined);
+  const mainKeys=mainTokens.map(t=>isWord(t)?contextualComparisonKey(t):undefined);
   // Linear anchor indexing, stopping at unprojected/partial fragments and not treating
   // an unresolved explicit entry as an established ordering constraint.
   const left:(ReturnType<typeof anchor>)[]=[],right:(ReturnType<typeof anchor>)[]=[];
@@ -53,7 +53,7 @@ export function contextualAlignment(slots:readonly ContextSlot[],main:SourceDocu
     const r=e.readings[0];if(e.readings.length!==1||!r||r.operation.state!=='unresolved'||r.textSpans.length!==1||r.variantNotation||r.subreadings.length)return slot;
     const text=r.textSpans[0]!,ts=appTokens.filter(t=>t.span.start>=text.start&&t.span.end<=text.end);
     if(ts.some(t=>!isWord(t)&&!gaps.has(t.ruleId??'')))return slot;
-    const wanted=ts.filter(isWord).map(key);if(!wanted.length||wanted.length>MAX_WORDS||wanted.some(w=>Array.from(w).length>MAX_WORD_LENGTH))return slot;
+    const wanted=ts.filter(isWord).map(contextualComparisonKey);if(!wanted.length||wanted.length>MAX_WORDS||wanted.some(w=>Array.from(w).length>MAX_WORD_LENGTH))return slot;
     const sorted=[...wanted].sort(),exact:Candidate<LemmaTarget>[]=[],identical:Candidate<LemmaTarget>[]=[],approx:Candidate<LemmaTarget>[]=[];let steps=0,editCells=0;
     for(let start=0;start<mainTokens.length;start++){
       if(++steps>MAX_STEPS)return replace(missing('Implicit alignment search budget exceeded'));
