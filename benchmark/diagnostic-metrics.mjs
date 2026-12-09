@@ -185,10 +185,12 @@ export function renderDiagnosticSummary(report){
    `Searched records: ${s.records}; truncated: ${s.truncatedRecords}; trials: ${s.trials}; retained hypotheses: ${s.candidates}.`,
    `Complete: ${s.candidateCounts.complete}; partial: ${s.candidateCounts.partial}; syntactically ambiguous with no unmatched units: ${s.candidateCounts.ambiguous}.`,
    `Previously unknown original characters possibly recognized (union across hypotheses): ${s.unknownUnion}; maximum in one hypothesis per record summed: ${s.maxUnknownPerRecordSum}. Existing provisional characters recognized in at least one hypothesis: ${s.provisionalUnion}.`,
-   'These are separate reconstruction-assisted possibilities, not additions to the primary or provisional score, not consensus, and not a selected repair.', '',
+   'These are separate reconstruction-assisted possibilities, not additions to the primary or provisional score, and not a selected repair.', '',
    '| Record / passage | Search status | Trials | Hypotheses | Maximum previously unknown in one hypothesis | Unknown union |', '|---|---|---:|---:|---:|---:|');
   for(const r of reviews){const rec=report.records.find(x=>x.record===r.record);lines.push(`| ${r.record} / ${rec.chapter}:${rec.verse} | ${r.status} | ${r.trials} | ${r.candidates.length} | ${r.coverage.maxUnknownInOneCandidate} | ${r.coverage.unknownUnion} |`);}
-  lines.push('', 'The JSON records all retained edit hypotheses, original anchors, mapped syntax, residual unmatched fragments and candidate role observations.');
+  lines.push('', '### Agreement among retained hypotheses', '', '| Record | Search scope | Shared unknown roles | Shared unknown scope paths | Shared provisional roles | Shared provisional scope paths |', '|---|---|---:|---:|---:|---:|');
+  for(const r of reviews){const c=r.consensus.counts;lines.push(`| ${r.record} | ${r.consensus.status} | ${c.unknown.roleStatus.shared} | ${c.unknown.scopeStatus.shared} | ${c.provisional.roleStatus.shared} | ${c.provisional.scopeStatus.shared} |`);}
+  lines.push('', 'Shared means the same role or mapped grammar path occurs in every retained hypothesis (at least two). Missing observations abstain; competing paths are not resolved. Even agreement after a restricted search is conditional. The JSON links each alternative to its supporting edit ledgers and common edits, not proven necessary edits.', '', 'The JSON records all retained edit hypotheses, original anchors, mapped syntax, residual unmatched fragments and candidate role observations.');
  }
  lines.push('', '## Interpretation limits', '',...report.cautions.map(x=>`- ${x}`),'','See the companion JSON for exact source spans, candidate IDs, catalogue locations, review routes, semantic model paths and out-of-cohort records.','');
  return lines.join('\n');

@@ -30,9 +30,11 @@ The core design separates source ingestion, lossless tokenization, syntactic par
 
 ## Source integrity
 
-ASTAGS preserves supplied apparatus and main text even when OCR or transcription defects are suspected. It does not silently correct them or encode errors as edition grammar. Bounded reconstruction uses virtual candidates, explicit provenance and separate coverage metrics; uncertainty remains visible. Build 63 implements a first diagnostic-only guard-delimiter search, not automatic repair. See [ADR-056](docs/architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61).
+ASTAGS preserves supplied apparatus and main text even when OCR or transcription defects are suspected. It does not silently correct them or encode errors as edition grammar. Bounded reconstruction uses virtual candidates, explicit provenance and separate coverage metrics; uncertainty remains visible. Build 63 implements a first diagnostic-only guard-delimiter search, not automatic repair. Build 64 compares retained hypotheses and mapped scopes without promoting any candidate to semantic evidence. See [ADR-056](docs/architecture/DECISIONS.md#adr-056--immutable-source-and-explicit-reconstruction-build-61).
 
 ## Project status
+
+**Build 64 — Reconstruction hypothesis agreement and scoped dependency diagnostics (engineering preview).** Diagnostic report v4 compares all retained hypotheses on original source scalars, separating role agreement from mapped grammar-scope agreement, abstentions, competing alternatives and edit dependencies. Gen 1:6: 77 provisional characters have shared role and scope paths; none of the 25 potentially recognized unknown characters is shared across all 54 retained hypotheses. The search remains truncated; no semantic promotion or strict score change. See [Build 64](docs/builds/64.md).
 
 **Build 63 — Bounded virtual delimiter reconstruction (engineering preview).** Diagnostic report v3 explores profile-defined guard insertions, deletions and substitutions with exact original-span provenance. Gen 1:6 yields 54 partial hypotheses within a truncated 192-trial search; 25 previously unknown characters possibly recognized, separately from 94 previously provisional characters. Strict primary coverage remains 7,453/8,365 (89.10%). No selected repair or semantic promotion. See [Build 63](docs/builds/63.md).
 

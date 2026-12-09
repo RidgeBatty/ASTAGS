@@ -44,7 +44,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
-  assert.equal(r.version,'3');const ctx=r.sourceContext;
+  assert.equal(r.version,'4');const ctx=r.sourceContext;
   assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
   assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
@@ -78,6 +78,23 @@ test('private diagnostics are deterministic, account for every gap and retain so
    assert.equal(counts.unknown,c.coverage.unknown);assert.equal(counts.provisional,c.coverage.previousProvisional);assert.equal(c.coverage.roleConflicts,0);
   }
   assert.equal(unknownUnion.size,rr.coverage.unknownUnion);assert.equal(provisionalUnion.size,rr.coverage.provisionalUnion);assert.equal(Math.max(...rr.candidates.map(c=>c.coverage.unknown)),rr.coverage.maxUnknownInOneCandidate);
+  // Build 64: every gap scalar in the searched record is accounted for, even
+  // if no candidate observes it. Candidate support is not independent evidence.
+  const consensus=rr.consensus;assert.equal(consensus.status,'incomplete-search-only');assert.equal(consensus.candidateCount,54);assert.equal(consensus.distinctVirtualTexts,54);
+  const expected=(shared,partial,unsupported)=>({'shared':shared,'single-hypothesis':0,'partial-support':partial,'competing':0,'unsupported':unsupported});
+  assert.deepEqual(consensus.counts,{unknown:{roleStatus:expected(0,25,27),scopeStatus:expected(0,19,33)},provisional:{roleStatus:expected(77,17,6),scopeStatus:expected(77,17,6)}});
+  const candidateIds=new Set(rr.candidates.map(c=>c.id)),byCandidate=new Map(rr.candidates.map(c=>[c.id,c]));
+  const observations=new Set();
+  for(const row of consensus.observations){
+   assert.ok(!observations.has(row.start));observations.add(row.start);assert.equal(states.get(row.start),row.prior);assert.equal(chars(text.slice(row.start,row.end)).length,1);assert.ok(!excluded(text.slice(row.start,row.end)));
+   for(const [field,abstentions] of [['roles','roleAbstentions'],['scopes','scopeAbstentions']]){
+    const ids=[...row[field].flatMap(a=>a.candidateIds),...row[abstentions]];assert.equal(ids.length,54);assert.deepEqual(new Set(ids),candidateIds);
+    for(const a of row[field]){assert.equal(a.dependency,'whole-supporting-candidate-ledgers');for(const id of a.candidateIds){const c=byCandidate.get(id);assert.ok(c.coverage.runs.some(run=>run.start<=row.start&&run.end>=row.end&&run.role===a.role));for(const e of a.commonEdits)assert.ok(c.edits.some(x=>x.operation===e.operation&&x.originalSpan.start===e.originalSpan.start&&x.originalSpan.end===e.originalSpan.end&&x.original===e.original&&x.proposed===e.proposed));}
+     if(field==='scopes'){const spans=[a.scope.token.span,...a.scope.ancestry.flatMap(n=>n.originalSpans)];assert.ok(spans.every(s=>s.start>=rr.span.start&&s.end<=rr.span.end&&s.source.localId===ingested.source.id.localId));assert.ok(a.scope.token.span.start<=row.start&&a.scope.token.span.end>=row.end);}
+    }
+   }
+  }
+  assert.equal(observations.size,[...states.values()].filter(s=>s!=='primary').length);
   const mainPath='test-input/maintext/gen.txt',main=ingestUtf8(read(mainPath),{id:{edition:profile.edition,kind:'source',localId:mainPath},role:'main-text',provenance:{origin:mainPath,rights:'restricted'},formatting:{status:'not-provided'}}).source;
   assert.equal(ctx.mainLexicalObservations.length,3);assert.equal(new Set(ctx.mainLexicalObservations.map(x=>x.span.start)).size,3);
   for(const row of ctx.mainLexicalObservations){assert.deepEqual(row.span.source,main.id);assert.ok(main.text.slice(row.span.start,row.span.end));assert.ok(row.records.every(id=>recById.has(id)));}

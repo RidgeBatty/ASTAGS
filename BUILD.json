@@ -1,6 +1,6 @@
 {
-  "build": 63,
-  "baseBuild": 62,
-  "summary": "Bounded virtual delimiter reconstruction and candidate-only coverage",
-  "releaseNotes": "docs/builds/63.md"
+  "build": 64,
+  "baseBuild": 63,
+  "summary": "Reconstruction hypothesis agreement and scoped dependency diagnostics",
+  "releaseNotes": "docs/builds/64.md"
 }

@@ -1,4 +1,5 @@
 // Candidate-only structural observations; no score or semantic model is changed.
+import {reconstructionConsensus} from './reconstruction-consensus.mjs';
 import {chars,currentRoles} from './metrics.mjs';
 import {mapReconstructionSpan} from '../dist/core/index.js';
 export function reconstructionObservations(review,baseline,roleMap){
@@ -25,6 +26,6 @@ export function reconstructionObservations(review,baseline,roleMap){
    diagnostics:c.parse.diagnostics.map(d=>({...d,...(d.span?{originalSpans:mapReconstructionSpan(c,d.span)}:{})})),
    steps:c.parse.steps,coverage:{unknown,previousProvisional,roleConflicts,runs}};
  });
- return {status:review.status,reason:review.reason,limits:review.limits,trials:review.trials,steps:review.steps,rejected:review.rejected,candidates,
+ return {status:review.status,reason:review.reason,limits:review.limits,trials:review.trials,steps:review.steps,rejected:review.rejected,candidates,consensus:reconstructionConsensus(review,baseline,candidates,primary,provisional),
   coverage:{maxUnknownInOneCandidate:Math.max(0,...candidates.map(c=>c.coverage.unknown)),maxProvisionalInOneCandidate:Math.max(0,...candidates.map(c=>c.coverage.previousProvisional)),unknownUnion:union.size,provisionalUnion:provisionalUnion.size}};
 }
