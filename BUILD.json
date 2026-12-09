@@ -1,6 +1,6 @@
 {
-  "build": 69,
-  "baseBuild": 68,
-  "summary": "Comprehensive coverage and reconstruction audit",
-  "releaseNotes": "docs/builds/69.md"
+  "build": 70,
+  "baseBuild": 69,
+  "summary": "Context-aware structural role projection",
+  "releaseNotes": "docs/builds/70.md"
 }

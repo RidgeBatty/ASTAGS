@@ -36,3 +36,5 @@ main:has(#workspace-results-tab[aria-selected=true]) .intro{display:none}.run-de
 .element-inspector .reference-paragraph-location{font-size:11px;margin:0 0 4px}
 .element-inspector .reference-paragraph-text{font-family:"Gentium Plus","Noto Serif","DejaVu Serif",serif;font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .reference-paragraph-text sup,.reference-paragraph-text sub{font-size:.75em;line-height:0}
+
+[data-role=notation]{--tag-bg:#e8e9e9;--tag-fg:#4d5355}

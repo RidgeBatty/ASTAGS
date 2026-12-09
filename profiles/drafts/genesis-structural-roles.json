@@ -1,0 +1,116 @@
+{
+  "id": "genesis-structural-roles",
+  "version": "0.1",
+  "profile": {
+    "id": "svtg-genesis-1974-profile",
+    "version": "0.27"
+  },
+  "edition": {
+    "id": "svtg-genesis-1974",
+    "version": "0.1"
+  },
+  "entries": [
+    {
+      "rule": "linked-witnesses",
+      "lexicalRule": "hyphen-minus",
+      "role": "notation",
+      "description": "Linked witness connector; membership or exclusion meaning not established by this sign alone"
+    },
+    {
+      "rule": "linked-tail",
+      "lexicalRule": "hyphen-minus",
+      "role": "notation",
+      "description": "Linked witness connector; membership or exclusion meaning not established by this sign alone"
+    },
+    {
+      "rule": "range-dash",
+      "lexicalRule": "em-dash",
+      "role": "notation",
+      "description": "Written range delimiter; exact target may remain unresolved"
+    },
+    {
+      "rule": "range-dash",
+      "lexicalRule": "hyphen-minus",
+      "role": "notation",
+      "description": "Written range delimiter; exact target may remain unresolved"
+    },
+    {
+      "rule": "version-exclusion",
+      "lexicalRule": "hyphen-minus",
+      "role": "notation",
+      "description": "Version-local exclusion connector; excluded identity may remain unresolved"
+    },
+    {
+      "rule": "nested-variant-block",
+      "lexicalRule": "open-paren",
+      "role": "notation",
+      "description": "Nested alternative delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "nested-variant-block",
+      "lexicalRule": "close-paren",
+      "role": "notation",
+      "description": "Nested alternative delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "counter-citation-clause",
+      "lexicalRule": "open-paren",
+      "role": "notation",
+      "description": "Citation-local counter-evidence delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "counter-citation-clause",
+      "lexicalRule": "close-paren",
+      "role": "notation",
+      "description": "Citation-local counter-evidence delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "counter-group-clause",
+      "lexicalRule": "open-paren",
+      "role": "notation",
+      "description": "Group counter-evidence delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "counter-group-clause",
+      "lexicalRule": "close-paren",
+      "role": "notation",
+      "description": "Group counter-evidence delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "counter-named-clause",
+      "lexicalRule": "open-paren",
+      "role": "notation",
+      "description": "Named-witness counter-evidence delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "counter-named-clause",
+      "lexicalRule": "close-paren",
+      "role": "notation",
+      "description": "Named-witness counter-evidence delimiter; attachment and interpretation remain independently evaluated"
+    },
+    {
+      "rule": "written-ellipsis",
+      "lexicalRule": "period",
+      "role": "notation",
+      "description": "Written discontinuity marker; intervening text not inferred"
+    },
+    {
+      "rule": "spaced-citation-author",
+      "lexicalRule": "latin",
+      "role": "citation-author",
+      "description": "Written citation-author expression; identity not established by syntax"
+    },
+    {
+      "rule": "locator-number",
+      "lexicalRule": "integer",
+      "role": "citation-locator",
+      "description": "Written bibliographic locator component; unit not established by syntax"
+    },
+    {
+      "rule": "dialogue-spaced-locator",
+      "lexicalRule": "latin",
+      "role": "citation-locator",
+      "description": "Written locator continuation suffix; no additional locator inferred"
+    }
+  ]
+}

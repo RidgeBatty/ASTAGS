@@ -28,8 +28,8 @@ function syntaxNodes(fragment){
  for(const part of fragment.recovery??[])if(part.role!=='separator'&&part.candidates.length===1)visit(part.candidates[0],'recovery');
  return rows;
 }
-export function structuralGaps(parse,roleMap){
- const primary=currentRoles(parse,roleMap),provisional=currentRoles({...parse,fragments:parse.fragments.flatMap(f=>f.framingRecovery??[])},roleMap);
+export function structuralGaps(parse,roleMap,structuralRoles){
+ const primary=currentRoles(parse,roleMap,structuralRoles),provisional=currentRoles({...parse,fragments:parse.fragments.flatMap(f=>f.framingRecovery??[])},roleMap,structuralRoles);
  const summary={eligible:0,primary:0,provisional:0,unknown:0},gaps=[];
  for(const f of parse.fragments){
   const runs=coverageRuns(parse.source.text,f.span,primary,provisional);

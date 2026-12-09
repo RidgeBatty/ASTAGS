@@ -1,15 +1,16 @@
-// Presentation only: roles are projections of the semantic model, never a second parser.
+// Presentation only: roles are projections of the semantic model or bound syntax, never a second parser.
+import {projectStructuralRoles} from '../dist/core/structural-roles.js';
 export const roles = {
   lemma:'Lemma', variant:'Variant', witness:'Witness notation', citation:'Citation',
   operator:'Operator', qualification:'Qualification', note:'Note / reference',
-  relation:'Evidence relationship', unsupported:'Uninterpreted source'
+  relation:'Evidence relationship', notation:'Structural notation', unsupported:'Uninterpreted source'
 };
 const key = id => JSON.stringify([id.edition.id,id.edition.version,id.kind,id.localId]);
 function valid(doc,span){
   const boundary=n=>Number.isSafeInteger(n)&&n>=0&&n<=doc.text.length&&!(n>0&&n<doc.text.length&&/[\uD800-\uDBFF]/.test(doc.text[n-1])&&/[\uDC00-\uDFFF]/.test(doc.text[n]));
   return span?.source&&key(span.source)===key(doc.id)&&boundary(span.start)&&boundary(span.end)&&span.start<span.end;
 }
-const priority = {unsupported:0,relation:1,operator:2,lemma:3,variant:4,witness:5,citation:6,note:7,qualification:8};
+const priority = {notation:0,unsupported:0,relation:1,operator:2,lemma:3,variant:4,witness:5,citation:6,note:7,qualification:8};
 // Split at every annotation boundary. Overlapping roles remain selectable, without
 // nesting interactive elements or duplicating source. Whitespace and punctuation survive.
 export function partition(doc,annotations){
@@ -19,7 +20,7 @@ export function partition(doc,annotations){
   for(let i=0;i<boundaries.length-1;i++){const start=boundaries[i],end=boundaries[i+1];for(const a of ends.get(start)??[])active.delete(a);for(const a of starts.get(start)??[])active.add(a);const tags=[...active].sort((a,b)=>(a.span.end-a.span.start)-(b.span.end-b.span.start)||priority[b.role]-priority[a.role]||a.id-b.id);parts.push({text:doc.text.slice(start,end),tags});}
   return parts;
 }
-export function collectAnnotations(result,semanticRules){
+export function collectAnnotations(result,semanticRules,structuralRoles){
   const app=result.syntax.apparatus.source,main=result.syntax.mainText,apparatus=[],mainText=[];let serial=0;
   function add(doc,output,span,role,entry,details=[],reading,extra={}){if(!valid(doc,span))return;output.push({id:++serial,span,role,entry,details,reading,...extra});}
   const a=(span,role,entry,details,reading,extra)=>add(app,apparatus,span,role,entry,details,reading,extra);
@@ -99,6 +100,14 @@ export function collectAnnotations(result,semanticRules){
   if(!['not-configured','failed'].includes(result.semantics.status))for(const f of result.syntax.apparatus.fragments){
     if(f.framingRecovery&&c){for(const part of f.framingRecovery)candidatePart(part);continue;}
     if(['unmatched','ambiguous','incomplete'].includes(f.status)&&!result.semantics.entries.some(e=>e.span.start===f.span.start&&e.span.end===f.span.end))a(f.span,'unsupported',null,[{label:'Syntax status',text:f.status}],undefined);
+  }
+  // Expose terminal-level provenance without replacing established semantic tags
+  // or splitting existing semantic annotations into unrelated UI buttons.
+  if(structuralRoles)for(const o of projectStructuralRoles(result.syntax.apparatus,structuralRoles)){
+    const details=[{label:'Structural role',text:`${o.role} — ${o.description}`},{label:'Written terminal',text:app.text.slice(o.span.start,o.span.end)},{label:'Grammar scope',text:`${o.rule} / ${o.lexicalRule} · [${o.scope.start}, ${o.scope.end})`},{label:'Role configuration',text:`${o.configuration.id} ${o.configuration.version}`}];
+    const owner=apparatus.filter(x=>!x.provisional&&x.role!=='unsupported'&&x.role!=='notation'&&x.span.start<=o.span.start&&o.span.end<=x.span.end).sort((a,b)=>(a.span.end-a.span.start)-(b.span.end-b.span.start)||priority[b.role]-priority[a.role])[0];
+    if(owner)owner.details=[...owner.details,...details];
+    else a(o.span,'notation',null,details,undefined,{syntaxOnly:true});
   }
   return {apparatus,mainText};
 }

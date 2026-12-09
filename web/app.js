@@ -1,8 +1,8 @@
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence } from '../dist/core/index.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 512 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
-let profile, editionEvidence, editionBindings, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
+let profile, structuralRoles, editionEvidence, editionBindings, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
 const fields = [
   {role:'main-text', text:$('main-text'), file:$('main-file'), clear:$('main-clear'), info:$('main-info'), bytes:null, name:'', epoch:0, synthetic:false},
   {role:'apparatus', text:$('apparatus'), file:$('app-file'), clear:$('app-clear'), info:$('app-info'), bytes:null, name:'', epoch:0, synthetic:false}
@@ -288,8 +288,8 @@ dragHeader.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest(
 dragHeader.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const rect=libraryDialog.getBoundingClientRect();libraryDialog.style.margin='0';libraryDialog.style.left=`${Math.max(0,Math.min(innerWidth-rect.width,e.clientX-drag.x))}px`;libraryDialog.style.top=`${Math.max(0,Math.min(innerHeight-rect.height,e.clientY-drag.y))}px`;});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])dragHeader.addEventListener(type,()=>{drag=null;});
 window.addEventListener('resize',()=>{libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';});
-function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;references=[];editionEvidence=undefined;editionBindings=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
-function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure){
+function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;structuralRoles=undefined;references=[];editionEvidence=undefined;editionBindings=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No active profile');invalidate();canParse();}
+function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure,roleConfig){
   const r=loadSyntaxProfile(raw);
   if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');$('settings').open=true;}
   else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?`Göttingen Genesis · draft ${profile.version}`:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}let evidenceStatus='no edition evidence configured';
@@ -301,7 +301,8 @@ function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure){
       else try{editionBindings=bindEditionEvidence(profile,references,editionEvidence);bindingStatus=` · ${editionBindings.entries.length} draft operational reference bindings validated · ${editionBindings.entries.filter(b=>b.qualificationDefinition).length} witness qualification definitions enabled for interpretation · ${editionBindings.entries.filter(b=>b.manuscriptProvenance).length} manuscript definitions enabled · ${editionBindings.entries.filter(b=>b.versionProvenance).length} version definitions enabled · ${editionBindings.entries.filter(b=>b.citationProvenance).length} citation definitions enabled · ${editionBindings.entries.filter(b=>b.operationProvenance).length} operation definitions enabled · ${editionBindings.entries.filter(b=>b.compoundProvenance).length} compound definitions enabled · ${editionBindings.entries.filter(b=>b.editorialProvenance).length} editorial marker definitions enabled`;}
       catch(e){editionBindings=undefined;bindingStatus=` · reference bindings rejected: ${e.message}; profile-only fallback`;}
     }
-    text($('profile-status'),`${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}`);
+    let roleStatus='';if(roleConfig!==undefined){try{structuralRoles=bindStructuralRoles(roleConfig,profile);roleStatus=` · ${structuralRoles.entries.length} structural terminal selectors validated`;}catch(e){structuralRoles=undefined;roleStatus=` · structural role configuration rejected: ${e.message}`;}}
+    text($('profile-status'),`${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}${roleStatus}`);
     const framing=profile.grammar.framing,boundary=profile.lexicalRules.find(r=>r.id===framing?.boundaryRuleId);
     text($('framing-info'),boundary?`Structural framing follows the profile's ${JSON.stringify(boundary.match.value)} boundary convention${framing.boundaryContext==='padding-or-edge'?' with whitespace/edge context':''}, outside configured guards. A syntax boundary is not a verified semantic variation unit.`:'This profile treats input as one entry.');}
   fields.forEach(updateFile);refreshCorpus();canParse();
@@ -310,11 +311,12 @@ async function builtin(){
   const epoch=++profileEpoch;beginProfile();text($('profile-status'),'Loading profile and edition evidence…');
   try{
     const response=await fetch('../profiles/drafts/genesis.json',{cache:'no-store'});if(!response.ok)throw Error(`HTTP ${response.status}`);const raw=await response.text();
-    const [referenceResult,evidenceResult]=await Promise.allSettled([
+    const [referenceResult,evidenceResult,roleResult]=await Promise.allSettled([
       fetch('../profiles/drafts/genesis-references.json',{cache:'no-store'}).then(r=>r.ok?r.text():undefined),
-      fetch('/api/edition-evidence?edition=svtg-genesis-1974',{headers:libraryHeaders,cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();})
+      fetch('/api/edition-evidence?edition=svtg-genesis-1974',{headers:libraryHeaders,cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();}),
+      fetch('../profiles/drafts/genesis-structural-roles.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();})
     ]);
-    if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined);
+    if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined,roleResult.status==='fulfilled'?roleResult.value:undefined);
   }catch(e){if(epoch===profileEpoch)text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}
   finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;}}
 }
@@ -424,7 +426,7 @@ function renderReferenceSource(use){
   return excerpt;
 }
 function renderTagged(result,context){
-  const {apparatus,mainText}=collectAnnotations(result,profile?.semantics),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
+  const {apparatus,mainText}=collectAnnotations(result,profile?.semantics,structuralRoles),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
   const inspector=$('inspector-content'),clear=$('clear-inspector'),buttons=[];
   const legend=$('tag-legend');legend.replaceChildren();
   for(const [role,label] of Object.entries(roles))if([...apparatus,...mainText].some(a=>a.role===role)){const item=element('span',label,'tag-key');item.dataset.role=role;legend.append(item);}

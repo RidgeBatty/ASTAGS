@@ -1484,5 +1484,18 @@
       "semanticVersion": "0.22",
       "sha256": "81b72e1a9ec1d9675ef1c583fbe5cbd989c28b2562aa82e68017702e7acc7a04"
     }
+  },
+  "build70": {
+    "inherits": "build69",
+    "engine": {
+      "id": "astags",
+      "version": "0.1.0-alpha.1+build.70"
+    },
+    "profile": {
+      "id": "svtg-genesis-1974-profile",
+      "version": "0.27",
+      "semanticVersion": "0.22",
+      "sha256": "81b72e1a9ec1d9675ef1c583fbe5cbd989c28b2562aa82e68017702e7acc7a04"
+    }
   }
 }

@@ -2,13 +2,13 @@
 import {reconstructionConsensus} from './reconstruction-consensus.mjs';
 import {chars,currentRoles} from './metrics.mjs';
 import {mapReconstructionSpan} from '../dist/core/index.js';
-export function reconstructionObservations(review,baseline,roleMap){
- const primary=currentRoles(baseline,roleMap),provisional=currentRoles({...baseline,fragments:baseline.fragments.flatMap(f=>f.framingRecovery??[])},roleMap);
+export function reconstructionObservations(review,baseline,roleMap,structuralRoles){
+ const primary=currentRoles(baseline,roleMap,structuralRoles),provisional=currentRoles({...baseline,fragments:baseline.fragments.flatMap(f=>f.framingRecovery??[])},roleMap,structuralRoles);
  const base=baseline.source.parentSpan?.start??0,union=new Set(),provisionalUnion=new Set();
  const candidates=review.candidates.map(c=>{
   // Count uniquely matched complete fragments only, not ordinary reading recovery,
   // provisional framing, ambiguous fragments, insertions or replaced characters.
-  const roles=currentRoles({...c.parse,fragments:c.parse.fragments.filter(f=>f.status==='matched')},roleMap);
+  const roles=currentRoles({...c.parse,fragments:c.parse.fragments.filter(f=>f.status==='matched')},roleMap,structuralRoles);
   const runs=[];let unknown=0,previousProvisional=0,roleConflicts=0;
   for(const s of c.segments)for(const {c:ch,offset} of chars(c.parse.source.text.slice(s.start,s.end),s.start)){
    const role=roles.get(offset);if(!role)continue;

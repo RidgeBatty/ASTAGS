@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         local_app = ROOT/'test-input/apparatus/gen.txt'
         pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
                 'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-        page.evaluate('''async ({modules, app, annotations, profile, references, pair, evidence}) => {
+        page.evaluate('''async ({modules, app, annotations, profile, references, structuralRoles, pair, evidence}) => {
           const urls = new Map();
           function moduleUrl(name) {
             if (urls.has(name)) return urls.get(name);
@@ -64,15 +64,16 @@ with sync_playwright() as pw:
               return new Response(profile);
             }
             if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
+            if (path === '../profiles/drafts/genesis-structural-roles.json') return new Response(structuralRoles);
             const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
             if(path==='/api/corpora')return Response.json({rootLabel:'test-input',folders:[{folder:'',books:[makeBook('gen'),makeBook('isa'),{stem:'missing',main:{name:'maintext/missing.txt',size:1},app:null}]},{folder:'other',books:[makeBook('gen','other/')]}]});
             if(path.startsWith('/api/corpus?')){const params=new URLSearchParams(path.split('?')[1]);if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
             throw Error('Unexpected offline request: '+path);
           };
-          const annotationUrl = URL.createObjectURL(new Blob([annotations], {type:'text/javascript'}));
+          const annotationUrl = URL.createObjectURL(new Blob([annotations.replace('../dist/core/structural-roles.js', moduleUrl('structural-roles.js'))], {type:'text/javascript'}));
           const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl);
           await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
+        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
     else:
         page.goto(args.url)
     el = page.locator
@@ -84,6 +85,7 @@ with sync_playwright() as pw:
         expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
         expect(el('#profile-status')).to_contain_text('13 witness qualification definitions enabled for interpretation')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
+    expect(el('#profile-status')).to_contain_text('structural terminal selectors validated')
     if args.offline: assert page.evaluate('globalThis.evidenceRequests') == 1
     expect(el('#mode-documents')).to_be_checked()
     expect(el('#parse')).to_be_disabled()
@@ -112,10 +114,19 @@ with sync_playwright() as pw:
     expect(el('#diagnostics')).to_contain_text('PARSE_BOUNDARY_UNCERTAIN')
     # Mixed synthetic/manual provenance remains per field.
     expect(el('#run-metadata')).to_contain_text('apparatus: browser text field')
-    # P06: semantic role, uncertainty and exact source in the scholarly workspace.
+    # Build 70: punctuation is projected from matched grammar scope, not lexical shape.
     el('#workspace-input-tab').click()
     previous_main=el('#main-text').input_value()
     previous_app=el('#apparatus').input_value()
+    el('#main-text').fill('α β γ')
+    el('#apparatus').fill('α — γ] β 25-72-125')
+    el('#parse').click()
+    expect(el('#tagged-app')).to_have_text('α — γ] β 25-72-125')
+    el('#tagged-app .semantic-tag').filter(has_text='α — γ').first.click()
+    expect(el('#inspector-content')).to_contain_text('range-dash')
+    expect(el('#inspector-content')).to_contain_text('Structural role')
+    # P06: semantic role, uncertainty and exact source in the scholarly workspace.
+    el('#workspace-input-tab').click()
     el('#main-text').fill('α')
     el('#apparatus').fill('α 25] β rell: cf Thack 174')
     el('#parse').click()

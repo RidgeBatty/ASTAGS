@@ -1,3 +1,4 @@
+import {projectStructuralRoles} from '../dist/core/structural-roles.js';
 // Evaluation-only helpers. No legacy markers, XML or score logic in the parsing engine.
 export const METRIC_VERSION='1';
 export const excluded=c=>/\s/u.test(c)||c===']'||c===';'||c==='|';
@@ -45,10 +46,13 @@ export function projectLegacy(source,chunks){
  for(let j=0;j<output.length;j++)if(early[j]===late[j]){mapped++;const role=output[j].role;if(role&&role!=='unknown')roles.set(input[early[j]].offset,role);}
  return {status:'aligned',roles,mapped,output:output.length};
 }
-export function currentRoles(parse,ruleRoles){
+export function currentRoles(parse,ruleRoles,structuralRoles){
  const roles=new Map(),conflicts=new Set();
  function visit(node,role){role=ruleRoles[node.rule]??role;for(const child of node.children){if(child.kind==='node')visit(child.node,role);else if(child.kind==='token'&&role){for(const x of chars(parse.source.text.slice(child.span.start,child.span.end),child.span.start)){if(excluded(x.c))continue;if(roles.has(x.offset)&&roles.get(x.offset)!==role)conflicts.add(x.offset);roles.set(x.offset,role);}}}}
  for(const f of parse.fragments){if(f.status==='matched'&&f.candidates.length===1)visit(f.candidates[0]);else if(f.status==='unmatched')for(const part of f.recovery??[])if(part.role!=='separator'&&part.candidates.length===1)visit(part.candidates[0]);}
+ // Supplemental direct terminals fill only previously unclassified positions.
+ // Do not change inherited roles or revive conflicted positions.
+ if(structuralRoles)for(const observation of projectStructuralRoles(parse,structuralRoles))for(const x of chars(parse.source.text.slice(observation.span.start,observation.span.end),observation.span.start))if(!excluded(x.c)&&!roles.has(x.offset)&&!conflicts.has(x.offset))roles.set(x.offset,observation.role);
  for(const x of conflicts)roles.delete(x);return roles;
 }
 export function compareRoles(source,legacy,current){

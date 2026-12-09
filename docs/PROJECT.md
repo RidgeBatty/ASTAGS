@@ -316,3 +316,5 @@ The first conservative increment is implemented; see [M02-P06](milestones/M02-P0
 ### Build 69 — consolidated coverage and review planning
 
 The comprehensive diagnostic audit closes the Builds 56–69 review roadmap. Report v9 consolidates remaining strict gaps, conditional reconstruction and continuation leads, ordinal alignment decisions, availability evidence and out-of-cohort content without promoting any candidate. The next phase should turn verified decisions into operational profiles and regression fixtures, then establish a separate Apparatus II vertical slice. Keep source integrity and independent measurement of structural recognition, semantic resolution and review status. See ADR-064 and [Build 69](builds/69.md).
+
+**Build 70:** Bound terminal role projections make previously unlabelled matched notation inspectable without adding grammar exceptions or promoting semantic claims. They are separate from interpretation, apply only to uniquely matched whole fragments, retain token and scope spans, and measure provisional and reconstructed syntax separately. See ADR-065 and [Build 70](builds/70.md).

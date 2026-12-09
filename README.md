@@ -242,3 +242,5 @@ The library is a local read-only convenience, not a public file server. No corpu
 ## Research provenance and licensing
 
 The intended project is open source, in keeping with the 2019 research vision. The successor's license, attribution requirements and permission to redistribute historical code, schemas and apparatus texts must still be clarified. Access to an edition or a digitized text does not establish redistribution rights. Do not publish protected research material or incorporate unlicensed historical code into the successor without authorization.
+
+**Build 70 — Context-aware structural role projection.** Validated edition-specific direct-terminal selectors expose written connectors, range and local scope delimiters and citation notation in the existing syntax, without resolving their semantic meaning. Primary structural coverage is 7,620/8,365 (91.09%). See [Build 70](docs/builds/70.md).

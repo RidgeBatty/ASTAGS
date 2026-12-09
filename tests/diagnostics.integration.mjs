@@ -19,9 +19,9 @@ test('private diagnostics are deterministic, account for every gap and retain so
   const r=JSON.parse(a),s=r.summary,baseline=json('benchmark-results/gen.json'),sem=json('benchmark-results/semantic-gen.json');
   assert.deepEqual(r.engine,ENGINE_VERSION);assert.deepEqual(baseline.engine,ENGINE_VERSION);assert.deepEqual(sem.engine,ENGINE_VERSION);
   assert.equal(r.recordCohortHash,baseline.recordCohortHash);
-  assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,7453,100,812]);
+  assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,7620,102,643]);
   assert.equal(s.primary,baseline.corpus.currentRecognized);assert.equal(s.eligible,baseline.corpus.characters);assert.equal(s.provisional,baseline.recoveryCoverage.provisionalCharacters);
-  assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[85,18,912]);
+  assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[18,18,745]);
   assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],151);
   assert.equal(s.semanticCounts['operation:resolved'],sem.corpus.operations.resolved);
   assert.equal(s.semanticCounts['citation-locator:other'],sem.corpus.referenceObservations.counts['citation-locator:other']);
@@ -44,7 +44,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
-  assert.equal(r.version,'9');const ctx=r.sourceContext;
+  assert.equal(r.version,'10');const ctx=r.sourceContext;
   assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
   assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
@@ -63,7 +63,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   for(const {rec,a} of anomalyRows){assert.deepEqual(a.span.source,ingested.source.id);assert.ok(a.span.start>=rec.span.start&&a.span.end<=rec.span.end);}
   for(const rec of r.records)for(const g of rec.structural.gaps){assert.ok(g.sourceAnomalyIndices.every(i=>rec.sourceAnomalies[i]));assert.ok(g.continuationReviewRecords.every(i=>ctx.continuations.some(c=>c.record===i)));}
   // Build 63: original-only candidate coverage, no virtual edits in ordinary scores.
-  const recon=r.sourceReconstruction;assert.deepEqual(recon.summary,{records:1,truncatedRecords:1,trials:192,candidates:54,candidateCounts:{complete:0,partial:54,ambiguous:0},maxUnknownPerRecordSum:25,unknownUnion:25,provisionalUnion:94});
+  const recon=r.sourceReconstruction;assert.deepEqual(recon.summary,{records:1,truncatedRecords:1,trials:192,candidates:54,candidateCounts:{complete:0,partial:54,ambiguous:0},maxUnknownPerRecordSum:26,unknownUnion:26,provisionalUnion:96});
   const rr=recon.reviews[0],rec=recById.get(rr.record);assert.equal(rec.verse,'6');assert.equal(rr.status,'truncated');assert.equal(rr.trials,rr.limits.maxTrials);assert.equal(rr.candidates.length+Object.values(rr.rejected).reduce((a,b)=>a+b,0),rr.trials);
   assert.ok(rr.steps<=rr.limits.maxSteps);const unknownUnion=new Set(),provisionalUnion=new Set();
   const states=new Map(rec.structural.gaps.flatMap(g=>g.runs.flatMap(run=>chars(text.slice(rec.span.start+run.start,rec.span.start+run.end),rec.span.start+run.start).map(x=>[x.offset,run.state]))));
@@ -82,7 +82,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   // if no candidate observes it. Candidate support is not independent evidence.
   const consensus=rr.consensus;assert.equal(consensus.status,'incomplete-search-only');assert.equal(consensus.candidateCount,54);assert.equal(consensus.distinctVirtualTexts,54);
   const expected=(shared,partial,unsupported)=>({'shared':shared,'single-hypothesis':0,'partial-support':partial,'competing':0,'unsupported':unsupported});
-  assert.deepEqual(consensus.counts,{unknown:{roleStatus:expected(0,25,27),scopeStatus:expected(0,19,33)},provisional:{roleStatus:expected(77,17,6),scopeStatus:expected(77,17,6)}});
+  assert.deepEqual(consensus.counts,{unknown:{roleStatus:expected(0,26,23),scopeStatus:expected(0,20,29)},provisional:{roleStatus:expected(78,18,6),scopeStatus:expected(78,18,6)}});
   const candidateIds=new Set(rr.candidates.map(c=>c.id)),byCandidate=new Map(rr.candidates.map(c=>[c.id,c]));
   const observations=new Set();
   for(const row of consensus.observations){
@@ -125,7 +125,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
    }
   }
   // Build 67: source-linked interval facts are distinct from semantic availability and group identity.
-  const av=r.availabilityReview,config=json('profiles/drafts/genesis-availability.json');assert.equal(r.version,'9');assert.equal(av.configuration.sha256,hash(read('profiles/drafts/genesis-availability.json')));
+  const av=r.availabilityReview,config=json('profiles/drafts/genesis-availability.json');assert.equal(r.version,'10');assert.equal(av.configuration.sha256,hash(read('profiles/drafts/genesis-availability.json')));
   assert.deepEqual(av.summary,{assertions:123,subjects:42,records:{'draft-observations':32,'passage-not-established':5},extentOccurrences:1046,distinctApplicableAssertions:54,extentKinds:{'described-content':104,'original-text-missing':64,'supplemented-content':103,'missing-text':636,'fragmentary-content':36,'not-collated':96,'word-boundary':7},withHeaderTerms:718,withHeaderUniverse:710,withExplicitNotation:37,explicitNotationOccurrences:51,distinctExplicitNotationSpans:39,flags:{'header-candidate-vs-missing-text':467},flaggedSubjects:16,distinctFlaggedHeaderSubjectLinks:118,flaggedGroupOnly:467,missingTextWithUnavailableHeader:7,headerDefinitionUses:{'header-present':444,'header-ungrouped':32,'header-versions':32,'header-end':6,'header-start':32,'header-fragmentary':35,'header-exclusion':7},distinctHeaderTerms:147});
   const byExtent=new Map(av.assertions.map(x=>[x.id,x])),headerDefs=new Map(av.headerDefinitions.map(x=>[x.id,x]));assert.equal(byExtent.size,config.assertions.length);
   for(const [f,digest] of Object.entries(config.sourceSnapshots))assert.equal(hash(read('reference-data/sources/genesis/'+f)),digest);
@@ -163,9 +163,9 @@ test('private diagnostics are deterministic, account for every gap and retain so
    for(const rem of row.remainders){assert.equal(text.slice(rem.span.start,rem.span.end),'rell');assert.equal(rem.ordinaryState,'unresolved');assert.ok(rem.blockers.includes('draft-availability-not-authoritative'));}
   }
   const audit=r.coverageAudit;
-  assert.equal(audit.version,'1');assert.equal(audit.strict.gaps.length,85);
+  assert.equal(audit.version,'1');assert.equal(audit.strict.gaps.length,18);
   assert.deepEqual(audit.strict.partitions.map(p=>[p.action,p.fragments,p.unknown,p.provisional]),[
-   ['review-notation-and-grammar',13,501,0],['review-role-projection',66,166,0],['verify-source-and-reconstruction',2,52,100],['verify-continuation',2,68,0],['investigate-continuation-and-grammar',2,25,0]]);
+   ['review-notation-and-grammar',13,501,0],['verify-source-and-reconstruction',1,49,102],['verify-continuation',2,68,0],['investigate-continuation-and-grammar',2,25,0]]);
   const auditKeys=new Set();for(const g of audit.strict.gaps){const original=r.records.find(x=>x.record===g.record).structural.gaps[g.gap];assert.deepEqual(g.span,original.originalSpan);assert.equal(g.characters,original.primaryGapCharacters);const k=JSON.stringify([g.record,g.gap]);assert.ok(!auditKeys.has(k));auditKeys.add(k);}
   const semanticKeys=new Set();for(const group of audit.semantic.queue)for(const link of group.rows){const original=r.records.find(x=>x.record===link.record).semantic.rows[link.row];assert.equal(original.field,group.field);assert.equal(original.disposition,group.disposition);assert.deepEqual(original.originalSpan,link.span);const k=JSON.stringify([link.record,link.row]);assert.ok(!semanticKeys.has(k));semanticKeys.add(k);}
   assert.equal(semanticKeys.size,s.semanticReviewOccurrences);
