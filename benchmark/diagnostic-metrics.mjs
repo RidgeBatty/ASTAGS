@@ -199,6 +199,17 @@ export function renderDiagnosticSummary(report){
   for(const rec of a.records){const r=report.records.find(r=>r.record===rec.record);for(const x of rec.observations)for(const f of x.reviewFlags)lines.push(`| ${rec.record} / ${r.chapter}:${r.verse} | ${x.siglum} | ${x.kind} | ${f} | ${x.header.length} | ${x.attestations.length} |`);}
   lines.push('', 'See availabilityReview in the JSON for all interval assertions, exact source anchors, header selectors, candidate membership paths, and explicit notation coordinates. No ordinary availability or complement was modified.');
  }
+ if(report.availabilityReconciliation){
+  const a=report.availabilityReconciliation,s=a.summary;
+  lines.push('', '## Conditional passage availability (not established witness sets)', '',
+   `${s.projectedCandidates} existing header candidates, ${s.projectedMembers} member occurrences. ${s.distinctConditionalSubjects} distinct conditionally ineligible subjects; ${s.distinctConditionalGroupHeaderLinks} distinct group-header/subject links.`,
+   'Each candidate retains the original membership and page state. Only passage-applicable draft whole-verse missing-text or not-collated assertions support a conditional restriction, subject to the existing identity candidate (including unknown registry scope). Competing extent evidence and direct/linked manuscript mentions withhold it. No positive verse-level availability follows from the remaining review pool.', '',
+   '| Disposition | Member occurrences |','|---|---:|');
+  for(const [k,v] of Object.entries(s.dispositions))lines.push(`| ${k} | ${v} |`);
+  lines.push('', `${s.opaqueTerms} unresolved/opaque term occurrences; ${s.remainders} remainder review occurrences. No aggregate or complement was expanded.`, '', '| Remainder blocker | Occurrences |','|---|---:|');
+  for(const [k,v] of Object.entries(s.remainderBlockers))lines.push(`| ${k} | ${v} |`);
+  lines.push('', 'See availabilityReconciliation in JSON for member/term links, exact extent assertion IDs, interval group-definition applicability, original mention coordinates and remainder blockers. All projected sets are explicitly incomplete.');
+ }
  if(report.ordinalAlignment){
   const o=report.ordinalAlignment;
   lines.push('', '## Conditional ordinal alignment (not activated for Genesis)', '', `Unreviewed full-entry hypotheses: ${o.summary.targets}; dependent reading-local targets: ${o.summary.readingTargets}. Only complete-passage, uniquely matched explicit entries are eligible. The exact single-word ledger must be empty; the configured ordinal must exist. No new ordinary targets or coverage.`, `Context: ${o.summary.context.within??0} within independent bounds, ${o.summary.context.outside??0} outside, ${o.summary.context['not-constrained']??0} unconstrained.`, '', '| Record | Entry | Dependent markers | Context | Reading-local targets |','|---|---:|---|---|---:|');

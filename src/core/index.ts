@@ -33,3 +33,5 @@ export * from './alignment-review.js';
 export {inspectOrdinalAlignment} from './ordinal-alignment.js';
 
 export * from './availability-review.js';
+
+export * from './availability-reconciliation.js';

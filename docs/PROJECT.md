@@ -56,6 +56,8 @@ Where group expansion is possible, retain both the original group notation and i
 
 **Build 67:** A separate source-linked draft passage extent review compares manually extracted manuscript descriptions and header conventions with ordinary parsed candidates. Physical extent, collation history, supplementation and page-level header evidence remain separate from actual availability and reading attestation. No draft observation authorizes filtering a witness set or computing a remainder. See [ADR-062](architecture/DECISIONS.md) and [Build 67](builds/67.md).
 
+**Build 68:** Conditional availability review uses the existing passage-scoped group membership and exact qualified member candidates, withholding conditional exclusions when extent facts or explicit mentions compete. It keeps original page state and group definitions, records draft premises, and leaves remainder and aggregate expansion unresolved. No positive availability follows from a retained candidate. See ADR-063 and [Build 68](builds/68.md).
+
 ### 3.4 Reliable, interoperable data
 
 Produce machine-readable data with precise source references, stable identifiers, typed relationships and explicit uncertainty. Support TEI-derived XML (initially including the existing XS:SVTG vocabulary where appropriate), structured JSON and later database or research-specific exports. Validate exported documents against the intended schema version and check semantic constraints separately.
