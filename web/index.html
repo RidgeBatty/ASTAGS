@@ -4,13 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ASTAGS · Research beta</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/astags-mark.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="brand"><strong>ASTAGS</strong></div><span class="release-stage">Research beta</span></header>
+  <header class="top">
+    <div class="brand"><img class="brand-mark" src="./assets/astags-mark-mono.svg" width="32" height="32" alt=""><strong>ASTAGS</strong></div>
+    <div class="header-actions"><span class="release-stage">Research beta</span><button id="header-about" class="header-link" type="button" aria-haspopup="dialog">About</button></div>
+  </header>
   <main>
-    <div class="intro"><h1>Sources</h1><button id="example" class="secondary" type="button" disabled>Example passage</button></div>
+    <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
+      <img class="welcome-mark" src="./assets/astags-mark.svg" width="88" height="88" alt="">
+      <h1 id="welcome-heading">ASTAGS</h1>
+      <p class="welcome-expansion">Automated Semantic Tagging of the Göttingen Septuagint Apparatus</p>
+      <p class="welcome-description">Read the main text and critical apparatus, inspect automated interpretations and their supporting evidence, and compare them with the source notation.</p>
+      <div class="welcome-actions">
+        <button id="welcome-open" type="button" aria-haspopup="dialog" disabled><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15"/></svg>Open corpus…</button>
+        <button id="welcome-example" class="secondary" type="button" disabled>Example passage</button>
+      </div>
+      <p id="welcome-status" class="hint welcome-status" role="status" data-state="neutral">Loading edition…</p>
+      <button id="welcome-sources" class="text-button welcome-link" type="button">Sources &amp; settings</button>
+      <noscript><p class="hint">JavaScript is required to analyze and display the apparatus.</p></noscript>
+    </section>
+    <div id="research-workspace" hidden>
+    <div class="intro"><h1 id="sources-heading" tabindex="-1">Sources</h1><button id="example" class="secondary" type="button" disabled>Example passage</button></div>
     <nav id="workspace-tabs" class="tabs workspace-tabs" role="tablist" aria-label="Workspace">
       <button id="workspace-input-tab" type="button" role="tab" aria-selected="true" aria-controls="workspace-input">Sources</button>
       <button id="workspace-results-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-results" tabindex="-1" disabled>Passage</button>
@@ -31,7 +49,7 @@
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
         <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
         <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
-        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P01</p></div>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P02</p></div>
       </details>
       <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
@@ -96,6 +114,7 @@
         <details id="run-details" class="run-details"><summary>Analysis details</summary><p id="summary" class="hint">Select a passage or analyze an excerpt.</p><p id="interchange-status" class="hint" role="status"></p></details>
       </div>
     </section>
+    </div>
     <footer>ASTAGS · Research beta · Automated interpretations have not been independently verified.</footer>
   </main>
 <dialog id="corpus-dialog" aria-labelledby="library-heading" class="corpus-dialog">
@@ -107,6 +126,25 @@
     <p id="library-status" class="hint" role="status">Loading library…</p>
   </div>
   <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary">Refresh</button><button id="library-load" type="button" disabled>Open corpus</button></div>
+</dialog>
+<dialog id="about-dialog" class="about-dialog" aria-labelledby="about-heading">
+  <header class="about-header"><div class="about-title"><img src="./assets/astags-mark.svg" width="40" height="40" alt=""><div><h2 id="about-heading">About ASTAGS</h2><p class="hint">Research beta</p></div></div><button id="about-close" type="button" class="secondary" autofocus>Close</button></header>
+  <div class="about-body">
+    <p class="about-expansion">Automated Semantic Tagging of the Göttingen Septuagint Apparatus</p>
+    <section aria-labelledby="about-project-heading"><h3 id="about-project-heading">The project</h3>
+      <p>ASTAGS identifies lemmas, variant readings, witnesses, citations and other elements in critical apparatuses and links them to the associated main text. It builds on the research of Tuukka Kauhanen and Hannu Kalavainen, presented in 2019, and develops an edition-independent interpretation engine.</p>
+      <p>The historical 2020 Python proof of concept by Job Purho informs the current implementation.</p>
+    </section>
+    <section aria-labelledby="about-edition-heading"><h3 id="about-edition-heading">Current edition and limitations</h3>
+      <p>The available edition profile is based on John William Wevers’s <cite>Genesis</cite> (Göttingen Septuagint, 1974). The local corpus contains sample apparatus passages, not a complete annotated edition. Apparatus I supports automated interpretation; Apparatus II is displayed as source text.</p>
+      <p>Automated interpretations are provisional and have not been independently verified. Highlighting indicates recognized roles, not scholarly approval. Missing or ambiguous interpretations and incomplete source evidence remain visible. Review the original notation and supporting evidence before citing an interpretation.</p>
+    </section>
+    <section aria-labelledby="about-cite-heading"><h3 id="about-cite-heading">How to cite</h3>
+      <p>For the research foundation:</p>
+      <p class="citation-text">Kauhanen, Tuukka, and Hannu Kalavainen. “Automated Semantic Tagging of the Göttingen Septuagint Apparatus.” Paper presented at the SBL Annual Meeting, San Diego, 2019.</p>
+      <p>When citing the application, include ASTAGS (Research beta), the edition and passage, the engine and edition-profile versions, the URL used and the date of access. Retain the analysis JSON when reproducibility is needed. Version information is available in Sources → Edition &amp; advanced settings and in the Analysis details (JSON) export.</p>
+    </section>
+  </div>
 </dialog>
 <div id="annotation-tooltip" role="tooltip" hidden><div id="annotation-tooltip-body"></div></div>
 </body>

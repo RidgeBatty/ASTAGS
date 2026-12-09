@@ -34,7 +34,7 @@ ASTAGS preserves supplied apparatus and main text even when OCR or transcription
 
 ## Project status
 
-**Current development priority — M03: Researcher Beta & Web Readiness.** [M03-P01](docs/milestones/M03-P01.md) establishes the researcher-facing presentation while retaining the Build 70 engine checkpoint. The user-provided full snapshots are independently numbered; overlay deliveries use milestone/purpose names. See the [M03 plan](docs/milestones/M03.md). The hosted beta is not yet released.
+**Current development priority — M03: Researcher Beta & Web Readiness.** [M03-P01](docs/milestones/M03-P01.md) establishes the researcher-facing presentation; [M03-P02](docs/milestones/M03-P02.md) adds the application identity, welcome state and About/citation guidance. Both retain the Build 70 engine checkpoint. The user-provided full snapshots are independently numbered; overlay deliveries use milestone/purpose names. See the [M03 plan](docs/milestones/M03.md). The hosted beta is not yet released.
 
 **Build 66 — Reviewed ordinal counting contract (engineering preview).** Diagnostic report v6 evaluates 29 conditional complete lemma targets and 15 dependent reading targets; Genesis activation is deferred pending review of the counting convention. Ordinary structural and semantic results remain unchanged. See [Build 66](docs/builds/66.md).
 

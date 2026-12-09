@@ -32,52 +32,131 @@ with sync_playwright() as pw:
         evidence = {'manifest': manifest, 'files': {d['file']:(evidence_dir/d['file']).read_text(encoding='utf-8') for d in declarations['sourceDocuments'] + declarations['evidenceFiles']}}
     if args.require_evidence and not evidence:
         raise RuntimeError('Required Genesis evidence collection is missing')
-    if args.offline:
-        html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
-        html = html.replace('<link rel="stylesheet" href="./style.css">', '').replace('<script type="module" src="./app.js"></script>', '')
-        page.set_content(html)
-        page.add_style_tag(content=(ROOT / 'web/style.css').read_text(encoding='utf-8'))
-        modules = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'dist/core').glob('*.js')}
-        # Synthetic library fixture, plus real Genesis data when privately installed.
-        local_main = ROOT/'test-input/maintext/gen.txt'
-        local_app = ROOT/'test-input/apparatus/gen.txt'
-        pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
-                'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-        page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, pair, evidence}) => {
-          const urls = new Map();
-          function moduleUrl(name) {
-            if (urls.has(name)) return urls.get(name);
-            const code = modules[name].replace(/(['"])\\.\\/([a-z-]+\\.js)\\1/g, (_,q,file) => q+moduleUrl(file)+q);
-            const url = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
-            urls.set(name,url); return url;
-          }
-          globalThis.evidenceRequests = 0;
-          globalThis.fetch = async (path) => {
-            if (path === '/api/edition-evidence?edition=svtg-genesis-1974') {
-              globalThis.evidenceRequests++;
-              if(globalThis.failEvidence === 'invalid') return Response.json({manifest:'{}', files:{}});
-              if(globalThis.failEvidence || !evidence) return new Response('Missing',{status:404});
-              return Response.json(globalThis.evidenceOverride ?? evidence);
-            }
-            if (path === '../profiles/drafts/genesis.json') {
-              if(globalThis.failBindings){const altered=JSON.parse(profile);altered.evidenceBindings.entries[0].references[0].recordId='missing-binding-record';return new Response(JSON.stringify(altered));}
-              return new Response(profile);
-            }
-            if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
-            if (path === '../profiles/drafts/genesis-structural-roles.json') return new Response(structuralRoles);
-            const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
-            if(path==='/api/corpora')return Response.json({rootLabel:'test-input',folders:[{folder:'',books:[makeBook('gen'),makeBook('isa'),{stem:'missing',main:{name:'maintext/missing.txt',size:1},app:null}]},{folder:'other',books:[makeBook('gen','other/')]}]});
-            if(path.startsWith('/api/corpus?')){const params=new URLSearchParams(path.split('?')[1]);if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
-            throw Error('Unexpected offline request: '+path);
-          };
-          const annotationUrl = URL.createObjectURL(new Blob([annotations.replace('../dist/core/structural-roles.js', moduleUrl('structural-roles.js'))], {type:'text/javascript'}));
-          const presentationUrl = URL.createObjectURL(new Blob([presentation], {type:'text/javascript'}));
-          const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl).replace('./presentation.js', presentationUrl);
-          await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-        }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
-    else:
-        page.goto(args.url)
+    def load_app(page):
+        if args.offline:
+            html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+            html = html.replace('<link rel="stylesheet" href="./style.css">', '').replace('<script type="module" src="./app.js"></script>', '')
+            # Serve the exact authored marks as data URIs only in the offline harness.
+            for name in ['astags-mark.svg', 'astags-mark-mono.svg']:
+                data = base64.b64encode((ROOT/'web/assets'/name).read_bytes()).decode()
+                html = html.replace('./assets/'+name, 'data:image/svg+xml;base64,'+data)
+            page.set_content(html)
+            page.add_style_tag(content=(ROOT / 'web/style.css').read_text(encoding='utf-8'))
+            modules = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'dist/core').glob('*.js')}
+            # Synthetic library fixture, plus real Genesis data when privately installed.
+            local_main = ROOT/'test-input/maintext/gen.txt'
+            local_app = ROOT/'test-input/apparatus/gen.txt'
+            pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
+                    'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
+            page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, pair, evidence}) => {
+              const urls = new Map();
+              function moduleUrl(name) {
+                if (urls.has(name)) return urls.get(name);
+                const code = modules[name].replace(/(['"])\\.\\/([a-z-]+\\.js)\\1/g, (_,q,file) => q+moduleUrl(file)+q);
+                const url = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
+                urls.set(name,url); return url;
+              }
+              globalThis.evidenceRequests = 0;
+              globalThis.fetch = async (path) => {
+                if (path === '/api/edition-evidence?edition=svtg-genesis-1974') {
+                  globalThis.evidenceRequests++;
+                  if(globalThis.failEvidence === 'invalid') return Response.json({manifest:'{}', files:{}});
+                  if(globalThis.failEvidence || !evidence) return new Response('Missing',{status:404});
+                  return Response.json(globalThis.evidenceOverride ?? evidence);
+                }
+                if (path === '../profiles/drafts/genesis.json') {
+                  if(globalThis.failBindings){const altered=JSON.parse(profile);altered.evidenceBindings.entries[0].references[0].recordId='missing-binding-record';return new Response(JSON.stringify(altered));}
+                  return new Response(profile);
+                }
+                if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
+                if (path === '../profiles/drafts/genesis-structural-roles.json') return new Response(structuralRoles);
+                const makeBook = (stem,folder='') => ({stem,main:{name:`${folder}maintext/${stem}.txt`,size:atob(pair.main).length},app:{name:`${folder}apparatus/${stem}.txt`,size:atob(pair.app).length}});
+                if(path==='/api/corpora')return Response.json({rootLabel:'test-input',folders:[{folder:'',books:[makeBook('gen'),makeBook('isa'),{stem:'missing',main:{name:'maintext/missing.txt',size:1},app:null}]},{folder:'other',books:[makeBook('gen','other/')]}]});
+                if(path.startsWith('/api/corpus?')){const params=new URLSearchParams(path.split('?')[1]);if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
+                throw Error('Unexpected offline request: '+path);
+              };
+              const annotationUrl = URL.createObjectURL(new Blob([annotations.replace('../dist/core/structural-roles.js', moduleUrl('structural-roles.js'))], {type:'text/javascript'}));
+              const presentationUrl = URL.createObjectURL(new Blob([presentation], {type:'text/javascript'}));
+              const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl).replace('./presentation.js', presentationUrl);
+              await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
+            }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
+        else:
+            page.goto(args.url)
+    def new_page():
+        p = browser.new_page(viewport={'width': 1280, 'height': 900})
+        p.on('pageerror', lambda error: errors.append(str(error)))
+        load_app(p)
+        return p
+
+    load_app(page)
     el = page.locator
+    expect(el('#welcome')).to_be_visible()
+    expect(el('#research-workspace')).to_be_hidden()
+    expect(el('#welcome-open')).to_be_enabled()
+    expect(el('#welcome-example')).to_be_enabled()
+    expect(el('#welcome-heading')).to_have_text('ASTAGS')
+    expect(el('.welcome-expansion')).to_have_text('Automated Semantic Tagging of the Göttingen Septuagint Apparatus')
+    expect(el('#welcome-status')).to_have_attribute('data-state', 'neutral' if evidence else 'partial')
+    assert el('.welcome-mark').evaluate('(img)=>img.complete && img.naturalWidth>0')
+    assert el('.brand-mark').evaluate('(img)=>img.complete && img.naturalWidth>0')
+    # About is available before entering the workspace and returns focus to its opener.
+    page.set_viewport_size({'width':390,'height':650})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    el('#header-about').click()
+    expect(el('#about-dialog')).to_be_visible()
+    expect(el('#about-close')).to_be_focused()
+    expect(el('#about-dialog')).to_contain_text('Kauhanen, Tuukka, and Hannu Kalavainen')
+    expect(el('#about-dialog')).to_contain_text('Apparatus II is displayed as source text')
+    assert el('#about-dialog').bounding_box()['height']<=650
+    assert el('.about-body').evaluate('(body)=>body.scrollHeight>body.clientHeight')
+    page.keyboard.press('Escape')
+    expect(el('#about-dialog')).to_be_hidden()
+    expect(el('#header-about')).to_be_focused()
+    expect(el('#welcome')).to_be_visible()
+    page.set_viewport_size({'width':1280,'height':900})
+    if args.offline or (ROOT/'test-input/maintext/gen.txt').is_file() and (ROOT/'test-input/apparatus/gen.txt').is_file():
+        el('#welcome-open').click()
+        expect(el('#library-load')).to_be_enabled()
+        el('#library-close').click()
+        expect(el('#welcome-open')).to_be_focused()
+        expect(el('#welcome')).to_be_visible()
+        expect(el('#research-workspace')).to_be_hidden()
+        if args.offline:
+            page.evaluate('globalThis.failCorpusRead=true')
+            el('#welcome-open').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
+            expect(el('#library-status')).to_contain_text('Previous corpus unchanged')
+            page.keyboard.press('Escape');expect(el('#welcome')).to_be_visible()
+            page.evaluate('globalThis.failCorpusRead=false')
+        el('#welcome-open').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
+        expect(el('#welcome')).to_be_hidden()
+        expect(el('#research-workspace')).to_be_visible()
+        expect(el('#tagged-view')).to_be_visible()
+        expect(el('#result-heading')).to_be_focused()
+        before=el('#tagged-app').text_content()
+        el('#header-about').click();expect(el('#about-dialog')).to_be_visible();el('#about-close').click()
+        expect(el('#header-about')).to_be_focused()
+        expect(el('#tagged-view')).to_be_visible()
+        assert el('#tagged-app').text_content()==before
+    page.close()
+    page = new_page();el=page.locator
+    el('#welcome-sources').click()
+    expect(el('#welcome')).to_be_hidden()
+    expect(el('#workspace-input')).to_be_visible()
+    expect(el('#sources-heading')).to_be_focused()
+    expect(el('#mode-documents')).to_be_checked()
+    expect(el('#parse')).to_be_disabled()
+    page.close()
+    page = new_page();el=page.locator
+    expect(el('#welcome-example')).to_be_enabled()
+    el('#welcome-example').click()
+    expect(el('#welcome')).to_be_hidden()
+    expect(el('#workspace-input')).to_be_visible()
+    expect(el('#mode-manual')).to_be_checked()
+    expect(el('#parse')).to_be_enabled()
+    expect(el('#sources-heading')).to_be_focused()
+    print('PASS: welcome entry paths, icon assets, About focus and responsive scrolling, corpus cancellation/failure and preserved passage')
+    el = page.locator
+    el('#mode-documents').check()
     expect(el('#example')).to_be_enabled()
     build=json.loads((ROOT/'BUILD.json').read_text(encoding='utf-8'))
     expect(el('.top .release-stage')).to_have_text('Research beta')

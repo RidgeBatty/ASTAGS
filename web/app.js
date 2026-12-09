@@ -2,7 +2,11 @@ import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
-const showEditionStatus = (phase, options = {}) => displayStatus($('edition-status'), editionStatus({phase, ...options}));
+const showEditionStatus = (phase, options = {}) => {
+  const status=editionStatus({phase, ...options});
+  displayStatus($('edition-status'),status);
+  displayStatus($('welcome-status'),status);
+};
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 512 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
 let profile, structuralRoles, editionEvidence, editionBindings, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
 const fields = [
@@ -86,6 +90,17 @@ window.addEventListener('scroll',e=>{if(!(e.target instanceof Node)||!tagTooltip
 function describe(d){return `${d.severity.toUpperCase()} · ${d.code}: ${d.message}${d.span?` · ${d.span.source.localId} [${d.span.start}, ${d.span.end})`:''}${d.byteOffset!==undefined?` (byte ${d.byteOffset})`:''}${d.utf16Offset!==undefined?` (UTF-16 ${d.utf16Offset})`:''}`;}
 function tabs(id){const buttons=[...$(id).querySelectorAll('[role=tab]')];function select(button,focus=false){if(button.disabled)return;hideTagTooltip();for(const b of buttons){const active=b===button;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}if(focus)button.focus();}buttons.forEach(b=>{b.addEventListener('click',()=>select(b));b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.disabled),i=available.indexOf(b);let next;if(e.key==='ArrowRight')next=available[(i+1)%available.length];else if(e.key==='ArrowLeft')next=available[(i-1+available.length)%available.length];else if(e.key==='Home')next=available[0];else if(e.key==='End')next=available.at(-1);if(next){e.preventDefault();select(next,true);}});});return key=>select($(key));}
 const showWorkspace=tabs('workspace-tabs'), showResult=tabs('result-tabs');
+// Welcome is a single entry state, not a modal or a timer. Existing workspace
+// state is never discarded or recreated by opening About or cancelling a chooser.
+function enterWorkspace(){
+  if($('welcome').hidden)return false;
+  $('welcome').hidden=true;$('research-workspace').hidden=false;return true;
+}
+$('welcome-sources').addEventListener('click',()=>{enterWorkspace();$('sources-heading').focus();});
+$('welcome-example').addEventListener('click',()=>{enterWorkspace();$('example').click();$('sources-heading').focus();});
+const aboutDialog=$('about-dialog');
+$('header-about').addEventListener('click',()=>{hideTagTooltip();aboutDialog.showModal();});
+$('about-close').addEventListener('click',()=>aboutDialog.close());
 function invalidate(){hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Run the parser to inspect the result.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
@@ -127,7 +142,7 @@ function resetCorpus(){preferredSection=1;corpus.epoch++;corpus.title=null;corpu
 function refreshCorpus(){
   clearSelection();corpus.records=[];corpus.eligible=[];$('apparatus-sections').replaceChildren();$('record-choice').hidden=true;syncNavigation();options('corpus-chapter',[]);options('corpus-verse',[]);options('corpus-record',[]);
   for(const key of ['main','app']){const d=corpus[key];text($(`corpus-${key}-info`),corpus.errors[key]??(corpus.pending.has(key)?'Reading…':d?`${d.name} · ${d.bytes.length} bytes retained`:'No file selected'));}
-  const available=!!profile?.documentLayout;$('corpus-main').disabled=!available;$('corpus-app').disabled=!available;$('open-corpus').disabled=!available;
+  const available=!!profile?.documentLayout;$('corpus-main').disabled=!available;$('corpus-app').disabled=!available;$('open-corpus').disabled=!available;$('welcome-open').disabled=!available;
   text($('corpus-title'),corpus.title??(corpus.main&&corpus.app?'Custom source pair':copy.noCorpus));
   text($('corpus-pair'),corpus.main&&corpus.app?`${corpus.main.name} + ${corpus.app.name}`:copy.chooseCorpus);
   if(!available){text($('corpus-status'),'Selected profile has no supported full-document layout. Use Manual excerpt.');return;}
@@ -253,7 +268,9 @@ async function refreshLibrary(){
   finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
 }
 function closeLibrary(){libraryEpoch++;libraryDialog.close();}
-$('open-corpus').addEventListener('click',()=>{if(!profile?.documentLayout)return;libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';hideTagTooltip();libraryDialog.showModal();refreshLibrary();});
+function openLibrary(){if(!profile?.documentLayout)return;libraryDialog.style.left='';libraryDialog.style.top='';libraryDialog.style.margin='';hideTagTooltip();libraryDialog.showModal();refreshLibrary();}
+$('open-corpus').addEventListener('click',openLibrary);
+$('welcome-open').addEventListener('click',openLibrary);
 $('library-close').addEventListener('click',closeLibrary);
 libraryDialog.addEventListener('cancel',e=>{e.preventDefault();closeLibrary();});
 $('library-refresh').addEventListener('click',refreshLibrary);
@@ -276,8 +293,8 @@ async function loadLibraryPair(){
     if(!first)throw Error('No matching single-verse passages for the active edition profile. Check the source pair.');
     const initial=selectPassage(main.index,app.index,first.i);
     corpus.epoch++;corpus.pending.clear();corpus.errors={};corpus.main=main;corpus.app=app;corpus.title=bookLabel(book.stem);$('corpus-main').value='';$('corpus-app').value='';refreshCorpus();
-    preferredSection=1;documentView='tagged-tab';closeLibrary();navigate(initial.record.chapter,initial.record.verse,first.i);
-    if(!$('result').hidden)$('result-heading').focus();
+    preferredSection=1;documentView='tagged-tab';closeLibrary();const fromWelcome=enterWorkspace();navigate(initial.record.chapter,initial.record.verse,first.i);
+    if(!$('result').hidden)$('result-heading').focus();else if(fromWelcome)$('sources-heading').focus();
 
   }catch(e){if(epoch===libraryEpoch&&libraryDialog.open)text($('library-status'),`${e.message} Previous corpus unchanged.`);}
   finally{if(epoch===libraryEpoch&&libraryDialog.open)busyLibrary(false);}
@@ -321,7 +338,7 @@ async function builtin(){
     ]);
     if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined,roleResult.status==='fulfilled'?roleResult.value:undefined);
   }catch(e){if(epoch===profileEpoch){showEditionStatus('failed');$('settings').open=true;text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}}
-  finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;}}
+  finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;$('welcome-example').disabled=false;}}
 }
 $('profile').addEventListener('change',()=>{profileEpoch++;beginProfile();$('custom-wrap').hidden=$('profile').value!=='custom';if($('profile').value==='genesis')builtin();else{text($('profile-status'),'Choose a local profile JSON file.');$('custom').value='';}});
 $('custom').addEventListener('change',async()=>{const file=$('custom').files[0];if(!file)return;const epoch=++profileEpoch;beginProfile();showEditionStatus('loading');if(file.size>MAX_PROFILE_BYTES){showEditionStatus('failed');text($('profile-status'),`Profile exceeds ${MAX_PROFILE_BYTES} bytes.`);return;}try{const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(epoch===profileEpoch)selectProfile(raw);}catch(e){if(epoch===profileEpoch){showEditionStatus('failed');text($('profile-status'),`Cannot load profile: ${e.message}`);}}});
