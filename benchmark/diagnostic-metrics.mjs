@@ -187,6 +187,11 @@ export function renderDiagnosticSummary(report){
   for(const rec of records){const r=report.records.find(r=>r.record===rec.record);for(const x of rec.reviews){const checks=x.kind==='explicit'?x.checks:x.kind==='implicit'?[x]:[];lines.push(`| ${rec.record} / ${r.chapter}:${r.verse} | ${x.entry} | ${x.kind} | ${x.bounds.status} | ${checks.filter(c=>c.ordinalStatus==='disagree').length} | ${checks.reduce((n,c)=>n+c.windows.candidates.length,0)} |`);}}
   lines.push('', 'Occurrence numbers are counted over the full supplied excerpt in each ordinary comparison mode; bounds do not renumber occurrences. Later endpoints are not constrained by lemma-start bounds. Relaxed windows and positional lexical differences are review leads only; implicit variants are expected to differ from the main text. No candidate establishes an OCR error, a correction or a semantic target.');
  }
+ if(report.ordinalAlignment){
+  const o=report.ordinalAlignment;
+  lines.push('', '## Conditional ordinal alignment (not activated for Genesis)', '', `Unreviewed full-entry hypotheses: ${o.summary.targets}; dependent reading-local targets: ${o.summary.readingTargets}. Only complete-passage, uniquely matched explicit entries are eligible. The exact single-word ledger must be empty; the configured ordinal must exist. No new ordinary targets or coverage.`, `Context: ${o.summary.context.within??0} within independent bounds, ${o.summary.context.outside??0} outside, ${o.summary.context['not-constrained']??0} unconstrained.`, '', '| Record | Entry | Dependent markers | Context | Reading-local targets |','|---|---:|---|---|---:|');
+  for(const r of o.records)for(const h of r.hypotheses)lines.push(`| ${r.record} | ${h.entry} | ${h.dependentMarkers.map(m=>m.text).join(', ')} | ${h.context} | ${h.readingTargets.length} |`);
+ }
  if(report.sourceReconstruction){
   const {summary:s,reviews}=report.sourceReconstruction;
   lines.push('', '## Virtual delimiter reconstruction (candidate-only)', '',

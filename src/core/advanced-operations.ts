@@ -1,4 +1,4 @@
-import {alignLemma,alignWordOccurrence} from './alignment.js';
+import {alignLemma,alignWordOccurrence,type OrdinalCountingBasis} from './alignment.js';
 import {makeSpan,sourceText,type SourceDocument,type SourceSpan,type PassageRef} from './source.js';
 import type {Candidate,Interpretation,LemmaTarget,SyntaxNode} from './interpretation.js';
 import type {SemanticRules} from './semantic-profile.js';
@@ -13,7 +13,7 @@ const op=(r:SemanticReading,name:string)=>r.operation.state==='resolved'&&r.oper
 /** Advanced operation targets are a separate pass, not new contextual anchors.
  * A caller may explicitly attest complete single-passage scope; manual excerpts
  * and inherited apparatus associations must not imply passage boundaries. */
-export function resolveAdvancedOperations(entry:SemanticEntry,head:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],c:SemanticRules,completePassage:PassageRef|undefined):SemanticEntry {
+export function resolveAdvancedOperations(entry:SemanticEntry,head:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],c:SemanticRules,completePassage:PassageRef|undefined,ordinalBasis?:OrdinalCountingBasis):SemanticEntry {
   const policy=c.advancedOperations,f=c.lemmaForms,l=entry.lemma;
   if(!policy||!f||!l||entry.syntax!=='matched')return entry;
   const resolved=(value:LemmaTarget,description:string,span:SourceSpan,parents:readonly Candidate<LemmaTarget>[]=[]):Interpretation<LemmaTarget>=>({state:'resolved',selected:{value,evidence:[{kind:'rule',description:`${description}; ${policy.source}`,span},...parents.flatMap(x=>x.evidence)]}});
@@ -24,7 +24,7 @@ export function resolveAdvancedOperations(entry:SemanticEntry,head:SyntaxNode,ma
   const isWord=(t:LexicalToken)=>c.wordRuleIds.includes(t.ruleId??'');
   const isEdge=(t:LexicalToken)=>c.gapRuleIds.includes(t.ruleId??'')||policy.edgeRuleIds.includes(t.ruleId??'');
   const words=mainTokens.filter(isWord);
-  const operand=(n:SyntaxNode)=>alignLemma(n,main,mainTokens,app,appTokens,c);
+  const operand=(n:SyntaxNode)=>alignLemma(n,main,mainTokens,app,appTokens,c,ordinalBasis);
   const arc=c.arcOmission?nodes(head,c.arcOmission.entryRule):[];
   if(arc.length===1&&c.arcOmission){
     const a=nodes(arc[0]!,c.arcOmission.lemmaRule)[0];
@@ -32,7 +32,7 @@ export function resolveAdvancedOperations(entry:SemanticEntry,head:SyntaxNode,ma
     const direct=a.children.flatMap(x=>x.kind==='node'?[x.node]:[]);
     const ws=direct.filter(n=>n.rule===f.wordsRule),ms=direct.filter(n=>n.rule===f.occurrenceRule);
     if(ws.length!==1||ms.length!==2||entry.readings.length!==1||!op(entry.readings[0]!,'omission'))return entry;
-    const left=alignWordOccurrence(ws[0]!,ms[0],main,mainTokens,app,appTokens,c),right=alignWordOccurrence(ws[0]!,ms[1],main,mainTokens,app,appTokens,c);
+    const left=alignWordOccurrence(ws[0]!,ms[0],main,mainTokens,app,appTokens,c,ordinalBasis),right=alignWordOccurrence(ws[0]!,ms[1],main,mainTokens,app,appTokens,c,ordinalBasis);
     const x=segment(left),y=segment(right);
     if(!x||!y)return replace(missing('Homoioteleuton: repeated occurrence ordinals not uniquely established'));
     if(x.end>y.start)return replace(missing('Homoioteleuton: repeated anchors overlap or are reversed'));

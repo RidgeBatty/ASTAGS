@@ -1,6 +1,6 @@
 {
-  "build": 65,
-  "baseBuild": 64,
-  "summary": "Contextual lemma alignment review and source discrepancy diagnostics",
-  "releaseNotes": "docs/builds/65.md"
+  "build": 66,
+  "baseBuild": 65,
+  "summary": "Reviewed ordinal counting contract and conditional complete-target alignment",
+  "releaseNotes": "docs/builds/66.md"
 }

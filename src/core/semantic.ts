@@ -10,6 +10,7 @@ import type { ReferenceDataset } from './profile.js';
 import { resolveReferenceIdentity, resolveManuscriptClassification, resolveVersionDefinition, resolveCitationDefinitions, resolveCitationWork, resolveQualificationMeaning, resolveWitnessQualificationWithProvenance, citationRangeUnits, citationRanges, type ReferenceContext } from './reference-resolution.js';
 import { alignLemma } from './alignment.js';
 import { resolveAdvancedOperations } from './advanced-operations.js';
+import { evaluateOrdinalAlignment } from './ordinal-alignment.js';
 import { contextualAlignment } from './contextual-alignment.js';
 import { applyWitnessSets, applyScopedRemainders, interpretKopfleiste, validKopfleisteInput, type KopfleisteInput, type KopfleisteResult } from './witness-sets.js';
 import type { ParseLimits } from './parser.js';
@@ -230,7 +231,7 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
     for(const e of entries)if(e.lemma&&e.lemma.target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',e.lemma.target.reason,e.lemma.span);
   }
   // Only an explicit caller assertion of complete passage scope permits init/fin or remainder resolution.
-  if(c.advancedOperations||c.remainder?.scope)completeMainTextPassage=mainTextScope==='complete-passage'&&!!at&&at.edition?.id===main.id.edition.id&&at.edition?.version===main.id.edition.version&&typeof at.work==='string'&&!!at.work&&(!p.profile.documentLayout||at.work===p.profile.documentLayout.work)&&[at.chapter,at.verse].every(x=>typeof x==='string'&&/^\d+$/.test(x)&&Number.isSafeInteger(Number(x))&&Number(x)>0)?at:undefined;
+  if(c.advancedOperations||c.remainder?.scope||c.alignment?.ordinalCounting)completeMainTextPassage=mainTextScope==='complete-passage'&&!!at&&at.edition?.id===main.id.edition.id&&at.edition?.version===main.id.edition.version&&typeof at.work==='string'&&!!at.work&&(!p.profile.documentLayout||at.work===p.profile.documentLayout.work)&&[at.chapter,at.verse].every(x=>typeof x==='string'&&/^\d+$/.test(x)&&Number.isSafeInteger(Number(x))&&Number(x)>0)?at:undefined;
   // A complete main-text verse is not proof of complete apparatus variation units.
   // Only an explicit caller assertion of both, with a known section, permits subtraction.
   if(c.remainder?.scope&&apparatusScope==='complete-units'&&completeMainTextPassage&&section!==undefined)completeApparatusUnits=true;
@@ -244,6 +245,19 @@ export function runSemanticWorkbench(main:SourceDocument, app:SourceDocument, in
         for(let j=diagnostics.length-1;j>=0;j--){const d=diagnostics[j]!;if(d.code==='SEM_LEMMA_UNRESOLVED'&&d.span?.start===next.lemma.span.start&&d.span.end===next.lemma.span.end)diagnostics.splice(j,1);}
         if(next.lemma.target.state!=='resolved')warn('SEM_LEMMA_UNRESOLVED',next.lemma.target.reason,next.lemma.span);
       }
+    }
+  }
+  // Reviewed counting is a non-cascading second pass. Without a reviewed profile
+  // policy and complete passage assertion, the original guard remains in force.
+  if(c.alignment?.ordinalCounting&&completeMainTextPassage){
+    const policy=c.alignment.ordinalCounting, basis={description:`Reviewed single-word ordinal counting when exact ledger is empty; ${policy.source}; reviewer: ${policy.reviewer}`};
+    const matched=new Map(syntax.apparatus.fragments.filter(f=>f.status==='matched'&&f.candidates.length===1).map(f=>[`${f.span.start}:${f.span.end}`,f.candidates[0]!]));
+    for(let i=0;i<entries.length;i++){
+      const e=entries[i]!,head=matched.get(`${e.span.start}:${e.span.end}`);if(!head)continue;
+      const next=evaluateOrdinalAlignment(e,head,main,syntax.mainTokens.tokens,app,syntax.apparatus.tokens,c,completeMainTextPassage,basis);
+      if(next===e||!next.lemma)continue;
+      entries[i]=next;
+      for(let j=diagnostics.length-1;j>=0;j--){const d=diagnostics[j]!;if(d.code==='SEM_LEMMA_UNRESOLVED'&&d.span?.start===next.lemma.span.start&&d.span.end===next.lemma.span.end)diagnostics.splice(j,1);}
     }
   }
   if(c.witnessSets){

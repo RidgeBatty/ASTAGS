@@ -17,6 +17,7 @@ const comparison=(t:LexicalToken)=>t.comparison?.map(c=>c.text).join('')??t.raw;
 // Deliberately retain breathings, circumflex, diaeresis, subscript and other marks.
 const folded=(t:LexicalToken)=>comparison(t).normalize('NFD').toLowerCase().replaceAll('\u0300','\u0301').normalize('NFC');
 const within=(tokens:readonly LexicalToken[],span:SourceSpan)=>tokens.filter(t=>t.span.start>=span.start&&t.span.end<=span.end);
+export interface OrdinalCountingBasis {readonly description:string}
 type Scan = {status:'complete';candidates:Candidate<LemmaTarget>[]}|{status:'limited';reason:string};
 
 /** Compare a declared word sequence against the supplied main-text excerpt only.
@@ -70,7 +71,7 @@ function scan(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalTok
  * notation are handled separately or deferred. Occurrence counting retains the existing conservative guard:
  * if exact and expanded comparisons select different targets, do not assert an ordinal.
  */
-export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules):Interpretation<LemmaTarget>{
+export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules,ordinalBasis?:OrdinalCountingBasis):Interpretation<LemmaTarget>{
   const forms=config.lemmaForms;
   const mode=config.alignment?'configured':'exact';
   if(!forms){const r=scan(node,main,mainTokens,appTokens,config,mode);return r.status==='limited'?missing(r.reason):choose(r.candidates,r.candidates.length?'Multiple main-text occurrences; no occurrence inferred':'No matching contiguous main-text occurrence');}
@@ -82,7 +83,7 @@ export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readon
   for(const endpoint of endpoints){
     const words=nodes(endpoint,forms.wordsRule),markers=nodes(endpoint,forms.occurrenceRule);
     if(words.length!==1||markers.length>1)return missing('Lemma words or occurrence marker not unique');
-    const target=alignWordOccurrence(words[0]!,markers[0],main,mainTokens,app,appTokens,config);
+    const target=alignWordOccurrence(words[0]!,markers[0],main,mainTokens,app,appTokens,config,ordinalBasis);
     if(target.state==='unresolved'||target.state==='invalid')return ranges.length?missing(target.reason):target;
     const candidates=target.state==='resolved'?[target.selected]:[...target.candidates];
     sets.push(candidates);
@@ -100,7 +101,7 @@ export function alignLemma(node:SyntaxNode,main:SourceDocument,mainTokens:readon
 }
 
 /** Shared explicit word/ordinal resolution for advanced operations. */
-export function alignWordOccurrence(words:SyntaxNode,marker:SyntaxNode|undefined,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules):Interpretation<LemmaTarget>{
+export function alignWordOccurrence(words:SyntaxNode,marker:SyntaxNode|undefined,main:SourceDocument,mainTokens:readonly LexicalToken[],app:SourceDocument,appTokens:readonly LexicalToken[],config:SemanticRules,ordinalBasis?:OrdinalCountingBasis):Interpretation<LemmaTarget>{
     const forms=config.lemmaForms; if(!forms)return missing('Lemma form mapping missing');
     const mode=config.alignment?'configured':'exact';
     const target=scan(words,main,mainTokens,appTokens,config,mode);
@@ -120,7 +121,13 @@ export function alignWordOccurrence(words:SyntaxNode,marker:SyntaxNode|undefined
         const a=pick(exact.candidates),b=pick(possible.candidates);
         if(JSON.stringify(a?.value)!==JSON.stringify(b?.value)){
           const uncertain=[a,b].filter((x):x is Candidate<LemmaTarget>=>x!==undefined);
-          return missing('Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established',uncertain);
+          // Only a single, unmarked word; the exact ledger must be entirely empty.
+          // A complete-passage caller supplies an explicit basis (review or hypothesis).
+          const ts=within(appTokens,words.span);
+          if(!ordinalBasis||config.alignment?.comparison!=='case-and-acute-grave'||exact.candidates.length!==0||!b||ts.length!==1||!config.wordRuleIds.includes(ts[0]!.ruleId??''))return missing('Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established',uncertain);
+          selected={...b,evidence:[...b.evidence,{kind:'rule',description:ordinalBasis.description,span:marker.span}]};
+        }else{
+          selected=b;
         }
         // If a profile retains the legacy guard alongside its new comparison mode,
         // it must not be weakened by an exact-only policy.
@@ -130,7 +137,6 @@ export function alignWordOccurrence(words:SyntaxNode,marker:SyntaxNode|undefined
           const g=pick(guard.candidates);
           if(JSON.stringify(a?.value)!==JSON.stringify(g?.value))return missing('Occurrence count may change under case/accent comparison; exact ordinal not established',[a,g].filter((x):x is Candidate<LemmaTarget>=>x!==undefined));
         }
-        selected=b;
       }
       if(!selected)return missing('Occurrence marker unavailable in supplied main text');
       candidates=[{value:selected.value,evidence:[...selected.evidence,{kind:'rule',description:`Explicit occurrence selection (${raw}); ${forms.source}`,span:marker.span}]}];

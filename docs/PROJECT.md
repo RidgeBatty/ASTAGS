@@ -42,6 +42,8 @@ The target is interpretation, not simply labelling fragments of a string. A hyph
 
 Link variation units and individual readings to the appropriate portions of the base text. Support explicit and implicit lemmas, repeated words with ordinal markers, ranges, abbreviated forms, transpositions, omissions, additions and cross-passage references. The model should support insertion anchors, discontiguous spans and unresolved targets where necessary, rather than forcing every variation into a single continuous word range.
 
+**Build 66:** A reviewed, profile-owned ordinal counting policy may be applied only after ordinary alignment to a uniquely matched explicit lemma in an asserted complete passage. A separate counterfactual evaluates complete targets without adopting the convention; the Genesis profile remains unchanged. See [ADR-061](architecture/DECISIONS.md) and [Build 66](builds/66.md).
+
 Distinguish the apparatus lemma (the base-text segment under discussion) from linguistic lemmatization (identification of a dictionary headword). Morphological and lexical annotation can be added separately to base-text and variant words, supporting later linguistic queries.
 
 ### 3.3 Witness and attestation resolution

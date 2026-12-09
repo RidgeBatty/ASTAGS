@@ -29,3 +29,5 @@ export * from './source-reconstruction.js';
 export * from './reconstruction-scopes.js';
 
 export * from './alignment-review.js';
+
+export {inspectOrdinalAlignment} from './ordinal-alignment.js';

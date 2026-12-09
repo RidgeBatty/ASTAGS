@@ -44,7 +44,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
-  assert.equal(r.version,'5');const ctx=r.sourceContext;
+  assert.equal(r.version,'6');const ctx=r.sourceContext;
   assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
   assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
@@ -112,6 +112,16 @@ test('private diagnostics are deterministic, account for every gap and retain so
      for(const l of c.comparisons??[]){if(l.status!=='complete')continue;for(const w of l.occurrences)exact(w,main,a.mainSpan);const at=c.ordinal==='last'?l.occurrences.length-1:typeof c.ordinal==='number'?c.ordinal-1:-1;assert.deepEqual(l.requestedOccurrence,l.occurrences[at]??null);}
      for(const w of c.windows.candidates){exact(w.main,main,a.mainSpan);for(const q of w.words){exact(q.apparatus,ingested.source,rec.span);exact(q.main,main,a.mainSpan);}}
     }
+   }
+  }
+  // Build 66: counterfactual full-target projections remain outside the semantic model.
+  const oa=r.ordinalAlignment;assert.equal(oa.records.length,37);
+  assert.deepEqual(oa.summary,{context:{within:24,'not-constrained':5},targets:29,readingTargets:15});
+  const validateTarget=(t,container)=>{for(const w of t.kind==='segments'?t.segments:[t.anchor])exact(w,main,container);};
+  for(const a of oa.records){const arRecord=ar.records.find(x=>x.record===a.record),rec=recById.get(a.record);assert.equal(a.scope,arRecord.scope);
+   for(const h of a.hypotheses){assert.equal(a.scope,'asserted-complete-passage');assert.equal(h.status,'unreviewed-hypothesis');const row=arRecord.reviews.find(x=>x.entry===h.entry);assert.ok(row);assert.equal(row.priorState,'unresolved');assert.deepEqual(row.lemma,h.lemma);exact(h.lemma,ingested.source,rec.span);validateTarget(h.target,arRecord.mainSpan);
+    assert.ok(h.dependentMarkers.length>0);for(const w of h.dependentMarkers){exact(w,ingested.source,rec.span);assert.ok(row.checks.some(c=>c.ordinalStatus==='disagree'&&c.comparisons[0].occurrences.length===0&&c.marker?.text===w.text&&JSON.stringify(c.marker.span)===JSON.stringify(w.span)));}
+    for(const rt of h.readingTargets){exact(rt.source,ingested.source,rec.span);validateTarget(rt.target,arRecord.mainSpan);}
    }
   }
   const docs='reference-data/sources/genesis/';for(const [file,digest] of Object.entries(r.configuration.evidenceFileHashes))assert.equal(hash(read(docs+file)),digest);

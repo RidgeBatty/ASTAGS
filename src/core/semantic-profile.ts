@@ -13,6 +13,8 @@ export interface LemmaForms {
 }
 export interface AlignmentPolicy {
   readonly comparison:'exact'|'case-and-acute-grave';
+  /** Explicitly reviewed exception to the ordinal disagreement guard; never implied by comparison alone. */
+  readonly ordinalCounting?:{readonly kind:'single-word-exact-absent';readonly source:string;readonly reviewer:string;readonly status:'reviewed'};
   readonly mainTextPunctuationRuleIds:readonly string[];
   readonly source:string;
 }
@@ -85,6 +87,7 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   if(Object.hasOwn(value,'alignment')){
     const a=value.alignment;
     if(!rec(a)||!['exact','case-and-acute-grave'].includes(String(a.comparison))||typeof a.comparison!=='string'||!str(a.source)||!strings(a.mainTextPunctuationRuleIds)||!a.mainTextPunctuationRuleIds.every(id=>syntax.lexicalRules.some(r=>r.id===id&&r.tokenKind==='punctuation'&&r.match.kind==='literal')&&!(value.wordRuleIds as string[]).includes(id)&&!(value.gapRuleIds as string[]).includes(id)))throw Error('Invalid alignment policy');
+    if(Object.hasOwn(a,'ordinalCounting')){const o=a.ordinalCounting;if(!rec(o)||o.kind!=='single-word-exact-absent'||o.status!=='reviewed'||!str(o.source)||!str(o.reviewer)||a.comparison!=='case-and-acute-grave'||!value.lemmaForms)throw Error('Invalid reviewed ordinal counting policy');}
   }
   if(Object.hasOwn(value,'lemmaForms')){
     const f=value.lemmaForms;
