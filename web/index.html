@@ -52,7 +52,7 @@
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
         <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
         <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
-        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P07</p></div>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P08</p></div>
       </details>
       <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
@@ -140,6 +140,14 @@
     <section aria-labelledby="about-edition-heading"><h3 id="about-edition-heading">Current edition and limitations</h3>
       <p>The available edition profile is based on John William Wevers’s <cite>Genesis</cite> (Göttingen Septuagint, 1974). The available corpus contains sample apparatus passages, not a complete annotated edition. Apparatus I supports automated interpretation; Apparatus II is displayed as source text.</p>
       <p>Automated interpretations are provisional and have not been independently verified. Highlighting indicates recognized roles, not scholarly approval. Missing or ambiguous interpretations and incomplete source evidence remain visible. Review the original notation and supporting evidence before citing an interpretation.</p>
+    </section>
+    <section aria-labelledby="about-use-heading"><h3 id="about-use-heading">Using ASTAGS</h3>
+      <p>Open a corpus and choose a chapter, verse and apparatus section. In Annotated, select a highlighted element to inspect its interpretation; Readings organizes variation units, and Source text shows the original notation. Diagnostics identifies unresolved findings. Syntax and Tokens provide technical detail.</p>
+      <p>To evaluate a reading, select an annotation and choose Add review note, or review a variation unit or entire passage. For missing annotations, select the relevant characters in Source text and choose Review selected text. Correct interpretations are welcome as well as corrections. A saved note has a reference number; keep it if you need to refer to the submission later.</p>
+      <p>Use Export JSON to retain the analysis and its provenance. Exports may contain edition material; use them within the permissions granted for the corpus.</p>
+    </section>
+    <section aria-labelledby="about-privacy-heading"><h3 id="about-privacy-heading">Review notes and privacy</h3>
+      <p>Analysis takes place in your browser. Manual excerpts are not submitted for review. When you submit a corpus review, the project stores the note, optional initials, selected source and analysis context for scholarly evaluation. The notes are not publicly displayed and do not change the automated interpretation. Do not include personal or confidential information. The hosting service may process connection information to operate and protect the site.</p>
     </section>
     <section aria-labelledby="about-cite-heading"><h3 id="about-cite-heading">How to cite</h3>
       <p>For the research foundation:</p>

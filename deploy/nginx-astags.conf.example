@@ -39,7 +39,9 @@ server {
         proxy_pass http://127.0.0.1:8766;
     }
     location / {
-        limit_req zone=astags_reads burst=40 nodelay;
+        # One cold page load requests the ES module graph, styles, icons,
+        # profiles and corpus APIs in a short burst. Keep the sustained rate.
+        limit_req zone=astags_reads burst=80 nodelay;
         proxy_pass http://127.0.0.1:8766;
     }
 }

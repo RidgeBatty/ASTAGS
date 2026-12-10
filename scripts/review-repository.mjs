@@ -5,6 +5,9 @@ import path from 'node:path';
 import {homedir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 
+export const HOSTED_REVIEW_MAX_BYTES=64*1024*1024;
+export const decodeReviewJournal=bytes=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+
 // Outside the source tree by default so developer snapshots do not collect private notes.
 export function reviewJournalPath(){return path.resolve(process.env.ASTAGS_REVIEW_FILE||path.join(homedir(),'.astags','reviews.jsonl'));}
 export function parseReviewLines(text){
@@ -22,7 +25,7 @@ export function reviewRepository(file,{maxBytes=Infinity}={}){
     try{
       const stat=await handle.stat();if(!stat.isFile())throw Error('Review journal must be a regular file');
       if(stat.size>maxBytes)throw Object.assign(Error('Review storage limit reached. Contact the project team.'),{status:503});
-      const existing=parseReviewLines(await handle.readFile('utf8'));
+      const existing=parseReviewLines(decodeReviewJournal(await handle.readFile()));
       const previous=existing.find(r=>r.requestId===record.requestId);
       if(previous){if(previous.requestHash!==requestHash)throw Object.assign(Error('Submission ID already used for a different note'),{status:409});return previous;}
       const saved={format:'astags-research-review',version:1,id:randomUUID(),submittedAt:new Date().toISOString(),triageStatus:'new',...record,requestHash};

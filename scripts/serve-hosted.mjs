@@ -9,6 +9,7 @@ import {hostedConfig} from './hosted-config.mjs';
 import {prepareHosted} from './hosted-runtime.mjs';
 import {sha256} from './corpus-catalogue.mjs';
 import {reviewApi} from './review-api.mjs';
+import {HOSTED_REVIEW_MAX_BYTES} from './review-repository.mjs';
 const root=await realpath(fileURLToPath(new URL('../',import.meta.url)));
 const config=await hostedConfig(process.argv.slice(2));
 const {origin,port,content,journal,assets,releaseId}=await prepareHosted(root,config);
@@ -18,7 +19,7 @@ const catalogue=Buffer.from(JSON.stringify({corpora:[{...description,available:t
 const evidence=Buffer.from(JSON.stringify(content.bundle));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
 const sameOrigin=(req,post=false)=>req.headers['x-astags-request']==='1'&&(!post&&!req.headers.origin||req.headers.origin===origin.origin)&&(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin');
-const reviews=reviewApi({file:journal,authorize:req=>sameOrigin(req,true),loadPair:async id=>id===content.pair.entry.id?content.pair:null,loadProfile:async()=>content.profileText,maxJournalBytes:64*1024*1024});
+const reviews=reviewApi({file:journal,authorize:req=>sameOrigin(req,true),loadPair:async id=>id===content.pair.entry.id?content.pair:null,loadProfile:async()=>content.profileText,maxJournalBytes:HOSTED_REVIEW_MAX_BYTES});
 // Bounded in-memory fixed windows. Global limit also applies to distinct IPs.
 const WINDOW=60_000,perIp=new Map();let globalStart=0,globalCount=0,activeReviews=0;
 function allowReview(ip,now=Date.now()){

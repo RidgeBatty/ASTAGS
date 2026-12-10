@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdtempSync,mkdirSync,cpSync,writeFileSync,readFileSync,rmSync,existsSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,cpSync,writeFileSync,readFileSync,rmSync,existsSync,truncateSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -33,6 +33,11 @@ test('hosted mode fails closed, serves only approved immutable content, validate
   fails({ASTAGS_HOSTED_ORIGIN:'https://other.example.org'});
   const appPath=join(content,'test-input/apparatus/gen.txt');write(appPath,Buffer.concat([app,Buffer.from(' ')]));fails();write(appPath,app);
   const altered={...approval,files:{...approval.files,'secret.txt':sha(Buffer.from('never exposed'))}};write(approvalFile,JSON.stringify(altered));fails();write(approvalFile,JSON.stringify(approval));
+  // A damaged or over-capacity journal must not pass startup acceptance.
+  for(const bytes of [Buffer.from('{"unfinished":'),Buffer.from([0xff,0x0a])]){
+    writeFileSync(file,bytes,{mode:0o600});fails();assert.deepEqual(readFileSync(file),bytes);rmSync(file);
+  }
+  writeFileSync(file,'',{mode:0o600});truncateSync(file,64*1024*1024);fails();rmSync(file);
   const server=await startServer(env);t.after(()=>server.stop());
   const proxy={Host:'astags.example.org','X-Forwarded-Proto':'https','X-Real-IP':'192.0.2.1'},api={...proxy,'X-ASTAGS-Request':'1'},postHeaders={...api,Origin:origin,'Content-Type':'application/json'};
   const get=(p,h=proxy,method='GET')=>request(server.url,p,h,method),post=(payload,h=postHeaders,p='/api/reviews')=>request(server.url,p,h,'POST',JSON.stringify(payload));
@@ -40,6 +45,14 @@ test('hosted mode fails closed, serves only approved immutable content, validate
   const health=await get('/api/health');assert.equal(health.status,200);assert.deepEqual(health.json(),{status:'ok',application:'astags',mode:'hosted',releaseId:null});assert.equal(health.headers['cache-control'],'no-store');assert.equal((await get('/api/health',{},'GET')).status,403);assert.equal((await get('/api/health',proxy,'HEAD')).bytes.length,0);
   assert.equal((await get('/')).headers.location,'/web/');const page=await get('/web/');assert.equal(page.status,200);assert.match(page.bytes.toString(),/data-hosted="true"/);assert.match(page.headers['content-security-policy'],/frame-ancestors 'none'/);assert.ok(page.headers['strict-transport-security']);assert.equal(page.headers['access-control-allow-origin'],undefined);
   for(const p of ['/web/app.js','/web/style.css','/web/assets/astags-mark.svg','/dist/core/index.js',...profilePaths.map(x=>'/'+x)]){assert.equal((await get(p)).status,200,p);assert.equal((await get(p,proxy,'HEAD')).bytes.length,0);}
+  // Crawl the actual served browser module graph, not the repository glob or offline mock.
+  const seen=new Set(),pending=['/web/app.js'];
+  while(pending.length){const p=pending.pop();if(seen.has(p))continue;seen.add(p);const response=await get(p);assert.equal(response.status,200,p);assert.match(response.headers['content-type'],/^text\/javascript/);
+    for(const match of response.bytes.toString('utf8').matchAll(/(?:\bfrom\s*|\bimport\s*)['"](\.{1,2}\/[^'"]+\.js)['"]/g))pending.push(new URL(match[1],origin+p).pathname);
+  }
+  assert.ok(seen.size>25);assert.ok(seen.has('/web/presentation.js'));assert.ok(seen.has('/dist/core/index.js'));
+  // Cold-start browser module requests plus document, styles, icons, profiles and APIs fit the proxy burst budget.
+  assert.ok(seen.size+12<=80);console.log(`Hosted browser module graph: ${seen.size} reachable JavaScript modules`);
   for(const p of ['/README.md','/secret.txt','/hosted-approval.json','/test-input/maintext/gen.txt','/reference-data/sources/genesis/manifest.json','/benchmark-results/gen-diagnostics.json','/dist/core/parser.d.ts','/dist/core/secret.js','/private/reviews.jsonl','/api/corpora','/api/corpus?folder=','/web/%2e%2e/README.md'])assert.equal((await get(p,api)).status,404,p);
   assert.equal((await get('/web/app.js',proxy,'POST')).status,405);assert.equal((await get('/api/catalogue',proxy)).status,403);assert.equal((await get('/api/catalogue',{...api,Origin:'https://bad.example'})).status,403);
   assert.ok((await get('/api/catalogue',api)).json().corpora[0].available);

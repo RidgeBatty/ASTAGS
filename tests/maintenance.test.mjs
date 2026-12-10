@@ -30,3 +30,16 @@ test('journal quota is bounded and backup validates, never overwrites or truncat
   run(backup);assert.deepEqual(readFileSync(backup),before);assert.throws(()=>run(backup));assert.deepEqual(readFileSync(backup),before);
   writeFileSync(journal,'{"incomplete":');assert.throws(()=>run(join(root,'bad.jsonl')));assert.equal(existsSync(join(root,'bad.jsonl')),false);
 });
+
+
+test('corrupt UTF-8 in otherwise valid JSON cannot be silently replaced by append, export or backup',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'astags-utf8-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const journal=join(root,'notes.jsonl'),backup=join(root,'saved.jsonl');
+  await reviewRepository(journal).save({requestId:'old',note:'REPLACE_ME'},'hash');
+  const valid=readFileSync(journal),at=valid.indexOf('REPLACE_ME');assert.ok(at>=0);valid[at]=0xff;writeFileSync(journal,valid);
+  await assert.rejects(reviewRepository(journal).save({requestId:'new'},'hash2'),/UTF-8|encoded data/i);
+  const env={...process.env,ASTAGS_REVIEW_FILE:journal};
+  assert.throws(()=>execFileSync(process.execPath,['scripts/export-reviews.mjs','--jsonl'],{cwd,env,stdio:'pipe'}));
+  assert.throws(()=>execFileSync(process.execPath,['scripts/backup-reviews.mjs',backup],{cwd,env,stdio:'pipe'}));
+  assert.equal(existsSync(backup),false);assert.deepEqual(readFileSync(journal),valid);
+});

@@ -5,6 +5,7 @@ import path from 'node:path';
 import {canonicalDirectory,hostedOrigin,inside,loadApprovedContent,profilePaths,readRegular} from './hosted-content.mjs';
 import {assertExternalConfig} from './hosted-config.mjs';
 import {releaseIdentity} from './release-identity.mjs';
+import {HOSTED_REVIEW_MAX_BYTES,decodeReviewJournal,parseReviewLines} from './review-repository.mjs';
 export async function prepareHosted(rootPath,config,{expectedId}={}){
   const root=await canonicalDirectory(rootPath);
   const {env}=config;
@@ -21,7 +22,17 @@ export async function prepareHosted(rootPath,config,{expectedId}={}){
   }
   await access(journalDir,constants.R_OK|constants.W_OK|constants.X_OK);
   const dirStat=await lstat(journalDir);if(process.platform!=='win32'&&(dirStat.mode&0o077))throw Error('Review directory must be private (chmod 700).');
-  try{const s=await lstat(journal);if(!s.isFile()||await realpath(journal)!==journal||(process.platform!=='win32'&&(s.mode&0o077)))throw Error('Review journal must be a private regular file (chmod 600).');await access(journal,constants.R_OK|constants.W_OK);}catch(e){if(e.code!=='ENOENT')throw e;}
+  let journalStat;
+  try{journalStat=await lstat(journal);}catch(e){if(e.code!=='ENOENT')throw e;}
+  if(journalStat){
+    if(!journalStat.isFile()||await realpath(journal)!==journal||(process.platform!=='win32'&&(journalStat.mode&0o077)))throw Error('Review journal must be a private regular file (chmod 600).');
+    await access(journal,constants.R_OK|constants.W_OK);
+    // Never activate a candidate against a journal known to reject submissions.
+    // An active writer may briefly change the file; a failed check is safe to retry.
+    if(journalStat.size>=HOSTED_REVIEW_MAX_BYTES)throw Error('Review journal capacity reached; archive or migrate it before activation.');
+    try{parseReviewLines(decodeReviewJournal(await readRegular(journalDir,path.basename(journal),HOSTED_REVIEW_MAX_BYTES-1)));}
+    catch{throw Error('Review journal could not be validated. Check integrity and retry with the writer stopped if necessary.');}
+  }
   const port=Number(env.PORT??8766);if(!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid PORT');
   const content=await loadApprovedContent(contentRoot,origin.origin);
   const assets=new Map();

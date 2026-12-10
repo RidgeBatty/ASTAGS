@@ -151,6 +151,9 @@ with sync_playwright() as pw:
     expect(el('#about-dialog')).not_to_contain_text('Job Purho')
     expect(el('#about-dialog')).not_to_contain_text('Kauhanen, Tuukka')
     expect(el('#about-dialog')).to_contain_text('Apparatus II is displayed as source text')
+    expect(el('#about-dialog')).to_contain_text('Using ASTAGS')
+    expect(el('#about-dialog')).to_contain_text('Review notes and privacy')
+    expect(el('#about-dialog')).to_contain_text('not publicly displayed')
     assert el('#about-dialog').bounding_box()['height']<=650
     assert el('.about-body').evaluate('(body)=>body.scrollHeight>body.clientHeight')
     page.keyboard.press('Escape')
