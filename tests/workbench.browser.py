@@ -17,9 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--url', default='http://127.0.0.1:8765/')
 parser.add_argument('--offline', action='store_true')
+parser.add_argument('--hosted-only', action='store_true', help='Run only the offline hosted-mode smoke test')
 parser.add_argument('--require-evidence', action='store_true', help='Fail if the private Genesis evidence collection is absent')
 parser.add_argument('--chromium', default=os.environ.get('ASTAGS_CHROMIUM'), help='Optional installed Chromium executable (or ASTAGS_CHROMIUM)')
 args = parser.parse_args()
+if args.hosted_only and not args.offline:
+    parser.error("--hosted-only requires --offline")
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=args.chromium, headless=True)
@@ -34,9 +37,10 @@ with sync_playwright() as pw:
         evidence = {'manifest': manifest, 'files': {d['file']:(evidence_dir/d['file']).read_text(encoding='utf-8') for d in declarations['sourceDocuments'] + declarations['evidenceFiles']}}
     if args.require_evidence and not evidence:
         raise RuntimeError('Required Genesis evidence collection is missing')
-    def load_app(page):
+    def load_app(page, hosted=False):
         if args.offline:
             html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+            if hosted: html=html.replace('<body>', '<body data-hosted="true">')
             html = html.replace('<link rel="stylesheet" href="./style.css">', '').replace('<script type="module" src="./app.js"></script>', '')
             # Serve the exact authored marks as data URIs only in the offline harness.
             for name in ['astags-mark.svg', 'astags-mark-mono.svg']:
@@ -63,8 +67,9 @@ with sync_playwright() as pw:
               // Offline DOM uses about:blank rather than the secure loopback origin.
               if(!crypto.randomUUID)crypto.randomUUID=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;};
               globalThis.fetch = async (path,options) => {
+                if(document.body.dataset.hosted==='true'&&path.startsWith('/api/')&&(options.headers['X-ASTAGS-Request']!=='1'||options.headers['X-ASTAGS-Local']))throw Error('Invalid hosted request header');
                 if(path==='/api/reviews'){
-                  if(options.method!=='POST'||options.headers['X-ASTAGS-Local']!=='1')throw Error('Invalid review request');
+                  if(options.method!=='POST'||options.headers[document.body.dataset.hosted==='true'?'X-ASTAGS-Request':'X-ASTAGS-Local']!=='1')throw Error('Invalid review request');
                   const payload=JSON.parse(options.body);globalThis.reviewRequests.push(payload);
                   if(globalThis.failReview)return Response.json({error:'Review storage unavailable.'},{status:503});
                   return Response.json({id:'c7c34de1-57f8-4978-84c6-877df776b599',submittedAt:'2026-01-01T00:00:00.000Z'},{status:201});
@@ -100,6 +105,25 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda error: errors.append(str(error)))
         load_app(p)
         return p
+
+    if args.offline:
+        hosted_page=browser.new_page(viewport={'width':1280,'height':900})
+        hosted_page.on('pageerror', lambda error: errors.append(str(error)))
+        load_app(hosted_page, hosted=True); he=hosted_page.locator
+        expect(he('#welcome-open')).to_be_enabled();he('#welcome-open').click()
+        expect(he('#library-load')).to_be_enabled();he('#library-load').click()
+        expect(he('#result-heading')).to_have_text('Genesis 1:1');expect(he('#review-passage')).to_be_visible()
+        he('#review-passage').click();he('#review-assessment').select_option('observation');he('#review-note').fill('Hosted integration fixture');he('#review-submit').click();expect(he('#review-status')).to_contain_text('Review saved. Reference:');he('#review-close').click()
+        assert hosted_page.evaluate('globalThis.reviewRequests.length')==1
+        he('#workspace-input-tab').click();expect(he('#individual-files')).to_be_hidden()
+        he('#settings summary').first.click();expect(he('#profile')).to_be_disabled();assert he('#profile option[value=custom]').count()==0
+        he('#mode-manual').check();expect(he('#manual-panel')).to_be_visible();expect(he('#main-file')).to_be_hidden();expect(he('#app-file')).to_be_hidden()
+        expect(he('#manual-panel .hint').first).to_contain_text('not submitted for review')
+        he('#main-text').fill('λόγος');he('#apparatus').fill('λόγος] ῥῆμα 11');he('#parse').click();expect(he('#review-passage')).to_be_hidden()
+        assert not errors,errors
+        hosted_page.close();print('PASS: hosted-mode browser UI, fixed profile, no file pickers, hosted request header and catalogue-only review workflow')
+        if args.hosted_only:
+            browser.close();raise SystemExit(0)
 
     load_app(page)
     el = page.locator

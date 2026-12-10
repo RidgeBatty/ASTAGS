@@ -2,6 +2,7 @@ import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
+const hosted=document.body.dataset.hosted==='true';
 const showEditionStatus = (phase, options = {}) => {
   const status=editionStatus({phase, ...options});
   displayStatus($('edition-status'),status);
@@ -244,7 +245,7 @@ function indexFullDocument(name,bytes,role){
 }
 const libraryDialog=$('corpus-dialog'),libraryBook=$('library-book');
 let libraryEntries=[],librarySelected=null,libraryEpoch=0,libraryBusy=false;
-const libraryHeaders={'X-ASTAGS-Local':'1'};
+const libraryHeaders=hosted?{'X-ASTAGS-Request':'1'}:{'X-ASTAGS-Local':'1'};
 function libraryProblem(book){
   if(!book?.available)return book?.reason??'Corpus unavailable.';
   if($('profile').value!=='genesis'||profile?.id!==book.profileId||profile?.edition.id!==book.editionId||profile?.documentLayout?.work!==book.work)return 'Select the built-in edition profile. For custom profiles, open individual files in Sources.';
@@ -347,7 +348,7 @@ async function builtin(){
     ]);
     if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined,roleResult.status==='fulfilled'?roleResult.value:undefined);
   }catch(e){if(epoch===profileEpoch){showEditionStatus('failed');$('settings').open=true;text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}}
-  finally{if(epoch===profileEpoch){$('profile').disabled=false;$('example').disabled=false;$('welcome-example').disabled=false;}}
+  finally{if(epoch===profileEpoch){$('profile').disabled=hosted;$('example').disabled=false;$('welcome-example').disabled=false;}}
 }
 $('profile').addEventListener('change',()=>{profileEpoch++;beginProfile();$('custom-wrap').hidden=$('profile').value!=='custom';if($('profile').value==='genesis')builtin();else{text($('profile-status'),'Choose a local profile JSON file.');$('custom').value='';}});
 $('custom').addEventListener('change',async()=>{const file=$('custom').files[0];if(!file)return;const epoch=++profileEpoch;beginProfile();showEditionStatus('loading');if(file.size>MAX_PROFILE_BYTES){showEditionStatus('failed');text($('profile-status'),`Profile exceeds ${MAX_PROFILE_BYTES} bytes.`);return;}try{const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(epoch===profileEpoch)selectProfile(raw);}catch(e){if(epoch===profileEpoch){showEditionStatus('failed');text($('profile-status'),`Cannot load profile: ${e.message}`);}}});
@@ -405,9 +406,9 @@ reviewForm.addEventListener('submit',async e=>{
   if(new TextEncoder().encode(body).length>1024*1024){reviewMessage('This interpretation is too large to submit. Select a smaller source location.','error');return;}
   reviewBusy=true;reviewFields.forEach(id=>$(`review-${id}`).disabled=true);$('review-submit').disabled=true;$('review-close').disabled=true;reviewMessage('Saving review…');
   try{
-    const response=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json','X-ASTAGS-Local':'1'},body,cache:'no-store',signal:AbortSignal.timeout(30000)});
-    const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error||`Review could not be saved (HTTP ${response.status}).`),{status:response.status});
-    if(typeof data.id!=='string'||!/^[a-f0-9-]{36}$/i.test(data.id))throw Error('Submission confirmation was not received. Retry the same note.');
+    const response=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json',...libraryHeaders},body,cache:'no-store',signal:AbortSignal.timeout(30000)});
+    let data;try{data=await response.json();}catch{data={};}if(!response.ok){const fallback=response.status===429?'Too many review requests. Please retry in a minute.':response.status===413?'This interpretation is too large to submit. Select a smaller source location.':`Review could not be saved (HTTP ${response.status}).`;throw Object.assign(Error(typeof data?.error==='string'?data.error:fallback),{status:response.status});}
+    if(typeof data?.id!=='string'||!/^[a-f0-9-]{36}$/i.test(data.id))throw Error('Submission confirmation was not received. Retry the same note.');
     d.saved=true;reviewMessage(`Review saved. Reference: ${data.id}`,'saved');$('review-submit').hidden=true;$('review-close').focus();
   }catch(e){reviewMessage(`${e.message} ${e.status===409?'Copy your note before reopening the corpus or reloading the application.':'Your note remains here; retry the same submission.'}`,'error');}
   finally{reviewBusy=false;$('review-close').disabled=false;if(!d.saved){reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').disabled=false;}else $('review-close').focus();}
@@ -700,4 +701,5 @@ $('parse').addEventListener('click',()=>{parseCurrent();if(!$('result').hidden)$
 $('reparse').addEventListener('click',()=>{parseCurrent();if(!$('result').hidden)$('reparse').focus();});
 $('result-tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b&&mode==='documents')documentView=b.id;});
 $('result-tabs').addEventListener('keydown',()=>{if(mode==='documents')documentView=$('result-tabs').querySelector('[aria-selected=true]').id;});
+if(hosted){$('manual-panel').querySelector('.hint').textContent='Enter an excerpt for analysis in your browser. Manual excerpts are not submitted for review.';$('individual-files').hidden=true;$('profile').querySelector('[value=custom]').remove();$('profile').disabled=true;for(const f of fields){f.file.disabled=true;f.file.closest('.file-actions').hidden=true;}for(const id of ['corpus-main','corpus-app','custom'])$(id).disabled=true;}
 fields.forEach(updateFile);setMode('documents');builtin();

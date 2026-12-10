@@ -235,3 +235,8 @@ Report v8 adds `availabilityReconciliation`, a separate candidate-relative revie
 ### Build 70: context-aware terminal projection
 
 The existing role map is supplemented by a separately versioned, validated direct-terminal projection (`profiles/drafts/genesis-structural-roles.json`). The primary metric remains original eligible characters; only previously unclassified terminals within uniquely matched fragments are added, and earlier roles are pinned by `build70-additions.json`. Primary 7,620/8,365 (91.09%), provisional 102 and unknown 643; comparable subset 6,016/6,317. Diagnostic report v10 records the projection configuration hash and recomputes role and reconstruction observations without altering candidate syntax or semantic resolutions. Reconstruction and provisional coverage remain separate. See [Build 70](../docs/builds/70.md).
+
+
+## M03 maintenance
+
+Run `npm run clean:benchmarks` for a dry run, `npm run clean:benchmarks -- --apply` for known reproducible reports. Preserve historical comparison snapshots unless separately archived (`--include-historical` is an explicit opt-in). The active test fixtures, benchmark definitions, baseline hashes and source data are not cleanup targets. See [P07](../docs/milestones/M03-P07.md).

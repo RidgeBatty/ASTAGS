@@ -21,11 +21,16 @@
     "benchmark:semantic": "npm run build && node benchmark/semantic.mjs",
     "benchmark:diagnostics": "npm run build && node benchmark/diagnostics.mjs",
     "test:diagnostics": "npm run build && node benchmark/run.mjs && node benchmark/semantic.mjs && node --test tests/diagnostics.integration.mjs",
-    "check:release": "npm run check:p06g && node --test tests/reference-closure.integration.mjs && node benchmark/diagnostics.mjs && node --test tests/diagnostics.integration.mjs",
+    "check:release": "npm run check:p06g && node --test tests/reference-closure.integration.mjs && node benchmark/diagnostics.mjs && node --test tests/diagnostics.integration.mjs && node --test tests/hosted.integration.mjs",
     "check:p06g": "npm run check:m02 && node --test tests/edition-evidence.integration.mjs && python tests/workbench.browser.py --offline --require-evidence",
     "check:m02": "npm run check:m01 && npm run benchmark:semantic && node --test tests/semantic-benchmark.integration.mjs",
     "check:m01": "npm run check && node scripts/sync-genesis-lexicon.mjs --check && npm run test:corpus && npm run test:benchmark && npm run review:benchmark && node --test tests/m01.integration.mjs",
-    "reviews:export": "node scripts/export-reviews.mjs"
+    "reviews:export": "node scripts/export-reviews.mjs",
+    "start:hosted": "node scripts/serve-hosted.mjs",
+    "hosted:approve": "node scripts/approve-hosted-content.mjs",
+    "reviews:backup": "node scripts/backup-reviews.mjs",
+    "clean:benchmarks": "node scripts/clean-benchmarks.mjs",
+    "test:hosted": "npm run build && node --test tests/hosted.integration.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"

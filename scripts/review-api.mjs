@@ -35,20 +35,20 @@ async function body(req){
   if(total>MAX_REVIEW_BYTES)fail(413,'Review is too large.');
   try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{fail(400,'Invalid review JSON.');}
 }
-export function reviewApi({corpusRoot,file,profileFile}){
-  const repository=reviewRepository(file);
+export function reviewApi({corpusRoot,file,profileFile,authorize,loadPair=id=>readCataloguePair(corpusRoot,id),loadProfile=()=>readFile(profileFile,'utf8'),maxJournalBytes}){
+  const repository=reviewRepository(file,{maxBytes:maxJournalBytes});
   return async function handle(url,req,res){
     if(url.pathname!=='/api/reviews')return false;
     const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify(data));return true;};
     if(req.method!=='POST'){res.setHeader('Allow','POST');return reply(405,{error:'Submission only.'});}
-    if(req.headers['x-astags-local']!=='1'||(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`)||(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin'))return reply(403,{error:'Local workbench requests only.'});
+    if(authorize?!authorize(req):(req.headers['x-astags-local']!=='1'||(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`)||(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')))return reply(403,{error:'Same-origin review requests only.'});
     if(url.search)return reply(400,{error:'Unexpected query.'});
     try{
       const d=await body(req);validate(d);
-      const pair=await readCataloguePair(corpusRoot,d.corpusId);if(!pair)fail(409,'Corpus unavailable. Reopen the catalogue.');
+      const pair=await loadPair(d.corpusId);if(!pair)fail(409,'Corpus unavailable. Reopen the catalogue.');
       const revisions={main:sha256(pair.main),app:sha256(pair.app)};
       if(revisions.main!==d.revisions.main||revisions.app!==d.revisions.app)fail(409,'Corpus has changed. Reopen it before reviewing.');
-      const loaded=loadSyntaxProfile(await readFile(profileFile,'utf8'));if(loaded.status==='failed')fail(503,'Edition profile unavailable.');
+      const loaded=loadSyntaxProfile(await loadProfile());if(loaded.status==='failed')fail(503,'Edition profile unavailable.');
       const profile=loaded.profile;
       if(profile.id!==pair.entry.profileId||profile.edition.id!==pair.entry.editionId||profile.documentLayout?.work!==pair.entry.work)fail(503,'Edition profile unavailable.');
       if(d.snapshot.profile.id!==profile.id||d.snapshot.profile.version!==profile.version||d.snapshot.profile.semanticVersion!==(profile.semantics?.version??'')||d.snapshot.engine.id!==ENGINE_VERSION.id||d.snapshot.engine.version!==ENGINE_VERSION.version)fail(409,'Analysis version has changed. Reload the application.');

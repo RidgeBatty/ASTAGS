@@ -1,0 +1,27 @@
+# Example systemd unit; adjust user, installation paths and Node executable.
+[Unit]
+Description=ASTAGS hosted research beta
+After=network.target
+
+[Service]
+Type=simple
+User=astags
+Group=astags
+WorkingDirectory=/opt/astags
+Environment=NODE_ENV=production
+Environment=PORT=8766
+Environment=ASTAGS_HOSTED_ORIGIN=https://astags.example.org
+Environment=ASTAGS_HOSTED_CONTENT=/srv/astags-approved
+Environment=ASTAGS_REVIEW_FILE=/var/lib/astags/reviews.jsonl
+ExecStart=/usr/bin/node /opt/astags/scripts/serve-hosted.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/astags
+
+[Install]
+WantedBy=multi-user.target

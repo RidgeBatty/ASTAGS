@@ -1,0 +1,11 @@
+import {writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {canonicalDirectory,createApproval,inside} from './hosted-content.mjs';
+const [dir,origin,confirmation,reference,...extra]=process.argv.slice(2);
+if(!dir||!origin||confirmation!=='--confirm-authorized'||!reference||extra.length)throw Error('Usage: node scripts/approve-hosted-content.mjs CONTENT_DIR HTTPS_ORIGIN --confirm-authorized "authorization reference"');
+const root=await canonicalDirectory(dir),project=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
+if(inside(project,root)||inside(root,project))throw Error('Content directory must be separate from the source tree.');
+const approval=await createApproval(root,origin,reference);
+await writeFile(path.join(root,'hosted-approval.json'),JSON.stringify(approval,null,2)+'\n',{flag:'wx',mode:0o600});
+console.log('Pinned approved content for '+origin+'. This record is an operator assertion, not a rights determination.');
