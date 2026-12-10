@@ -1,4 +1,4 @@
-import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus, diagnosticGroups, diagnosticGroup } from './presentation.js';
+import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus, diagnosticGroups, diagnosticGroup, mainTextDisplayEdits, displaySourceSlice } from './presentation.js';
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
 import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
@@ -380,7 +380,7 @@ function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null){
   const interpretation={configuration:{structuralRoles:structuralRoles?{id:structuralRoles.id,version:structuralRoles.version}:null,editionEvidence:editionEvidence?{editionId:editionEvidence.editionId,formatVersion:editionEvidence.collection.manifest.formatVersion,sourceDocuments:editionEvidence.collection.manifest.sourceDocuments.map(({id,sha256})=>({id,sha256}))}:null,evidenceBindings:editionBindings?{version:editionBindings.version,sourceEditionId:editionBindings.sourceEditionId}:null},entries:result.semantics.entries.filter(e=>overlaps(e.span)),fragments:result.syntax.apparatus.fragments.filter(f=>overlaps(f.span)).map(f=>({span:f.span,status:f.status,candidateCount:f.candidates.length})),diagnostics:result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(doc.id)&&overlaps(d.span)),...(annotation?{annotation:{span:annotation.span,role:annotation.role,entry:annotation.entry,details:annotation.details,provisional:!!annotation.provisional,referenceUses:referenceUses(annotation)}}:{})};
   const target={kind,role:'apparatus',start:span.start,end:span.end,text:sourceText(doc,span),semanticRole};
   reviewDraft={payload:{corpusId:current.corpusId,revisions:current.revisions,recordIndex:current.recordIndex,target,snapshot:{...current.versions,interpretation}},requestId:null,serialized:null,saved:false};
-  reviewOrigin=origin;reviewForm.reset();reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').hidden=false;$('review-submit').disabled=false;$('review-close').textContent='Cancel';
+  reviewOrigin=origin;reviewForm.reset();reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').hidden=false;$('review-submit').disabled=false;
   text($('review-locator'),`${context.locator} · page ${context.page??'unknown'}`);
   text($('review-target-label'),kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
   text($('review-target-text'),target.text);reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
@@ -408,7 +408,7 @@ reviewForm.addEventListener('submit',async e=>{
     const response=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json','X-ASTAGS-Local':'1'},body,cache:'no-store',signal:AbortSignal.timeout(30000)});
     const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error||`Review could not be saved (HTTP ${response.status}).`),{status:response.status});
     if(typeof data.id!=='string'||!/^[a-f0-9-]{36}$/i.test(data.id))throw Error('Submission confirmation was not received. Retry the same note.');
-    d.saved=true;reviewMessage(`Review saved. Reference: ${data.id}`,'saved');$('review-submit').hidden=true;$('review-close').textContent='Close';$('review-close').focus();
+    d.saved=true;reviewMessage(`Review saved. Reference: ${data.id}`,'saved');$('review-submit').hidden=true;$('review-close').focus();
   }catch(e){reviewMessage(`${e.message} ${e.status===409?'Copy your note before reopening the corpus or reloading the application.':'Your note remains here; retry the same submission.'}`,'error');}
   finally{reviewBusy=false;$('review-close').disabled=false;if(!d.saved){reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').disabled=false;}else $('review-close').focus();}
 });
@@ -617,9 +617,15 @@ function renderTagged(result,context){
     for(const entry of entries){const go=element('button',`View variation unit ${entry+1}`,'secondary');go.type='button';go.addEventListener('click',()=>{$('semantic-select').value=String(entry);$('semantic-select').dispatchEvent(new Event('change'));showResult('interpretation-tab');if(mode==='documents')documentView='interpretation-tab';$('interpretation-tab').focus();});inspector.append(go);}
   }
   function renderSource(target,doc,annotations){
+    // Only the reading surface projects away main-text paragraph markers.
+    // Offsets always advance by the ORIGINAL partition length, even when the
+    // visible slice is empty. Source text, exports and reviews never use this projection.
+    const edits=doc===main?mainTextDisplayEdits(doc.text):[];
     target.replaceChildren();let offset=0;for(const part of partition(doc,annotations)){const start=offset;offset+=part.text.length;
-      if(!part.tags.length){target.append(document.createTextNode(part.text));continue;}
-      const a=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','inspector-content');button.setAttribute('aria-label',`${roles[a.role]}: ${part.text}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',e=>{hideTagTooltip();select(part.tags,button);if(e.pointerType==='touch'&&matchMedia('(max-width: 850px)').matches)goToInspector();});button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const local=[...target.querySelectorAll('.semantic-tag')],i=local.indexOf(button),next=e.key==='Home'?local[0]:e.key==='End'?local.at(-1):local[i+(e.key==='ArrowRight'?1:-1)];if(next){e.preventDefault();next.focus();}});buttons.push({button,tags:part.tags,doc,start,end:offset});target.append(button);
+      const visible=displaySourceSlice(doc.text,start,offset,edits);
+      if(!visible)continue;
+      if(!part.tags.length){target.append(document.createTextNode(visible));continue;}
+      const a=part.tags[0],button=element('button',visible,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','inspector-content');button.setAttribute('aria-label',`${roles[a.role]}: ${visible}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',e=>{hideTagTooltip();select(part.tags,button);if(e.pointerType==='touch'&&matchMedia('(max-width: 850px)').matches)goToInspector();});button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const local=[...target.querySelectorAll('.semantic-tag')],i=local.indexOf(button),next=e.key==='Home'?local[0]:e.key==='End'?local.at(-1):local[i+(e.key==='ArrowRight'?1:-1)];if(next){e.preventDefault();next.focus();}});buttons.push({button,tags:part.tags,doc,start,end:offset});target.append(button);
     }
   }
   renderSource($('tagged-main'),main,mainText);renderSource($('tagged-app'),app,apparatus);reset();clear.onclick=()=>{returnToText();reset();};

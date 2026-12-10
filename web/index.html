@@ -10,8 +10,10 @@
 </head>
 <body>
   <header class="top">
+    <div class="top-inner">
     <div class="brand"><img class="brand-mark" src="./assets/astags-mark-mono.svg" width="32" height="32" alt=""><strong>ASTAGS</strong></div>
     <div class="header-actions"><span class="release-stage">Research beta</span><button id="header-about" class="header-link" type="button" aria-haspopup="dialog">About</button></div>
+    </div>
   </header>
   <main>
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
@@ -28,11 +30,12 @@
       <noscript><p class="hint">JavaScript is required to analyze and display the apparatus.</p></noscript>
     </section>
     <div id="research-workspace" hidden>
-    <div class="intro"><h1 id="sources-heading" tabindex="-1">Sources</h1><button id="example" class="secondary" type="button" disabled>Example passage</button></div>
+    <div class="workspace-bar">
     <nav id="workspace-tabs" class="tabs workspace-tabs" role="tablist" aria-label="Workspace">
       <button id="workspace-input-tab" type="button" role="tab" aria-selected="true" aria-controls="workspace-input">Sources</button>
       <button id="workspace-results-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-results" tabindex="-1" disabled>Passage</button>
     </nav>
+    </div>
     <nav id="passage-navigation" class="passage-navigation" aria-label="Passage navigation" hidden>
       <div class="nav-book"><span class="nav-label">Book</span><strong id="navigation-book"></strong></div>
       <label>Chapter<select id="corpus-chapter" disabled><option value="">Choose…</option></select></label>
@@ -44,12 +47,12 @@
       <p id="navigation-status" class="hint" role="status"></p>
     </nav>
     <section id="workspace-input" class="panel" role="tabpanel" aria-labelledby="workspace-input-tab">
-      <div class="section-title"><h2 id="input-heading">Source selection</h2><span id="edition-name" class="edition-name">Göttingen Genesis</span></div>
+      <div class="section-title"><h2 id="sources-heading" tabindex="-1">Source selection</h2><div class="source-header-actions"><span id="edition-name" class="edition-name">Göttingen Genesis</span><button id="example" class="secondary" type="button" disabled>Example passage</button></div></div>
       <p id="edition-status" class="edition-status" role="status" data-state="neutral">Loading edition…</p>
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
         <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
         <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
-        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P04</p></div>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 70 · Presentation: M03-P06 UI refinement</p></div>
       </details>
       <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
@@ -118,7 +121,7 @@
     <footer>ASTAGS · Research beta · Automated interpretations have not been independently verified.</footer>
   </main>
 <dialog id="corpus-dialog" aria-labelledby="library-heading" class="corpus-dialog">
-  <div class="dialog-header"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Select an available critical edition.</p></div><button id="library-close" type="button" class="secondary" aria-label="Close corpus catalogue" autofocus>Cancel</button></div>
+  <div class="dialog-header"><div><h2 id="library-heading">Open corpus</h2><p class="hint">Select an available critical edition.</p></div><button id="library-close" type="button" class="dialog-close" aria-label="Close corpus catalogue" title="Close" autofocus><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dialog-body">
     <fieldset id="library-books" class="catalogue-options" disabled><legend class="catalogue-legend">Available editions</legend><div id="library-book" class="catalogue-list"></div></fieldset>
     <div id="library-detail" class="library-detail" aria-live="polite"></div>
@@ -127,7 +130,7 @@
   <div class="dialog-footer"><button id="library-refresh" type="button" class="secondary" hidden>Try again</button><button id="library-load" type="button" disabled>Open corpus</button></div>
 </dialog>
 <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-heading">
-  <header class="about-header"><div class="about-title"><img src="./assets/astags-mark.svg" width="40" height="40" alt=""><div><h2 id="about-heading">About ASTAGS</h2><p class="hint">Research beta</p></div></div><button id="about-close" type="button" class="secondary" autofocus>Close</button></header>
+  <header class="about-header"><div class="about-title"><img src="./assets/astags-mark.svg" width="40" height="40" alt=""><div><h2 id="about-heading">About ASTAGS</h2><p class="hint">Research beta</p></div></div><button id="about-close" type="button" class="dialog-close" aria-label="Close About ASTAGS" title="Close" autofocus><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="about-body">
     <p class="about-expansion">Automated Semantic Tagging of the Göttingen Septuagint Apparatus</p>
     <section aria-labelledby="about-project-heading"><h3 id="about-project-heading">The project</h3>
@@ -146,7 +149,7 @@
   </div>
 </dialog>
 <dialog id="review-dialog" class="review-dialog" aria-labelledby="review-heading">
-  <header class="dialog-header"><div><h2 id="review-heading">Add review note</h2><p id="review-locator" class="hint"></p></div><button id="review-close" class="secondary" type="button">Cancel</button></header>
+  <header class="dialog-header"><div><h2 id="review-heading">Add review note</h2><p id="review-locator" class="hint"></p></div><button id="review-close" class="dialog-close" type="button" aria-label="Close review note" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <form id="review-form">
     <div class="dialog-body review-body">
       <div class="review-target"><strong id="review-target-label"></strong><pre id="review-target-text" class="edition-text"></pre></div>

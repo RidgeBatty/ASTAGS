@@ -118,6 +118,8 @@ with sync_playwright() as pw:
     el('#header-about').click()
     expect(el('#about-dialog')).to_be_visible()
     expect(el('#about-close')).to_be_focused()
+    expect(el('#about-close')).to_have_accessible_name('Close About ASTAGS')
+    expect(el('#about-close svg')).to_have_count(1)
     expect(el('.citation-text')).to_contain_text('Tuukka Kauhanen and Hannu Kalavainen')
     expect(el('#about-dialog')).to_contain_text('Josi Purhonen')
     expect(el('#about-dialog')).not_to_contain_text('JobPurho')
@@ -135,6 +137,8 @@ with sync_playwright() as pw:
     if args.offline or (ROOT/'test-input/maintext/gen.txt').is_file() and (ROOT/'test-input/apparatus/gen.txt').is_file():
         el('#welcome-open').click()
         expect(el('#library-load')).to_be_enabled()
+        expect(el('#library-close')).to_have_accessible_name('Close corpus catalogue')
+        expect(el('#library-close svg')).to_have_count(1)
         el('#library-close').click()
         expect(el('#welcome-open')).to_be_focused()
         expect(el('#welcome')).to_be_visible()
@@ -150,6 +154,31 @@ with sync_playwright() as pw:
         expect(el('#research-workspace')).to_be_visible()
         expect(el('#tagged-view')).to_be_visible()
         expect(el('#result-heading')).to_be_focused()
+        # P06 UI refinement: compare actual boxes, not only CSS declarations.
+        # Every workspace tab and result view shares the same shell and top origin.
+        def shell_geometry(panel):
+            page.evaluate('window.scrollTo(0,0)')
+            return page.evaluate("""panel=>Object.fromEntries(['.top-inner','.workspace-bar','#passage-navigation',panel].map((s,i)=>{
+              const r=document.querySelector(s).getBoundingClientRect();return [i,[r.x,r.y,r.width]];
+            }))""",panel)
+        for width,height in [(1920,900),(1280,650),(390,650)]:
+            page.set_viewport_size({'width':width,'height':height})
+            baseline=shell_geometry('#workspace-results')
+            for tab in ['interpretation','source','diagnostics','syntax','tokens','tagged']:
+                el(f'#{tab}-tab').click()
+                assert shell_geometry('#workspace-results')==baseline,(width,tab,shell_geometry('#workspace-results'),baseline)
+            el('#workspace-input-tab').click()
+            assert shell_geometry('#workspace-input')==baseline,(width,'Sources',shell_geometry('#workspace-input'),baseline)
+            expect(el('#example')).to_be_visible()
+            el('#workspace-results-tab').click()
+            assert shell_geometry('#workspace-results')==baseline
+            expect(el('#example')).to_be_hidden()
+            assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+        page.set_viewport_size({'width':1280,'height':900})
+        page.evaluate('window.scrollTo(0,0)')
+        expect(el('#tagged-main')).not_to_contain_text('¶')
+        expect(el('#raw-main')).to_contain_text('¶')
+        print('PASS: stable workspace and result-view geometry at desktop, short desktop and mobile widths; paragraph marker remains in original source')
         before=el('#tagged-app').text_content()
         el('#header-about').click();expect(el('#about-dialog')).to_be_visible();el('#about-close').click()
         expect(el('#header-about')).to_be_focused()
@@ -500,6 +529,8 @@ with sync_playwright() as pw:
             review_button=el('#inspector-content .review-action').first
             review_button.click();expect(el('#review-dialog')).to_be_visible()
             expect(el('#review-target-text')).to_have_text('664')
+            expect(el('#review-close')).to_have_accessible_name('Close review note')
+            expect(el('#review-close svg')).to_have_count(1)
             el('#review-assessment').select_option('incorrect');el('#review-submit').click()
             expect(el('#review-status')).to_contain_text('Add a note')
             el('#review-note').fill('Review the manuscript identification.');el('#review-correction').fill('Proposed interpretation');el('#review-initials').fill('TK')
@@ -510,6 +541,7 @@ with sync_playwright() as pw:
             req=requests[1];assert req['target']['kind']=='annotation' and req['target']['text']=='664' and req['target']['semanticRole']=='witness'
             assert req['snapshot']['interpretation']['annotation']['role']=='witness'
             assert req['revisions']['app']==hashlib.sha256((ROOT/'test-input/apparatus/gen.txt').read_bytes()).hexdigest()
+            expect(el('#review-close svg')).to_have_count(1)
             el('#review-close').click();expect(review_button).to_be_focused();assert el('#tagged-app').text_content()==before_review
             # Positive review of the entire passage; initials and free text remain optional.
             el('#review-passage').click();expect(el('#review-target-text')).to_have_text(before_review.strip())
@@ -573,7 +605,8 @@ with sync_playwright() as pw:
         expect(el('#summary')).to_contain_text('1 matched')
         expect(el('#tagged-view')).to_be_visible()
         assert el('#tagged-app').text_content() == el('#raw-app').text_content()
-        assert el('#tagged-main').text_content() == el('#raw-main').text_content()
+        assert '¶' in el('#raw-main').text_content()
+        assert el('#tagged-main').text_content() == re.sub(r'^[ \t]*¶+[ \t]*', '', el('#raw-main').text_content(), flags=re.M).replace('¶','')
         expect(el('#tagged-app [data-role=citation]')).to_have_text('Ios I 27')
         expect(el('#tagged-app [data-role=witness]')).to_have_text('664')
         el('#tagged-app [data-role=citation]').click()

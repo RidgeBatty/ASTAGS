@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analysisStatus, editionStatus, interpretationLabel, displayStatus, diagnosticGroups, diagnosticGroup} from '../web/presentation.js';
+import {analysisStatus, editionStatus, interpretationLabel, displayStatus, diagnosticGroups, diagnosticGroup, mainTextDisplayEdits, displaySourceSlice} from '../web/presentation.js';
 
 test('presentation distinguishes analysis completeness, source-only and failure', () => {
   assert.deepEqual(analysisStatus('complete', 'complete'), {label:'Interpretation complete',tone:'complete'});
@@ -36,4 +36,19 @@ test('diagnostic groups are presentation-only and unknown codes retain a fallbac
   ];
   for(const [code,index] of examples)assert.equal(diagnosticGroup(code),diagnosticGroups[index]);
   assert.equal(new Set(diagnosticGroups).size,diagnosticGroups.length);
+});
+
+
+test('main-text reading projection hides only pilcrows and leading marker padding', () => {
+  const raw='¶ \tἘν ἀρχῇ\r\n  ¶  λόγος ¶ φωνή\nα¶β 𝔐 §';
+  const edits=mainTextDisplayEdits(raw);
+  const display=displaySourceSlice(raw,0,raw.length,edits);
+  assert.equal(display,'Ἐν ἀρχῇ\r\nλόγος  φωνή\nα β 𝔐 §');
+  // Projection is compositional even when a hidden span is partitioned.
+  assert.equal([...Array(raw.length).keys()].map(i=>displaySourceSlice(raw,i,i+1,edits)).join(''),display);
+  assert.equal(displaySourceSlice(raw,0,raw.length),raw); // apparatus/raw source
+  const anchor=raw.indexOf('λόγος');
+  assert.equal(displaySourceSlice(raw,anchor,anchor+5,edits),'λόγος');
+  assert.equal(displaySourceSlice('¶',0,1,mainTextDisplayEdits('¶')),'');
+  assert.equal(displaySourceSlice('α § β',0,5,mainTextDisplayEdits('α § β')),'α § β');
 });

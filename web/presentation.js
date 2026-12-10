@@ -7,7 +7,7 @@ export const copy = Object.freeze({
   selectAnnotation: 'Select an annotation or a linked word to view its interpretation and evidence.',
   reference: 'Reference evidence',
   noReference: 'No linked reference evidence was used for this element.',
-  annotationNotice: 'Highlighting shows recognized roles and reported gaps. The original notation is preserved.',
+  annotationNotice: 'Highlighting shows recognized roles and reported gaps. The original apparatus notation is preserved.',
   provisionalNotice: 'Double underlining marks tentative syntax; boundaries are unconfirmed and no semantic links or witness calculations are inferred.',
 });
 
@@ -69,4 +69,29 @@ export function diagnosticGroup(code) {
   if (/^(GRAMMAR_|LEX_PROFILE_|LEX_EDITION_|PARSE_LIMIT_CONFIG|SEM_(CONFIG|EVIDENCE|REFERENCE|SECTION))/.test(code)) return diagnosticGroups[6];
   if (code === 'INTERCHANGE') return diagnosticGroups[7];
   return diagnosticGroups[8];
+}
+
+// Display-only UTF-16 edits for the main-text reading surface. A line-leading
+// pilcrow and its horizontal padding are omitted; an internal pilcrow is omitted
+// without joining otherwise unseparated words. Other signs and line breaks stay.
+export function mainTextDisplayEdits(source) {
+  return [...source.matchAll(/^[ \t]*¶+[ \t]*|¶+/gm)].map(match=>{
+    const start=match.index,end=start+match[0].length;
+    const replacement=start>0&&end<source.length&&!/\s/.test(source[start-1])&&!/\s/.test(source[end])?' ':'';
+    return {start,end,replacement};
+  });
+}
+
+// Project a slice in ORIGINAL coordinates. If an edit crosses partition boundaries,
+// emit its replacement exactly once (at the edit's start), never shift an anchor.
+export function displaySourceSlice(source,start,end,edits=[]) {
+  let cursor=start,result='';
+  for(const edit of edits){
+    if(edit.end<=start)continue;
+    if(edit.start>=end)break;
+    if(edit.start>cursor)result+=source.slice(cursor,edit.start);
+    if(edit.start>=start)result+=edit.replacement;
+    cursor=Math.max(cursor,Math.min(end,edit.end));
+  }
+  return result+source.slice(cursor,end);
 }
