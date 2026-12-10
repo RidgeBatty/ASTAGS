@@ -108,7 +108,9 @@ with sync_playwright() as pw:
     expect(el('#about-dialog')).to_be_visible()
     expect(el('#about-close')).to_be_focused()
     expect(el('.citation-text')).to_contain_text('Tuukka Kauhanen and Hannu Kalavainen')
-    expect(el('#about-dialog')).to_contain_text('Josi Purhonen (GitHub: JobPurho)')
+    expect(el('#about-dialog')).to_contain_text('Josi Purhonen')
+    expect(el('#about-dialog')).not_to_contain_text('JobPurho')
+    expect(el('#about-dialog')).not_to_contain_text('GitHub')
     expect(el('#about-dialog')).not_to_contain_text('Job Purho')
     expect(el('#about-dialog')).not_to_contain_text('Kauhanen, Tuukka')
     expect(el('#about-dialog')).to_contain_text('Apparatus II is displayed as source text')
@@ -206,6 +208,51 @@ with sync_playwright() as pw:
     expect(el('#summary')).to_contain_text('1 unsupported')
     assert el('.fragment[data-state=boundary]').count() == 0
     expect(el('#diagnostics')).to_contain_text('PARSE_BOUNDARY_UNCERTAIN')
+    # P05: even unrecognized notation is navigable by exact source span.
+    el('#diagnostics-tab').click()
+    expect(el('.diagnostic-group')).not_to_have_count(0)
+    finding=el('.diagnostic').filter(has_text='PARSE_BOUNDARY_UNCERTAIN').first
+    expect(finding).to_be_visible()
+    finding.locator('details summary').click()
+    expect(finding).to_contain_text('PARSE_BOUNDARY_UNCERTAIN')
+    link=finding.locator('.source-link')
+    expect(link).to_have_count(1)
+    raw=el('#raw-app').text_content()
+    link.click()
+    expect(el('#source-view')).to_be_visible()
+    mark=el('#raw-app .source-highlight')
+    expect(mark).to_have_count(1)
+    start,end=map(int,[mark.get_attribute('data-start'),mark.get_attribute('data-end')])
+    assert mark.text_content()==raw[start:end] # this fixture is BMP-only
+    assert el('#raw-app').text_content()==raw
+    expect(mark).to_be_focused()
+    # Unrecognized notation may itself be marked as unsupported; this must
+    # not turn the source location into a resolved semantic interpretation.
+    if el('#source-inspect').is_visible():
+        el('#source-inspect').click()
+        expect(el('#tagged-app .semantic-tag.active-selection')).to_have_attribute('data-role','unsupported')
+        el('#source-tab').click()
+    el('#source-back').click()
+    expect(el('#diagnostics-view')).to_be_visible()
+    expect(link).to_be_focused()
+    link.click()
+    el('#source-clear').click()
+    expect(el('#source-location')).to_be_hidden()
+    assert el('#raw-app').text_content()==raw
+    el('#syntax-tab').click()
+    el('#fragment-source .source-link').click()
+    expect(el('#raw-app .source-highlight')).to_have_count(1)
+    el('#tokens-tab').click()
+    el('#tokens-view details').first.locator('summary').click()
+    el('#app-tokens tbody tr').first.locator('.source-link').click()
+    expect(el('#raw-app .source-highlight')).to_have_count(1)
+    assert el('#raw-app').text_content()==raw
+    page.set_viewport_size({'width':390,'height':650})
+    for tab in ['diagnostics-tab','syntax-tab','tokens-tab','source-tab','interpretation-tab']:
+        el('#'+tab).click()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), tab
+    page.set_viewport_size({'width':1280,'height':900})
+
     # Mixed synthetic/manual provenance remains per field.
     expect(el('#run-metadata')).to_contain_text('apparatus: browser text field')
     # Build 70: punctuation is projected from matched grammar scope, not lexical shape.
@@ -215,6 +262,8 @@ with sync_playwright() as pw:
     el('#main-text').fill('α β γ')
     el('#apparatus').fill('α — γ] β 25-72-125')
     el('#parse').click()
+    expect(el('#source-location')).to_be_hidden()
+    expect(el('.source-highlight')).to_have_count(0)
     expect(el('#tagged-app')).to_have_text('α — γ] β 25-72-125')
     el('#tagged-app .semantic-tag').filter(has_text='α — γ').first.click()
     expect(el('#inspector-content')).to_contain_text('range-dash')
@@ -480,12 +529,25 @@ with sync_playwright() as pw:
         expect(el('#inspector-content')).to_contain_text('Meaning · Ambiguous')
         el('#tagged-main .semantic-tag').click()
         expect(el('#tagged-app [data-role=lemma].related')).to_have_count(1)
-        el('#inspector-content button').click()
+        el('#inspector-content button').filter(has_text='View variation unit').click()
         expect(el('#interpretation-view')).to_be_visible()
         expect(el('#semantic-entry')).to_contain_text('josephus')
         expect(el('#semantic-entry')).to_contain_text('664')
         expect(el('#semantic-entry')).to_contain_text('original [20, 28)')
         expect(el('#semantic-entry')).to_contain_text('Ambiguous')
+        # P05: navigate a resolved main-text target to the exact original span,
+        # then into the corresponding annotation without guessing from its text.
+        mainraw=el('#raw-main').text_content()
+        el('#semantic-entry .target-links .source-link').first.click()
+        expect(el('#source-view')).to_be_visible()
+        expect(el('#source-location-detail')).to_contain_text('original [')
+        expect(el('#raw-main .source-highlight')).to_have_count(1)
+        assert el('#raw-main').text_content()==mainraw
+        el('#source-inspect').click()
+        expect(el('#tagged-view')).to_be_visible()
+        expect(el('#tagged-main .semantic-tag.active-selection')).to_have_count(1)
+        expect(el('#inspector-content')).to_contain_text('Main text link')
+        el('#interpretation-tab').click()
         el('.export-menu summary').click()
         with page.expect_download() as downloaded:
             el('#export-run').click()
@@ -510,7 +572,7 @@ with sync_playwright() as pw:
         expect(el('#syntax-view')).to_be_visible()
         expect(el('#interpretation-view')).to_be_hidden()
         expect(el('#fragment-title')).to_contain_text('original [1474, 1516)')
-        el('#syntax-tab').press('ArrowRight')
+        el('#syntax-tab').press('ArrowLeft')
         expect(el('#diagnostics-view')).to_be_visible()
         el('#tokens-tab').click()
         el('#tokens-view details').first.locator('summary').click()
@@ -543,7 +605,7 @@ with sync_playwright() as pw:
         expect(el('#annotation-tooltip')).to_be_hidden()
         expect(el('#inspector-content')).to_contain_text('Provisional grammar role')
         expect(el('#inspector-content')).to_contain_text('not established')
-        assert el('#inspector-content button').count()==0
+        assert el('#inspector-content button').filter(has_text='View variation unit').count()==0
         expect(el('#export-interchange')).to_be_enabled()
         el('#syntax-tab').click()
         el('#fragments button[data-state=unmatched]').click()
@@ -646,6 +708,17 @@ with sync_playwright() as pw:
     el('#parse').click()
     el('#interpretation-tab').click()
     expect(el('#semantic-entry')).to_contain_text('Unsupported readings')
+    raw=el('#raw-app').text_content()
+    el('#semantic-entry .reading-heading .source-link').first.click()
+    expect(el('#source-view')).to_be_visible()
+    expect(el('#raw-app .source-highlight')).to_contain_text('ῥῆμα 11')
+    assert el('#raw-app').text_content()==raw
+    el('#interpretation-tab').click()
+    el('#semantic-entry .unsupported-readings .source-link').first.click()
+    expect(el('#raw-app .source-highlight')).to_have_count(1)
+    assert el('#raw-app').text_content()==raw
+    el('#interpretation-tab').click()
+
     if el('.export-menu').get_attribute('open') is None: el('.export-menu summary').click()
     with page.expect_download() as downloaded:
         el('#export-run').click()
@@ -699,6 +772,18 @@ with sync_playwright() as pw:
     e = implicit['run']['semantics']['entries'][0]
     assert e['lemma']['notation'] == 'implicit' and e['lemma']['target']['state'] == 'unresolved'
     assert e['readings'][0]['operation']['state'] == 'unresolved'
+    # P05: an inferred/missing lemma can have a zero-width source anchor.
+    # Switching views must dismiss the export overlay, not obscure source links.
+    el('#diagnostics-tab').click()
+    assert el('.export-menu').get_attribute('open') is None
+    finding=el('.diagnostic').filter(has_text='SEM_LEMMA_UNRESOLVED').first
+    finding.locator('.source-link').click()
+    expect(el('#raw-app .source-anchor')).to_have_count(1)
+    expect(el('#source-location-detail')).to_contain_text('position between characters')
+    assert el('#raw-app').text_content()=='ῥῆμα 125'
+    expect(el('#source-inspect')).to_be_hidden()
+    el('#source-back').click()
+    expect(finding.locator('.source-link')).to_be_focused()
     # M02-P02: inferred target is not described as missing in the workbench.
     el('#workspace-input-tab').click()
     el('#main-text').fill('α β γ δ')

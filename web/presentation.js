@@ -51,3 +51,22 @@ export function displayStatus(node, status) {
   node.textContent = status.label;
   node.dataset.state = status.tone;
 }
+
+// Display categories only: code and message stay verbatim, and a category
+// does not adjudicate a cause or change the engine's severity.
+export const diagnosticGroups = Object.freeze([
+  'Lemma and main-text alignment', 'Witnesses and attestation', 'Citations',
+  'Readings and operations', 'Syntax and notation', 'Source and transcription',
+  'Configuration and reference evidence', 'Export validation', 'Other findings'
+]);
+export function diagnosticGroup(code) {
+  if (/^SEM_LEMMA/.test(code)) return diagnosticGroups[0];
+  if (/^SEM_(WITNESS|REMAINDER|HEADER|VERSION_EXCLUSION|COUNTER|AGREEMENT)/.test(code)) return diagnosticGroups[1];
+  if (/^SEM_CITATION/.test(code)) return diagnosticGroups[2];
+  if (/^SEM_(OPERATION|LOCAL_OPERATION|NESTED_READING|VARIANT|NOTE)/.test(code)) return diagnosticGroups[3];
+  if (/^(PARSE_(?!LIMIT_CONFIG)|LEX_UNKNOWN)/.test(code)) return diagnosticGroups[4];
+  if (/^(INGEST_|DOCUMENT_)/.test(code)) return diagnosticGroups[5];
+  if (/^(GRAMMAR_|LEX_PROFILE_|LEX_EDITION_|PARSE_LIMIT_CONFIG|SEM_(CONFIG|EVIDENCE|REFERENCE|SECTION))/.test(code)) return diagnosticGroups[6];
+  if (code === 'INTERCHANGE') return diagnosticGroups[7];
+  return diagnosticGroups[8];
+}

@@ -34,7 +34,7 @@ ASTAGS preserves supplied apparatus and main text even when OCR or transcription
 
 ## Project status
 
-**Current development priority — M03: Researcher Beta & Web Readiness.** [M03-P01](docs/milestones/M03-P01.md) establishes the researcher-facing presentation; [M03-P02](docs/milestones/M03-P02.md) adds the application identity, welcome state and About/citation guidance. [M03-P03](docs/milestones/M03-P03.md) replaces the folder chooser with a fixed corpus catalogue. [M03-P04](docs/milestones/M03-P04.md) improves the passage layout, annotation interaction and inspector. All retain the Build 70 engine checkpoint. The user-provided full snapshots are independently numbered; overlay deliveries use milestone/purpose names. See the [M03 plan](docs/milestones/M03.md). The hosted beta is not yet released.
+**Current development priority — M03: Researcher Beta & Web Readiness.** [M03-P01](docs/milestones/M03-P01.md) establishes the researcher-facing presentation; [M03-P02](docs/milestones/M03-P02.md) adds the application identity, welcome state and About/citation guidance. [M03-P03](docs/milestones/M03-P03.md) replaces the folder chooser with a fixed corpus catalogue. [M03-P04](docs/milestones/M03-P04.md) improves the passage layout, annotation interaction and inspector. [M03-P05](docs/milestones/M03-P05.md) organizes scholarly and technical views with exact source navigation. All retain the Build 70 engine checkpoint. The user-provided full snapshots are independently numbered; overlay deliveries use milestone/purpose names. See the [M03 plan](docs/milestones/M03.md). The hosted beta is not yet released.
 
 **Build 66 — Reviewed ordinal counting contract (engineering preview).** Diagnostic report v6 evaluates 29 conditional complete lemma targets and 15 dependent reading targets; Genesis activation is deferred pending review of the counting convention. Ordinary structural and semantic results remain unchanged. See [Build 66](docs/builds/66.md).
 
@@ -239,7 +239,7 @@ The local server remains a read-only convenience, not a public file server. No c
 - [P02 lexical layer and verification](docs/milestones/M01-P02.md) — implemented API, supported notation, tests and limitations.
 - [P01 foundation and verification](docs/milestones/M01-P01.md) — implementation status and outstanding gates.
 - [Architecture decisions](docs/architecture/DECISIONS.md) and [core contracts](docs/architecture/CONTRACTS.md) — selected stack, configuration boundary and data contracts.
-- Historical prototype: [jobpurho/astags](https://github.com/jobpurho/astags) (a 30 May 2020 snapshot is available in the project source materials).
+- Historical prototype: Josi Purhonen’s Python proof of concept (a 30 May 2020 snapshot is available in the project source materials).
 
 ## Research provenance and licensing
 

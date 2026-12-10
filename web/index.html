@@ -79,10 +79,10 @@
         <nav id="result-tabs" class="tabs" role="tablist" aria-label="Result views">
           <button id="tagged-tab" type="button" role="tab" aria-selected="true" aria-controls="tagged-view">Annotated</button>
           <button id="interpretation-tab" type="button" role="tab" aria-selected="false" aria-controls="interpretation-view" tabindex="-1">Readings</button>
-          <button id="syntax-tab" class="technical-tab" type="button" role="tab" aria-selected="false" aria-controls="syntax-view" tabindex="-1">Syntax</button>
-          <button id="diagnostics-tab" type="button" role="tab" aria-selected="false" aria-controls="diagnostics-view" tabindex="-1">Diagnostics <span id="diagnostic-count"></span></button>
-          <button id="tokens-tab" class="technical-tab" type="button" role="tab" aria-selected="false" aria-controls="tokens-view" tabindex="-1">Tokens</button>
           <button id="source-tab" type="button" role="tab" aria-selected="false" aria-controls="source-view" tabindex="-1">Source text</button>
+          <button id="diagnostics-tab" type="button" role="tab" aria-selected="false" aria-controls="diagnostics-view" tabindex="-1">Diagnostics <span id="diagnostic-count"></span></button>
+          <button id="syntax-tab" class="technical-tab technical-first" type="button" role="tab" aria-selected="false" aria-controls="syntax-view" tabindex="-1">Syntax</button>
+          <button id="tokens-tab" class="technical-tab" type="button" role="tab" aria-selected="false" aria-controls="tokens-view" tabindex="-1">Tokens</button>
         </nav>
         <div id="tagged-view" class="tab-panel" role="tabpanel" aria-labelledby="tagged-tab">
           <div class="reading-layout">
@@ -101,16 +101,16 @@
           <div id="semantic-entry"></div>
         </div>
         <div id="syntax-view" class="tab-panel" role="tabpanel" aria-labelledby="syntax-tab" hidden>
-          <p id="syntax-stats" class="hint"></p><p class="hint">Inspect exact source and complete syntax candidates. Recovered readings are partial evidence, not a complete match.</p>
-          <div id="fragments" class="fragments"></div>
-          <div id="selected" class="inspection" hidden><h3 id="fragment-title"></h3><pre id="fragment-raw" class="raw"></pre><div id="trees"></div></div>
+          <div class="view-heading"><h3>Syntax analysis</h3><span id="syntax-stats" class="hint"></span></div><p class="hint">Inspect exact source and complete syntax candidates. Recovered readings are partial evidence, not a complete match.</p>
+          <div class="syntax-layout"><section class="syntax-fragment-list" aria-label="Source fragments"><h4>Source fragments</h4><div id="fragments" class="fragments"></div></section>
+          <div id="selected" class="inspection" hidden><h3 id="fragment-title"></h3><pre id="fragment-raw" class="raw"></pre><div id="fragment-source"></div><div id="trees"></div></div></div>
         </div>
-        <div id="diagnostics-view" class="tab-panel" role="tabpanel" aria-labelledby="diagnostics-tab" hidden><div id="diagnostics"></div></div>
+        <div id="diagnostics-view" class="tab-panel" role="tabpanel" aria-labelledby="diagnostics-tab" hidden><div class="view-heading"><h3>Diagnostic findings</h3><p id="diagnostics-summary" class="hint" role="status"></p></div><p class="hint">Findings identify issues for examination, not established errors in the edition.</p><div id="diagnostics"></div></div>
         <div id="tokens-view" class="tab-panel" role="tabpanel" aria-labelledby="tokens-tab" hidden>
-          <details><summary>Raw apparatus tokens <span id="app-count"></span></summary><div id="app-tokens" class="table-scroll"></div></details>
+          <div class="view-heading"><h3>Lexical analysis</h3></div><p class="hint">Original tokens and comparison forms. Coordinates use UTF-16 code units.</p><details><summary>Raw apparatus tokens <span id="app-count"></span></summary><div id="app-tokens" class="table-scroll"></div></details>
           <details><summary>Raw main-text tokens <span id="main-count"></span></summary><div id="main-tokens" class="table-scroll"></div></details>
         </div>
-        <div id="source-view" class="tab-panel" role="tabpanel" aria-labelledby="source-tab" hidden><div class="original-reading"><h3>Main text</h3><pre id="raw-main" class="edition-text"></pre><h3>Apparatus source</h3><pre id="raw-app" class="edition-text"></pre></div><details><summary>Source provenance &amp; coordinates</summary><pre id="run-metadata" class="metadata"></pre></details></div>
+        <div id="source-view" class="tab-panel" role="tabpanel" aria-labelledby="source-tab" hidden><div id="source-location" class="source-location" hidden><div><h3 id="source-location-heading" tabindex="-1">Selected source location</h3><p id="source-location-detail" class="hint" role="status"></p></div><div class="source-location-actions"><button id="source-inspect" type="button" class="secondary" hidden>Inspect annotation</button><button id="source-back" type="button" class="text-button" hidden>Back to previous view</button><button id="source-clear" type="button" class="text-button">Clear location</button></div></div><div class="original-reading"><h3>Main text</h3><pre id="raw-main" class="edition-text"></pre><h3>Apparatus source</h3><pre id="raw-app" class="edition-text"></pre></div><details><summary>Source provenance &amp; coordinates</summary><pre id="run-metadata" class="metadata"></pre></details></div>
         <details id="run-details" class="run-details"><summary>Analysis details</summary><p id="summary" class="hint">Select a passage or analyze an excerpt.</p><p id="interchange-status" class="hint" role="status"></p></details>
       </div>
     </section>
@@ -132,7 +132,7 @@
     <p class="about-expansion">Automated Semantic Tagging of the Göttingen Septuagint Apparatus</p>
     <section aria-labelledby="about-project-heading"><h3 id="about-project-heading">The project</h3>
       <p>ASTAGS identifies lemmas, variant readings, witnesses, citations and other elements in critical apparatuses and links them to the associated main text. It builds on the research of Tuukka Kauhanen and Hannu Kalavainen, presented in 2019, and develops an edition-independent interpretation engine.</p>
-      <p>The historical 2020 Python proof of concept by Josi Purhonen (GitHub: JobPurho) informs the current implementation.</p>
+      <p>The historical 2020 Python proof of concept by Josi Purhonen informs the current implementation.</p>
     </section>
     <section aria-labelledby="about-edition-heading"><h3 id="about-edition-heading">Current edition and limitations</h3>
       <p>The available edition profile is based on John William Wevers’s <cite>Genesis</cite> (Göttingen Septuagint, 1974). The local corpus contains sample apparatus passages, not a complete annotated edition. Apparatus I supports automated interpretation; Apparatus II is displayed as source text.</p>

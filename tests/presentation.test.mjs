@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analysisStatus, editionStatus, interpretationLabel, displayStatus} from '../web/presentation.js';
+import {analysisStatus, editionStatus, interpretationLabel, displayStatus, diagnosticGroups, diagnosticGroup} from '../web/presentation.js';
 
 test('presentation distinguishes analysis completeness, source-only and failure', () => {
   assert.deepEqual(analysisStatus('complete', 'complete'), {label:'Interpretation complete',tone:'complete'});
@@ -24,4 +24,16 @@ test('semantic labels preserve the underlying resolution distinctions', () => {
   const node={textContent:'stale',dataset:{state:'failed'}};
   displayStatus(node,analysisStatus('not-configured','complete'));
   assert.deepEqual(node,{textContent:'Source only',dataset:{state:'neutral'}});
+});
+
+
+test('diagnostic groups are presentation-only and unknown codes retain a fallback', () => {
+  const examples = [
+    ['SEM_LEMMA_UNRESOLVED',0], ['SEM_HEADER_CONTEXT',1], ['SEM_CITATION_EXTENT_UNRESOLVED',2],
+    ['SEM_OPERATION_UNRESOLVED',3], ['PARSE_BOUNDARY_UNCERTAIN',4], ['LEX_UNKNOWN',4],
+    ['DOCUMENT_UNKNOWN',5], ['INGEST_INVALID_UTF8',5], ['PARSE_LIMIT_CONFIG',6],
+    ['SEM_REFERENCE_UNRESOLVED',6], ['INTERCHANGE',7], ['UNRECOGNIZED_FUTURE_CODE',8]
+  ];
+  for(const [code,index] of examples)assert.equal(diagnosticGroup(code),diagnosticGroups[index]);
+  assert.equal(new Set(diagnosticGroups).size,diagnosticGroups.length);
 });
