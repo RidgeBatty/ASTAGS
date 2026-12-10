@@ -239,4 +239,4 @@ The existing role map is supplemented by a separately versioned, validated direc
 
 ## M03 maintenance
 
-Run `npm run clean:benchmarks` for a dry run, `npm run clean:benchmarks -- --apply` for known reproducible reports. Preserve historical comparison snapshots unless separately archived (`--include-historical` is an explicit opt-in). The active test fixtures, benchmark definitions, baseline hashes and source data are not cleanup targets. See [P07](../docs/milestones/M03-P07.md).
+Run `npm run clean:benchmarks` for a dry run, `npm run clean:benchmarks:apply` for known reproducible reports. Preserve historical comparison snapshots unless separately archived (`npm run clean:benchmarks:all` is an explicit opt-in). The active test fixtures, benchmark definitions, baseline hashes and source data are not cleanup targets. See [P07](../docs/milestones/M03-P07.md).

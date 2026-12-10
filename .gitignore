@@ -13,3 +13,11 @@ benchmark-results/
 
 # Private researcher feedback (never commit or distribute)
 .astags-reviews/
+
+# Operator-local production configuration and atomic release state
+/.env
+/astags.env
+/shared/
+/.rbm/
+/.rbm-release.json
+/.rbm-revision
