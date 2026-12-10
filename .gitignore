@@ -10,3 +10,6 @@ dist/
 
 # Local benchmark reports contain private source excerpts
 benchmark-results/
+
+# Private researcher feedback (never commit or distribute)
+.astags-reviews/

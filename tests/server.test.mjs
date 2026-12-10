@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {request as httpRequest} from 'node:http';
 
-test('local workbench server exposes only app, built core and draft profile; no write routes',{timeout:10000},async t=>{
+test('local workbench server serves allowlisted assets; ordinary assets remain read-only',{timeout:10000},async t=>{
   const child=spawn(process.execPath,['scripts/serve.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,PORT:'0',ASTAGS_CORPUS_ROOT:'off',ASTAGS_LOCAL_DISCOVERY:'0'},stdio:['ignore','pipe','pipe']});
   t.after(async()=>{if(child.exitCode===null&&child.signalCode===null){child.kill();await once(child,'exit');}});
   let output='';

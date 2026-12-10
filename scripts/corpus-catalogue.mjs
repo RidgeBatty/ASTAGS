@@ -2,6 +2,7 @@
 // This is still a local evaluation service, not a public distribution licence.
 import {lstat, realpath, open} from 'node:fs/promises';
 import {constants} from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 
 const MAX_BYTES=8*1024*1024;
@@ -31,8 +32,26 @@ async function pair(base,entry){
     return {main,app};
   }catch(e){if(missing(e))return {reason:'Source files are not available.'};throw e;}
 }
+// Use the same allowlisted file reader for delivery and review validation.
+export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
+async function readSource(file){
+  const handle=await open(file,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
+  try{
+    const stat=await handle.stat();if(!stat.isFile()||stat.size>MAX_BYTES)throw Object.assign(Error('Invalid corpus file size or type'),{status:413});
+    const bytes=Buffer.alloc(stat.size+1);let n=0;while(n<bytes.length){const r=await handle.read(bytes,n,bytes.length-n,n);if(!r.bytesRead)break;n+=r.bytesRead;}
+    if(n!==stat.size)throw Object.assign(Error('Corpus changed while reading; reopen the catalogue'),{status:409});
+    return bytes.subarray(0,n);
+  }finally{await handle.close();}
+}
+async function canonicalRoot(configuredRoot){if(!configuredRoot)return null;try{return await realpath(configuredRoot);}catch(e){if(missing(e))return null;throw e;}}
+export async function readCataloguePair(configuredRoot,id){
+  const entry=entries.find(e=>e.id===id);if(!entry?.sources)return null;
+  const p=await pair(await canonicalRoot(configuredRoot),entry);if(!p.main)return null;
+  const [main,app]=await Promise.all([readSource(p.main.file),readSource(p.app.file)]);
+  return {entry,main,app};
+}
 export function corpusCatalogue(configuredRoot){
-  async function root(){if(!configuredRoot)return null;try{return await realpath(configuredRoot);}catch(e){if(missing(e))return null;throw e;}}
+  const root=()=>canonicalRoot(configuredRoot);
   return async function handle(url,req,res){
     if(!['/api/catalogue','/api/catalogue-source'].includes(url.pathname))return false;
     if(req.headers['x-astags-local']!=='1'||(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`)||(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')){res.writeHead(403).end('Local workbench requests only');return true;}
@@ -54,13 +73,8 @@ export function corpusCatalogue(configuredRoot){
       if(!entry?.sources){res.writeHead(404).end('Corpus unavailable');return true;}
       const p=await pair(await root(),entry);
       if(!p.main){res.writeHead(p.status??404).end('Corpus unavailable');return true;}
-      const file=p[role].file,handle=await open(file,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
-      try{
-        const stat=await handle.stat();if(!stat.isFile()||stat.size>MAX_BYTES){res.writeHead(413).end('Invalid corpus file size or type');return true;}
-        const bytes=Buffer.alloc(stat.size+1);let n=0;while(n<bytes.length){const r=await handle.read(bytes,n,bytes.length-n,n);if(!r.bytesRead)break;n+=r.bytesRead;}
-        if(n!==stat.size){res.writeHead(409).end('Corpus changed while reading; reopen the catalogue');return true;}
-        res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':n}).end(req.method==='HEAD'?undefined:bytes.subarray(0,n));return true;
-      }finally{await handle.close();}
-    }catch{res.writeHead(503).end('Corpus catalogue is temporarily unavailable.');return true;}
+      const bytes=await readSource(p[role].file);
+      res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':bytes.length,'X-ASTAGS-SHA256':sha256(bytes)}).end(req.method==='HEAD'?undefined:bytes);return true;
+    }catch(e){res.writeHead(e.status??503).end(e.status?e.message:'Corpus catalogue is temporarily unavailable.');return true;}
   };
 }

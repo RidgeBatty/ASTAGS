@@ -5,6 +5,8 @@ and corpus-library fetch mocked; this does not verify HTTP/CSP integration. Requ
 """
 import argparse
 import base64
+import hashlib
+import subprocess
 import json
 import os
 import re
@@ -48,7 +50,7 @@ with sync_playwright() as pw:
             local_app = ROOT/'test-input/apparatus/gen.txt'
             pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
                     'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-            page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, pair, evidence}) => {
+            page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, pair, revisions, evidence}) => {
               const urls = new Map();
               function moduleUrl(name) {
                 if (urls.has(name)) return urls.get(name);
@@ -57,7 +59,16 @@ with sync_playwright() as pw:
                 urls.set(name,url); return url;
               }
               globalThis.evidenceRequests = 0;
-              globalThis.fetch = async (path) => {
+              globalThis.reviewRequests=[];
+              // Offline DOM uses about:blank rather than the secure loopback origin.
+              if(!crypto.randomUUID)crypto.randomUUID=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;};
+              globalThis.fetch = async (path,options) => {
+                if(path==='/api/reviews'){
+                  if(options.method!=='POST'||options.headers['X-ASTAGS-Local']!=='1')throw Error('Invalid review request');
+                  const payload=JSON.parse(options.body);globalThis.reviewRequests.push(payload);
+                  if(globalThis.failReview)return Response.json({error:'Review storage unavailable.'},{status:503});
+                  return Response.json({id:'c7c34de1-57f8-4978-84c6-877df776b599',submittedAt:'2026-01-01T00:00:00.000Z'},{status:201});
+                }
                 if (path === '/api/edition-evidence?edition=svtg-genesis-1974') {
                   globalThis.evidenceRequests++;
                   if(globalThis.failEvidence === 'invalid') return Response.json({manifest:'{}', files:{}});
@@ -74,14 +85,14 @@ with sync_playwright() as pw:
                   if(globalThis.failCatalogue)return new Response('Unavailable',{status:503});
                   return Response.json({corpora:[{id:'genesis-1974',title:'Genesis',edition:'Göttingen Septuagint',editor:'John William Wevers',year:1974,profileId:'svtg-genesis-1974-profile',editionId:'svtg-genesis-1974',work:'Genesis',coverage:'Sample apparatus passages',available:!globalThis.missingCorpus,...(globalThis.missingCorpus?{reason:'Source files are not available.'}:{sourceNames:{main:'maintext/gen.txt',app:'apparatus/gen.txt'}})},{id:'isaiah',title:'Isaiah',edition:'Göttingen Septuagint',available:false,reason:'No supported edition profile.'}]});
                 }
-                if(path.startsWith('/api/catalogue-source?')){const params=new URLSearchParams(path.split('?')[1]);if(params.get('id')!=='genesis-1974')throw Error('Unexpected corpus ID');if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)));}
+                if(path.startsWith('/api/catalogue-source?')){const params=new URLSearchParams(path.split('?')[1]);if(params.get('id')!=='genesis-1974')throw Error('Unexpected corpus ID');if(globalThis.failCorpusRead && params.get('role')==='app')return new Response('Missing',{status:404});return new Response(Uint8Array.from(atob(pair[params.get('role')]),x=>x.charCodeAt(0)),{headers:{'X-ASTAGS-SHA256':revisions[params.get('role')]}});}
                 throw Error('Unexpected offline request: '+path);
               };
               const annotationUrl = URL.createObjectURL(new Blob([annotations.replace('../dist/core/structural-roles.js', moduleUrl('structural-roles.js'))], {type:'text/javascript'}));
               const presentationUrl = URL.createObjectURL(new Blob([presentation], {type:'text/javascript'}));
               const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl).replace('./presentation.js', presentationUrl);
               await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-            }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'evidence':evidence})
+            }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'revisions':{key:hashlib.sha256(value).hexdigest() for key,value in pair.items()}, 'evidence':evidence})
         else:
             page.goto(args.url)
     def new_page():
@@ -456,7 +467,7 @@ with sync_playwright() as pw:
         expect(el('#library-folder')).to_have_count(0)
         expect(el('#library-book')).not_to_contain_text('maintext/gen.txt')
         expect(el('#library-refresh')).to_be_hidden()
-        assert el('.dialog-body').evaluate('(d)=>d.scrollHeight <= d.clientHeight+1')
+        assert el('#corpus-dialog .dialog-body').evaluate('(d)=>d.scrollHeight <= d.clientHeight+1')
         el('input[name="catalogue-book"][value="isaiah"]').check()
         expect(el('#library-load')).to_be_disabled()
         expect(el('#library-detail')).to_contain_text('No supported edition profile')
@@ -481,7 +492,50 @@ with sync_playwright() as pw:
         expect(el('#summary')).to_contain_text('1 matched')
         expect(el('#export-interchange')).to_be_enabled()
         assert 'offset' not in el('#corpus-record').inner_text()
+        expect(el('#review-passage')).to_be_visible()
         if args.offline:
+            # Review one recognized annotation, exercise error/retry without losing the note.
+            before_review=el('#tagged-app').text_content()
+            el('#tagged-app [data-role=witness]').first.click()
+            review_button=el('#inspector-content .review-action').first
+            review_button.click();expect(el('#review-dialog')).to_be_visible()
+            expect(el('#review-target-text')).to_have_text('664')
+            el('#review-assessment').select_option('incorrect');el('#review-submit').click()
+            expect(el('#review-status')).to_contain_text('Add a note')
+            el('#review-note').fill('Review the manuscript identification.');el('#review-correction').fill('Proposed interpretation');el('#review-initials').fill('TK')
+            page.evaluate('globalThis.failReview=true');el('#review-submit').click();expect(el('#review-status')).to_contain_text('storage unavailable')
+            expect(el('#review-note')).to_have_value('Review the manuscript identification.')
+            page.evaluate('globalThis.failReview=false');el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved. Reference:')
+            requests=page.evaluate('globalThis.reviewRequests');assert requests[0]==requests[1]
+            req=requests[1];assert req['target']['kind']=='annotation' and req['target']['text']=='664' and req['target']['semanticRole']=='witness'
+            assert req['snapshot']['interpretation']['annotation']['role']=='witness'
+            assert req['revisions']['app']==hashlib.sha256((ROOT/'test-input/apparatus/gen.txt').read_bytes()).hexdigest()
+            el('#review-close').click();expect(review_button).to_be_focused();assert el('#tagged-app').text_content()==before_review
+            # Positive review of the entire passage; initials and free text remain optional.
+            el('#review-passage').click();expect(el('#review-target-text')).to_have_text(before_review.strip())
+            expect(el('#review-initials')).to_have_value('');el('#review-assessment').select_option('correct');el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
+            assert page.evaluate('globalThis.reviewRequests.at(-1).target.kind')=='passage'
+            el('#interpretation-tab').click();el('#semantic-entry .review-action').click();expect(el('#review-target-label')).to_have_text('Variation unit');el('#review-close').click()
+            el('#semantic-entry .unit-source .source-link').click();expect(el('#review-source-location')).to_be_visible()
+            el('#review-source-location').click();expect(el('#review-target-label')).to_have_text('Selected source location');el('#review-close').click()
+            # Arbitrary selection (including a separator not assigned a semantic role).
+            el('#source-clear').click()
+            el('#raw-app').evaluate("root=>{const n=root.firstChild;const i=n.textContent.indexOf(']');const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const s=getSelection();s.removeAllRanges();s.addRange(r);}")
+            expect(el('#review-selection')).to_be_enabled();el('#review-selection').click();expect(el('#review-target-text')).to_have_text(']')
+            el('#review-assessment').select_option('observation');el('#review-note').fill('Check separator');el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
+            assert page.evaluate('globalThis.reviewRequests.at(-1).target.kind')=='source-span'
+            # The actual authored payload (including bound semantic evidence) must
+            # also pass the real API. Use a disposable journal, never production notes.
+            subprocess.run(['node',str(ROOT/'tests/review-browser.integration.mjs')],input=json.dumps(page.evaluate('globalThis.reviewRequests'),ensure_ascii=False),encoding='utf-8',check=True,timeout=45)
+            page.set_viewport_size({'width':390,'height':650})
+            el('#review-passage').click();expect(el('#review-dialog')).to_be_visible()
+            assert el('#review-dialog').bounding_box()['height']<=650
+            assert el('#review-dialog .review-body').evaluate('(d)=>d.scrollHeight>d.clientHeight')
+            assert el('#review-submit').bounding_box()['y']+el('#review-submit').bounding_box()['height']<=650
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            el('#review-dialog').press('Escape');expect(el('#review-dialog')).to_be_hidden()
+            page.set_viewport_size({'width':1280,'height':900})
+            el('#tagged-tab').click()
             before=el('#tagged-app').text_content();page.evaluate('globalThis.failCorpusRead=true')
             el('#navigation-open').click();expect(el('#library-load')).to_be_enabled();el('#library-load').click()
             expect(el('#library-status')).to_contain_text('Previous corpus unchanged')
@@ -492,7 +546,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':390,'height':420});el('#navigation-open').click();expect(el('#library-load')).to_be_enabled()
         assert el('#corpus-dialog').bounding_box()['width']<=390
         assert el('#corpus-dialog').bounding_box()['height']<=420
-        assert el('.dialog-body').evaluate('(d)=>d.scrollHeight > d.clientHeight')
+        assert el('#corpus-dialog .dialog-body').evaluate('(d)=>d.scrollHeight > d.clientHeight')
         assert el('#library-load').bounding_box()['y']+el('#library-load').bounding_box()['height']<=420
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         el('#library-close').click();page.set_viewport_size({'width':1280,'height':900})
@@ -505,6 +559,7 @@ with sync_playwright() as pw:
     expect(el('#result-heading')).to_have_text('Genesis 1:1')
     expect(el('#summary')).to_contain_text('1 matched')
     expect(el('#next-passage')).to_be_disabled()
+    expect(el('#review-passage')).to_be_hidden()
     el('#workspace-input-tab').click()
     # Actual private files if installed, no data is sent to any server.
     corpus = ROOT / 'test-input'

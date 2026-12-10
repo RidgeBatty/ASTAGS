@@ -215,3 +215,24 @@ main:has(#workspace-results-tab[aria-selected=true]){max-width:1450px}
 .syntax-layout .fragment span:last-child{white-space:pre-wrap;font-family:var(--font-edition);font-size:16px;line-height:1.55}
 .syntax-layout .raw{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font-edition);font-size:17px}
 @media(max-width:850px){.syntax-layout{grid-template-columns:minmax(0,1fr);gap:12px}.syntax-layout .inspection{padding:10px}}
+
+/* Research review is a separate, viewport-bounded form, never an annotation edit. */
+.review-dialog{position:fixed;inset:0;margin:auto;width:min(38rem,calc(100% - 2rem));height:fit-content;max-height:calc(100dvh - 2rem);padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--paper);color:inherit;box-shadow:0 12px 40px #17384033}
+.review-dialog[open]{display:flex;flex-direction:column}
+.review-dialog::backdrop{background:#19384066}
+.review-dialog form{display:flex;flex-direction:column;min-height:0;margin:0}
+.review-body{display:grid;gap:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.review-body label{display:grid;gap:4px;margin:0;font-weight:600}
+.review-body textarea,.review-body select,.review-body input{width:100%;font:inherit;font-weight:400;box-sizing:border-box}
+.review-body textarea{resize:vertical;min-height:3rem}
+.review-initials{max-width:12rem}
+.review-target{padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-subtle)}
+.review-target pre{margin:6px 0 0;max-height:8rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#review-status{margin:0;overflow-wrap:anywhere;min-width:0;flex:1;font-size:var(--text-small)}
+#review-status:empty{display:none}
+.review-footer{border-top:1px solid var(--border);flex-wrap:wrap}
+.review-footer button{margin-left:auto}
+#review-status[data-state=error]{color:var(--error-ink)}
+#review-status[data-state=saved]{color:var(--success-ink)}
+.review-action{margin-top:8px}
+#raw-app{user-select:text}

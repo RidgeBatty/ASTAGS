@@ -75,7 +75,7 @@
     </section>
     <section id="workspace-results" class="panel" role="tabpanel" aria-labelledby="workspace-results-tab" hidden><div class="section-title"><h2 id="result-heading" tabindex="-1">Passage</h2><span id="run-status" class="status" role="status">Not analyzed</span></div>
       <div id="result" hidden>
-        <div class="result-toolbar"><span id="result-locator" class="hint"></span><details class="export-menu"><summary>Export JSON</summary><div class="export-actions"><button id="export-interchange" type="button" disabled>Structured data (JSON)</button><button id="export-run" type="button" class="secondary">Analysis details (JSON)</button></div></details><button id="reparse" class="text-button" type="button">Analyze again</button></div>
+        <div class="result-toolbar"><span id="result-locator" class="hint"></span><details class="export-menu"><summary>Export JSON</summary><div class="export-actions"><button id="export-interchange" type="button" disabled>Structured data (JSON)</button><button id="export-run" type="button" class="secondary">Analysis details (JSON)</button></div></details><button id="review-passage" class="text-button" type="button" hidden>Review passage</button><button id="reparse" class="text-button" type="button">Analyze again</button></div>
         <nav id="result-tabs" class="tabs" role="tablist" aria-label="Result views">
           <button id="tagged-tab" type="button" role="tab" aria-selected="true" aria-controls="tagged-view">Annotated</button>
           <button id="interpretation-tab" type="button" role="tab" aria-selected="false" aria-controls="interpretation-view" tabindex="-1">Readings</button>
@@ -110,7 +110,7 @@
           <div class="view-heading"><h3>Lexical analysis</h3></div><p class="hint">Original tokens and comparison forms. Coordinates use UTF-16 code units.</p><details><summary>Raw apparatus tokens <span id="app-count"></span></summary><div id="app-tokens" class="table-scroll"></div></details>
           <details><summary>Raw main-text tokens <span id="main-count"></span></summary><div id="main-tokens" class="table-scroll"></div></details>
         </div>
-        <div id="source-view" class="tab-panel" role="tabpanel" aria-labelledby="source-tab" hidden><div id="source-location" class="source-location" hidden><div><h3 id="source-location-heading" tabindex="-1">Selected source location</h3><p id="source-location-detail" class="hint" role="status"></p></div><div class="source-location-actions"><button id="source-inspect" type="button" class="secondary" hidden>Inspect annotation</button><button id="source-back" type="button" class="text-button" hidden>Back to previous view</button><button id="source-clear" type="button" class="text-button">Clear location</button></div></div><div class="original-reading"><h3>Main text</h3><pre id="raw-main" class="edition-text"></pre><h3>Apparatus source</h3><pre id="raw-app" class="edition-text"></pre></div><details><summary>Source provenance &amp; coordinates</summary><pre id="run-metadata" class="metadata"></pre></details></div>
+        <div id="source-view" class="tab-panel" role="tabpanel" aria-labelledby="source-tab" hidden><div id="source-location" class="source-location" hidden><div><h3 id="source-location-heading" tabindex="-1">Selected source location</h3><p id="source-location-detail" class="hint" role="status"></p></div><div class="source-location-actions"><button id="review-source-location" type="button" class="secondary" hidden>Review location</button><button id="source-inspect" type="button" class="secondary" hidden>Inspect annotation</button><button id="source-back" type="button" class="text-button" hidden>Back to previous view</button><button id="source-clear" type="button" class="text-button">Clear location</button></div></div><div class="original-reading"><h3>Main text</h3><pre id="raw-main" class="edition-text"></pre><div class="section-title"><h3>Apparatus source</h3><button id="review-selection" class="text-button" type="button" hidden>Review selected text</button></div><p id="review-selection-hint" class="hint" hidden>Select any apparatus text, then choose Review selected text.</p><pre id="raw-app" class="edition-text"></pre></div><details><summary>Source provenance &amp; coordinates</summary><pre id="run-metadata" class="metadata"></pre></details></div>
         <details id="run-details" class="run-details"><summary>Analysis details</summary><p id="summary" class="hint">Select a passage or analyze an excerpt.</p><p id="interchange-status" class="hint" role="status"></p></details>
       </div>
     </section>
@@ -144,6 +144,21 @@
       <p>When citing the application, include ASTAGS (Research beta), the edition and passage, the engine and edition-profile versions, the URL used and the date of access. Retain the analysis JSON when reproducibility is needed. Version information is available in Sources → Edition &amp; advanced settings and in the Analysis details (JSON) export.</p>
     </section>
   </div>
+</dialog>
+<dialog id="review-dialog" class="review-dialog" aria-labelledby="review-heading">
+  <header class="dialog-header"><div><h2 id="review-heading">Add review note</h2><p id="review-locator" class="hint"></p></div><button id="review-close" class="secondary" type="button">Cancel</button></header>
+  <form id="review-form">
+    <div class="dialog-body review-body">
+      <div class="review-target"><strong id="review-target-label"></strong><pre id="review-target-text" class="edition-text"></pre></div>
+      <label>Assessment<select id="review-assessment" required><option value="">Choose an assessment…</option><option value="correct">Correct interpretation</option><option value="incorrect">Incorrect interpretation</option><option value="incomplete">Incomplete interpretation</option><option value="uncertain">Uncertain / needs discussion</option><option value="observation">General observation</option></select></label>
+      <label>Category (optional)<select id="review-category"><option value="">Not specified</option><option value="lemma">Lemma or main-text link</option><option value="reading">Variant or reading</option><option value="witness">Witness or witness group</option><option value="citation">Citation</option><option value="operation">Operator or qualification</option><option value="source">Source transcription</option><option value="structure">Entry structure</option><option value="other">Other</option></select></label>
+      <label>Review note<textarea id="review-note" rows="3" maxlength="4000" placeholder="Describe your observation…"></textarea></label>
+      <label>Suggested interpretation (optional)<textarea id="review-correction" rows="3" maxlength="4000"></textarea></label>
+      <label class="review-initials">Your initials (optional)<input id="review-initials" type="text" maxlength="24" autocomplete="off"></label>
+      <p class="hint">Your note, source location and current analysis will be stored for the ASTAGS project team. No account is required. Do not include personal or confidential information. Notes do not change the automated interpretation.</p>
+    </div>
+    <div class="dialog-footer review-footer"><p id="review-status" role="status" aria-live="polite"></p><button id="review-submit" type="submit">Submit review</button></div>
+  </form>
 </dialog>
 <div id="annotation-tooltip" role="tooltip" hidden><div id="annotation-tooltip-body"></div></div>
 </body>
