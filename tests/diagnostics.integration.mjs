@@ -19,13 +19,13 @@ test('private diagnostics are deterministic, account for every gap and retain so
   const r=JSON.parse(a),s=r.summary,baseline=json('benchmark-results/gen.json'),sem=json('benchmark-results/semantic-gen.json');
   assert.deepEqual(r.engine,ENGINE_VERSION);assert.deepEqual(baseline.engine,ENGINE_VERSION);assert.deepEqual(sem.engine,ENGINE_VERSION);
   assert.equal(r.recordCohortHash,baseline.recordCohortHash);
-  assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,7620,102,643]);
+  assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,7878,102,385]);
   assert.equal(s.primary,baseline.corpus.currentRecognized);assert.equal(s.eligible,baseline.corpus.characters);assert.equal(s.provisional,baseline.recoveryCoverage.provisionalCharacters);
-  assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[18,18,745]);
-  assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],151);
+  assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[14,14,487]);
+  assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],152);
   assert.equal(s.semanticCounts['operation:resolved'],sem.corpus.operations.resolved);
   assert.equal(s.semanticCounts['citation-locator:other'],sem.corpus.referenceObservations.counts['citation-locator:other']);
-  assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,115,106,635,75]);
+  assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,115,106,653,75]);
   const profile=json('profiles/drafts/genesis.json'),p='test-input/apparatus/gen.txt';
   const ingested=ingestUtf8(read(p),{id:{edition:profile.edition,kind:'source',localId:p},role:'apparatus',provenance:{origin:p,rights:'restricted'},formatting:{status:'not-provided'}});
   assert.equal(ingested.status,'complete');const text=ingested.source.text;
@@ -45,9 +45,9 @@ test('private diagnostics are deterministic, account for every gap and retain so
   assert.equal(originalCoverage.size,s.primaryGapCharacters);assert.equal(semanticRows,s.semanticReviewOccurrences);
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
   assert.equal(r.version,'10');const ctx=r.sourceContext;
-  assert.deepEqual(ctx.continuationCounts,{'candidate-matched':2,'boundary-separated':2,'candidate-unmatched':1});
+  assert.deepEqual(ctx.continuationCounts,{'candidate-matched':3,'boundary-separated':2});
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
-  assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-unmatched'],[131,'boundary-separated'],[152,'candidate-matched']]);
+  assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-matched'],[131,'boundary-separated'],[152,'candidate-matched']]);
   const recById=new Map(r.records.map(rec=>[rec.record,rec]));
   for(const c of ctx.continuations){assert.ok(c.crossesPage);assert.equal(recById.get(c.record).association,'inherited');assert.equal(recById.get(c.previousRecord).association,'explicit');
    assert.ok(c.skippedRecords.some(x=>x.kind==='page'));assert.ok(c.skippedRecords.some(x=>x.kind==='kopfleiste'));
@@ -101,7 +101,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
 
   // Build 65: all unresolved lemma targets, distinct from reading-local targets.
   const ar=r.alignmentReview;assert.equal(ar.records.length,37);
-  assert.deepEqual(ar.summary,{targets:93,reviewKinds:{implicit:28,explicit:46,deferred:19},bounds:{'one-sided':38,'two-sided':28,unavailable:27},ordinalChecks:{disagree:46,unavailable:4,'not-requested':15,agree:2},windowOccurrences:{'relaxed-same-order':226,'single-scalar-difference':7,'relaxed-reordered':1},targetsWithWindows:42,deferredReasons:{'Cross-passage repeated anchor requires another verified passage selection':6,'Complex or independently scoped implicit reading':1,'No ordinary word endpoints':8,'No supported endpoint word and marker structure':2,'Only uniquely matched syntax is eligible':2}});
+  assert.deepEqual(ar.summary,{"targets":94,"reviewKinds":{"implicit":28,"explicit":47,"deferred":19},"bounds":{"one-sided":37,"two-sided":29,"unavailable":28},"ordinalChecks":{"disagree":47,"unavailable":4,"not-requested":15,"agree":2},"windowOccurrences":{"relaxed-same-order":230,"single-scalar-difference":7,"relaxed-reordered":1},"targetsWithWindows":43,"deferredReasons":{"Cross-passage repeated anchor requires another verified passage selection":6,"Complex or independently scoped implicit reading":1,"No ordinary word endpoints":8,"No supported endpoint word and marker structure":2,"Only uniquely matched syntax is eligible":2}});
   const exact=(w,source,container)=>{assert.deepEqual(w.span.source,source.id);assert.ok(w.span.start>=container.start&&w.span.end<=container.end);assert.equal(w.text,source.text.slice(w.span.start,w.span.end));};
   for(const a of ar.records){const rec=recById.get(a.record);assert.equal(a.association,rec.association);assert.deepEqual(a.mainSpan.source,main.id);
    const rows=rec.semantic.rows.filter(x=>x.path.length===4&&x.path[2]==='lemma'&&x.field==='target');assert.equal(a.reviews.length,rows.length);
@@ -116,7 +116,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   // Build 66: counterfactual full-target projections remain outside the semantic model.
   const oa=r.ordinalAlignment;assert.equal(oa.records.length,37);
-  assert.deepEqual(oa.summary,{context:{within:24,'not-constrained':5},targets:29,readingTargets:15});
+  assert.deepEqual(oa.summary,{"context":{"within":24,"not-constrained":6},"targets":30,"readingTargets":15});
   const validateTarget=(t,container)=>{for(const w of t.kind==='segments'?t.segments:[t.anchor])exact(w,main,container);};
   for(const a of oa.records){const arRecord=ar.records.find(x=>x.record===a.record),rec=recById.get(a.record);assert.equal(a.scope,arRecord.scope);
    for(const h of a.hypotheses){assert.equal(a.scope,'asserted-complete-passage');assert.equal(h.status,'unreviewed-hypothesis');const row=arRecord.reviews.find(x=>x.entry===h.entry);assert.ok(row);assert.equal(row.priorState,'unresolved');assert.deepEqual(row.lemma,h.lemma);exact(h.lemma,ingested.source,rec.span);validateTarget(h.target,arRecord.mainSpan);
@@ -126,7 +126,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   }
   // Build 67: source-linked interval facts are distinct from semantic availability and group identity.
   const av=r.availabilityReview,config=json('profiles/drafts/genesis-availability.json');assert.equal(r.version,'10');assert.equal(av.configuration.sha256,hash(read('profiles/drafts/genesis-availability.json')));
-  assert.deepEqual(av.summary,{assertions:123,subjects:42,records:{'draft-observations':32,'passage-not-established':5},extentOccurrences:1046,distinctApplicableAssertions:54,extentKinds:{'described-content':104,'original-text-missing':64,'supplemented-content':103,'missing-text':636,'fragmentary-content':36,'not-collated':96,'word-boundary':7},withHeaderTerms:718,withHeaderUniverse:710,withExplicitNotation:37,explicitNotationOccurrences:51,distinctExplicitNotationSpans:39,flags:{'header-candidate-vs-missing-text':467},flaggedSubjects:16,distinctFlaggedHeaderSubjectLinks:118,flaggedGroupOnly:467,missingTextWithUnavailableHeader:7,headerDefinitionUses:{'header-present':444,'header-ungrouped':32,'header-versions':32,'header-end':6,'header-start':32,'header-fragmentary':35,'header-exclusion':7},distinctHeaderTerms:147});
+  assert.deepEqual(av.summary,{"assertions":123,"subjects":42,"records":{"draft-observations":32,"passage-not-established":5},"extentOccurrences":1046,"distinctApplicableAssertions":54,"extentKinds":{"described-content":104,"original-text-missing":64,"supplemented-content":103,"missing-text":636,"fragmentary-content":36,"not-collated":96,"word-boundary":7},"withHeaderTerms":718,"withHeaderUniverse":710,"withExplicitNotation":41,"explicitNotationOccurrences":57,"distinctExplicitNotationSpans":44,"flags":{"header-candidate-vs-missing-text":467},"flaggedSubjects":16,"distinctFlaggedHeaderSubjectLinks":118,"flaggedGroupOnly":467,"missingTextWithUnavailableHeader":7,"headerDefinitionUses":{"header-present":444,"header-ungrouped":32,"header-versions":32,"header-end":6,"header-start":32,"header-fragmentary":35,"header-exclusion":7},"distinctHeaderTerms":147});
   const byExtent=new Map(av.assertions.map(x=>[x.id,x])),headerDefs=new Map(av.headerDefinitions.map(x=>[x.id,x]));assert.equal(byExtent.size,config.assertions.length);
   for(const [f,digest] of Object.entries(config.sourceSnapshots))assert.equal(hash(read('reference-data/sources/genesis/'+f)),digest);
   for(const x of av.assertions){const loc=json('reference-data/sources/genesis/'+x.source.file).records.find(v=>v.id===x.source.recordId);assert.equal(loc.notation,x.catalogueSiglum);assert.ok(loc.source.paragraphIds.includes(x.source.paragraphId));assert.deepEqual(x.sourceLink,loc.source);const doc=json('reference-data/sources/genesis/introduction-1.json'),p=doc.paragraphs.find(v=>v.id===x.source.paragraphId);assert.ok(p.text.slice(x.source.start,x.source.end));assert.equal(x.sourceDocument.sha256,doc.sha256);}
@@ -163,16 +163,16 @@ test('private diagnostics are deterministic, account for every gap and retain so
    for(const rem of row.remainders){assert.equal(text.slice(rem.span.start,rem.span.end),'rell');assert.equal(rem.ordinaryState,'unresolved');assert.ok(rem.blockers.includes('draft-availability-not-authoritative'));}
   }
   const audit=r.coverageAudit;
-  assert.equal(audit.version,'1');assert.equal(audit.strict.gaps.length,18);
+  assert.equal(audit.version,'1');assert.equal(audit.strict.gaps.length,14);
   assert.deepEqual(audit.strict.partitions.map(p=>[p.action,p.fragments,p.unknown,p.provisional]),[
-   ['review-notation-and-grammar',13,501,0],['verify-source-and-reconstruction',1,49,102],['verify-continuation',2,68,0],['investigate-continuation-and-grammar',2,25,0]]);
+   ['review-notation-and-grammar',10,264,0],['verify-source-and-reconstruction',1,49,102],['verify-continuation',3,72,0]]);
   const auditKeys=new Set();for(const g of audit.strict.gaps){const original=r.records.find(x=>x.record===g.record).structural.gaps[g.gap];assert.deepEqual(g.span,original.originalSpan);assert.equal(g.characters,original.primaryGapCharacters);const k=JSON.stringify([g.record,g.gap]);assert.ok(!auditKeys.has(k));auditKeys.add(k);}
   const semanticKeys=new Set();for(const group of audit.semantic.queue)for(const link of group.rows){const original=r.records.find(x=>x.record===link.record).semantic.rows[link.row];assert.equal(original.field,group.field);assert.equal(original.disposition,group.disposition);assert.deepEqual(original.originalSpan,link.span);const k=JSON.stringify([link.record,link.row]);assert.ok(!semanticKeys.has(k));semanticKeys.add(k);}
   assert.equal(semanticKeys.size,s.semanticReviewOccurrences);
-  assert.deepEqual(audit.evidence.summary,{records:746,ordinaryUsed:75,reviewUsed:39,usedInEither:112,usedInBoth:2,dispositions:{'unobserved-gap-label-lead':58,'no-observed-use-or-label-match':517,'observed-use':112,'unobserved-context-label-lead':59}});
+  assert.deepEqual(audit.evidence.summary,{records:746,ordinaryUsed:75,reviewUsed:39,usedInEither:112,usedInBoth:2,dispositions:{'unobserved-gap-label-lead':39,'no-observed-use-or-label-match':517,'observed-use':112,'unobserved-context-label-lead':78}});
   assert.equal(audit.evidence.inventory.length,catalogue.size);for(const row of audit.evidence.inventory)assert.ok(catalogue.has(JSON.stringify([row.file,row.recordId])));
   assert.deepEqual([audit.scope.selectedRecords,audit.scope.outsideRecords,audit.scope.outsideEligibleCharacters,audit.scope.apparatusII],[37,136,6945,5256]);
-  assert.deepEqual(audit.verificationQueue.map(q=>q.count),[29,2,1,16,58,1]);
+  assert.deepEqual(audit.verificationQueue.map(q=>q.count),[30,3,1,16,39,1]);
   const docs='reference-data/sources/genesis/';for(const [file,digest] of Object.entries(r.configuration.evidenceFileHashes))assert.equal(hash(read(docs+file)),digest);
   assert.equal(r.catalogInventory.reduce((n,c)=>n+c.records.length,0),746);
   assert.equal(s.outsideCohort['App II outside-selected-App-I-cohort'].eligibleCharacters,5256);

@@ -87,5 +87,7 @@
   "philo-author": "citation-author",
   "philo-source-qualification": "qualification",
   "philo-local-attribution": "note",
-  "local-qualified-alternative": "note"
+  "local-qualified-alternative": "note",
+  "local-omission-author": "citation-author",
+  "philo-marked-alternative": "note"
 }

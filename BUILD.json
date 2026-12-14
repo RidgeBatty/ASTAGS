@@ -1,6 +1,6 @@
 {
-  "build": 70,
-  "baseBuild": 69,
-  "summary": "Context-aware structural role projection",
-  "releaseNotes": "docs/builds/70.md"
+  "build": 71,
+  "baseBuild": 70,
+  "summary": "Compound readings and nested grammar (M04-P02)",
+  "releaseNotes": "docs/builds/71.md"
 }

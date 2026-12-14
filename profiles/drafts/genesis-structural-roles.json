@@ -1,9 +1,9 @@
 {
   "id": "genesis-structural-roles",
-  "version": "0.1",
+  "version": "0.2",
   "profile": {
     "id": "svtg-genesis-1974-profile",
-    "version": "0.27"
+    "version": "0.28"
   },
   "edition": {
     "id": "svtg-genesis-1974",

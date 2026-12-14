@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
+import {build70Profile,build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
 import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange, bindStructuralRoles} from '../dist/core/index.js';
 import {collectAnnotations,partition} from '../web/annotations.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
@@ -464,7 +464,7 @@ test('Genesis complex citation chains preserve the complete Build 59 cohort and 
 test('Genesis discontinuous reading preserves Build 60 scopes and immutable source',()=>{
  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
  const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
- const current=loadSyntaxProfile(JSON.stringify(genesis)).profile,previous=loadSyntaxProfile(JSON.stringify(build60Profile(genesis))).profile;
+ const current=loadSyntaxProfile(JSON.stringify(build70Profile(genesis))).profile,previous=loadSyntaxProfile(JSON.stringify(build60Profile(genesis))).profile;
  const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
  const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
  const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);
@@ -496,7 +496,7 @@ test('Genesis discontinuous reading preserves Build 60 scopes and immutable sour
 });
 
 
-test('M04-P01: all nine original Apparatus I arrows remain individually inspectable, even inside a grammar gap',t=>{
+test('M04-P02: all nine original Apparatus I arrows remain individually inspectable and contextually tagged',t=>{
  const p=loadSyntaxProfile(JSON.stringify(genesis)).profile;
  const refs=[JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)))];
  const structural=bindStructuralRoles(JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-structural-roles.json',import.meta.url))),p);
@@ -518,6 +518,40 @@ test('M04-P01: all nine original Apparatus I arrows remain individually inspecta
    if(sign.lexicalOnly){lexicalArrows++;assert.equal(r.chapter,'1');assert.equal(r.verse,'31');assert.equal(sign.entry,null);assert.ok(sign.details.some(d=>d.text.includes('U+2193')));}
   }
  }
- assert.equal(selected,37);assert.equal(arrows,9);assert.equal(lexicalArrows,1);
+ assert.equal(selected,37);assert.equal(arrows,9);assert.equal(lexicalArrows,0);
  t.diagnostic(`${signs} lexical-only sign tokens; ${arrows} individual arrows (${lexicalArrows} lexical only). Presentation counts, not structural coverage.`);
+});
+
+test('Build 71: compound readings add four affected entries without changing unrelated syntax or semantic scopes',()=>{
+ const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
+ const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
+ const current=loadSyntaxProfile(JSON.stringify(genesis)).profile,previous=loadSyntaxProfile(JSON.stringify(build70Profile(genesis))).profile;
+ const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
+ const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
+ const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);
+ const normalizeTokens=(v,p)=>JSON.parse(JSON.stringify(v,(k,x)=>{if(x?.kind==='token'&&typeof x.localId==='string'){const parts=JSON.parse(x.localId);assert.equal(parts[1],p.id);assert.equal(parts[2],p.version);parts[2]=previous.version;return {...x,localId:JSON.stringify(parts)};}return x;}));
+ const changes=new Map([[57,[6315,6498,1,3]],[107,[11522,11551,0,1]],[152,[17903,17996,0,1]],[156,[18715,18796,0,1]]]);
+ let selected=0,changed=0;
+ for(const [i,r] of a.records.entries()){
+  if(r.section!==1||!['passage','continuation'].includes(r.kind)||!r.chapter||!r.verse||r.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,i);}catch{continue;}
+  const passage={edition:current.edition,work:a.work,chapter:r.chapter,verse:r.verse},header=r.kopfleiste?{span:r.kopfleiste,text:sourceText(a.source,r.kopfleiste)}:undefined;
+  const explicit=r.association==='explicit',scope=explicit?'complete-passage':undefined,at=explicit?passage:undefined;
+  const run=(p,b)=>runSemanticWorkbench(s.mainText,s.apparatus,p,refs,at,undefined,1,scope,explicit?header:undefined,undefined,b);
+  const prior=run(previous,oldBindings),next=run(current,bindings),base=s.apparatus.parentSpan.start,change=changes.get(i);
+  const affected=e=>change&&e.span.start+base===change[0]&&e.span.end+base===change[1];
+  assert.equal(reconstructSource(s.apparatus,next.syntax.apparatus.tokens),s.apparatus.text);
+  assert.ok(next.syntax.apparatus.fragments.every(f=>f.status!=='incomplete'));
+  assert.deepEqual(next.semantics.kopfleiste,prior.semantics.kopfleiste);
+  assert.deepEqual(normalizeTokens(next.syntax.apparatus.fragments.filter(f=>!affected(f)),current),normalizeTokens(prior.syntax.apparatus.fragments.filter(f=>!affected(f)),previous));
+  assert.deepEqual(next.semantics.entries.filter(e=>!affected(e)),prior.semantics.entries.filter(e=>!affected(e)));
+  if(change){
+   const old=prior.semantics.entries.find(affected),now=next.semantics.entries.find(affected);assert.ok(now);changed++;
+   assert.notEqual(prior.syntax.apparatus.fragments.find(affected).status,'matched');assert.equal(next.syntax.apparatus.fragments.find(affected).status,'matched');
+   assert.equal(now.readings.length,change[3]);
+   if(old){assert.deepEqual(old.lemma,now.lemma);for(const rd of old.readings){assert.deepEqual(now.readings.find(x=>x.span.start===rd.span.start&&x.span.end===rd.span.end),rd);}}
+  }
+  const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
+ }
+ assert.equal(selected,37);assert.equal(changed,4);
 });

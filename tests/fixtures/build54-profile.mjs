@@ -1,6 +1,20 @@
+// Undo the Build 71 grammar extensions without changing earlier profile data.
+export function build70Profile(profile){
+ const p=structuredClone(profile);if(p.version!=='0.28')return p;
+ p.version='0.27';p.semantics.version='0.22';
+ const added=new Set(['compound-version-siglum','local-omission-author','local-omission-citation','local-patristic-marked-source','local-patristic-counter-note','philo-marked-alternative','philo-marked-citation']);
+ p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));
+ for(const r of p.grammar.rules)r.alternatives=r.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&added.has(x.name)));
+ for(const n of ['qualification','linked-witnesses','linked-tail'])p.grammar.rules.find(r=>r.name===n).alternatives.pop();
+ p.semantics.citation.additionalAuthorRules=p.semantics.citation.additionalAuthorRules.filter(n=>!added.has(n));
+ p.semantics.citation.additionalCitationRules=p.semantics.citation.additionalCitationRules.filter(n=>!added.has(n));
+ p.semantics.structuredNotes=p.semantics.structuredNotes.filter(x=>!added.has(x.rule));
+ p.semantics.scopedNoteRules=p.semantics.scopedNoteRules.filter(n=>!added.has(n));
+ return p;
+}
 // Reconstruct Build 60 by removing only the Build 61 grammar opt-ins.
 export function build60Profile(profile){
- const p=structuredClone(profile);if(p.version!=='0.27')return p;
+ const p=build70Profile(profile);if(p.version!=='0.27')return p;
  p.version='0.26';p.semantics.version='0.21';
  const added=new Set(['discontinuous-lemma','written-ellipsis','foreign-counter-attachment','nested-prefixed-counter-sequence']);
  p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));
