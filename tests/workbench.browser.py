@@ -293,12 +293,16 @@ with sync_playwright() as pw:
     assert mark.text_content()==raw[start:end] # this fixture is BMP-only
     assert el('#raw-app').text_content()==raw
     expect(mark).to_be_focused()
-    # Unrecognized notation may itself be marked as unsupported; this must
-    # not turn the source location into a resolved semantic interpretation.
-    if el('#source-inspect').is_visible():
-        el('#source-inspect').click()
-        expect(el('#tagged-app .semantic-tag.active-selection')).to_have_attribute('data-role','unsupported')
-        el('#source-tab').click()
+    # The inline bar is now a recognized literal sign, but neither a confirmed
+    # framing boundary nor a resolved semantic interpretation.
+    expect(el('#source-inspect')).to_be_visible()
+    el('#source-inspect').click()
+    active=el('#tagged-app .semantic-tag.active-selection')
+    expect(active).to_have_attribute('data-role','lexical')
+    expect(active).to_have_text('|')
+    expect(el('#inspector-content')).to_contain_text('meaning, attachment and scope')
+    expect(el('#inspector-content')).to_contain_text('Overlapping tag · Uninterpreted source')
+    el('#source-tab').click()
     el('#source-back').click()
     expect(el('#diagnostics-view')).to_be_visible()
     expect(link).to_be_focused()
@@ -583,6 +587,19 @@ with sync_playwright() as pw:
             expect(el('#review-selection')).to_be_enabled();el('#review-selection').click();expect(el('#review-target-text')).to_have_text(']')
             el('#review-assessment').select_option('observation');el('#review-note').fill('Check separator');el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
             assert page.evaluate('globalThis.reviewRequests.at(-1).target.kind')=='source-span'
+            # M04-P01: source-anchored lexical-sign review on the catalogue corpus.
+            el('#corpus-verse').select_option('31');el('#tagged-tab').click()
+            arrow=el('#tagged-app [data-role=lexical][data-lexical-only=true]').filter(has_text=re.compile(r'^↓$'))
+            arrow.click();el('#inspector-content .review-action').first.click()
+            expect(el('#review-target-label')).to_have_text('Recognized sign')
+            expect(el('#review-target-text')).to_have_text('↓')
+            el('#review-assessment').select_option('uncertain');el('#review-note').fill('Review the sign interpretation')
+            el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
+            req=page.evaluate('globalThis.reviewRequests.at(-1)')
+            assert req['target']['semanticRole']=='lexical' and req['target']['text']=='↓'
+            assert req['snapshot']['interpretation']['annotation']['lexicalOnly'] is True
+            assert req['snapshot']['interpretation']['annotation']['entry'] is None
+            el('#corpus-verse').select_option('1')
             # The actual authored payload (including bound semantic evidence) must
             # also pass the real API. Use a disposable journal, never production notes.
             subprocess.run(['node',str(ROOT/'tests/review-browser.integration.mjs')],input=json.dumps(page.evaluate('globalThis.reviewRequests'),ensure_ascii=False),encoding='utf-8',check=True,timeout=45)
@@ -726,6 +743,29 @@ with sync_playwright() as pw:
         el('#fragments button[data-state=unmatched]').click()
         expect(el('#trees')).to_contain_text('Alternative framing — provisional syntax only')
         el('#tagged-tab').click()
+        # M04-P01: a known sign in an unmatched grammar fragment has its own
+        # lexical-only tag; it remains unresolved and the original is unchanged.
+        el('#corpus-verse').select_option('31')
+        expect(el('#result-heading')).to_have_text('Genesis 1:31')
+        arrow=el('#tagged-app [data-role=lexical][data-lexical-only=true]').filter(has_text=re.compile(r'^↓$'))
+        expect(arrow).to_have_count(1)
+        arrow.scroll_into_view_if_needed();arrow.hover()
+        expect(el('#annotation-tooltip')).to_contain_text('Lexical recognition only')
+        expect(el('#annotation-tooltip')).to_contain_text('Metobelus / Apparatus II reference')
+        expect(el('#annotation-tooltip')).not_to_contain_text('Reference evidence')
+        arrow.click()
+        expect(el('#inspector-content')).to_contain_text('U+2193')
+        expect(el('#inspector-content')).to_contain_text('meaning, attachment and scope')
+        expect(el('#inspector-content')).to_contain_text('Profile reference (not contextual evidence)')
+        expect(el('#inspector-content')).to_contain_text('Overlapping tag · Uninterpreted source')
+        expect(el('#tagged-coverage')).to_contain_text('lexical-only sign')
+        expect(el('#tagged-notice')).to_contain_text('do not count as primary tagging')
+        assert el('#tagged-app').text_content()==el('#raw-app').text_content()
+        assert el('#inspector-content button').filter(has_text='View variation unit').count()==0
+        expect(el('#tagged-app .semantic-tag[aria-pressed=true]')).to_have_count(1)
+        expect(el('#tagged-main .semantic-tag.related')).to_have_count(0)
+        # Individual-file input is deliberately not eligible for persisted reviews.
+        expect(el('#inspector-content .review-action')).to_have_count(0)
         # P06b: identify the preceding page, but never stitch an orphaned entry.
         el('#corpus-verse').select_option('29')
         expect(el('#result-heading')).to_have_text('Genesis 1:29')

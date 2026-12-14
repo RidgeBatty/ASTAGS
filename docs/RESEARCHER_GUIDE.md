@@ -11,7 +11,7 @@ ASTAGS automatically identifies elements of critical apparatus notation and link
 3. **Readings** groups variation units and their attestations. **Source text** preserves the original notation, including formatting markers in the input; the reading display suppresses main-text paragraph signs only. **Diagnostics** identifies findings to investigate, not proven edition errors. Follow a source link to see its exact location. **Syntax** and **Tokens** expose the technical analysis when needed.
 4. **Sources** provides the edition configuration and manual excerpt workflow. Pasted excerpts are analyzed locally in the browser, and do not support persistent reviews. Switch back to Passage to inspect a completed analysis.
 
-The original apparatus remains unchanged. A resolved interpretation is an engine-selected interpretation, not a scholarly verification. Ambiguous or unresolved interpretations may have candidates or evidence; a lack of a tag does not establish a lack of meaning. A provisional structural tag is not necessarily a semantic interpretation. Use original notation and supporting evidence when evaluating results.
+The original apparatus remains unchanged. A resolved interpretation is an engine-selected interpretation, not a scholarly verification. Ambiguous or unresolved interpretations may have candidates or evidence; a lack of a tag does not establish a lack of meaning. A provisional structural tag is not necessarily a semantic interpretation. **Recognized sign** (grey-blue, dotted underline) identifies a written sign known to the edition profile even if its grammar or meaning remains unknown. Select it to see its Unicode form, possible profile meanings when documented, and the original source location. This does not count as primary tagging, or establish that a sign is attached to a particular reading or witness. Use original notation and supporting evidence when evaluating results.
 
 ## Leaving a review
 
@@ -29,4 +29,4 @@ The review stores the selected source location, the corresponding passage, corpu
 
 Research foundation: Tuukka Kauhanen and Hannu Kalavainen, “Automated Semantic Tagging of the Göttingen Septuagint Apparatus,” paper presented at the SBL Annual Meeting, San Diego, 2019.
 
-When citing the application, record ASTAGS (Research beta), the edition and passage, engine and edition-profile versions, URL and access date. Retain the analysis JSON when reproducibility matters. The current engine checkpoint is Build 70; the presentation milestone is M03-P08. This is not a claim of independent semantic accuracy.
+When citing the application, record ASTAGS (Research beta), the edition and passage, engine and edition-profile versions, URL and access date. Retain the analysis JSON when reproducibility matters. The current engine checkpoint is Build 70; the presentation milestone is M04-P01. This is not a claim of independent semantic accuracy.

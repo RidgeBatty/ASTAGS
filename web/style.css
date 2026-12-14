@@ -260,3 +260,7 @@ button.dialog-close:hover:not(:disabled){color:var(--accent);background:var(--su
 @media(max-width:850px){:root{--workspace-panel-padding:18px}}
 @media(max-width:700px){:root{--workspace-gutter:12px}main{padding-block:16px}.top-inner{padding-block:12px}}
 @media(max-width:480px){:root{--workspace-panel-padding:14px}.workspace-bar{gap:6px}.source-header-actions #example{min-height:44px}.top-inner{gap:8px}}
+
+/* M04-P01: lexical recognition is distinct from syntax and semantic tags. */
+[data-role=lexical]{--tag-bg:#eef1f4;--tag-fg:#485867}
+.semantic-tag[data-role=lexical]{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}

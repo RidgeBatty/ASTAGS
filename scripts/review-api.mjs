@@ -6,7 +6,7 @@ import {ingestUtf8, indexDocument, selectPassage, loadSyntaxProfile, makeSpan, E
 export const MAX_REVIEW_BYTES=1024*1024;
 const assessments=new Set(['correct','incorrect','incomplete','uncertain','observation']);
 const kinds=new Set(['annotation','variation-unit','source-span','passage']);
-const semanticRoles=new Set(['lemma','variant','witness','citation','operator','qualification','note','relation','notation','unsupported']);
+const semanticRoles=new Set(['lemma','variant','witness','citation','operator','qualification','note','relation','notation','lexical','unsupported']);
 const categories=new Set(['','lemma','reading','witness','citation','operation','source','structure','other']);
 const hex=/^[a-f0-9]{64}$/;
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;

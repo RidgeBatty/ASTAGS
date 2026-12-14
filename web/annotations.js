@@ -3,14 +3,14 @@ import {projectStructuralRoles} from '../dist/core/structural-roles.js';
 export const roles = {
   lemma:'Lemma', variant:'Variant', witness:'Witness notation', citation:'Citation',
   operator:'Operator', qualification:'Qualification', note:'Note / reference',
-  relation:'Evidence relationship', notation:'Structural notation', unsupported:'Uninterpreted source'
+  relation:'Evidence relationship', notation:'Structural notation', lexical:'Recognized sign', unsupported:'Uninterpreted source'
 };
 const key = id => JSON.stringify([id.edition.id,id.edition.version,id.kind,id.localId]);
 function valid(doc,span){
   const boundary=n=>Number.isSafeInteger(n)&&n>=0&&n<=doc.text.length&&!(n>0&&n<doc.text.length&&/[\uD800-\uDBFF]/.test(doc.text[n-1])&&/[\uDC00-\uDFFF]/.test(doc.text[n]));
   return span?.source&&key(span.source)===key(doc.id)&&boundary(span.start)&&boundary(span.end)&&span.start<span.end;
 }
-const priority = {notation:0,unsupported:0,relation:1,operator:2,lemma:3,variant:4,witness:5,citation:6,note:7,qualification:8};
+const priority = {notation:0,lexical:1,unsupported:0,relation:1,operator:2,lemma:3,variant:4,witness:5,citation:6,note:7,qualification:8};
 // Split at every annotation boundary. Overlapping roles remain selectable, without
 // nesting interactive elements or duplicating source. Whitespace and punctuation survive.
 export function partition(doc,annotations){
@@ -20,7 +20,42 @@ export function partition(doc,annotations){
   for(let i=0;i<boundaries.length-1;i++){const start=boundaries[i],end=boundaries[i+1];for(const a of ends.get(start)??[])active.delete(a);for(const a of starts.get(start)??[])active.add(a);const tags=[...active].sort((a,b)=>(a.span.end-a.span.start)-(b.span.end-b.span.start)||priority[b.role]-priority[a.role]||a.id-b.id);parts.push({text:doc.text.slice(start,end),tags});}
   return parts;
 }
-export function collectAnnotations(result,semanticRules,structuralRoles){
+// This projection uses the actual token and the same validated profile used by
+// the parser. A literal sign is not evidence of its grammatical role. In
+// particular, do not infer a note, operator or witness from the written glyph.
+const signKinds=new Set(['symbol','dash','prime-like']);
+const punctuationKinds=new Set(['punctuation','separator']);
+function lexicalSignDetails(parse,profile,annotations){
+  if(!profile||!parse.profile||profile.id!==parse.profile.id||profile.version!==parse.profile.version||
+    profile.edition.id!==parse.source.id.edition.id||profile.edition.version!==parse.source.id.edition.version)return [];
+  const rules=new Map(profile.lexicalRules.filter(r=>r.match.kind==='literal').map(r=>[r.id,r]));
+  const established=annotations.filter(a=>a.role!=='unsupported');
+  const observations=[];
+  // Fragments cover the original tokens, including separators. Only inspect
+  // ordinary fragments; never reinterpret an accepted framing boundary.
+  for(const f of parse.fragments){
+    if(f.status==='boundary'||f.status==='padding')continue;
+    for(let i=f.tokenStart;i<f.tokenEnd;i++){
+      const token=parse.tokens[i],rule=rules.get(token?.ruleId);
+      if(!rule||rule.tokenKind!==token.kind||rule.match.value!==token.raw||
+        !(signKinds.has(token.kind)||(f.status!=='matched'&&punctuationKinds.has(token.kind))))continue;
+      if(established.some(a=>a.span.start<token.span.end&&token.span.start<a.span.end))continue;
+      const name=rule.id.replaceAll('-',' '),label=name.charAt(0).toUpperCase()+name.slice(1);
+      const details=[{label:'Recognized sign',text:`${label} (lexical rule) · ${Array.from(token.raw,c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join(' ')}`},
+        {label:'Interpretation status',text:'Lexical recognition only. Its meaning, attachment and scope in this passage are not established.'}];
+      // A profile may document possible readings of a sign. These are lexical
+      // possibilities, not contextual candidates selected by the parser.
+      for(const note of profile.semantics?.noteMeanings??[])if(note.notation===token.raw){
+        details.push({label:'Possible meanings (edition profile)',text:note.meanings.map(m=>m.charAt(0).toUpperCase()+m.slice(1).replaceAll('-',' ')).join(' / ')},
+          {label:'Profile reference (not contextual evidence)',text:note.source});
+      }
+      details.push({label:'Lexical rule',text:`${rule.id} · ${token.kind}`},{label:'Edition profile',text:`${profile.id} ${profile.version}`});
+      observations.push({span:token.span,details});
+    }
+  }
+  return observations;
+}
+export function collectAnnotations(result,semanticRules,structuralRoles,lexicalProfile){
   const app=result.syntax.apparatus.source,main=result.syntax.mainText,apparatus=[],mainText=[];let serial=0;
   function add(doc,output,span,role,entry,details=[],reading,extra={}){if(!valid(doc,span))return;output.push({id:++serial,span,role,entry,details,reading,...extra});}
   const a=(span,role,entry,details,reading,extra)=>add(app,apparatus,span,role,entry,details,reading,extra);
@@ -109,6 +144,11 @@ export function collectAnnotations(result,semanticRules,structuralRoles){
     if(owner)owner.details=[...owner.details,...details];
     else a(o.span,'notation',null,details,undefined,{syntaxOnly:true});
   }
+  // A distinct fallback presentation, never a primary or provisional role.
+  // Keep the underlying unsupported annotation selectable as overlapping context.
+  // Source-only sections intentionally retain their existing unannotated display.
+  if(!['not-configured','failed'].includes(result.semantics.status))for(const o of lexicalSignDetails(result.syntax.apparatus,lexicalProfile,apparatus))
+    a(o.span,'lexical',null,o.details,undefined,{lexicalOnly:true});
   return {apparatus,mainText};
 }
 

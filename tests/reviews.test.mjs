@@ -18,7 +18,7 @@ async function startServer(env){
 }
 test('review submission validates catalogue bytes, exact coordinates, versions and privacy; restart, retry and export',{timeout:30000},async t=>{
   const root=mkdtempSync(join(tmpdir(),'astags-reviews-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
-  const main=Buffer.from('\uFEFFGen. 1:1 λόγος\r\n'),app=Buffer.from('[Vol. I, p. 75]\r\n#1 #1 λόγος] ῥῆμα 11 😀 ?\r\n');
+  const main=Buffer.from('\uFEFFGen. 1:1 λόγος\r\n'),app=Buffer.from('[Vol. I, p. 75]\r\n#1 #1 λόγος] ῥῆμα 11 ↓ 😀 ?\r\n');
   for(const [name,bytes] of [['maintext/gen.txt',main],['apparatus/gen.txt',app]]){const file=join(root,name);mkdirSync(join(file,'..'),{recursive:true});writeFileSync(file,bytes);}
   const file=join(root,'private','notes.jsonl'),env={ASTAGS_CORPUS_ROOT:root,ASTAGS_REVIEW_FILE:file};
   let server=await startServer(env);t.after(()=>server.stop());
@@ -51,11 +51,16 @@ test('review submission validates catalogue bytes, exact coordinates, versions a
   const other=(kind,start,end)=>({...payload,requestId:randomUUID(),target:{kind,role:'apparatus',start,end,text:doc.text.slice(start,end),semanticRole:''},assessment:'correct',note:'',correction:'',initials:''});
   for(const d of [other('source-span',emoji,emoji+2),other('source-span',emoji,emoji),other('variation-unit',0,doc.text.length),other('passage',0,doc.text.length)])assert.equal((await post(d)).status,201);
   const simultaneous=other('source-span',start,start+2);const responses=await Promise.all([post(simultaneous),post(simultaneous)]);assert.ok(responses.every(r=>r.status===201));assert.deepEqual(await responses[0].json(),await responses[1].json());
-  const records=parseReviewLines(readFileSync(file,'utf8'));assert.equal(records.length,6);
+  const arrow=doc.text.indexOf('↓');assert.ok(arrow>=0);
+  const lexical={...other('annotation',arrow,arrow+1),target:{...other('annotation',arrow,arrow+1).target,semanticRole:'lexical'},assessment:'uncertain',note:'Check the sign interpretation',snapshot:{...payload.snapshot,interpretation:{annotation:{role:'lexical',lexicalOnly:true}}}};
+  assert.equal((await post(lexical)).status,201);
+  const records=parseReviewLines(readFileSync(file,'utf8'));assert.equal(records.length,7);
+  assert.equal(records.at(-1).target.semanticRole,'lexical');assert.equal(records.at(-1).target.text,'↓');
+  assert.equal(records.at(-1).interpretationSnapshot.interpretation.annotation.lexicalOnly,true);
   assert.deepEqual(JSON.parse(execFileSync(process.execPath,['scripts/export-reviews.mjs'],{cwd,env:{...process.env,...env},encoding:'utf8'})),records);
   assert.equal(execFileSync(process.execPath,['scripts/export-reviews.mjs','--jsonl'],{cwd,env:{...process.env,...env},encoding:'utf8'}),readFileSync(file,'utf8'));
   writeFileSync(join(root,'apparatus/gen.txt'),Buffer.concat([app,Buffer.from(' ')]));assert.equal((await post(other('passage',0,doc.text.length))).status,409);
-  assert.equal(parseReviewLines(readFileSync(file,'utf8')).length,6);
+  assert.equal(parseReviewLines(readFileSync(file,'utf8')).length,7);
 });
 test('repository refuses an incomplete journal instead of silently discarding data',async t=>{
   const root=mkdtempSync(join(tmpdir(),'astags-review-journal-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const file=join(root,'notes.jsonl');

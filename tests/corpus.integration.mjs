@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
-import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange} from '../dist/core/index.js';
+import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange, bindStructuralRoles} from '../dist/core/index.js';
+import {collectAnnotations,partition} from '../web/annotations.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
 const isaiah={...genesis,id:'isaiah-preservation-test-only',edition:{id:'isaiah-preservation-test-only',version:'1'},documentLayout:{format:'accordance-plain-v1',work:'Isaiah',mainPrefix:'Is.',apparatusVolume:'XIV'}};
@@ -492,4 +493,31 @@ test('Genesis discontinuous reading preserves Build 60 scopes and immutable sour
   const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
  }
  assert.equal(selected,37);assert.equal(changed,1);
+});
+
+
+test('M04-P01: all nine original Apparatus I arrows remain individually inspectable, even inside a grammar gap',t=>{
+ const p=loadSyntaxProfile(JSON.stringify(genesis)).profile;
+ const refs=[JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)))];
+ const structural=bindStructuralRoles(JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-structural-roles.json',import.meta.url))),p);
+ const m=indexDocument(load('maintext/gen.txt',p,'main-text').doc,p),a=indexDocument(load('apparatus/gen.txt',p,'apparatus').doc,p);
+ let selected=0,signs=0,arrows=0,lexicalArrows=0;
+ for(const [id,r] of a.records.entries()){
+  if(r.section!==1||!['passage','continuation'].includes(r.kind)||!r.chapter||!r.verse||r.throughVerse)continue;
+  let s;try{s=selectPassage(m,a,id);}catch{continue;}
+  const passage=r.association==='explicit'?{edition:p.edition,work:a.work,chapter:r.chapter,verse:r.verse}:undefined;
+  const run=runSemanticWorkbench(s.mainText,s.apparatus,p,refs,passage,undefined,1,r.association==='explicit'?'complete-passage':undefined);
+  const baseline=collectAnnotations(run,p.semantics,structural),next=collectAnnotations(run,p.semantics,structural,p);
+  assert.deepEqual(next.apparatus.filter(x=>!x.lexicalOnly),baseline.apparatus);
+  assert.deepEqual(next.mainText,baseline.mainText);
+  const pieces=partition(s.apparatus,next.apparatus);assert.equal(pieces.map(x=>x.text).join(''),s.apparatus.text);
+  signs+=next.apparatus.filter(x=>x.lexicalOnly).length;selected++;
+  for(const token of run.syntax.apparatus.tokens.filter(x=>x.raw==='↓')){
+   const sign=next.apparatus.find(x=>x.span.start===token.span.start&&x.span.end===token.span.end&&['lexical','note'].includes(x.role));
+   assert.ok(sign,`Missing individual arrow: ${r.chapter}:${r.verse}`);arrows++;
+   if(sign.lexicalOnly){lexicalArrows++;assert.equal(r.chapter,'1');assert.equal(r.verse,'31');assert.equal(sign.entry,null);assert.ok(sign.details.some(d=>d.text.includes('U+2193')));}
+  }
+ }
+ assert.equal(selected,37);assert.equal(arrows,9);assert.equal(lexicalArrows,1);
+ t.diagnostic(`${signs} lexical-only sign tokens; ${arrows} individual arrows (${lexicalArrows} lexical only). Presentation counts, not structural coverage.`);
 });

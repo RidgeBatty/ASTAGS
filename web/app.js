@@ -39,7 +39,8 @@ function showTagTooltip(button,tags,docs){
   for(const [index,a] of tags.entries()){
     const group=element('section',undefined,'tooltip-role');
     if(index)group.append(element('strong',`Overlapping ${roles[a.role].toLowerCase()}`));
-    if(a.provisional)group.append(element('p','Provisional syntax only · boundaries unconfirmed','tooltip-state'));
+    if(a.lexicalOnly)group.append(element('p','Lexical recognition only · meaning and attachment unconfirmed','tooltip-state'));
+    else if(a.provisional)group.append(element('p','Provisional syntax only · boundaries unconfirmed','tooltip-state'));
     else if(a.role==='unsupported')group.append(element('p','Unsupported source · no established interpretation','tooltip-state'));
     const detail=a.details.find(d=>d.value)??a.details.find(d=>d.text);
     if(detail?.value){
@@ -49,6 +50,7 @@ function showTagTooltip(button,tags,docs){
       if(candidates.length&&(!a.referenceUse||['manuscript-definition','version-definition','compound-definition','editorial-definition'].includes(a.referenceUse.kind)))group.append(element('p',candidates.slice(0,2).map(c=>describeValue(c.value,docs)).join(' / ')+(candidates.length>2?' …':''),'tooltip-preview'));
       if(v.reason&&(!a.referenceUse||['manuscript-definition','version-definition','compound-definition','editorial-definition'].includes(a.referenceUse.kind)))group.append(element('p',v.reason,'tooltip-preview'));
     }else if(detail?.text)group.append(element('p',detail.text,'tooltip-preview'));
+    if(a.lexicalOnly){const possible=a.details.find(d=>d.label==='Possible meanings (edition profile)');if(possible)group.append(element('p',`Possible meanings: ${possible.text}`,'tooltip-preview'));}
     if(referenceUses(a).length){for(const use of referenceUses(a)){
       const source=element('div',undefined,'tooltip-reference');
       // Retain actual-use identity for traceability, but reserve technical
@@ -378,7 +380,7 @@ function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null){
   const {result,context}=current;
   // Retain actual structured interpretations, not a reconstruction from DOM labels.
   const overlaps=s=>s.start<span.end&&s.end>span.start||(span.start===span.end&&s.start<=span.start&&s.end>=span.end);
-  const interpretation={configuration:{structuralRoles:structuralRoles?{id:structuralRoles.id,version:structuralRoles.version}:null,editionEvidence:editionEvidence?{editionId:editionEvidence.editionId,formatVersion:editionEvidence.collection.manifest.formatVersion,sourceDocuments:editionEvidence.collection.manifest.sourceDocuments.map(({id,sha256})=>({id,sha256}))}:null,evidenceBindings:editionBindings?{version:editionBindings.version,sourceEditionId:editionBindings.sourceEditionId}:null},entries:result.semantics.entries.filter(e=>overlaps(e.span)),fragments:result.syntax.apparatus.fragments.filter(f=>overlaps(f.span)).map(f=>({span:f.span,status:f.status,candidateCount:f.candidates.length})),diagnostics:result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(doc.id)&&overlaps(d.span)),...(annotation?{annotation:{span:annotation.span,role:annotation.role,entry:annotation.entry,details:annotation.details,provisional:!!annotation.provisional,referenceUses:referenceUses(annotation)}}:{})};
+  const interpretation={configuration:{structuralRoles:structuralRoles?{id:structuralRoles.id,version:structuralRoles.version}:null,editionEvidence:editionEvidence?{editionId:editionEvidence.editionId,formatVersion:editionEvidence.collection.manifest.formatVersion,sourceDocuments:editionEvidence.collection.manifest.sourceDocuments.map(({id,sha256})=>({id,sha256}))}:null,evidenceBindings:editionBindings?{version:editionBindings.version,sourceEditionId:editionBindings.sourceEditionId}:null},entries:result.semantics.entries.filter(e=>overlaps(e.span)),fragments:result.syntax.apparatus.fragments.filter(f=>overlaps(f.span)).map(f=>({span:f.span,status:f.status,candidateCount:f.candidates.length})),diagnostics:result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(doc.id)&&overlaps(d.span)),...(annotation?{annotation:{span:annotation.span,role:annotation.role,entry:annotation.entry,details:annotation.details,provisional:!!annotation.provisional,lexicalOnly:!!annotation.lexicalOnly,referenceUses:referenceUses(annotation)}}:{})};
   const target={kind,role:'apparatus',start:span.start,end:span.end,text:sourceText(doc,span),semanticRole};
   reviewDraft={payload:{corpusId:current.corpusId,revisions:current.revisions,recordIndex:current.recordIndex,target,snapshot:{...current.versions,interpretation}},requestId:null,serialized:null,saved:false};
   reviewOrigin=origin;reviewForm.reset();reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').hidden=false;$('review-submit').disabled=false;
@@ -566,7 +568,7 @@ function renderReferenceSource(use){
   return excerpt;
 }
 function renderTagged(result,context){
-  const {apparatus,mainText}=collectAnnotations(result,profile?.semantics,structuralRoles),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
+  const {apparatus,mainText}=collectAnnotations(result,profile?.semantics,structuralRoles,profile),app=result.syntax.apparatus.source,main=result.syntax.mainText,docs=[app,main];
   const inspector=$('inspector-content'),clear=$('clear-inspector'),buttons=[];
   const inspectAction=$('inspect-selection'),returnAction=$('return-to-selection'),announcement=$('inspector-announcement');
   let selectedButton=null;
@@ -576,8 +578,9 @@ function renderTagged(result,context){
   const legend=$('tag-legend');legend.replaceChildren();
   for(const [role,label] of Object.entries(roles))if([...apparatus,...mainText].some(a=>a.role===role)){const item=element('span',label,'tag-key');item.dataset.role=role;legend.append(item);}
   if(apparatus.length||mainText.length)legend.append(element('span','Dashed underline: interpretation needs review','hint'));
+  if(apparatus.some(a=>a.lexicalOnly))legend.append(element('span','Recognized sign: meaning not established','hint'));
   if(apparatus.some(a=>a.provisional))legend.append(element('span','Double underline: provisional syntax only','hint'));
-  const uncertain=a=>a.provisional||a.role==='unsupported'||a.details.some(d=>d.value&&d.value.state!=='resolved');
+  const uncertain=a=>a.lexicalOnly||a.provisional||a.role==='unsupported'||a.details.some(d=>d.value&&d.value.state!=='resolved');
   function reset(){hideTagTooltip();selectedButton=null;inspector.replaceChildren(element('p',copy.selectAnnotation,'inspector-empty'));clear.disabled=true;inspectAction.hidden=true;returnAction.hidden=true;text(announcement,'');for(const {button} of buttons){button.setAttribute('aria-pressed','false');button.classList.remove('related','active-selection');}}
   function showInterpretation(parent,d){
     if(!d.value){if(d.text){parent.append(element('h4',d.label),element('p',d.text));}return;}
@@ -590,13 +593,17 @@ function renderTagged(result,context){
   function select(tags,anchor){
     selectedButton=anchor;inspectAction.hidden=false;returnAction.hidden=false;
     text(announcement,`${roles[tags[0].role]} selected. See interpretation details.`);
-    const entries=[...new Set(tags.map(a=>a.entry).filter(e=>e!==null))];inspector.replaceChildren();clear.disabled=false;
-    for(const {button,tags:other} of buttons){const exact=other.some(x=>tags.some(t=>t.id===x.id));button.setAttribute('aria-pressed',String(exact));button.classList.toggle('related',!exact&&other.some(a=>entries.includes(a.entry)));button.classList.toggle('active-selection',button===anchor);}
+    // A lexical sign must not inherit selection or main-text relationships
+    // from a surrounding unsupported fragment. Keep that fragment inspectable
+    // in the overlapping-tag disclosure without treating it as the selection.
+    const selectedTags=tags[0].lexicalOnly?[tags[0]]:tags;
+    const entries=[...new Set(selectedTags.map(a=>a.entry).filter(e=>e!==null))];inspector.replaceChildren();clear.disabled=false;
+    for(const {button,tags:other} of buttons){const exact=other.some(x=>selectedTags.some(t=>t.id===x.id));button.setAttribute('aria-pressed',String(exact));button.classList.toggle('related',!exact&&other.some(a=>entries.includes(a.entry)));button.classList.toggle('active-selection',button===anchor);}
     for(const [index,a] of tags.entries()){
       const doc=a.linked?main:app,section=element('section',undefined,'inspector-item');
       const heading=element('div',undefined,'inspector-selection');
       const role=element('span',roles[a.role],'tag-key');role.dataset.role=a.role;
-      heading.append(role,element('p',`${a.provisional?'Provisional syntax · ':''}${a.linked?'Main text link · ':''}${a.entry!==null?'Variation unit '+(a.entry+1):'Source notation'}`,'hint'),element('h3',sourceText(doc,a.span),'inspector-raw'));
+      heading.append(role,element('p',`${a.lexicalOnly?'Lexical recognition only · ':a.provisional?'Provisional syntax · ':''}${a.linked?'Main text link · ':''}${a.entry!==null?'Variation unit '+(a.entry+1):'Source notation'}`,'hint'),element('h3',sourceText(doc,a.span),'inspector-raw'));
       if(index===0&&anchor.textContent!==sourceText(doc,a.span))heading.append(element('p',`Selected segment: ${anchor.textContent}`,'hint'));
       section.append(heading);
       if(a.reading){const reading=a.reading;section.append(element('p',`Reading: ${reading.textSpans.map(s=>sourceText(app,s)).join(' ')||'(no written variant)'}`,'hint'));}
@@ -626,16 +633,17 @@ function renderTagged(result,context){
       const visible=displaySourceSlice(doc.text,start,offset,edits);
       if(!visible)continue;
       if(!part.tags.length){target.append(document.createTextNode(visible));continue;}
-      const a=part.tags[0],button=element('button',visible,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','inspector-content');button.setAttribute('aria-label',`${roles[a.role]}: ${visible}${a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',e=>{hideTagTooltip();select(part.tags,button);if(e.pointerType==='touch'&&matchMedia('(max-width: 850px)').matches)goToInspector();});button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const local=[...target.querySelectorAll('.semantic-tag')],i=local.indexOf(button),next=e.key==='Home'?local[0]:e.key==='End'?local.at(-1):local[i+(e.key==='ArrowRight'?1:-1)];if(next){e.preventDefault();next.focus();}});buttons.push({button,tags:part.tags,doc,start,end:offset});target.append(button);
+      const a=part.tags[0],button=element('button',visible,'semantic-tag');button.type='button';button.dataset.role=a.role;button.dataset.provisional=String(!!a.provisional);button.dataset.lexicalOnly=String(!!a.lexicalOnly);button.dataset.uncertain=String(part.tags.some(uncertain));button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','inspector-content');button.setAttribute('aria-label',`${roles[a.role]}: ${visible}${a.lexicalOnly?' · lexical recognition only':a.provisional?' · provisional syntax only':''}${part.tags.some(uncertain)?' · review needed':''}`);attachTagTooltip(button,part.tags,docs);button.addEventListener('click',e=>{hideTagTooltip();select(part.tags,button);if(e.pointerType==='touch'&&matchMedia('(max-width: 850px)').matches)goToInspector();});button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const local=[...target.querySelectorAll('.semantic-tag')],i=local.indexOf(button),next=e.key==='Home'?local[0]:e.key==='End'?local.at(-1):local[i+(e.key==='ArrowRight'?1:-1)];if(next){e.preventDefault();next.focus();}});buttons.push({button,tags:part.tags,doc,start,end:offset});target.append(button);
     }
   }
   renderSource($('tagged-main'),main,mainText);renderSource($('tagged-app'),app,apparatus);reset();clear.onclick=()=>{returnToText();reset();};
   text($('tagged-app-title'),context.section?`Apparatus ${context.section===2?'II':'I'}`:'Critical apparatus');
   const units=result.semantics.entries.length,links=new Set(mainText.map(a=>a.entry)).size;
   const recovered=result.syntax.apparatus.fragments.flatMap(f=>f.framingRecovery??[]).filter(f=>f.status==='matched').length;
-  const provisional=apparatus.some(a=>a.provisional);
-  text($('tagged-coverage'),`${units} interpreted unit${units===1?'':'s'} · ${links} linked lemma${links===1?'':'s'}${provisional?` · ${recovered} provisional units`:''}`);
+  const provisional=apparatus.some(a=>a.provisional),lexicalCount=apparatus.filter(a=>a.lexicalOnly).length;
+  text($('tagged-coverage'),`${units} interpreted unit${units===1?'':'s'} · ${links} linked lemma${links===1?'':'s'}${provisional?` · ${recovered} provisional units`:''}${lexicalCount?` · ${lexicalCount} lexical-only sign${lexicalCount===1?'':'s'}`:''}`);
   text($('tagged-notice'),result.semantics.status==='not-configured'?'Source only: semantic interpretation is not available for this section. Syntax and diagnostics remain available.':result.semantics.status==='failed'?'Analysis failed. The original source remains available.':context.association==='inherited'?`Continuation candidate${corpus.selection?.record.continuationAnchor?.crossesPage?' from page '+corpus.selection.record.continuationAnchor.page:''} · passage association is not confirmed. Source parts remain separate; no inferred availability or cross-page lemma links.`:copy.annotationNotice);
+  if(lexicalCount)text($('tagged-notice'),$('tagged-notice').textContent+' '+copy.lexicalNotice);
   if(provisional)text($('tagged-notice'),$('tagged-notice').textContent+' '+copy.provisionalNotice);
   const header=result.semantics.kopfleiste;$('tagged-header').hidden=!context.kopfleiste;$('tagged-header').open=false;text($('tagged-header-text'),context.kopfleiste?.text??'');text($('tagged-header-state'),header?`${header.syntax} notation · ${header.universe.state} availability. No inference from absent terms.`:'Original header only · availability not interpreted for this selection.');
   // Only offer the inspector when one actual rendered segment contains the

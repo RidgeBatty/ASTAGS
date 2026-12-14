@@ -8,6 +8,7 @@ export const copy = Object.freeze({
   reference: 'Reference evidence',
   noReference: 'No linked reference evidence was used for this element.',
   annotationNotice: 'Highlighting shows recognized roles and reported gaps. The original apparatus notation is preserved.',
+  lexicalNotice: 'Recognized signs have a known written form but no established interpretation here; they do not count as primary tagging.',
   provisionalNotice: 'Double underlining marks tentative syntax; boundaries are unconfirmed and no semantic links or witness calculations are inferred.',
 });
 

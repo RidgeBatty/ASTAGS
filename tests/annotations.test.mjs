@@ -53,3 +53,41 @@ test('provisional grammar roles remain visually inspectable without semantic lin
  assert.ok(apparatus.some(a=>a.provisional&&a.role==='unsupported'));assert.equal(mainText.length,1);assert.equal(r.semantics.entries.length,1);
  assert.deepEqual(collectAnnotations(run('α','α] β 125) | γ] δ 125',2),profile.semantics),{apparatus:[],mainText:[]});
 });
+
+
+test('recognized literal signs survive failed grammar without promoting contextual interpretations',()=>{
+ const raw='α] β 125 ( ↓ ※ ✱ ◠ ÷ ´ ’ - — 𝔐 || (x+) (-x) 😀';
+ const r=run('α',raw),before=JSON.stringify(r),doc=r.syntax.apparatus.source;
+ const previous=collectAnnotations(r,profile.semantics),withSigns=collectAnnotations(r,profile.semantics,undefined,profile);
+ assert.equal(JSON.stringify(r),before,'Presentation must not mutate engine output');
+ assert.deepEqual(withSigns.apparatus.filter(a=>!a.lexicalOnly),previous.apparatus);
+ assert.deepEqual(withSigns.mainText,previous.mainText);
+ const signs=withSigns.apparatus.filter(a=>a.lexicalOnly);
+ const sign=raw=>signs.find(a=>sourceText(doc,a.span)===raw);
+ for(const c of ['↓','※','✱','◠','÷','´','’','-','—','𝔐','||','+'])assert.ok(sign(c),c);
+ assert.ok(!sign('😀'));assert.ok(!sign('x'));
+ assert.equal(sign('𝔐').span.end-sign('𝔐').span.start,2);
+ const arrow=sign('↓');assert.equal(arrow.role,'lexical');assert.equal(arrow.entry,null);
+ assert.ok(arrow.details.some(d=>d.text.includes('U+2193')));
+ assert.ok(arrow.details.some(d=>d.text==='Metobelus / Apparatus II reference'));
+ assert.ok(arrow.details.some(d=>d.label==='Profile reference (not contextual evidence)'));
+ assert.ok(signs.every(a=>!a.provisional&&!a.reading&&!a.referenceUse&&!a.referenceUses&&a.details.every(d=>!d.value)));
+ const parts=partition(doc,withSigns.apparatus);assert.equal(parts.map(p=>p.text).join(''),raw);
+ assert.deepEqual(parts.find(p=>p.text==='↓').tags.map(a=>a.role),['lexical','unsupported']);
+ assert.ok(parts.some(p=>p.tags[0]?.role==='unsupported'&&p.text.includes('😀')));
+ assert.deepEqual(collectAnnotations(r,profile.semantics,undefined,{...profile,version:'wrong'}),previous);
+});
+test('lexical fallback never splits established annotations or actual variation boundaries, or annotates source-only sections',()=>{
+ const r=run('α γ','α] β 125* ↓ | γ] δ 125');
+ const previous=collectAnnotations(r,profile.semantics),withSigns=collectAnnotations(r,profile.semantics,undefined,profile);
+ assert.deepEqual(withSigns,previous);
+ const section2=run('α','α] β 125) ↓',2);
+ assert.deepEqual(collectAnnotations(section2,profile.semantics,undefined,profile),{apparatus:[],mainText:[]});
+ const custom=structuredClone(profile);custom.id='synthetic-sign-test';custom.version='1';
+ custom.lexicalRules.push({id:'snowman',tokenKind:'symbol',match:{kind:'literal',value:'☃'}});
+ const testRun=runSemanticWorkbench(src('α','main-text'),src('α] β 125 ☃ 😀','apparatus'),custom,[refs]);
+ const signs=collectAnnotations(testRun,custom.semantics,undefined,custom).apparatus.filter(a=>a.lexicalOnly);
+ assert.ok(signs.some(a=>sourceText(testRun.syntax.apparatus.source,a.span)==='☃'));
+ assert.ok(!signs.some(a=>sourceText(testRun.syntax.apparatus.source,a.span)==='😀'));
+ assert.ok(signs.every(a=>!a.details.some(d=>d.label==='Possible meanings (edition profile)')));
+});
