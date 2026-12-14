@@ -1,9 +1,9 @@
 {
   "id": "genesis-structural-roles",
-  "version": "0.2",
+  "version": "0.3",
   "profile": {
     "id": "svtg-genesis-1974-profile",
-    "version": "0.28"
+    "version": "0.29"
   },
   "edition": {
     "id": "svtg-genesis-1974",
@@ -111,6 +111,42 @@
       "lexicalRule": "latin",
       "role": "citation-locator",
       "description": "Written locator continuation suffix; no additional locator inferred"
+    },
+    {
+      "rule": "cross-passage-locator",
+      "lexicalRule": "integer",
+      "role": "passage-reference",
+      "description": "Written cross-passage locator; chapter/verse division and destination not established"
+    },
+    {
+      "rule": "parenthesized-passage-locator",
+      "lexicalRule": "integer",
+      "role": "passage-reference",
+      "description": "Written cross-passage locator; chapter/verse division and destination not established"
+    },
+    {
+      "rule": "cross-passage-locator",
+      "lexicalRule": "open-paren",
+      "role": "passage-reference",
+      "description": "Written cross-passage locator; chapter/verse division and destination not established"
+    },
+    {
+      "rule": "cross-passage-locator",
+      "lexicalRule": "close-paren",
+      "role": "passage-reference",
+      "description": "Written cross-passage locator; chapter/verse division and destination not established"
+    },
+    {
+      "rule": "parenthesized-passage-locator",
+      "lexicalRule": "open-paren",
+      "role": "passage-reference",
+      "description": "Written cross-passage locator; chapter/verse division and destination not established"
+    },
+    {
+      "rule": "parenthesized-passage-locator",
+      "lexicalRule": "close-paren",
+      "role": "passage-reference",
+      "description": "Written cross-passage locator; chapter/verse division and destination not established"
     }
   ]
 }

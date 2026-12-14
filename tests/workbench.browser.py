@@ -245,7 +245,7 @@ with sync_playwright() as pw:
     expect(el('#source-tab')).to_have_text('Source text')
     if evidence:
         expect(el('#profile-status')).to_contain_text('9 evidence catalogs · 746 records · 3 source documents (1048 paragraphs) loaded in memory; indexed for reference lookup')
-        expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
+        expect(el('#profile-status')).to_contain_text('128 draft operational reference bindings validated')
         expect(el('#profile-status')).to_contain_text('13 witness qualification definitions enabled for interpretation')
     else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
     expect(el('#profile-status')).to_contain_text('structural terminal selectors validated')
@@ -1110,7 +1110,7 @@ with sync_playwright() as pw:
         if builtin:
             if el('#settings').get_attribute('open') is None: el('#settings summary').click()
             el('#profile').select_option('genesis')
-            if evidence: expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
+            if evidence: expect(el('#profile-status')).to_contain_text('128 draft operational reference bindings validated')
             else: expect(el('#profile-status')).to_contain_text('edition evidence unavailable')
         el('#main-text').fill('α β γ δ')
         el('#apparatus').fill('α] β (+ γ U) δ Phil I 61.2 s UFL')
@@ -1157,7 +1157,7 @@ with sync_playwright() as pw:
         page.evaluate('globalThis.failEvidence=null')
         el('#profile').select_option('custom');el('#profile').select_option('genesis')
         if evidence:
-            expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('128 draft operational reference bindings validated')
             page.evaluate('globalThis.failBindings=true')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
             expect(el('#profile-status')).to_contain_text('reference bindings rejected: Evidence bindings: missing record')
@@ -1168,7 +1168,7 @@ with sync_playwright() as pw:
             el('#workspace-input-tab').click()
             page.evaluate('globalThis.failBindings=false')
             el('#profile').select_option('custom');el('#profile').select_option('genesis')
-            expect(el('#profile-status')).to_contain_text('115 draft operational reference bindings validated')
+            expect(el('#profile-status')).to_contain_text('128 draft operational reference bindings validated')
             # Missing evidence must never reuse the previous consumed payload.
             el('#apparatus').fill('α] β 664c1');el('#parse').click()
             el('#tagged-app .semantic-tag').filter(has_text='c1').hover()
@@ -1285,7 +1285,7 @@ with sync_playwright() as pw:
         assert page.evaluate('globalThis.evidenceRequests')==requests
         print('PASS: citation author/default-work hover, exact excerpts and both exports')
         # Build 57: local version provenance is attached to the written siglum only.
-        expect(el('#profile-status')).to_contain_text('19 version definitions enabled')
+        expect(el('#profile-status')).to_contain_text('21 version definitions enabled')
         el('#workspace-input-tab').click();el('#apparatus').fill('α] β BoK');el('#parse').click()
         expect(el('#run-metadata')).to_contain_text('Version evidence: bound')
         tag=el('#tagged-app .semantic-tag').filter(has_text=re.compile(r'^BoK$'))
@@ -1302,7 +1302,7 @@ with sync_playwright() as pw:
         assert page.evaluate('globalThis.evidenceRequests')==requests
         print('PASS: version-local source tooltip, excerpt and both exports')
         # P06h pass 3: source definition follows only the written operator marker.
-        expect(el('#profile-status')).to_contain_text('9 operation definitions enabled')
+        expect(el('#profile-status')).to_contain_text('10 operation definitions enabled')
         el('#workspace-input-tab').click();el('#apparatus').fill('α] tr post β 125');el('#parse').click()
         expect(el('#run-metadata')).to_contain_text('Operation evidence: bound')
         tag=el('#tagged-app .semantic-tag[data-role="operator"]').filter(has_text=re.compile(r'^tr$'))

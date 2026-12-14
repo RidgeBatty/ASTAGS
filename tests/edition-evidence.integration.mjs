@@ -215,10 +215,21 @@ test('installed Genesis profile bindings resolve all explicit targets and preser
   assert.equal(parsed.status,'complete');const profile=parsed.profile;
   const refs=loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),profile.edition,profile.references);
   const bound=bindEditionEvidence(profile,[refs],registry);
-  assert.equal(bound.entries.length,115);assert.equal(bound.entries.filter(b=>b.versionProvenance).length,19);
+  assert.equal(bound.entries.length,128);assert.equal(bound.entries.filter(b=>b.versionProvenance).length,21);
   assert.equal(bound.entries.filter(b=>b.qualificationDefinition).length,13);
-  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,6);assert.equal(bound.entries.filter(b=>b.operationProvenance).length,9);assert.equal(bound.entries.filter(b=>b.compoundProvenance).length,4);
+  assert.equal(bound.entries.filter(b=>b.manuscriptProvenance).length,16);assert.equal(bound.entries.filter(b=>b.operationProvenance).length,10);assert.equal(bound.entries.filter(b=>b.compoundProvenance).length,4);
   assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='author-definition').length,21);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='work-definition').length,3);assert.equal(bound.entries.filter(b=>b.citationProvenance?.kind==='named-work-definition').length,22);assert.equal(bound.entries.filter(b=>b.editorialProvenance).length,9);
+  // New M04-P03 definitions are consumed locally, not selected as identities.
+  const source=(text,role)=>ingestText(text,{id:{edition:profile.edition,kind:'source',localId:'p03-'+role},role,provenance:{origin:'synthetic M04-P03',rights:'synthetic'},formatting:{status:'not-provided'}}).source;
+  const run=runSemanticWorkbench(source('α β γ','main-text'),source('α] absc 246; β Sam Tar; γ 707 128 129 74 730 D 54 135 761','apparatus'),profile,[refs],undefined,undefined,1,undefined,undefined,undefined,bound);
+  const [loss,versions,manuscripts]=run.semantics.entries[0].readings;
+  assert.equal(loss.operation.selected.value,'other');assert.equal(loss.target.state,'unresolved');
+  const operation=loss.operationDefinition.referenceUse;assert.equal(operation.recordId,'abbreviation-0268');
+  assert.deepEqual(versions.attestations.map(a=>a.versionDefinition.definition.notation),['Sam','Tar']);
+  const all=[...loss.attestations,...manuscripts.attestations];assert.deepEqual(all.map(a=>a.referenceUse.definition.notation),['246','707','128','129','74','730','D','54','135','761']);
+  assert.ok([...all,...versions.attestations].every(a=>a.witness.state==='unresolved'&&a.availability.state==='unresolved'));
+  for(const use of [operation,...all.map(a=>a.referenceUse),...versions.attestations.map(a=>a.versionDefinition)]){assert.equal(use.status,'draft');assert.ok(referenceSource(use,registry,bound));}
+  const exported=createInterchange(run,profile,[refs],{mode:'api',section:1},bound);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,run.semantics.entries);
   for(const entry of profile.evidenceBindings.entries){
     const result=bound.get(entry.target);assert.ok(result);
     assert.deepEqual(result.records.map(x=>x.ref),entry.references.map(({file,recordId})=>({file,recordId})));

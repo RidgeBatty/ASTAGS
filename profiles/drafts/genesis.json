@@ -1,6 +1,6 @@
 {
   "id": "svtg-genesis-1974-profile",
-  "version": "0.28",
+  "version": "0.29",
   "edition": {
     "id": "svtg-genesis-1974",
     "version": "0.1"
@@ -459,6 +459,18 @@
             {
               "kind": "rule",
               "name": "discontinuous-lemma"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "lacuna-passage-range"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "cross-passage-lemma-range"
             }
           ]
         ]
@@ -1099,6 +1111,21 @@
               "kind": "rule",
               "name": "philo-marked-alternative"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "abscission-notation"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "numeric-attestation"
+            }
           ]
         ]
       },
@@ -1283,6 +1310,22 @@
             {
               "kind": "rule",
               "name": "compound-version-siglum"
+            },
+            {
+              "kind": "rule",
+              "name": "qualifications"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "eth-version-siglum"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "eth-version-siglum"
             },
             {
               "kind": "rule",
@@ -2343,6 +2386,36 @@
             {
               "kind": "rule",
               "name": "dialogue-spaced-locators"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "latin-psphilo-author"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-volume"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "citation-page"
+            }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "missale-source"
             }
           ]
         ]
@@ -5678,6 +5751,12 @@
               "kind": "rule",
               "name": "elided-greek-word"
             }
+          ],
+          [
+            {
+              "kind": "rule",
+              "name": "conjectural-variant-word"
+            }
           ]
         ]
       },
@@ -8708,6 +8787,290 @@
             }
           ]
         ]
+      },
+      {
+        "name": "eth-version-siglum",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literals": [
+                "AethM",
+                "Aethp"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "name": "latin-psphilo-author",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "LatPsPhil"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "missale-source",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "MissMoz"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "abscission-notation",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "latin",
+              "literal": "absc"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "conjectural-variant-word",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-square"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "ruleId": "lemma-delimiter"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-square"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "ruleId": "lemma-delimiter"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-square"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "ruleId": "lemma-delimiter"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "marked-lacuna-start",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-square"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "word",
+              "ruleId": "greek"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "separator",
+              "ruleId": "lemma-delimiter"
+            },
+            {
+              "kind": "rule",
+              "name": "elided-greek-word"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "cross-passage-locator",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            }
+          ],
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "lacuna-passage-range",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "marked-lacuna-start"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "range-dash"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "cross-passage-locator"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "parenthesized-passage-locator",
+        "alternatives": [
+          [
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "open-paren"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "number",
+              "ruleId": "integer"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "punctuation",
+              "ruleId": "close-paren"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "cross-passage-lemma-range",
+        "alternatives": [
+          [
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "range-dash"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "parenthesized-passage-locator"
+            },
+            {
+              "kind": "token",
+              "tokenKind": "whitespace",
+              "ruleId": "space"
+            },
+            {
+              "kind": "rule",
+              "name": "lemma-words"
+            }
+          ]
+        ]
       }
     ],
     "framing": {
@@ -8748,7 +9111,7 @@
     "apparatusVolume": "I"
   },
   "semantics": {
-    "version": "0.23",
+    "version": "0.24",
     "lemmaRule": "lemma",
     "readingRule": "reading",
     "variantRule": "variant",
@@ -9030,6 +9393,12 @@
         "meaning": "other",
         "source": "Genesis D p. 66 ÷ denotes obelus; archived sub ÷ notation, precise scope and resulting reading unresolved",
         "scope": "reading-local"
+      },
+      {
+        "rule": "abscission-notation",
+        "meaning": "other",
+        "source": "Genesis introduction D p. 66: absc = abscissus; physical loss notation, not established variant omission; scope unresolved",
+        "scope": "reading-local"
       }
     ],
     "citation": {
@@ -9075,7 +9444,9 @@
         "work-author-or",
         "philo-author",
         "spaced-citation-author",
-        "local-omission-author"
+        "local-omission-author",
+        "latin-psphilo-author",
+        "missale-source"
       ],
       "additionalLocatorRules": [
         "dialogue-locator",
@@ -9179,7 +9550,8 @@
     "variantNotationRules": [
       "abbreviated-variant-word",
       "suffix-variant",
-      "philo-local-variant"
+      "philo-local-variant",
+      "conjectural-variant-word"
     ],
     "transposition": {
       "entryRule": "transposition-entry",
@@ -11566,6 +11938,262 @@
           "authorSourceLabel": "Quodv (QU)",
           "authorHeadingId": "latin-citation-0432"
         }
+      },
+      {
+        "target": {
+          "kind": "operation",
+          "rule": "abscission-notation",
+          "notation": "absc",
+          "meaning": "other"
+        },
+        "references": [
+          {
+            "file": "abbreviations.json",
+            "recordId": "abbreviation-0268",
+            "recordKind": "abbreviation"
+          }
+        ],
+        "consume": "operation-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Sam",
+          "witnessKind": "version",
+          "localId": "Sam"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0448",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "Tar",
+          "witnessKind": "version",
+          "localId": "Tar"
+        },
+        "references": [
+          {
+            "file": "sigla-and-works.json",
+            "recordId": "translation-0458",
+            "recordKind": "translation"
+          }
+        ],
+        "consume": "version-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "707",
+          "witnessKind": "manuscript",
+          "localId": "707"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0273",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "128",
+          "witnessKind": "manuscript",
+          "localId": "128"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0169",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "129",
+          "witnessKind": "manuscript",
+          "localId": "129"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0171",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "74",
+          "witnessKind": "manuscript",
+          "localId": "74"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0131",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "730",
+          "witnessKind": "manuscript",
+          "localId": "730"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0280",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "D",
+          "witnessKind": "manuscript",
+          "localId": "D"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0047",
+            "recordKind": "uncial"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "54",
+          "witnessKind": "manuscript",
+          "localId": "54"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0111",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "135",
+          "witnessKind": "manuscript",
+          "localId": "135"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0179",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "246",
+          "witnessKind": "manuscript",
+          "localId": "246"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0181",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
+      },
+      {
+        "target": {
+          "kind": "reference",
+          "dataset": {
+            "id": "svtg-genesis-1974-references",
+            "version": "0.9"
+          },
+          "siglum": "761",
+          "witnessKind": "manuscript",
+          "localId": "761"
+        },
+        "references": [
+          {
+            "file": "witness-evidence.json",
+            "recordId": "gr-witness-0284",
+            "recordKind": "minuscule"
+          }
+        ],
+        "consume": "manuscript-definition"
       }
     ]
   }

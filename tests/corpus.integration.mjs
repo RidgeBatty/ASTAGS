@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {build70Profile,build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
+import {build71Profile,build70Profile,build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
 import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange, bindStructuralRoles} from '../dist/core/index.js';
 import {collectAnnotations,partition} from '../web/annotations.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
@@ -525,7 +525,7 @@ test('M04-P02: all nine original Apparatus I arrows remain individually inspecta
 test('Build 71: compound readings add four affected entries without changing unrelated syntax or semantic scopes',()=>{
  const dir=new URL('../reference-data/sources/genesis/',import.meta.url),read=n=>readFileSync(new URL(n,dir),'utf8');
  const manifest=read('manifest.json'),decl=JSON.parse(manifest),files=Object.fromEntries([...decl.sourceDocuments,...decl.evidenceFiles].map(d=>[d.file,read(d.file)]));
- const current=loadSyntaxProfile(JSON.stringify(genesis)).profile,previous=loadSyntaxProfile(JSON.stringify(build70Profile(genesis))).profile;
+ const current=loadSyntaxProfile(JSON.stringify(build71Profile(genesis))).profile,previous=loadSyntaxProfile(JSON.stringify(build70Profile(genesis))).profile;
  const refs=[loadReferenceDataset(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url),'utf8'),current.edition,current.references)];
  const registry=createEvidenceRegistry(loadEditionEvidence({manifest,files},decl.edition.id)),bindings=bindEditionEvidence(current,refs,registry),oldBindings=bindEditionEvidence(previous,refs,registry);
  const m=indexDocument(load('maintext/gen.txt',current,'main-text').doc,current),a=indexDocument(load('apparatus/gen.txt',current,'apparatus').doc,current);

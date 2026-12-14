@@ -240,3 +240,5 @@ The existing role map is supplemented by a separately versioned, validated direc
 ## M03 maintenance
 
 Run `npm run clean:benchmarks` for a dry run, `npm run clean:benchmarks:apply` for known reproducible reports. Preserve historical comparison snapshots unless separately archived (`npm run clean:benchmarks:all` is an explicit opt-in). The active test fixtures, benchmark definitions, baseline hashes and source data are not cleanup targets. See [P07](../docs/milestones/M03-P07.md).
+
+Build 72 (M04-P03): 8,056/8,365 primary (96.31%), +102 provisional; 207 unknown. The paired complete-group proxy is 240/248, comparable coverage 6,153/6,317, and joint-role agreement 4,200/5,162. The Build 72 additive pin preserves all Build 71 roles and semantic observations; these are engineering measures, not independent scholarly validation.

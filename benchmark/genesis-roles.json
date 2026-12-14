@@ -89,5 +89,11 @@
   "philo-local-attribution": "note",
   "local-qualified-alternative": "note",
   "local-omission-author": "citation-author",
-  "philo-marked-alternative": "note"
+  "philo-marked-alternative": "note",
+  "latin-psphilo-author": "citation-author",
+  "missale-source": "citation-author",
+  "abscission-notation": "operator",
+  "marked-lacuna-start": "lemma",
+  "cross-passage-locator": "passage-reference",
+  "parenthesized-passage-locator": "passage-reference"
 }

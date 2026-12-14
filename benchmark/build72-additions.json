@@ -1,0 +1,1705 @@
+{
+  "status": "engineering-measurements-not-scholarly-gold",
+  "profile": {
+    "id": "svtg-genesis-1974-profile",
+    "version": "0.29",
+    "semanticVersion": "0.24",
+    "sha256": "e90549b376271f4968e0fd35de7369522e5c8ffd728c04bb0e8c300a76094a28"
+  },
+  "engine": {
+    "id": "astags",
+    "version": "0.1.0-alpha.1+build.72"
+  },
+  "previousPrimaryRoleHash": "8eed016549e84999bb022c034d0c09becc20a4dab8a0e4295399ff1cadc8590a",
+  "addedPrimaryRoles": [
+    [
+      36,
+      50,
+      "notation"
+    ],
+    [
+      36,
+      71,
+      "operator"
+    ],
+    [
+      36,
+      72,
+      "operator"
+    ],
+    [
+      36,
+      74,
+      "lemma"
+    ],
+    [
+      36,
+      75,
+      "lemma"
+    ],
+    [
+      36,
+      77,
+      "citation-author"
+    ],
+    [
+      36,
+      78,
+      "citation-author"
+    ],
+    [
+      36,
+      79,
+      "citation-author"
+    ],
+    [
+      36,
+      80,
+      "citation-author"
+    ],
+    [
+      36,
+      81,
+      "citation-author"
+    ],
+    [
+      36,
+      82,
+      "citation-author"
+    ],
+    [
+      36,
+      84,
+      "citation-locator"
+    ],
+    [
+      36,
+      85,
+      "citation-locator"
+    ],
+    [
+      36,
+      86,
+      "citation-locator"
+    ],
+    [
+      36,
+      88,
+      "citation-author"
+    ],
+    [
+      36,
+      89,
+      "citation-author"
+    ],
+    [
+      36,
+      90,
+      "citation-author"
+    ],
+    [
+      36,
+      91,
+      "citation-author"
+    ],
+    [
+      36,
+      92,
+      "citation-author"
+    ],
+    [
+      36,
+      93,
+      "citation-author"
+    ],
+    [
+      36,
+      94,
+      "citation-author"
+    ],
+    [
+      36,
+      95,
+      "citation-author"
+    ],
+    [
+      36,
+      96,
+      "citation-author"
+    ],
+    [
+      36,
+      98,
+      "citation-locator"
+    ],
+    [
+      36,
+      99,
+      "citation-locator"
+    ],
+    [
+      36,
+      101,
+      "citation-locator"
+    ],
+    [
+      118,
+      44,
+      "operator"
+    ],
+    [
+      118,
+      45,
+      "operator"
+    ],
+    [
+      118,
+      47,
+      "lemma"
+    ],
+    [
+      118,
+      48,
+      "lemma"
+    ],
+    [
+      118,
+      49,
+      "lemma"
+    ],
+    [
+      118,
+      51,
+      "witness"
+    ],
+    [
+      118,
+      52,
+      "witness"
+    ],
+    [
+      118,
+      53,
+      "witness"
+    ],
+    [
+      118,
+      55,
+      "citation-author"
+    ],
+    [
+      118,
+      56,
+      "citation-author"
+    ],
+    [
+      118,
+      57,
+      "citation-author"
+    ],
+    [
+      118,
+      59,
+      "citation-locator"
+    ],
+    [
+      118,
+      60,
+      "citation-locator"
+    ],
+    [
+      118,
+      61,
+      "citation-locator"
+    ],
+    [
+      118,
+      63,
+      "witness"
+    ],
+    [
+      118,
+      64,
+      "witness"
+    ],
+    [
+      118,
+      65,
+      "witness"
+    ],
+    [
+      118,
+      66,
+      "witness"
+    ],
+    [
+      118,
+      67,
+      "witness"
+    ],
+    [
+      118,
+      69,
+      "witness"
+    ],
+    [
+      118,
+      70,
+      "witness"
+    ],
+    [
+      118,
+      71,
+      "witness"
+    ],
+    [
+      118,
+      88,
+      "lemma"
+    ],
+    [
+      118,
+      89,
+      "lemma"
+    ],
+    [
+      118,
+      90,
+      "lemma"
+    ],
+    [
+      118,
+      92,
+      "notation"
+    ],
+    [
+      118,
+      94,
+      "passage-reference"
+    ],
+    [
+      118,
+      95,
+      "passage-reference"
+    ],
+    [
+      118,
+      96,
+      "passage-reference"
+    ],
+    [
+      118,
+      97,
+      "passage-reference"
+    ],
+    [
+      118,
+      99,
+      "lemma"
+    ],
+    [
+      118,
+      100,
+      "lemma"
+    ],
+    [
+      118,
+      101,
+      "lemma"
+    ],
+    [
+      118,
+      102,
+      "lemma"
+    ],
+    [
+      118,
+      103,
+      "lemma"
+    ],
+    [
+      118,
+      106,
+      "variant"
+    ],
+    [
+      118,
+      107,
+      "variant"
+    ],
+    [
+      118,
+      108,
+      "variant"
+    ],
+    [
+      118,
+      109,
+      "variant"
+    ],
+    [
+      118,
+      111,
+      "variant"
+    ],
+    [
+      118,
+      112,
+      "variant"
+    ],
+    [
+      118,
+      113,
+      "variant"
+    ],
+    [
+      118,
+      114,
+      "variant"
+    ],
+    [
+      118,
+      115,
+      "variant"
+    ],
+    [
+      118,
+      117,
+      "witness"
+    ],
+    [
+      118,
+      118,
+      "witness"
+    ],
+    [
+      120,
+      538,
+      "operator"
+    ],
+    [
+      120,
+      539,
+      "operator"
+    ],
+    [
+      120,
+      541,
+      "lemma"
+    ],
+    [
+      120,
+      542,
+      "lemma"
+    ],
+    [
+      120,
+      543,
+      "lemma"
+    ],
+    [
+      120,
+      545,
+      "lemma"
+    ],
+    [
+      120,
+      546,
+      "lemma"
+    ],
+    [
+      120,
+      547,
+      "lemma"
+    ],
+    [
+      120,
+      549,
+      "occurrence"
+    ],
+    [
+      120,
+      550,
+      "occurrence"
+    ],
+    [
+      120,
+      552,
+      "witness"
+    ],
+    [
+      120,
+      553,
+      "witness"
+    ],
+    [
+      120,
+      554,
+      "witness"
+    ],
+    [
+      120,
+      556,
+      "witness"
+    ],
+    [
+      120,
+      557,
+      "witness"
+    ],
+    [
+      120,
+      558,
+      "witness"
+    ],
+    [
+      120,
+      560,
+      "witness"
+    ],
+    [
+      120,
+      561,
+      "witness"
+    ],
+    [
+      120,
+      562,
+      "witness"
+    ],
+    [
+      120,
+      563,
+      "notation"
+    ],
+    [
+      120,
+      564,
+      "witness"
+    ],
+    [
+      120,
+      565,
+      "witness"
+    ],
+    [
+      120,
+      566,
+      "witness"
+    ],
+    [
+      120,
+      568,
+      "witness"
+    ],
+    [
+      120,
+      569,
+      "witness"
+    ],
+    [
+      120,
+      571,
+      "witness"
+    ],
+    [
+      120,
+      572,
+      "witness"
+    ],
+    [
+      120,
+      573,
+      "witness"
+    ],
+    [
+      120,
+      574,
+      "qualification"
+    ],
+    [
+      120,
+      575,
+      "occurrence"
+    ],
+    [
+      120,
+      576,
+      "occurrence"
+    ],
+    [
+      120,
+      577,
+      "qualification"
+    ],
+    [
+      120,
+      579,
+      "citation-author"
+    ],
+    [
+      120,
+      580,
+      "citation-author"
+    ],
+    [
+      120,
+      581,
+      "citation-author"
+    ],
+    [
+      120,
+      582,
+      "citation-author"
+    ],
+    [
+      120,
+      583,
+      "citation-author"
+    ],
+    [
+      120,
+      584,
+      "citation-author"
+    ],
+    [
+      120,
+      586,
+      "citation-locator"
+    ],
+    [
+      120,
+      588,
+      "citation-author"
+    ],
+    [
+      120,
+      589,
+      "citation-author"
+    ],
+    [
+      120,
+      590,
+      "citation-author"
+    ],
+    [
+      120,
+      591,
+      "citation-author"
+    ],
+    [
+      120,
+      592,
+      "citation-author"
+    ],
+    [
+      120,
+      593,
+      "citation-author"
+    ],
+    [
+      120,
+      594,
+      "citation-author"
+    ],
+    [
+      120,
+      650,
+      "operator"
+    ],
+    [
+      120,
+      651,
+      "operator"
+    ],
+    [
+      120,
+      653,
+      "lemma"
+    ],
+    [
+      120,
+      655,
+      "lemma"
+    ],
+    [
+      120,
+      656,
+      "lemma"
+    ],
+    [
+      120,
+      657,
+      "lemma"
+    ],
+    [
+      120,
+      659,
+      "occurrence"
+    ],
+    [
+      120,
+      660,
+      "occurrence"
+    ],
+    [
+      120,
+      662,
+      "witness"
+    ],
+    [
+      120,
+      663,
+      "witness"
+    ],
+    [
+      120,
+      664,
+      "witness"
+    ],
+    [
+      120,
+      666,
+      "witness"
+    ],
+    [
+      120,
+      667,
+      "witness"
+    ],
+    [
+      120,
+      668,
+      "witness"
+    ],
+    [
+      120,
+      669,
+      "witness"
+    ],
+    [
+      120,
+      670,
+      "witness"
+    ],
+    [
+      122,
+      329,
+      "lemma"
+    ],
+    [
+      122,
+      330,
+      "lemma"
+    ],
+    [
+      122,
+      331,
+      "lemma"
+    ],
+    [
+      122,
+      333,
+      "lemma"
+    ],
+    [
+      122,
+      334,
+      "lemma"
+    ],
+    [
+      122,
+      336,
+      "notation"
+    ],
+    [
+      122,
+      338,
+      "passage-reference"
+    ],
+    [
+      122,
+      339,
+      "passage-reference"
+    ],
+    [
+      122,
+      341,
+      "lemma"
+    ],
+    [
+      122,
+      342,
+      "lemma"
+    ],
+    [
+      122,
+      343,
+      "lemma"
+    ],
+    [
+      122,
+      344,
+      "lemma"
+    ],
+    [
+      122,
+      347,
+      "operator"
+    ],
+    [
+      122,
+      348,
+      "operator"
+    ],
+    [
+      122,
+      349,
+      "operator"
+    ],
+    [
+      122,
+      350,
+      "operator"
+    ],
+    [
+      122,
+      352,
+      "witness"
+    ],
+    [
+      122,
+      353,
+      "witness"
+    ],
+    [
+      122,
+      354,
+      "witness"
+    ],
+    [
+      137,
+      133,
+      "variant"
+    ],
+    [
+      137,
+      134,
+      "variant"
+    ],
+    [
+      137,
+      135,
+      "variant"
+    ],
+    [
+      137,
+      136,
+      "variant"
+    ],
+    [
+      137,
+      137,
+      "variant"
+    ],
+    [
+      137,
+      138,
+      "variant"
+    ],
+    [
+      137,
+      139,
+      "variant"
+    ],
+    [
+      137,
+      140,
+      "variant"
+    ],
+    [
+      137,
+      141,
+      "variant"
+    ],
+    [
+      137,
+      142,
+      "variant"
+    ],
+    [
+      137,
+      143,
+      "variant"
+    ],
+    [
+      137,
+      146,
+      "witness"
+    ],
+    [
+      137,
+      148,
+      "notation"
+    ],
+    [
+      137,
+      149,
+      "variant"
+    ],
+    [
+      137,
+      150,
+      "variant"
+    ],
+    [
+      137,
+      151,
+      "variant"
+    ],
+    [
+      137,
+      152,
+      "variant"
+    ],
+    [
+      137,
+      153,
+      "variant"
+    ],
+    [
+      137,
+      154,
+      "variant"
+    ],
+    [
+      137,
+      155,
+      "variant"
+    ],
+    [
+      137,
+      156,
+      "variant"
+    ],
+    [
+      137,
+      157,
+      "variant"
+    ],
+    [
+      137,
+      159,
+      "witness"
+    ],
+    [
+      137,
+      160,
+      "witness"
+    ],
+    [
+      137,
+      161,
+      "notation"
+    ]
+  ],
+  "newCompleteGroupIds": [
+    43,
+    163,
+    164,
+    180,
+    182,
+    187,
+    213
+  ],
+  "previousCompleteGroupIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    66,
+    68,
+    69,
+    71,
+    72,
+    73,
+    74,
+    75,
+    77,
+    78,
+    79,
+    80,
+    81,
+    83,
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    165,
+    166,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    181,
+    183,
+    184,
+    185,
+    186,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259
+  ],
+  "addedEntries": [
+    {
+      "record": 118,
+      "start": 12213,
+      "end": 12246,
+      "notation": "explicit",
+      "actual": {
+        "state": "unresolved",
+        "spans": []
+      },
+      "readingTargets": [
+        {
+          "state": "not-projected",
+          "spans": []
+        }
+      ],
+      "readingSpans": [
+        [
+          12232,
+          12245
+        ]
+      ],
+      "reason": "Lemma endpoint structure not established"
+    },
+    {
+      "record": 120,
+      "start": 13376,
+      "end": 13435,
+      "notation": "explicit",
+      "actual": {
+        "state": "resolved",
+        "spans": [
+          [
+            92,
+            99
+          ]
+        ]
+      },
+      "readingTargets": [
+        {
+          "state": "not-projected",
+          "spans": []
+        }
+      ],
+      "readingSpans": [
+        [
+          13377,
+          13434
+        ]
+      ]
+    },
+    {
+      "record": 120,
+      "start": 13488,
+      "end": 13511,
+      "notation": "explicit",
+      "actual": {
+        "state": "unresolved",
+        "spans": []
+      },
+      "readingTargets": [
+        {
+          "state": "not-projected",
+          "spans": []
+        }
+      ],
+      "readingSpans": [
+        [
+          13489,
+          13510
+        ]
+      ],
+      "reason": "Occurrence marker unavailable in supplied main text"
+    },
+    {
+      "record": 122,
+      "start": 13865,
+      "end": 13893,
+      "notation": "explicit",
+      "actual": {
+        "state": "unresolved",
+        "spans": []
+      },
+      "readingTargets": [
+        {
+          "state": "unresolved",
+          "spans": []
+        }
+      ],
+      "readingSpans": [
+        [
+          13884,
+          13892
+        ]
+      ],
+      "reason": "Lemma endpoint structure not established"
+    }
+  ],
+  "modifiedEntries": [
+    {
+      "previous": {
+        "record": 36,
+        "start": 3944,
+        "end": 4004,
+        "notation": "explicit",
+        "actual": {
+          "state": "unresolved",
+          "spans": []
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            3965,
+            3970
+          ]
+        ],
+        "reason": "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established"
+      },
+      "current": {
+        "record": 36,
+        "start": 3944,
+        "end": 4004,
+        "notation": "explicit",
+        "actual": {
+          "state": "unresolved",
+          "spans": []
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "unresolved",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            3965,
+            3970
+          ],
+          [
+            3972,
+            4003
+          ]
+        ],
+        "reason": "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established"
+      }
+    },
+    {
+      "previous": {
+        "record": 118,
+        "start": 12132,
+        "end": 12212,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              80,
+              89
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            12144,
+            12157
+          ],
+          [
+            12159,
+            12168
+          ],
+          [
+            12200,
+            12211
+          ]
+        ]
+      },
+      "current": {
+        "record": 118,
+        "start": 12132,
+        "end": 12212,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              80,
+              89
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "resolved",
+            "spans": [
+              {
+                "anchor": 80
+              }
+            ]
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "unresolved",
+            "spans": []
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            12144,
+            12157
+          ],
+          [
+            12159,
+            12168
+          ],
+          [
+            12170,
+            12198
+          ],
+          [
+            12200,
+            12211
+          ]
+        ]
+      }
+    },
+    {
+      "previous": {
+        "record": 137,
+        "start": 15858,
+        "end": 15943,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              63,
+              72
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            15870,
+            15880
+          ],
+          [
+            15913,
+            15942
+          ]
+        ]
+      },
+      "current": {
+        "record": 137,
+        "start": 15858,
+        "end": 15943,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              63,
+              72
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          },
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            15870,
+            15880
+          ],
+          [
+            15882,
+            15911
+          ],
+          [
+            15913,
+            15942
+          ]
+        ]
+      }
+    }
+  ],
+  "corpusFields": {
+    "entryCount": {
+      "previous": 246,
+      "current": 250
+    },
+    "entryCohortHash": {
+      "previous": "9d7b3d77ffef0d0803829c68b97f6f69e51e41f03b430b5afa4dfb9ac068c378",
+      "current": "fbd45601ee9ce4ecb2dca621726eb53d63add2fd9936fe787576cd1e7c655f13"
+    },
+    "states": {
+      "previous": {
+        "explicit:resolved": 150,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 65,
+        "implicit:resolved": 2
+      },
+      "current": {
+        "explicit:resolved": 151,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 68,
+        "implicit:resolved": 2
+      }
+    },
+    "observationHash": {
+      "previous": "d00026bcaa7ea19e351498d1ab89b955bd99666c69f152e0adf56311f55fe53c",
+      "current": "2dd1fdafded4dfe8bde2cc67530ab2d0455e970c0bc38171279290809f3fc617"
+    },
+    "reasons": {
+      "previous": {
+        "Implicit lemma: no explicit target; contextual alignment not established": 17,
+        "Homoioteleuton: repeated occurrence ordinals not uniquely established": 14,
+        "Cross-passage homoioteleuton: second occurrence outside supplied passage": 6,
+        "Passage boundary notation recognized; exact target or insertion anchor requires context": 5,
+        "Similar word candidates only; implicit target not established": 11,
+        "Occurrence marker unavailable in supplied main text": 4,
+        "No matching main-text occurrence for a lemma endpoint": 9,
+        "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established": 17,
+        "Lemma endpoint structure not established": 8,
+        "Reordered word sequence requires an independently resolved neighbouring lemma": 1,
+        "Passage boundary: non-word edge content not covered by profile": 1,
+        "Passage boundary: ordered range endpoints not uniquely established": 1
+      },
+      "current": {
+        "Implicit lemma: no explicit target; contextual alignment not established": 17,
+        "Homoioteleuton: repeated occurrence ordinals not uniquely established": 14,
+        "Cross-passage homoioteleuton: second occurrence outside supplied passage": 6,
+        "Passage boundary notation recognized; exact target or insertion anchor requires context": 5,
+        "Similar word candidates only; implicit target not established": 11,
+        "Occurrence marker unavailable in supplied main text": 5,
+        "No matching main-text occurrence for a lemma endpoint": 9,
+        "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established": 17,
+        "Lemma endpoint structure not established": 10,
+        "Reordered word sequence requires an independently resolved neighbouring lemma": 1,
+        "Passage boundary: non-word edge content not covered by profile": 1,
+        "Passage boundary: ordered range endpoints not uniquely established": 1
+      }
+    },
+    "operations": {
+      "previous": {
+        "resolved": 270,
+        "unresolved": 40
+      },
+      "current": {
+        "resolved": 277,
+        "unresolved": 41
+      }
+    },
+    "operationTargets": {
+      "previous": {
+        "transposition:resolved": 5,
+        "omission:resolved": 6,
+        "other:unresolved": 3,
+        "unknown:unresolved": 6,
+        "transposition:unresolved": 6,
+        "omission:unresolved": 5,
+        "addition:resolved": 5,
+        "addition:unresolved": 2
+      },
+      "current": {
+        "transposition:resolved": 5,
+        "omission:resolved": 6,
+        "omission:unresolved": 7,
+        "other:unresolved": 4,
+        "unknown:unresolved": 7,
+        "transposition:unresolved": 6,
+        "addition:resolved": 6,
+        "addition:unresolved": 2
+      }
+    },
+    "operationObservationHash": {
+      "previous": "53ace18b392e70d390e847c13676e435df0979c1957c80a847d062982abe64e1",
+      "current": "982e422b5b1f2aa181cdef3e5cf4859be1ec745b3be85e415ec3ac1c0bc4b84a"
+    },
+    "directReadingWitnessIdentities": {
+      "previous": {
+        "unresolved": 542
+      },
+      "current": {
+        "unresolved": 555
+      }
+    },
+    "readingCitationAuthors": {
+      "previous": {
+        "unresolved": 155
+      },
+      "current": {
+        "unresolved": 160
+      }
+    }
+  },
+  "referenceObservations": {
+    "counts": {
+      "witness:unresolved": 749,
+      "witness:with-candidates": 744,
+      "author:unresolved": 172,
+      "author:with-candidates": 169,
+      "work:unresolved": 60,
+      "work:with-candidates": 55,
+      "citation-locator:other": 322,
+      "qualification:unresolved": 80,
+      "qualification:with-candidates": 68,
+      "citation-locator:volume": 13,
+      "citation-locator:page": 14,
+      "inherited-author:unresolved": 7,
+      "inherited-author:with-candidates": 7,
+      "version-member:unresolved": 3,
+      "work:ambiguous": 2
+    },
+    "observationHash": "e8dcf7cdab6a51eb0ec5d64cf97d03aed1468c9cca7c70f8f8abfd5452119e9d",
+    "previousObservationHash": "a770e343f8e63cc37adaa65e4f7e8fa2e06959dd77aaa0e33dc461389f2e08d0",
+    "previousCounts": {
+      "witness:unresolved": 734,
+      "witness:with-candidates": 731,
+      "author:unresolved": 167,
+      "author:with-candidates": 166,
+      "work:unresolved": 60,
+      "work:with-candidates": 55,
+      "citation-locator:other": 317,
+      "qualification:unresolved": 79,
+      "qualification:with-candidates": 68,
+      "citation-locator:volume": 13,
+      "citation-locator:page": 14,
+      "inherited-author:unresolved": 7,
+      "inherited-author:with-candidates": 7,
+      "version-member:unresolved": 3,
+      "work:ambiguous": 2
+    },
+    "addedRowCount": 21,
+    "addedRowHash": "a9f7def3da0cf2d84c0bae3cbe21d669178231e3fea98a91aa09941d95a99147",
+    "addedRowKeys": [
+      "c9521826f60981cfbf5549123d8a750452cdd750e9fd0585fbadbff3c5c137e6",
+      "23751e0754cc09be67ae96accb084e14a1f4e3efc2634b23e05190acf92a3448",
+      "e613be6563170ecd3a2c8589380575e1edb123513a8080f9ce529bf81f2b80f4",
+      "5e1970839e8003aea9e68f107d13622a99ba8509d055546082a9ec67805cb809",
+      "142c9ddb45fb788f596a77fbb68114b77f612fbbda0bc208fde2930ba0f8d702",
+      "f645f16be4088df5e5d21344b2a1b12ffae3f54582666485c91c2530491360ce",
+      "09c03b5b1377d03a3d60ac079159f2147505f3394f87dbea7b7efdb95f7a0369",
+      "7cc0c914f5a9754b73b2b06fccf5b5db8c141f32b36c47c09ebaeea8b4ce5a2a",
+      "525b6874a74c9d0fb1e16e5a54b76872679d90311d3cbec5b65a5c3f2d4ea269",
+      "0d655a98d0d9c2039ca6f01cb6852bcc80365974706d988120a76972c8a23b45",
+      "d9de1eff8f07f39c134b18b824ada69233b54558238ed2b1c9c368cc9ce0234d",
+      "d7729d98d849337f4eccd509bac781d9799d1f8311e2684beb1b42ad86d574a1",
+      "a5092f26bafb355033ec4313140275c3a91b904a8d2412501de89fd393adc4a8",
+      "c571e7eb5a38e29968d257070824199bc14c0b7a1019648ecdf1b26699b0944a",
+      "9a9b26263e1777109b74d1df60aaf4ebca39c0950cdf56059b40d851e5db3507",
+      "19eb5e8fd6c75035646de5ad02793da73c4fcc37e582b780524d7a74c6f6087c",
+      "af255616146bddca6d299b655685c3dc0040d5df80a0c16ed9b3faa51b3a37ce",
+      "df146e8e7a55ff3c880f72f22e9779974f2550262abddd9fbaa7d8a4af920edf",
+      "53acc13c26024f9c02dbe64dcb0b881ed80917c0a226a0e28e17dd095881bdfe",
+      "ad65d31c939a9006f798e8cbae1899c606da8f68b701f0cdfb798904bb6bf51b",
+      "9936c43ed51eead8937e55279f16119ecbd77184586f59a834a901bb13e373cc"
+    ]
+  },
+  "witnessSetObservations": {
+    "counts": {
+      "availability:unresolved": 749,
+      "availability:with-candidates": 344,
+      "group-set:unresolved": 79,
+      "group-set:with-candidates": 75,
+      "group-set:complete-candidate": 71,
+      "linked-set:unresolved": 83,
+      "linked-set:with-candidates": 60,
+      "linked-set:complete-candidate": 60,
+      "group-set:ambiguous": 4
+    },
+    "observationHash": "785366e8a280365e7aa052f059758540b467f54ac404e1ffb5882ab8019dae92",
+    "previousObservationHash": "0c455e30c27e6f0e847e8c6880989c399e4dc8085cb40aa08685fdf81b827b2b",
+    "previousCounts": {
+      "availability:unresolved": 734,
+      "availability:with-candidates": 338,
+      "group-set:unresolved": 79,
+      "group-set:with-candidates": 75,
+      "group-set:complete-candidate": 71,
+      "linked-set:unresolved": 82,
+      "linked-set:with-candidates": 59,
+      "linked-set:complete-candidate": 59,
+      "group-set:ambiguous": 4
+    },
+    "addedRowCount": 16,
+    "addedRowHash": "9f30a9b6893953e3aecbec77d91a25f52077b8529a463a6deaea1ab2afd5f874",
+    "addedRowKeys": [
+      "8b352188f766a361854d71a2af90ea6800fb21cfd11ae03ed44d915f0684e00a",
+      "103706b3a179e63c314f713bb90611c1faaaf0dd3723b0f2b16f22ead05f1a38",
+      "8c0b82cb6fe6c945fc9d04747873c3dfc8bc46e5cb677b4efd7bad02aeef8226",
+      "f918711a37d800d9b1ffa0727e4ac7be2ac8e39d3dbe55ff9e40827d58de6a73",
+      "574914253298e8c2ca3ff62e3712154eb971b8028731fbcbfe0e5e4ef243bfb8",
+      "7c2c189ac8b72982202adf56518f4fe2f8fd89cd2329ded09c442b14e451ed3a",
+      "52b6157940e49f58d1f44b95ac896f0bd27444ca16496dd30dff0f092cfd6d89",
+      "56a1b8b2549a7e8b78a74c0afec5ae2ba78b9d0657d81d1158333dbeeecb21d6",
+      "f32d3c043038ccba04dd02f2bb77df01b68e786e12edd39bc07de06787a8b183",
+      "265d8c96bd8ebbc3109c7238aec5b87e2971905bbcf43528d602bdf6664757bf",
+      "88d6654b1e6bb685696ab5f5bcbea2b2fffa4aecd4840b2ed52c6638624ea96c",
+      "3b7524365a3af50a0034bc3da84cf6ddd92a21b9c7ffe1ea204474803e90fa2f",
+      "bc5ebaa3449f21d01e43adf6e413650d32068ad28bb4c43fd6b2f8079765a34f",
+      "2c2e4187109f431162d3e02ac987e9e2d282164399699166727ba82d74f17ee0",
+      "36214bc531fa9e9511b0fad628c9f05dcb377d7d80032364bc41239d8fdae20b",
+      "61ef558b034ca9095a5718e2d81e6311cf13606a9c8c19fe94ad1bc58119699f"
+    ]
+  }
+}

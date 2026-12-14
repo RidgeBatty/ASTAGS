@@ -36,7 +36,19 @@ replace('cod-siglum',codAliases.map(s=>{const m=/^([A-Za-z]+) ([0-9]+)$/.exec(s)
 const allAuthors=names(['patristic-source']);
 const c=profile.semantics.citation;
 const subsets=[c.singleAuthorRule,c.continuedAuthorRule,c.continuedSingleAuthorRule,...(c.additionalAuthorRules??[])].filter(Boolean);
+// Explicit source-only citation spellings are not registry assertions. Check the
+// exact terminal and the edition's source label, rather than auto-adding identities.
+const sourceOnlyAuthors=new Map([
+ ['latin-psphilo-author',{written:'LatPsPhil',label:'PsPhil (PS-PHo)',record:'latin-citation-0415'}],
+ ['missale-source',{written:'MissMoz',label:'MissMoz (M-M)',record:'latin-citation-0350'}]
+]);
+const citationCatalogue=JSON.parse(readFileSync(new URL('../reference-data/sources/genesis/citation-evidence.json',import.meta.url),'utf8')).records;
 for(const n of subsets){
+ if(sourceOnlyAuthors.has(n)){
+  const {written,label,record}=sourceOnlyAuthors.get(n),alternatives=rule(n).alternatives;
+  if(JSON.stringify(alternatives)!==JSON.stringify([[{kind:'token',tokenKind:lex.get('latin').tokenKind,ruleId:'latin',literal:written}]])||!citationCatalogue.some(r=>r.id===record&&r.kind==='latin-author-or-source-label'&&r.writtenLabel===label))throw Error(`Source-only citation notation lacks exact catalogue lead: ${n}`);
+  continue;
+ }
  // A written spaced author form may be admitted as citation syntax without
  // becoming a reference assertion. Validate its lexical shape and registry
  // lead, not identity; the runtime resolver still uses the exact source span.

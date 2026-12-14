@@ -1,6 +1,6 @@
 {
-  "build": 71,
-  "baseBuild": 70,
-  "summary": "Compound readings and nested grammar (M04-P02)",
-  "releaseNotes": "docs/builds/71.md"
+  "build": 72,
+  "baseBuild": 71,
+  "summary": "Remaining notation and reference coverage (M04-P03)",
+  "releaseNotes": "docs/builds/72.md"
 }

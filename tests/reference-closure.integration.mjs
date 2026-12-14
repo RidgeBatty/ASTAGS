@@ -64,7 +64,7 @@ test('combined reference consumption: all categories, scope, fallback, projectio
   assert.equal(createInterchange(base,profile,refs,context,active.bindings).status,'invalid');
   assert.equal(createInterchange(base,profile,refs,context).status,'valid');
   const disposition=Object.fromEntries(Object.entries(Object.groupBy(profile.evidenceBindings.entries,e=>e.consume??'support-only')).map(([k,v])=>[k,v.length]));
-  assert.deepEqual(disposition,{'qualification-definition':13,'support-only':9,'operation-definition':9,'manuscript-definition':6,'version-definition':19,'author-definition':21,'work-definition':3,'compound-definition':4,'editorial-definition':9,'named-work-definition':22});
+  assert.deepEqual(disposition,{'qualification-definition':13,'support-only':9,'operation-definition':10,'manuscript-definition':16,'version-definition':21,'author-definition':21,'work-definition':3,'compound-definition':4,'editorial-definition':9,'named-work-definition':22});
   const support=active.bindings.entries.filter(e=>!e.qualificationProvenance&&!e.manuscriptProvenance&&!e.versionProvenance&&!e.citationProvenance&&!e.operationProvenance&&!e.compoundProvenance&&!e.editorialProvenance);
   assert.equal(support.length,9);
   const [addition,citation,readingUncertainty,withheld,versionExclusion,groupExclusion,handUncertainty]=run.semantics.entries[0].readings;

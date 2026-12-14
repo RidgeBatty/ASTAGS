@@ -1,6 +1,19 @@
+// Undo the Build 72 extensions (including source-definition links) exactly.
+export function build71Profile(profile){
+ const p=structuredClone(profile);if(p.version!=='0.29')return p;
+ p.version='0.28';p.semantics.version='0.23';
+ const added=new Set(['eth-version-siglum','latin-psphilo-author','missale-source','abscission-notation','conjectural-variant-word','marked-lacuna-start','cross-passage-locator','lacuna-passage-range','parenthesized-passage-locator','cross-passage-lemma-range']);
+ p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));
+ for(const r of p.grammar.rules)r.alternatives=r.alternatives.filter(a=>!a.some(x=>x.kind==='rule'&&added.has(x.name)));
+ p.semantics.citation.additionalAuthorRules=p.semantics.citation.additionalAuthorRules.filter(n=>!added.has(n));
+ p.semantics.variantNotationRules=p.semantics.variantNotationRules.filter(n=>!added.has(n));
+ p.semantics.operations=p.semantics.operations.filter(x=>!added.has(x.rule));
+ p.evidenceBindings.entries=p.evidenceBindings.entries.slice(0,115);
+ return p;
+}
 // Undo the Build 71 grammar extensions without changing earlier profile data.
 export function build70Profile(profile){
- const p=structuredClone(profile);if(p.version!=='0.28')return p;
+ const p=build71Profile(profile);if(p.version!=='0.28')return p;
  p.version='0.27';p.semantics.version='0.22';
  const added=new Set(['compound-version-siglum','local-omission-author','local-omission-citation','local-patristic-marked-source','local-patristic-counter-note','philo-marked-alternative','philo-marked-citation']);
  p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));
