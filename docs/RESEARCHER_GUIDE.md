@@ -29,8 +29,12 @@ The review stores the selected source location, the corresponding passage, corpu
 
 Research foundation: Tuukka Kauhanen and Hannu Kalavainen, “Automated Semantic Tagging of the Göttingen Septuagint Apparatus,” paper presented at the SBL Annual Meeting, San Diego, 2019.
 
-When citing the application, record ASTAGS (Research beta), the edition and passage, engine and edition-profile versions, URL and access date. Retain the analysis JSON when reproducibility matters. The current engine checkpoint is Build 75; the milestone is M04-P06. This is not a claim of independent semantic accuracy.
+When citing the application, record ASTAGS (Research beta), the edition and passage, engine and edition-profile versions, URL and access date. Retain the analysis JSON when reproducibility matters. The current engine checkpoint is Build 76; the milestone is M04-P07. This is not a claim of independent semantic accuracy.
 
 ### Review main-text alignment
 
 In the Annotated view, open **Main-text alignment review** when a passage has unresolved lemma targets. Select a variation unit to see written endpoints, occurrence counts, neighbouring lemma anchors, and other possible matches. Conditional ordinal targets are shown on an unchanged separate main-text preview; they are not established links. Use **Locate occurrence** or the corresponding source link for exact source navigation. Catalogue-backed users may submit an alignment review note with the original variation unit and candidate evidence. The note does not change ordinary tagging, the source, or the edition policy.
+
+### Review witnesses and passage availability
+
+In the Annotated view, open **Witness and passage availability review**, then **Review witness evidence**. Select a written header term or open **Reading and lemma witness notation** to inspect identities, qualifications, competing membership formulas and passage-scoped definitions. Where approved reference files and an established complete passage permit, select a header candidate and filter its members for possible exclusions, conflicting evidence, or header exclusions. Open the source evidence to compare the original edition paragraphs. Draft extent restrictions are not established exclusions; retained members are not established available. `rell` blockers explain why the remaining witnesses cannot be inferred. Add a witness review note to preserve the evidence for adjudication. This does not alter source text or ordinary exports.

@@ -9,7 +9,7 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID,createHash} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
-import {createApproval,profilePaths} from '../scripts/hosted-content.mjs';
+import {createApproval,profilePaths,availabilityPath,loadApprovedContent} from '../scripts/hosted-content.mjs';
 import {loadSyntaxProfile,ingestUtf8,indexDocument,selectPassage,ENGINE_VERSION} from '../dist/core/index.js';
 const cwd=fileURLToPath(new URL('../',import.meta.url)),origin='https://astags.example.org',sha=b=>createHash('sha256').update(b).digest('hex');
 const write=(file,bytes)=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file,bytes);};
@@ -30,6 +30,17 @@ test('hosted mode fails closed, serves only approved immutable content, validate
   const fails=(overrides={})=>{const p=spawnSync(process.execPath,['scripts/serve-hosted.mjs'],{cwd,env:{...env,...overrides},encoding:'utf8',timeout:10000});assert.notEqual(p.status,0,p.stdout);assert.equal(p.error,undefined,p.error?.message);};
   fails();fails({ASTAGS_HOSTED_CONTENT:''});fails({ASTAGS_HOSTED_ORIGIN:'http://astags.example.org'});
   const approval=await createApproval(content,origin,'isolated integration fixture; not publication approval'),approvalFile=join(content,'hosted-approval.json');write(approvalFile,JSON.stringify(approval));
+  const extentBytes=readFileSync(join(cwd,availabilityPath));write(join(content,availabilityPath),extentBytes);
+  // Old approval does not authorize the newly staged file.
+  assert.equal((await loadApprovedContent(content,origin)).bytes.has(availabilityPath),false);
+  const extentApproval=await createApproval(content,origin,'isolated integration fixture including extent evidence');
+  assert.equal(extentApproval.files[availabilityPath],sha(extentBytes));
+  write(approvalFile,JSON.stringify(extentApproval));
+  assert.ok((await loadApprovedContent(content,origin)).bytes.get(availabilityPath).equals(extentBytes));
+  const invalidExtent=JSON.parse(extentBytes);invalidExtent.sourceSnapshots[Object.keys(invalidExtent.sourceSnapshots)[0]]='0'.repeat(64);
+  write(join(content,availabilityPath),JSON.stringify(invalidExtent));
+  await assert.rejects(createApproval(content,origin,'invalid extent fixture'),/snapshot/);
+  fails();write(join(content,availabilityPath),extentBytes);write(approvalFile,JSON.stringify(approval));
   fails({ASTAGS_HOSTED_ORIGIN:'https://other.example.org'});
   const appPath=join(content,'test-input/apparatus/gen.txt');write(appPath,Buffer.concat([app,Buffer.from(' ')]));fails();write(appPath,app);
   const altered={...approval,files:{...approval.files,'secret.txt':sha(Buffer.from('never exposed'))}};write(approvalFile,JSON.stringify(altered));fails();write(approvalFile,JSON.stringify(approval));
@@ -38,13 +49,15 @@ test('hosted mode fails closed, serves only approved immutable content, validate
     writeFileSync(file,bytes,{mode:0o600});fails();assert.deepEqual(readFileSync(file),bytes);rmSync(file);
   }
   writeFileSync(file,'',{mode:0o600});truncateSync(file,64*1024*1024);fails();rmSync(file);
+  write(approvalFile,JSON.stringify(extentApproval));
   const server=await startServer(env);t.after(()=>server.stop());
   const proxy={Host:'astags.example.org','X-Forwarded-Proto':'https','X-Real-IP':'192.0.2.1'},api={...proxy,'X-ASTAGS-Request':'1'},postHeaders={...api,Origin:origin,'Content-Type':'application/json'};
   const get=(p,h=proxy,method='GET')=>request(server.url,p,h,method),post=(payload,h=postHeaders,p='/api/reviews')=>request(server.url,p,h,'POST',JSON.stringify(payload));
   assert.equal((await get('/',{})).status,403);assert.equal((await get('/',{...proxy,Host:'bad.example'})).status,403);assert.equal((await get('/',{...proxy,'X-Forwarded-Proto':'http'})).status,403);assert.equal((await get('/',{...proxy,'X-Real-IP':'a,b'})).status,403);
   const health=await get('/api/health');assert.equal(health.status,200);assert.deepEqual(health.json(),{status:'ok',application:'astags',mode:'hosted',releaseId:null});assert.equal(health.headers['cache-control'],'no-store');assert.equal((await get('/api/health',{},'GET')).status,403);assert.equal((await get('/api/health',proxy,'HEAD')).bytes.length,0);
   assert.equal((await get('/')).headers.location,'/web/');const page=await get('/web/');assert.equal(page.status,200);assert.match(page.bytes.toString(),/data-hosted="true"/);assert.match(page.headers['content-security-policy'],/frame-ancestors 'none'/);assert.ok(page.headers['strict-transport-security']);assert.equal(page.headers['access-control-allow-origin'],undefined);
-  for(const p of ['/web/app.js','/web/style.css','/web/assets/astags-mark.svg','/dist/core/index.js',...profilePaths.map(x=>'/'+x)]){assert.equal((await get(p)).status,200,p);assert.equal((await get(p,proxy,'HEAD')).bytes.length,0);}
+  for(const p of ['/web/app.js','/web/style.css','/web/assets/astags-mark.svg','/dist/core/index.js',...[...profilePaths,availabilityPath].map(x=>'/'+x)]){assert.equal((await get(p)).status,200,p);assert.equal((await get(p,proxy,'HEAD')).bytes.length,0);}
+  assert.deepEqual((await get('/'+availabilityPath)).bytes,extentBytes);
   // Crawl the actual served browser module graph, not the repository glob or offline mock.
   const seen=new Set(),pending=['/web/app.js'];
   while(pending.length){const p=pending.pop();if(seen.has(p))continue;seen.add(p);const response=await get(p);assert.equal(response.status,200,p);assert.match(response.headers['content-type'],/^text\/javascript/);

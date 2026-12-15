@@ -45,16 +45,32 @@ export function expandWitness(witness:Interpretation<WitnessRef>,span:SourceSpan
     const next=new Set([...path,id]);const found=new Map<string,{candidate:Candidate<WitnessSet>;approved:boolean}>();let incomplete=false;
     for(const {g,d,applicability} of defs){
       const ev:Evidence[]=[{kind:'reference',authority:{id:d.id,version:d.version},description:`${g.source} · ${g.status} · ${g.scope.kind} · ${applicability}`,span}];
+      // Preserve competing nested formulas rather than dropping the entire child.
+      // A single ambiguous child can be substituted independently. Multiple ambiguous
+      // branches may share a scoped definition; do not invent a Cartesian product of
+      // potentially correlated choices. Retain the common known partial formula then.
       const members:WitnessMember[]=[];let complete=g.complete,approved=applicability==='applicable'&&reviewAllows(g,c.profileStatus)&&idReview(w,c,raw);
+      let alternatives:readonly Candidate<WitnessSet>[]|undefined,ambiguousChildren=0;
       for(const m of g.members){
         const x=visit(m.witness,next,depth+1,m.siglum),candidate=only(x);
+        if(x.state==='ambiguous'){
+          ambiguousChildren++;alternatives=x.candidates;approved=false;continue;
+        }
         if(!candidate){complete=false;approved=false;continue;}
         members.push(...candidate.value.members);ev.push(...candidate.evidence);complete&&=candidate.value.complete;approved&&=x.state==='resolved';
       }
-      const dedup=uniqueMembers(members);if(new Set(dedup.map(m=>idKey(m.witness.id))).size!==dedup.length){complete=false;approved=false;const conflicts=new Set(dedup.filter(m=>dedup.filter(n=>idKey(n.witness.id)===idKey(m.witness.id)).length>1).map(m=>idKey(m.witness.id)));members.splice(0,members.length,...dedup.filter(m=>!conflicts.has(idKey(m.witness.id))));}
-      const value={members:uniqueMembers(members),complete};const k=setKey(value),prior=found.get(k);
-      incomplete||=!complete;
-      found.set(k,{candidate:makeCandidate(value,prior?[...prior.candidate.evidence,...ev]:ev),approved:approved||!!prior?.approved});
+      const branches=ambiguousChildren===1?alternatives!:[undefined];
+      if(branches.length>64)return abstain('Nested membership alternative limit reached');
+      for(const branch of branches){
+        let branchMembers=[...members,...(branch?.value.members??[])],branchComplete=complete&&(branch?.value.complete??(ambiguousChildren===0)),branchApproved=approved;
+        const dedup=uniqueMembers(branchMembers);
+        if(new Set(dedup.map(m=>idKey(m.witness.id))).size!==dedup.length){branchComplete=false;branchApproved=false;const conflicts=new Set(dedup.filter(m=>dedup.filter(n=>idKey(n.witness.id)===idKey(m.witness.id)).length>1).map(m=>idKey(m.witness.id)));branchMembers=dedup.filter(m=>!conflicts.has(idKey(m.witness.id)));}
+        const value={members:uniqueMembers(branchMembers),complete:branchComplete};const k=setKey(value),prior=found.get(k);
+        incomplete||=!branchComplete;
+        const evidence=[...ev,...(branch?.evidence??[])];
+        found.set(k,{candidate:makeCandidate(value,prior?[...prior.candidate.evidence,...evidence]:evidence),approved:branchApproved||!!prior?.approved});
+        if(found.size>64)return abstain('Nested membership alternative limit reached');
+      }
     }
     const results=[...found.values()];
     if(results.length>1)return {state:'ambiguous',candidates:results.map(x=>x.candidate) as [Candidate<WitnessSet>,Candidate<WitnessSet>,...Candidate<WitnessSet>[]],reason:'Competing passage-scoped membership sets'};

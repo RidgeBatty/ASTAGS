@@ -4,8 +4,9 @@ import {lstat,realpath,open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import path from 'node:path';
 import {sha256,readCataloguePair} from './corpus-catalogue.mjs';
-import {loadEvidenceManifest,loadEditionEvidence,loadSyntaxProfile,loadReferenceDataset,readReferenceDeclarations,createEvidenceRegistry,bindEditionEvidence,bindStructuralRoles,ingestUtf8,indexDocument,selectPassage} from '../dist/core/index.js';
+import {loadEvidenceManifest,loadEditionEvidence,loadSyntaxProfile,loadReferenceDataset,readReferenceDeclarations,createEvidenceRegistry,bindEditionEvidence,bindStructuralRoles,bindAvailabilityEvidence,ingestUtf8,indexDocument,selectPassage} from '../dist/core/index.js';
 export const profilePaths=['profiles/drafts/genesis.json','profiles/drafts/genesis-references.json','profiles/drafts/genesis-structural-roles.json'];
+export const availabilityPath='profiles/drafts/genesis-availability.json';
 const corpusPaths=['test-input/maintext/gen.txt','test-input/apparatus/gen.txt'];
 const evidenceDir='reference-data/sources/genesis/';
 const evidenceManifest=evidenceDir+'manifest.json';
@@ -24,6 +25,9 @@ async function collect(root,expected){
   const bytes=new Map();let total=0;
   async function get(name,max=2*1024*1024){const b=await readRegular(root,name,max);if(expected&&expected[name]!==sha256(b))throw Error(`Approval hash mismatch: ${name}`);total+=b.length;if(total>24*1024*1024)throw Error('Approved content exceeds 24 MiB.');bytes.set(name,b);return b;}
   for(const name of profilePaths)await get(name);
+  // Old approvals remain valid, but an optional extent file is never served
+  // unless explicitly included in the hash-pinned approval.
+  if(expected?Object.hasOwn(expected,availabilityPath):await lstat(path.join(root,availabilityPath)).then(()=>true,e=>{if(e.code==='ENOENT')return false;throw e;}))await get(availabilityPath);
   for(const name of corpusPaths)await get(name,8*1024*1024);
   const manifest=decode(await get(evidenceManifest)),decl=loadEvidenceManifest(manifest,'gott-genesis-1974'),files=Object.create(null);
   for(const {file} of [...decl.sourceDocuments,...decl.evidenceFiles])files[file]=decode(await get(evidenceDir+file));
@@ -35,6 +39,7 @@ async function collect(root,expected){
   const references=[loadReferenceDataset(decode(bytes.get(profilePaths[1])),profile.edition,readReferenceDeclarations(profile.references??[]))];
   if(profile.evidenceBindings!==undefined)bindEditionEvidence(profile,references,evidence);
   bindStructuralRoles(JSON.parse(decode(bytes.get(profilePaths[2]))),profile);
+  if(bytes.has(availabilityPath))bindAvailabilityEvidence(JSON.parse(decode(bytes.get(availabilityPath))),references[0],evidence,Object.fromEntries(Object.keys(files).map(file=>[file,sha256(bytes.get(evidenceDir+file))])));
   const pair=await readCataloguePair(path.join(root,'test-input'),'genesis-1974');
   if(!pair||!pair.main.equals(bytes.get(corpusPaths[0]))||!pair.app.equals(bytes.get(corpusPaths[1])))throw Error('Approved corpus unavailable or changed during startup.');
   const index=(data,role)=>{const r=ingestUtf8(data,{id:{edition:profile.edition,kind:'source',localId:role},role,provenance:{origin:'hosted-content',rights:'unknown'},formatting:{status:'not-provided'}});if(r.status!=='complete')throw Error('Approved corpus is not valid UTF-8.');const indexed=indexDocument(r.source,profile);if(indexed.diagnostics.some(d=>d.severity==='error'))throw Error('Approved corpus has document errors.');return indexed;};

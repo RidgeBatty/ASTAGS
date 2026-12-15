@@ -1,6 +1,6 @@
 {
-  "build": 75,
-  "baseBuild": 74,
-  "summary": "Main-text and lemma alignment (M04-P06)",
-  "releaseNotes": "docs/builds/75.md"
+  "build": 76,
+  "baseBuild": 75,
+  "summary": "Witness identities, availability and groups (M04-P07)",
+  "releaseNotes": "docs/builds/76.md"
 }

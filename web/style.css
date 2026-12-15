@@ -322,3 +322,8 @@ button.dialog-close:hover:not(:disabled){color:var(--accent);background:var(--su
 .alignment-hypothesis { padding:.65rem; margin:.65rem 0; background:#fff7e9; border:1px solid #e5cda9; border-radius:.5rem; }
 .alignment-hypothesis-mark { background:#f2d9a8; color:#5f421d; border-bottom:2px dashed #a97735; }
 .alignment-boundary { border-inline-start:2px solid #a97735; }
+
+.witness-detail { min-width:0; padding:.55rem .65rem; border:1px solid var(--border); border-radius:.5rem; background:var(--surface, #fff); overflow-wrap:anywhere; }
+.witness-detail p { margin:.3rem 0; }
+.witness-members { font-size:.9rem; line-height:1.55; }
+.witness-detail button { margin-top:.4rem; }

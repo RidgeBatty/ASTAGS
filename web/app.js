@@ -1,6 +1,6 @@
 import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus, diagnosticGroups, diagnosticGroup, mainTextDisplayEdits, displaySourceSlice } from './presentation.js';
 import { roles, partition, collectAnnotations, grammarRoleMap, describeValue, referenceSource } from './annotations.js';
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument, inspectApparatusAnomalies, inspectReconstruction, reconstructionEditViews, reconstructionScopeObservations, compareReconstructionScope, mapReconstructionSpan, projectStructuralRoles, readSemanticRules, inspectAlignment, inspectOrdinalAlignment, alignmentReviewLocalSpan } from '../dist/core/index.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument, inspectApparatusAnomalies, inspectReconstruction, reconstructionEditViews, reconstructionScopeObservations, compareReconstructionScope, mapReconstructionSpan, projectStructuralRoles, readSemanticRules, inspectAlignment, inspectOrdinalAlignment, alignmentReviewLocalSpan, bindAvailabilityEvidence, inspectAvailability, inspectAvailabilityReconciliation, referenceScope } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const hosted=document.body.dataset.hosted==='true';
 const showEditionStatus = (phase, options = {}) => {
@@ -9,7 +9,7 @@ const showEditionStatus = (phase, options = {}) => {
   displayStatus($('welcome-status'),status);
 };
 const MAX_BYTES = 64 * 1024, MAX_PROFILE_BYTES = 512 * 1024, MAX_TEXT = 16000, MAX_CORPUS_BYTES = 8 * 1024 * 1024;
-let profile, structuralRoles, editionEvidence, editionBindings, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
+let profile, structuralRoles, editionEvidence, editionBindings, availabilityEvidence, availabilityStatus, references=[], currentExport=null, profileEpoch = 0, mode = 'documents', runNumber = 0;
 const fields = [
   {role:'main-text', text:$('main-text'), file:$('main-file'), clear:$('main-clear'), info:$('main-info'), bytes:null, name:'', epoch:0, synthetic:false},
   {role:'apparatus', text:$('apparatus'), file:$('app-file'), clear:$('app-clear'), info:$('app-info'), bytes:null, name:'', epoch:0, synthetic:false}
@@ -112,7 +112,7 @@ $('welcome-example').addEventListener('click',()=>{enterWorkspace();$('example')
 const aboutDialog=$('about-dialog');
 $('header-about').addEventListener('click',()=>{hideTagTooltip();aboutDialog.showModal();});
 $('about-close').addEventListener('click',()=>aboutDialog.close());
-function invalidate(){ $('alignment-analysis').replaceChildren();$('alignment-analysis').hidden=true;$('reconstruction-analysis').replaceChildren();$('reconstruction-analysis').hidden=true;$('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
+function invalidate(){ $('witness-analysis').replaceChildren();$('witness-analysis').hidden=true;$('alignment-analysis').replaceChildren();$('alignment-analysis').hidden=true;$('reconstruction-analysis').replaceChildren();$('reconstruction-analysis').hidden=true;$('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -319,8 +319,8 @@ async function loadLibraryPair(){
 }
 $('library-load').addEventListener('click',loadLibraryPair);
 
-function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;structuralRoles=undefined;references=[];editionEvidence=undefined;editionBindings=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No edition selected');showEditionStatus('choose');text($('profile-status'),'No edition profile loaded.');invalidate();canParse();}
-function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure,roleConfig){
+function beginProfile(){if(libraryDialog.open)closeLibrary();profile=undefined;structuralRoles=undefined;references=[];editionEvidence=undefined;editionBindings=undefined;availabilityEvidence=undefined;availabilityStatus=undefined;resetCorpus();fields.forEach(updateFile);text($('edition-name'),'No edition selected');showEditionStatus('choose');text($('profile-status'),'No edition profile loaded.');invalidate();canParse();}
+function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure,roleConfig,extentConfig,extentHashes){
   const r=loadSyntaxProfile(raw);
   if(r.status==='failed'){profile=undefined;text($('profile-status'),r.diagnostics.map(describe).join('; '));text($('edition-name'),'Invalid profile');showEditionStatus('failed');$('settings').open=true;}
   else{profile=r.profile;text($('edition-name'),$('profile').value==='genesis'?copy.edition:`${profile.id} · ${profile.version}`);let referenceStatus='no reference dataset loaded';if(referenceRaw!==undefined){try{references=[loadReferenceDataset(referenceRaw,profile.edition,readReferenceDeclarations(profile.references??[]))];referenceStatus=`${references.length} draft reference dataset loaded`;}catch(e){references=[];referenceStatus=`reference dataset rejected: ${e.message}`;}}let evidenceStatus='no edition evidence configured';
@@ -332,8 +332,10 @@ function selectProfile(raw,referenceRaw,evidenceBundle,evidenceFailure,roleConfi
       else try{editionBindings=bindEditionEvidence(profile,references,editionEvidence);bindingStatus=` · ${editionBindings.entries.length} draft operational reference bindings validated · ${editionBindings.entries.filter(b=>b.qualificationDefinition).length} witness qualification definitions enabled for interpretation · ${editionBindings.entries.filter(b=>b.manuscriptProvenance).length} manuscript definitions enabled · ${editionBindings.entries.filter(b=>b.versionProvenance).length} version definitions enabled · ${editionBindings.entries.filter(b=>b.citationProvenance).length} citation definitions enabled · ${editionBindings.entries.filter(b=>b.operationProvenance).length} operation definitions enabled · ${editionBindings.entries.filter(b=>b.compoundProvenance).length} compound definitions enabled · ${editionBindings.entries.filter(b=>b.editorialProvenance).length} editorial marker definitions enabled`;}
       catch(e){editionBindings=undefined;bindingStatus=` · reference bindings rejected: ${e.message}; profile-only fallback`;}
     }
+    availabilityStatus='Passage extent evidence not configured';
+    if(extentConfig!==undefined&&editionEvidence&&references.length===1){try{availabilityEvidence=bindAvailabilityEvidence(extentConfig,references[0],editionEvidence,extentHashes??{});availabilityStatus=`${availabilityEvidence.assertions.length} draft passage extent assertions validated`;}catch(e){availabilityStatus='Passage extent evidence rejected: '+e.message;}}
     let roleStatus='';if(roleConfig!==undefined){try{structuralRoles=bindStructuralRoles(roleConfig,profile);roleStatus=` · ${structuralRoles.entries.length} structural terminal selectors validated`;}catch(e){structuralRoles=undefined;roleStatus=` · structural role configuration rejected: ${e.message}`;}}
-    text($('profile-status'),`${profile.id} · ${profile.version} · ${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}${roleStatus}`);
+    text($('profile-status'),`${profile.id} · ${profile.version} · ${profile.status} profile · ${referenceStatus} · ${evidenceStatus}${bindingStatus}${roleStatus} · ${availabilityStatus}`);
     showEditionStatus('ready',{draft:profile.status==='draft',limited:!references.length || !editionEvidence || (profile.evidenceBindings!==undefined&&!editionBindings) || ($('profile').value==='genesis'&&!structuralRoles)});
     const framing=profile.grammar.framing,boundary=profile.lexicalRules.find(r=>r.id===framing?.boundaryRuleId);
     text($('framing-info'),boundary?`Structural framing follows the profile's ${JSON.stringify(boundary.match.value)} boundary convention${framing.boundaryContext==='padding-or-edge'?' with whitespace/edge context':''}, outside configured guards. A syntax boundary is not a verified semantic variation unit.`:'This profile treats input as one entry.');}
@@ -343,12 +345,18 @@ async function builtin(){
   const epoch=++profileEpoch;beginProfile();showEditionStatus('loading');text($('profile-status'),'Loading profile and edition evidence…');
   try{
     const response=await fetch('../profiles/drafts/genesis.json',{cache:'no-store'});if(!response.ok)throw Error(`HTTP ${response.status}`);const raw=await response.text();
-    const [referenceResult,evidenceResult,roleResult]=await Promise.allSettled([
+    const [referenceResult,evidenceResult,roleResult,extentResult]=await Promise.allSettled([
       fetch('../profiles/drafts/genesis-references.json',{cache:'no-store'}).then(r=>r.ok?r.text():undefined),
       fetch('/api/edition-evidence?edition=svtg-genesis-1974',{headers:libraryHeaders,cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();}),
-      fetch('../profiles/drafts/genesis-structural-roles.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();})
+      fetch('../profiles/drafts/genesis-structural-roles.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();}),
+      fetch('../profiles/drafts/genesis-availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():undefined)
     ]);
-    if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined,roleResult.status==='fulfilled'?roleResult.value:undefined);
+    const extentConfig=extentResult.status==='fulfilled'?extentResult.value:undefined,extentHashes=Object.create(null);
+    // Bind only to actual UTF-8 bytes returned by the edition evidence endpoint.
+    if(extentConfig&&evidenceResult.status==='fulfilled'&&crypto.subtle){
+      try{for(const file of Object.keys(extentConfig.sourceSnapshots??{})){const value=evidenceResult.value.files?.[file];if(typeof value!=='string')continue;extentHashes[file]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');}}catch{/* binding will reject a missing or mismatched digest */}
+    }
+    if(epoch===profileEpoch)selectProfile(raw,referenceResult.status==='fulfilled'?referenceResult.value:undefined,evidenceResult.status==='fulfilled'?evidenceResult.value:undefined,evidenceResult.status==='rejected'?(evidenceResult.reason instanceof Error?evidenceResult.reason.message:'request failed'):undefined,roleResult.status==='fulfilled'?roleResult.value:undefined,extentConfig,extentHashes);
   }catch(e){if(epoch===profileEpoch){showEditionStatus('failed');$('settings').open=true;text($('profile-status'),`Cannot load built-in profile: ${e.message}`);}}
   finally{if(epoch===profileEpoch){$('profile').disabled=hosted;$('example').disabled=false;$('welcome-example').disabled=false;}}
 }
@@ -374,7 +382,7 @@ function setupReviews(result,context){
   $('review-passage').hidden=false;$('review-passage').onclick=()=>openReview(doc,makeSpan(doc,0,doc.text.length),'passage','',null,$('review-passage'));
   $('review-selection').hidden=false;$('review-selection').disabled=true;$('review-selection-hint').hidden=false;
 }
-function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,reconstruction=null,alignment=null){
+function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,reconstruction=null,alignment=null,witnessReview=null){
   const current=reviewContext;if(!current||doc!==current.result.syntax.apparatus.source||!validLocation(doc,span)||reviewBusy)return;
   hideTagTooltip();$('result').querySelector('.export-menu').open=false;
   const {result,context}=current;
@@ -383,12 +391,13 @@ function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,re
   const interpretation={configuration:{structuralRoles:structuralRoles?{id:structuralRoles.id,version:structuralRoles.version}:null,editionEvidence:editionEvidence?{editionId:editionEvidence.editionId,formatVersion:editionEvidence.collection.manifest.formatVersion,sourceDocuments:editionEvidence.collection.manifest.sourceDocuments.map(({id,sha256})=>({id,sha256}))}:null,evidenceBindings:editionBindings?{version:editionBindings.version,sourceEditionId:editionBindings.sourceEditionId}:null},entries:result.semantics.entries.filter(e=>overlaps(e.span)),fragments:result.syntax.apparatus.fragments.filter(f=>overlaps(f.span)).map(f=>({span:f.span,status:f.status,candidateCount:f.candidates.length})),diagnostics:result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(doc.id)&&overlaps(d.span)),...(annotation?{annotation:{span:annotation.span,role:annotation.role,entry:annotation.entry,details:annotation.details,provisional:!!annotation.provisional,lexicalOnly:!!annotation.lexicalOnly,referenceUses:referenceUses(annotation)}}:{})};
   if(reconstruction)interpretation.reconstruction=reconstruction;
   if(alignment)interpretation.alignment=alignment;
+  if(witnessReview)interpretation.witnessReview=witnessReview;
   const target={kind,role:'apparatus',start:span.start,end:span.end,text:sourceText(doc,span),semanticRole};
   reviewDraft={payload:{corpusId:current.corpusId,revisions:current.revisions,recordIndex:current.recordIndex,target,snapshot:{...current.versions,interpretation}},requestId:null,serialized:null,saved:false};
   reviewOrigin=origin;reviewForm.reset();reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').hidden=false;$('review-submit').disabled=false;
   text($('review-locator'),`${context.locator} · page ${context.page??'unknown'}`);
-  text($('review-target-label'),reconstruction?'Unreviewed reconstruction hypothesis · original source':alignment?'Unreviewed alignment · original variation unit':kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
-  text($('review-target-text'),target.text);if(reconstruction){$('review-category').value='source';$('review-assessment').value='uncertain';}if(alignment){$('review-category').value='lemma';$('review-assessment').value='uncertain';}reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
+  text($('review-target-label'),reconstruction?'Unreviewed reconstruction hypothesis · original source':alignment?'Unreviewed alignment · original variation unit':witnessReview?'Witness availability review · original passage':kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
+  text($('review-target-text'),target.text);if(reconstruction){$('review-category').value='source';$('review-assessment').value='uncertain';}if(alignment){$('review-category').value='lemma';$('review-assessment').value='uncertain';}if(witnessReview){$('review-category').value='witness';$('review-assessment').value='uncertain';}reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
 }
 function reviewButton(doc,span,kind,label,role='',annotation=null){
   if(!reviewContext||doc!==reviewContext.result.syntax.apparatus.source||!validLocation(doc,span))return null;
@@ -853,6 +862,104 @@ function renderReconstructionAnalysis(run,context){
 
 // Candidate links are deliberately shown outside the ordinary tagged main text.
 // A selected review item does not modify the semantic run or standard exports.
+// Availability review is deliberately separate from ordinary witness sets and exports.
+function renderWitnessAnalysis(run,context){
+  const panel=$('witness-analysis');panel.replaceChildren();panel.hidden=true;
+  const header=run.semantics.kopfleiste,app=run.syntax.apparatus.source;
+  if(context.section===2||!['complete','partial'].includes(run.semantics.status))return;
+  const readingWitnesses=[];
+  function evidence(e,entry,path){
+    function attestation(a,p){readingWitnesses.push({entry,path:p,span:a.span,attestation:a});a.exclusions.forEach((v,i)=>attestation(v,`${p}.exclusions.${i}`));}
+    e.attestations.forEach((a,i)=>attestation(a,`${path}.attestations.${i}`));
+    e.linkedAttestations?.forEach((l,i)=>{readingWitnesses.push({entry,path:`${path}.linkedAttestations.${i}`,span:l.span,linked:l});});
+    e.versionExclusions?.forEach((x,i)=>attestation(x.version,`${path}.versionExclusions.${i}.version`));
+  }
+  function reading(r,entry,path){evidence(r,entry,path);r.subreadings.forEach((v,i)=>reading(v,entry,`${path}.subreadings.${i}`));r.counterEvidence?.forEach((v,i)=>evidence(v,entry,`${path}.counterEvidence.${i}`));}
+  run.semantics.entries.forEach((e,i)=>{if(e.syntax!=='matched')return;if(e.lemmaEvidence)evidence(e.lemmaEvidence,i,`entries.${i}.lemmaEvidence`);e.readings.forEach((r,j)=>reading(r,i,`entries.${i}.readings.${j}`));});
+  if(!header&&!readingWitnesses.length)return;
+  const candidates=v=>!v?[]:v.state==='resolved'?[v.selected]:v.candidates??[];
+  const name=m=>`${m.witness.id.localId}${m.qualification?' ('+m.qualification+')':''}`;
+  const memberList=s=>s.members.map(name).join(' · ')||'No established members';
+  const labels={'conditionally-ineligible':'Possible exclusion for this passage','conflicting-evidence':'Competing evidence — review required','header-unavailable':'Excluded in page header','not-established':'Availability not established'};
+  const blockers={'draft-availability-not-authoritative':'Passage extent evidence is draft','header-missing':'No page header','header-incomplete':'Page header is incomplete','header-universe-unresolved':'Header membership is unresolved','unexpanded-header-terms':'Header includes unexpanded terms','complete-unit-scope-not-established':'Complete variation-unit scope not established','remainder-policy-not-reviewed':'Remainder policy not reviewed','exclusive-substitution-scope-not-established':'Exclusive substitution scope not established'};
+  const scope=s=>s.kind==='interval'?`${s.from.chapter}:${s.from.verse}–${s.through.chapter}:${s.through.verse}`:s.kind==='edition-wide'?'Edition-wide':'Scope unknown';
+  panel.hidden=false;panel.append(element('h3','Witness and passage availability review'),element('p','Compare written page-header terms, group membership and passage-specific evidence. Membership is not proof of availability or testimony.','hint'));
+  const action=element('button','Review witness evidence','secondary'),out=element('div',undefined,'alignment-output');action.type='button';out.hidden=true;out.id='witness-output';action.setAttribute('aria-controls',out.id);action.setAttribute('aria-expanded','false');panel.append(action,out);
+  function selectField(parent,label,id,options){const wrap=element('label',label),sel=element('select');sel.id=id;for(const [v,t] of options){const o=element('option',t);o.value=String(v);sel.append(o);}wrap.append(sel);parent.append(wrap);return sel;}
+  function note(parent,snapshot,span){if(!reviewContext)return;const b=element('button','Add witness review note','secondary');b.type='button';b.onclick=()=>openReview(app,span??makeSpan(app,0,app.text.length),span?'variation-unit':'passage','',null,b,null,null,snapshot);parent.append(b);}
+  function originalLink(span,label){const parent=app.parentSpan;if(!parent||idKey(span.source)!==idKey(parent.source)||span.start<parent.start||span.end>parent.end)return element('span',`Original source [${span.start}, ${span.end})`,'hint');return sourceLink(app,makeSpan(app,span.start-parent.start,span.end-parent.start),label);}
+  function sourceEvidence(parent,f){
+    const detail=element('details',undefined,'reference-source-excerpt');detail.append(element('summary',`${f.siglum} · ${f.kind.replaceAll('-',' ')} · p. ${f.sourceLink.printedPages.map(x=>x??'?').join(', ')}`),element('p',f.note,'hint'));
+    const loc=editionEvidence?.getRecord(f.source);if(loc){const p=loc.paragraphs.find(p=>p.id===f.source.paragraphId);if(p){detail.append(renderReferenceParagraph(p),element('p',`Source anchor: ${f.source.paragraphId} [${f.source.start}, ${f.source.end})`,'hint'));}}
+    parent.append(detail);
+  }
+  function renderReview(){
+    out.replaceChildren();const extent=availabilityEvidence&&references.length===1?availabilityEvidence:null;
+    const rules=readSemanticRules(profile.semantics,profile);
+    const review=extent?inspectAvailability(run,extent,references[0]):null,projection=extent&&rules?inspectAvailabilityReconciliation(run,extent,references[0],rules):null;
+    const facts=new Map(extent?.assertions.map(a=>[a.id,a])??[]);
+    const headerState=element('p',header?`${header.terms.length} written header terms · ${interpretationLabel(header.universe.state)} header universe${header.complete?'':' · incomplete'}`:'No independently established page header for this excerpt. Passage availability cannot be inferred.','hint');out.append(headerState);
+    if(!projection||projection.status!=='draft-conditional-projection')out.append(element('p',projection?.status==='passage-not-established'?'Passage association is not established; no extent projection.':availabilityStatus??'Passage extent evidence unavailable. Header candidates are shown without extent reconciliation.','hint'));
+    // Always permit inspection of an individual written header term, even if the whole header cannot be expanded.
+    if(header?.terms.length){
+      const selector=selectField(out,'Written header term','witness-header-term',header.terms.map((t,i)=>[i,`${t.raw} · ${t.notation}`]));const detail=element('div',undefined,'witness-detail');out.append(detail);
+      const refresh=()=>{detail.replaceChildren();const i=Number(selector.value),t=header.terms[i];if(!t)return;
+        detail.append(element('p',`${t.raw} · ${interpretationLabel(t.witness.state)} identity · original source [${t.span.start}, ${t.span.end})`,'hint'));
+        for(const c of candidates(t.witness))detail.append(element('p',`${c.value.id.localId} · ${c.value.kind}`));
+        if(t.membership){detail.append(element('h4','Membership candidates'));for(const [j,c] of candidates(t.membership).entries())detail.append(element('p',`${j+1}. ${c.value.complete?'Complete formula':'Incomplete formula'} · ${memberList(c.value)}`,'witness-members'));if(t.membership.reason)detail.append(element('p',t.membership.reason,'hint'));}
+        const groups=projection?.groupTerms.filter(g=>g.term===i)??[];
+        for(const g of groups){const defs=element('details');defs.append(element('summary','Passage-scoped group definitions'));for(const d of g.definitions)defs.append(element('p',`${scope(d.scope)} · ${d.applicability} · ${d.status}${d.complete?'':' · incomplete'} · ${d.source}`,'hint'));detail.append(defs);}
+        for(const id of projection?.headerTerms[i]?.definitionIds??[]){const d=extent.headerDefinitions.find(x=>x.id===id);if(d)detail.append(element('p',`${d.note} · p. ${d.sourceLink.printedPages.map(x=>x??'?').join(', ')}`,'hint'));}
+        note(detail,{kind:'header-term',authority:'draft-review',configuration:extent?{id:extent.id,version:extent.version}:null,header:header.input,term:t,groupDefinitions:groups});
+      };selector.onchange=refresh;refresh();
+    }
+    if(readingWitnesses.length){
+      const details=element('details');details.append(element('summary',`Reading and lemma witness notation (${readingWitnesses.length})`));out.append(details);
+      const pick=selectField(details,'Written witness expression','witness-reading',readingWitnesses.map((r,i)=>[i,`${sourceText(app,r.span)} · unit ${r.entry+1}${r.linked?' · linked expression':''}`]));
+      const item=element('div',undefined,'witness-detail');details.append(item);
+      function refreshReading(){item.replaceChildren();const r=readingWitnesses[Number(pick.value)];if(!r)return;
+        item.append(element('h4',sourceText(app,r.span)),sourceLink(app,r.span,'Locate written witness expression'));
+        const set=r.linked?.witnessSet??r.attestation?.witnessSet;
+        if(r.linked?.relation){item.append(element('p',`Linked relationship · ${interpretationLabel(r.linked.relation.state)}`,'hint'));for(const c of candidates(r.linked.relation))item.append(element('p',String(c.value)));}
+        if(set){item.append(element('p',`Membership · ${interpretationLabel(set.state)}`,'hint'));for(const c of candidates(set))item.append(element('p',`${c.value.complete?'Complete formula':'Incomplete formula'} · ${memberList(c.value)}`,'witness-members'));if(set.reason)item.append(element('p',set.reason,'hint'));}
+        const definitions=[];
+        for(const a of r.linked?.parts??[r.attestation]){if(!a)continue;item.append(element('p',`${sourceText(app,a.span)} · ${interpretationLabel(a.witness.state)} identity`,'hint'));
+          for(const c of candidates(a.witness)){item.append(element('p',`${c.value.id.localId} · ${c.value.kind}`));if(c.value.kind==='group')for(const ref of references)for(const g of ref.groups??[])if(idKey(g.group)===idKey(c.value.id)){const applicability=referenceScope(g.scope,ref.edition,run.semantics.completeMainTextPassage);definitions.push({group:g.group,scope:g.scope,applicability,status:g.status,source:g.source,complete:g.complete});}}
+          for(const q of a.qualifications)item.append(element('p',`Qualification ${sourceText(app,q.span)} · ${interpretationLabel(q.meaning.state)}`,'hint'));
+          item.append(element('p',`Passage availability · ${interpretationLabel(a.availability.state)}`,'hint'));
+        }
+        if(definitions.length){const def=element('details');def.append(element('summary','Passage-scoped group definitions'));for(const d of definitions)def.append(element('p',`${scope(d.scope)} · ${d.applicability} · ${d.status} · ${d.source}`,'hint'));item.append(def);}
+        note(item,{kind:'reading-witness',authority:'draft-review',configuration:extent?{id:extent.id,version:extent.version}:null,expression:r,groupDefinitions:definitions},run.semantics.entries[r.entry].span);
+      }pick.onchange=refreshReading;refreshReading();
+    }
+    if(projection?.candidates.length){
+      out.append(element('h4','Passage-specific availability candidates'),element('p','Possible exclusions reflect draft extent restrictions only. Remaining candidates are not established available. The original page observations remain unchanged.','hint'));
+      const choose=selectField(out,'Header candidate','witness-candidate',projection.candidates.map(c=>[c.candidateIndex,`Candidate ${c.candidateIndex+1} · ${c.members.length} members`]));
+      const filter=selectField(out,'Show members','witness-filter',[['review','Possible exclusions and conflicts'],['all','All members'],['unavailable','Header exclusions']]);
+      const summary=element('p',undefined,'hint'),holder=element('div',undefined,'alignment-output');out.append(summary,holder);
+      function refreshCandidate(){holder.replaceChildren();const c=projection.candidates.find(c=>c.candidateIndex===Number(choose.value));if(!c)return;
+        text(summary,`${c.conditionalExclusionIndices.length} possible exclusions · ${c.members.filter(m=>m.disposition==='conflicting-evidence').length} conflicts · ${c.headerUnavailableIndices.length} header exclusions · ${c.remainingReviewMemberIndices.length} remaining review candidates`);
+        const rows=c.members.map((m,i)=>({m,i})).filter(({m})=>filter.value==='all'||(filter.value==='unavailable'?m.disposition==='header-unavailable':['conditionally-ineligible','conflicting-evidence'].includes(m.disposition)));
+        if(!rows.length){holder.append(element('p','No members in this category.','hint'));return;}
+        const pick=selectField(holder,'Witness member','witness-member',rows.map(({m,i})=>[i,`${name(m.member)} · ${labels[m.disposition]}`]));const detail=element('div',undefined,'witness-detail');holder.append(detail);
+        function refreshMember(){detail.replaceChildren();const m=c.members[Number(pick.value)];if(!m)return;
+          detail.append(element('h4',name(m.member)),element('p',labels[m.disposition]),element('p',`Page-header observation: ${m.member.availability} · terms: ${m.headerTerms.map(l=>header.terms[l.term].raw).join(', ')||'none'}`,'hint'));
+          for(const id of m.extentAssertions){const fact=facts.get(id);if(fact)sourceEvidence(detail,fact);}
+          for(const mention of m.explicitMentions)detail.append(originalLink(mention.span,'Locate explicit witness notation'));
+          note(detail,{kind:'passage-member',authority:projection.authority,configuration:{id:extent.id,version:extent.version},header:header.input,candidateIndex:c.candidateIndex,member:m,assertions:m.extentAssertions.map(id=>facts.get(id)).filter(Boolean)});
+        }pick.onchange=refreshMember;refreshMember();
+      }choose.onchange=refreshCandidate;filter.onchange=refreshCandidate;refreshCandidate();
+    }
+    if(review?.observations.some(o=>o.attestations.length)){
+      const rows=review.observations.filter(o=>o.attestations.length),details=element('details');details.append(element('summary',`Explicit witness notation · ${rows.length} extent observations`));
+      for(const row of rows){const f=facts.get(row.assertionId);if(f)sourceEvidence(details,f);for(const a of row.attestations)details.append(originalLink(a.siglumSpan,`Locate ${row.siglum} in apparatus`));}
+      out.append(details);
+    }
+    for(const r of projection?.remainders??[]){const detail=element('div',undefined,'witness-detail');detail.append(element('h4','Remainder notation · '+interpretationLabel(r.ordinaryState)),originalLink(r.span,'Locate written remainder'));for(const b of r.blockers)detail.append(element('p',blockers[b]??b,'hint'));note(detail,{kind:'remainder',authority:projection.authority,configuration:{id:extent.id,version:extent.version},header:header.input,remainder:r});out.append(detail);}
+  }
+  action.onclick=()=>{if(!out.hidden){out.hidden=true;action.setAttribute('aria-expanded','false');return;}out.hidden=false;action.setAttribute('aria-expanded','true');if(!out.childNodes.length){try{renderReview();}catch(e){out.replaceChildren(element('p','Witness review unavailable: '+e.message,'hint'));}}};
+}
+
 function renderAlignmentAnalysis(run,context){
   const panel=$('alignment-analysis');panel.replaceChildren();panel.hidden=true;
   if(context.section===2||!['complete','partial'].includes(run.semantics.status))return;
@@ -956,7 +1063,7 @@ function parseCurrent(){
     const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined,undefined,editionBindings);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context,editionBindings);
-    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);renderReconstructionAnalysis(run,context);renderAlignmentAnalysis(run,context);$('export-run').disabled=false;
+    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);renderReconstructionAnalysis(run,context);renderAlignmentAnalysis(run,context);renderWitnessAnalysis(run,context);$('export-run').disabled=false;
     const interchange=currentExport.interchange;
     $('export-interchange').disabled=interchange.status!=='valid';
     if(interchange.status==='valid'){

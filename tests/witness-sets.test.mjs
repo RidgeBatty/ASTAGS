@@ -16,3 +16,19 @@ test('Genesis scoped qualified exclusion is only a candidate, and forged members
 test('0.1 interchange without P05 fields remains readable',()=>{const p=structuredClone(profile);delete p.semantics.witnessSets;const r=runSemanticWorkbench(src('α','main-text'),src('α] β 25','apparatus'),p,[refs]);const e=createInterchange(r,p,[refs],{mode:'api'});assert.equal(e.status,'valid');const old=structuredClone(e.document);old.version='0.1';assert.equal(validateInterchange(old).status,'valid');});
 
 test('legacy interchange accepts the existing raw Kopfleiste context without new set fields',()=>{const p=structuredClone(profile);delete p.semantics.witnessSets;const parent=src('MSS: 25\nα] β 25','apparatus'),header={text:'MSS: 25',span:makeSpan(parent,0,7)},a=excerptDocument(parent,makeSpan(parent,8,parent.text.length),'test'),r=runSemanticWorkbench(src('α','main-text'),a,p,[refs]);const e=createInterchange(r,p,[refs],{mode:'api',kopfleiste:header});assert.equal(e.status,'valid',JSON.stringify(e.issues));const old=structuredClone(e.document);old.version='0.1';assert.equal(validateInterchange(old).status,'valid');});
+
+test('parent group preserves a single competing nested interval as separate formulas, never a union',()=>{
+ const p=structuredClone(profile),d=structuredClone(refs);p.status='synthetic';
+ // Use the existing exact sigla, but construct entirely synthetic definitions.
+ const wi=s=>d.assertions.find(a=>a.siglum===s).witness;
+ d.assertions=d.assertions.filter(a=>['C','z','25','72','125'].includes(a.siglum)).map(a=>({...a,status:'synthetic',scope:{kind:'edition-wide'}}));
+ const definition=(g,m,scope)=>({group:wi(g).id,members:m.map(siglum=>({siglum,witness:wi(siglum)})),scope,complete:true,source:'Synthetic nested alternatives',status:'synthetic'});
+ const interval=verse=>({kind:'interval',from:at('1',verse),through:at('1',verse)});
+ d.groups=[definition('C',['25'],interval('1')),definition('C',['72'],interval('2')),definition('z',['125','C'],{kind:'edition-wide'})];
+ const ctx=passage=>({datasets:[d],declarations:p.references,profileStatus:p.status,passage});
+ const expansion=passage=>expandWitness(resolveReferenceIdentity('z',span,'witness',ctx(passage)),span,ctx(passage),'z');
+ const x=expansion(undefined);assert.equal(x.state,'ambiguous');assert.deepEqual(x.candidates.map(c=>c.value.members.map(m=>m.witness.id.localId)),[['125','25'],['125','72']]);assert.ok(x.candidates.every(c=>c.value.complete));
+ for(const [verse,member] of [['1','25'],['2','72']]){const e=expansion(at('1',verse));assert.equal(e.state,'resolved');assert.deepEqual(e.selected.value.members.map(m=>m.witness.id.localId),['125',member]);}
+ // Two ambiguous children may share a scoped definition: do not guess independent combinations.
+ d.groups[2].members.push({siglum:'C',witness:wi('C')});const y=expansion(undefined);assert.equal(y.state,'unresolved');assert.deepEqual(y.candidates[0].value,{complete:false,members:[{witness:wi('125')}]});
+});

@@ -47,6 +47,9 @@ with sync_playwright() as pw:
                 data = base64.b64encode((ROOT/'web/assets'/name).read_bytes()).decode()
                 html = html.replace('./assets/'+name, 'data:image/svg+xml;base64,'+data)
             page.set_content(html)
+            # about:blank has no Web Crypto subtle API. Hash the exact supplied
+            # bytes with Python in this offline harness, not a hardcoded digest.
+            page.expose_function('offlineSha256', lambda values: list(hashlib.sha256(bytes(values)).digest()))
             page.add_style_tag(content=(ROOT / 'web/style.css').read_text(encoding='utf-8'))
             modules = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'dist/core').glob('*.js')}
             # Synthetic library fixture, plus real Genesis data when privately installed.
@@ -54,7 +57,7 @@ with sync_playwright() as pw:
             local_app = ROOT/'test-input/apparatus/gen.txt'
             pair = {'main': local_main.read_bytes() if local_main.is_file() else 'Gen. 1:1 λόγος\n'.encode(),
                     'app': local_app.read_bytes() if local_app.is_file() else '[Vol. I, p. 75]\n#1 #1 λόγος] ῥῆμα 11\n'.encode()}
-            page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, pair, revisions, evidence}) => {
+            page.evaluate('''async ({modules, app, annotations, presentation, profile, references, structuralRoles, availabilityConfig, pair, revisions, evidence}) => {
               const urls = new Map();
               function moduleUrl(name) {
                 if (urls.has(name)) return urls.get(name);
@@ -64,6 +67,7 @@ with sync_playwright() as pw:
               }
               globalThis.evidenceRequests = 0;
               globalThis.reviewRequests=[];
+              if(!crypto.subtle)Object.defineProperty(crypto,'subtle',{value:{digest:async (algorithm,bytes)=>{if(algorithm!=='SHA-256')throw Error('Unexpected digest algorithm');return Uint8Array.from(await globalThis.offlineSha256(Array.from(bytes))).buffer;}}});
               // Offline DOM uses about:blank rather than the secure loopback origin.
               if(!crypto.randomUUID)crypto.randomUUID=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;};
               globalThis.fetch = async (path,options) => {
@@ -86,6 +90,7 @@ with sync_playwright() as pw:
                 }
                 if (path === '../profiles/drafts/genesis-references.json') return new Response(references);
                 if (path === '../profiles/drafts/genesis-structural-roles.json') return new Response(structuralRoles);
+                if (path === '../profiles/drafts/genesis-availability.json') return new Response(availabilityConfig);
                 if(path==='/api/catalogue'){
                   if(globalThis.failCatalogue)return new Response('Unavailable',{status:503});
                   return Response.json({corpora:[{id:'genesis-1974',title:'Genesis',edition:'Göttingen Septuagint',editor:'John William Wevers',year:1974,profileId:'svtg-genesis-1974-profile',editionId:'svtg-genesis-1974',work:'Genesis',coverage:'Sample apparatus passages',available:!globalThis.missingCorpus,...(globalThis.missingCorpus?{reason:'Source files are not available.'}:{sourceNames:{main:'maintext/gen.txt',app:'apparatus/gen.txt'}})},{id:'isaiah',title:'Isaiah',edition:'Göttingen Septuagint',available:false,reason:'No supported edition profile.'}]});
@@ -97,7 +102,7 @@ with sync_playwright() as pw:
               const presentationUrl = URL.createObjectURL(new Blob([presentation], {type:'text/javascript'}));
               const code = app.replace('../dist/core/index.js', moduleUrl('index.js')).replace('./annotations.js', annotationUrl).replace('./presentation.js', presentationUrl);
               await import(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
-            }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'revisions':{key:hashlib.sha256(value).hexdigest() for key,value in pair.items()}, 'evidence':evidence})
+            }''', {'modules': modules, 'app': (ROOT/'web/app.js').read_text(encoding='utf-8'), 'annotations': (ROOT/'web/annotations.js').read_text(encoding='utf-8'), 'presentation': (ROOT/'web/presentation.js').read_text(encoding='utf-8'), 'profile': (ROOT/'profiles/drafts/genesis.json').read_text(encoding='utf-8'), 'references': (ROOT/'profiles/drafts/genesis-references.json').read_text(encoding='utf-8'), 'structuralRoles': (ROOT/'profiles/drafts/genesis-structural-roles.json').read_text(encoding='utf-8'), 'availabilityConfig':(ROOT/'profiles/drafts/genesis-availability.json').read_text(encoding='utf-8'), 'pair':{key:base64.b64encode(value).decode() for key,value in pair.items()}, 'revisions':{key:hashlib.sha256(value).hexdigest() for key,value in pair.items()}, 'evidence':evidence})
         else:
             page.goto(args.url)
     def new_page():
@@ -680,6 +685,37 @@ with sync_playwright() as pw:
             el('.export-menu summary').click()
             assert Path(downloaded.value.path()).read_bytes()==before
             el('#corpus-verse').select_option('1');expect(alignment).to_be_hidden()
+            # M04-P07: source-linked draft header/extent evidence stays out of exports.
+            witness=el('#witness-analysis');expect(witness).to_be_visible()
+            expect(el('#profile-status')).to_contain_text('123 draft passage extent assertions validated')
+            el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el('#export-run').click()
+            el('.export-menu summary').click()
+            before=Path(downloaded.value.path()).read_bytes()
+            witness.get_by_role('button',name='Review witness evidence').click()
+            expect(witness).to_contain_text('Passage-specific availability candidates')
+            expect(witness).to_contain_text('Possible exclusions reflect draft extent restrictions only')
+            expect(witness.locator('#witness-member')).to_be_visible()
+            expect(witness.locator('#witness-member option').first).to_contain_text('Possible exclusion')
+            detail=witness.locator('.witness-detail').filter(has=page.locator('.reference-source-excerpt')).first
+            expect(detail).to_be_visible();detail.locator('.reference-source-excerpt summary').first.click()
+            expect(detail.locator('.reference-paragraph').first).to_be_visible()
+            detail.get_by_role('button',name='Add witness review note').click()
+            expect(el('#review-target-label')).to_contain_text('Witness availability review')
+            expect(el('#review-category')).to_have_value('witness');expect(el('#review-assessment')).to_have_value('uncertain')
+            el('#review-note').fill('Compare the draft extent assertion with the edition introduction.')
+            el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
+            req=page.evaluate('globalThis.reviewRequests.at(-1)');snapshot=req['snapshot']['interpretation']['witnessReview']
+            assert req['target']['kind']=='passage' and req['target']['text']==el('#raw-app').text_content()
+            assert snapshot['kind']=='passage-member' and snapshot['authority']=='draft-conditional-review'
+            assert snapshot['member']['disposition']=='conditionally-ineligible' and snapshot['assertions']
+            el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el('#export-run').click()
+            el('.export-menu summary').click()
+            assert Path(downloaded.value.path()).read_bytes()==before
+            el('#corpus-verse').select_option('2')
+            expect(witness.get_by_role('button',name='Review witness evidence')).to_have_attribute('aria-expanded','false')
+            el('#corpus-verse').select_option('1')
             # The actual authored payload (including bound semantic evidence) must
             # also pass the real API. Use a disposable journal, never production notes.
             subprocess.run(['node',str(ROOT/'tests/review-browser.integration.mjs')],input=json.dumps(page.evaluate('globalThis.reviewRequests'),ensure_ascii=False),encoding='utf-8',check=True,timeout=45)

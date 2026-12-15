@@ -2,7 +2,7 @@
 import {lstat,realpath,access} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import path from 'node:path';
-import {canonicalDirectory,hostedOrigin,inside,loadApprovedContent,profilePaths,readRegular} from './hosted-content.mjs';
+import {canonicalDirectory,hostedOrigin,inside,loadApprovedContent,profilePaths,availabilityPath,readRegular} from './hosted-content.mjs';
 import {assertExternalConfig} from './hosted-config.mjs';
 import {releaseIdentity} from './release-identity.mjs';
 import {HOSTED_REVIEW_MAX_BYTES,decodeReviewJournal,parseReviewLines} from './review-repository.mjs';
@@ -40,7 +40,7 @@ export async function prepareHosted(rootPath,config,{expectedId}={}){
   const coreNames='advanced-operations alignment-review alignment availability-reconciliation availability-review compound-evidence contextual-alignment diagnostic-export document-index edition-evidence evidence-bindings evidence-provenance evidence-registry grammar-profile index ingestion interchange interpretation lexical-profile ordinal-alignment parser profile reconstruction-scopes reference-resolution run semantic-profile semantic source-context source-reconstruction source structural-roles tokenizer witness-sets workbench'.split(' ');
   for(const name of [...staticNames,...coreNames.map(n=>`dist/core/${n}.js`)])assets.set('/'+name,await readRegular(root,name,4*1024*1024));
   assets.set('/web/',Buffer.from(assets.get('/web/index.html').toString('utf8').replace('<body>','<body data-hosted="true">')));assets.set('/web/index.html',assets.get('/web/'));
-  for(const name of profilePaths)assets.set('/'+name,content.bytes.get(name));
+  for(const name of [...profilePaths,...(content.bytes.has(availabilityPath)?[availabilityPath]:[])])assets.set('/'+name,content.bytes.get(name));
   const releaseId=await releaseIdentity(root,{required:config.rbm,expectedId});
   return {root,origin,port,content,journal,assets,releaseId};
 }
