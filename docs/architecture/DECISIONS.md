@@ -439,3 +439,9 @@ Accepted for engineering preview. Add optional, separately versioned `evidenceBi
 **Status:** Accepted for engineering preview.
 
 Existing syntax trees can recognize terminal structure even when the inherited semantic/evaluation role map has no entry. Bind a separately versioned role projection to a validated syntax profile rather than introduce new grammar alternatives or unconditional punctuation meanings. Require a direct named production and lexical rule pair, reject duplicate or invalid selectors, and only traverse uniquely matched whole fragments. Return original token and enclosing scope spans with configuration provenance. The workbench exposes observations without replacing existing semantic tags or fabricating links. Benchmark projection is additive and preserves previous roles, ambiguity and the provisional/reconstructed boundary. The unchanged grammar and semantic contract remain authoritative. Interchange integration is deferred. See [Build 70](../builds/70.md).
+
+## ADR-066 — Explicit joined-unit analysis with segmented coordinates (Build 73)
+
+**Status:** accepted engineering workflow; independent source verification pending.
+
+Use the existing bounded continuation probe to prepare only clean unique joined units at eligible record/page seams. Expose both original segments and their original locations, with temporary researcher-activated semantic analysis. Never invent a contiguous original span across metadata. A unique grammar match is not passage verification. No selected page header, complete passage scope or main-text links follow. Standard reviews and interchange continue to use original independent records. Conditional coverage counts compatible additive roles only, separately from strict scores. See [M04-P04](../milestones/M04-P04.md).

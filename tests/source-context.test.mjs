@@ -45,3 +45,22 @@ test('confirmed boundary blocks join; same-section nearest continuation and unsa
  assert.equal(review(ix('#1 #1 α]\n'+'\n'.repeat(CONTEXT_LIMITS.maxSkippedRecords+1)+'β 125')).status,'blocked');
  assert.equal(review(ix('#1 #1 α] β 125')).status,'blocked');
 });
+
+test('prepared continuation is a clean mapped parse, discoverable from either record',async()=>{
+ const {prepareContinuation,continuationsForRecord,mapContextSpan,makeSpan}=await import('../dist/core/index.js');
+ const i=ix('[Vol. I, p. 75]\r\n#1 #1 α]\r\n__________\r\n#1 #1 β\r\n[Vol. I, p. 76]\r\nMSS: B\r\nβ 125 | γ] δ 664');
+ const last=i.records.length-1,original=structuredClone(i),j=prepareContinuation(i,last,profile);assert.ok(j);assert.equal(j.parse.status,'complete');
+ assert.equal(j.view.source.text,'α]\r\nβ 125 ');assert.equal(j.view.source.parentSpan,undefined);
+ const spans=mapContextSpan(j.view,makeSpan(j.view.source,0,j.view.source.text.length));assert.equal(spans.length,2);assert.equal(spans.map(s=>sourceText(i.source,s)).join(''),j.view.source.text);
+ assert.deepEqual(continuationsForRecord(i,1,profile).map(x=>x.review.record),[last]);assert.deepEqual(continuationsForRecord(i,last,profile).map(x=>x.review.record),[last]);assert.deepEqual(i,original);
+});
+test('joined analysis refuses separated units, skipped pages, guard defects, other sections and two complete readings',async()=>{
+ const {prepareContinuation}=await import('../dist/core/index.js');
+ const no=s=>{const i=ix(s);assert.equal(prepareContinuation(i,i.records.length-1,profile),undefined);};
+ no('#1 #1 α] β 125 |\nγ] δ 664');
+ no('[Vol. I, p. 75]\n#1 #1 α]\n[Vol. I, p. 77]\nβ 125');
+ no('#1 #1 α] β 125 (γ\n664');
+ no('#1 #1 α]\n__________\n#1 #1 β]\nγ 125');
+ no('#1 #1 α] β 125\nγ 664');
+ const yes=ix('#1 #1 α] β 125 (γ\n664)');assert.ok(prepareContinuation(yes,yes.records.length-1,profile));
+});

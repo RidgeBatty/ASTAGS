@@ -264,3 +264,15 @@ button.dialog-close:hover:not(:disabled){color:var(--accent);background:var(--su
 /* M04-P01: lexical recognition is distinct from syntax and semantic tags. */
 [data-role=lexical]{--tag-bg:#eef1f4;--tag-fg:#485867}
 .semantic-tag[data-role=lexical]{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* M04-P04: optional joined view, separate from the record's source anchors. */
+.continuation-analysis { margin-top: 1rem; padding: 1rem; border: 1px solid var(--border, #b8c2cc); border-radius: .75rem; }
+.continuation-analysis[hidden], .continuation-output[hidden] { display: none; }
+.continuation-analysis h3 { margin: 0 0 .4rem; }
+.continuation-card { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; margin-top: .75rem; }
+.continuation-pieces, .continuation-output { width: 100%; display: flex; flex-direction: column; gap: .45rem; }
+.continuation-piece { width: 100%; padding: .6rem .75rem; border-inline-start: 2px solid var(--border, #b8c2cc); }
+.continuation-piece p, .continuation-inspector p { margin: .25rem 0; }
+.continuation-source { white-space: pre-wrap; overflow-wrap: anywhere; }
+.continuation-inspector { padding: .75rem; border: 1px solid var(--border, #b8c2cc); border-radius: .5rem; overflow-wrap: anywhere; }
+.continuation-inspector h4 { margin: .65rem 0 .25rem; }

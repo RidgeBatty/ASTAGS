@@ -46,6 +46,8 @@ test('private diagnostics are deterministic, account for every gap and retain so
   // Build 62 context candidates and anomaly observations remain diagnostic-only.
   assert.equal(r.version,'10');const ctx=r.sourceContext;
   assert.deepEqual(ctx.continuationCounts,{'candidate-matched':3,'boundary-separated':2});
+  const joined=ctx.joinedCoverage;assert.deepEqual(joined.summary,{eligibleJoins:3,compatibleJoins:3,recoveredUnknown:72,recoveredProvisional:0,additionalCharacters:72,conditionalPrimary:8128,conditionalUnknown:135,conditionalProvisional:102,eligible:8365});
+  assert.deepEqual(joined.rows.map(x=>[x.previousRecord,x.record,x.additions.length,x.priorRoleDifferences.length]),[[13,24,0,0],[107,118,4,0],[139,152,68,0]]);
   assert.deepEqual(ctx.apparatusAnomalyCounts,{'unexpected-closer':1,'unclosed-guard':1});
   assert.deepEqual(ctx.continuations.map(c=>[c.record,c.status]),[[24,'candidate-matched'],[53,'boundary-separated'],[118,'candidate-matched'],[131,'boundary-separated'],[152,'candidate-matched']]);
   const recById=new Map(r.records.map(rec=>[rec.record,rec]));

@@ -134,3 +134,60 @@ export function inspectContinuation(index:DocumentIndex, recordIndex:number, pro
   const status=parse.status==='failed'||active.some(f=>f.status==='incomplete')?'candidate-incomplete':active.some(f=>f.status==='ambiguous')?'candidate-ambiguous':active.length===1&&active[0]?.status==='matched'?'candidate-matched':'candidate-unmatched';
   return {...bounds,status,reason:'Unconfirmed segmented reading-order hypothesis; not a repair or semantic input',candidate};
 }
+
+/** An eligible, lossless joined unit for explicit researcher analysis. This is
+ * not a reviewed passage assertion. In particular a unique parse does not
+ * establish reading order, and neither page's header applies to the whole unit. */
+export interface PreparedContinuation {
+  readonly review: ContinuationReview;
+  readonly view: ContextView;
+  readonly parse: SyntaxParseResult;
+}
+
+/** Recheck the live document/profile rather than accepting a client-supplied
+ * review or coordinates. Restrict activation to a single unfinished unit, with
+ * clean joined syntax, directly adjacent pages (or adjacent same-page records).
+ * All metadata remains in the index, outside the joined unit. */
+export function prepareContinuation(index:DocumentIndex, recordIndex:number, profile:unknown):PreparedContinuation|undefined {
+  const review=inspectContinuation(index,recordIndex,profile,1);
+  if(review.status!=='candidate-matched'||review.previousRecord===undefined||!review.left||!review.right||!review.candidate||
+    ![review.left,review.right].every(f=>['matched','unmatched'].includes(f.status))||
+    ![review.left,review.right].some(f=>f.status==='unmatched')||review.candidate.diagnostics.length||review.candidate.anomalies.length)return;
+  const left=index.records[review.previousRecord]!,right=index.records[recordIndex]!;
+  const skipped=review.skippedRecords??[],pages=skipped.filter(r=>r.kind==='page');
+  if(review.crossesPage){
+    if(pages.length!==1||!left.page||!right.page||!/^\d+$/.test(left.page)||!/^\d+$/.test(right.page)||Number(right.page)!==Number(left.page)+1)return;
+  }else if(left.page!==right.page||skipped.some(r=>r.kind!=='blank'))return;
+  const pieces=review.candidate.segments.map(s=>({record:s.record,span:s.original}));
+  const view=createView(index.source,pieces),parse=parseSyntax(view.source,profile);
+  const active=parse.fragments.filter(f=>f.status!=='padding');
+  if(parse.status!=='complete'||active.length!==1||active[0]?.status!=='matched'||active[0].candidates.length!==1||parse.diagnostics.length)return;
+  // No non-whitespace lexical token may span the seam, even when a custom
+  // lexical profile permits multi-character literals containing whitespace.
+  const seam=view.segments[0]!.end;
+  if(parse.tokens.some(t=>t.span.start<seam&&t.span.end>seam&&!/^\s+$/u.test(t.raw)))return;
+  return {review,view,parse};
+}
+
+/** Find incoming/outgoing joins for the selected original record. Only the
+ * nearest compatible successor is considered; no multi-record chaining. */
+export function continuationsForRecord(index:DocumentIndex,recordIndex:number,profile:unknown):readonly PreparedContinuation[] {
+  const r=index.records[recordIndex];
+  if(!r||r.section!==1||!['passage','continuation'].includes(r.kind))return [];
+  const result:PreparedContinuation[]=[];
+  if(r.kind==='continuation'){
+    const incoming=prepareContinuation(index,recordIndex,profile);if(incoming)result.push(incoming);
+  }
+  for(let i=recordIndex+1;i<index.records.length&&i-recordIndex<=CONTEXT_LIMITS.maxSkippedRecords+1;i++){
+    const next=index.records[i]!;
+    if(['unknown','title','inscriptio'].includes(next.kind))break;
+    if(next.section===1&&['passage','continuation'].includes(next.kind)){
+      if(next.kind==='continuation'&&next.chapter===r.chapter&&next.verse===r.verse){
+        const outgoing=prepareContinuation(index,i,profile);
+        if(outgoing?.review.previousRecord===recordIndex)result.push(outgoing);
+      }
+      break;
+    }
+  }
+  return result;
+}

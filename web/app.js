@@ -1,6 +1,6 @@
 import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus, diagnosticGroups, diagnosticGroup, mainTextDisplayEdits, displaySourceSlice } from './presentation.js';
 import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan } from '../dist/core/index.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const hosted=document.body.dataset.hosted==='true';
 const showEditionStatus = (phase, options = {}) => {
@@ -112,7 +112,7 @@ $('welcome-example').addEventListener('click',()=>{enterWorkspace();$('example')
 const aboutDialog=$('about-dialog');
 $('header-about').addEventListener('click',()=>{hideTagTooltip();aboutDialog.showModal();});
 $('about-close').addEventListener('click',()=>aboutDialog.close());
-function invalidate(){resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
+function invalidate(){ $('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -680,6 +680,65 @@ function render(result,context){const run=result.syntax,a=run.apparatus; setupRe
 function downloadJson(json,filename){const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));const a=element('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export-run').addEventListener('click',()=>{if(currentExport)downloadJson(currentExport.json,currentExport.filename);});
 $('export-interchange').addEventListener('click',()=>{if(currentExport?.interchange?.status==='valid')downloadJson(currentExport.interchange.json,currentExport.filename.replace(/\.json$/,'-interchange.json'));});
+// Joined-unit analysis is a separate, explicitly activated reading view. The
+// standard record remains the source of reviews, navigation and interchange.
+function renderContinuationAnalysis(main){
+  const panel=$('continuation-analysis');panel.replaceChildren();panel.hidden=true;
+  if(mode!=='documents'||!corpus.selection||corpus.selection.record.section!==1)return;
+  const index=corpus.app.index,recordIndex=Number($('corpus-record').value);
+  const joins=continuationsForRecord(index,recordIndex,profile);
+  if(!joins.length)return;
+  panel.hidden=false;panel.append(element('h3','Across the page or record break'),element('p','A possible continuation forms one grammatical unit. Compare the original pieces before analyzing them together.','hint'));
+  for(const join of joins){
+    const {view}=join,card=element('div',undefined,'continuation-card');panel.append(card);
+    const pieces=element('div',undefined,'continuation-pieces');card.append(pieces);
+    for(const segment of view.segments){
+      const record=index.records[segment.record],part=element('div',undefined,'continuation-piece');
+      const heading=element('div',undefined,'section-title');heading.append(element('strong',`Page ${record.page??'unknown'} · record ${segment.record+1}`));
+      if(segment.record!==recordIndex){const go=element('button','Open record','text-button');go.type='button';go.addEventListener('click',()=>navigate(record.chapter,record.verse,segment.record));heading.append(go);}
+      part.append(heading,element('p',sourceText(index.source,segment.original),'edition-text continuation-source'),element('p',`Original source [${segment.original.start}, ${segment.original.end})`,'hint'));pieces.append(part);
+    }
+    const action=element('button','Analyze as one unit','secondary'),output=element('div',undefined,'continuation-output');action.type='button';output.id=`continuation-output-${join.review.record}`;action.setAttribute('aria-controls',output.id);output.hidden=true;card.append(action,output);
+    action.addEventListener('click',()=>{
+      if(!output.hidden){output.hidden=true;output.replaceChildren();text(action,'Analyze as one unit');action.setAttribute('aria-expanded','false');return;}
+      output.replaceChildren();output.hidden=false;text(action,'Close joined analysis');action.setAttribute('aria-expanded','true');
+      try{
+        // No asserted passage, main-text scope, complete-unit scope or page
+        // header. A joined unit may span two different availability contexts.
+        const empty=excerptDocument(main,makeSpan(main,0,0),'No asserted main-text context for joined analysis');
+        const run=runSemanticWorkbench(empty,view.source,profile,references,undefined,undefined,1,undefined,undefined,undefined,editionBindings);
+        if(['failed','not-configured'].includes(run.semantics.status))throw Error('Semantic rules unavailable for joined analysis.');
+        const annotations=collectAnnotations(run,profile.semantics,structuralRoles,profile).apparatus;
+        output.append(element('p','Joined interpretation · reading order not independently verified. Original records, reviews, exports and primary coverage are unchanged. No main-text alignment or Kopfleiste inference is attempted.','hint'));
+        const selected=element('div','Select a tag to inspect its role and original location.','continuation-inspector');selected.setAttribute('aria-live','polite');
+        // Partition each segment independently so a cross-seam annotation
+        // never becomes a falsely contiguous original source span.
+        const tagButtons=[];
+        for(const segment of view.segments){
+          const doc=excerptDocument(view.source,makeSpan(view.source,segment.start,segment.end),'Joined source segment');
+          const clipped=annotations.flatMap(a=>{const start=Math.max(a.span.start,segment.start),end=Math.min(a.span.end,segment.end);return start<end?[{...a,span:makeSpan(doc,start-segment.start,end-segment.start),originalAnnotation:a}]:[];});
+          const line=element('div',undefined,'continuation-piece');line.append(element('p',`Page ${index.records[segment.record].page??'unknown'}`,'hint'));
+          const reading=element('div',undefined,'edition-text continuation-source');let offset=segment.start;
+          for(const part of partition(doc,clipped)){
+            const start=offset;offset+=part.text.length;
+            if(!part.tags.length||!part.text.trim()){reading.append(document.createTextNode(part.text));continue;}
+            const first=part.tags[0],button=element('button',part.text,'semantic-tag');button.type='button';button.dataset.role=first.role;button.dataset.uncertain='true';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${roles[first.role]}: ${part.text} · joined interpretation`);tagButtons.push(button);
+            button.addEventListener('click',()=>{
+              tagButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));selected.replaceChildren(element('strong',`${roles[first.role]} · ${part.text}`));
+              for(const span of mapContextSpan(view,makeSpan(view.source,start,start+part.text.length)))selected.append(element('p',`Original source [${span.start}, ${span.end})`,'hint'));
+              for(const tag of part.tags){const a=tag.originalAnnotation;selected.append(element('h4',roles[a.role]));
+                for(const span of mapContextSpan(view,a.span)){const piece=view.segments.find(s=>s.original.start<=span.start&&span.end<=s.original.end);selected.append(element('p',`Page ${index.records[piece.record].page??'unknown'} · [${span.start}, ${span.end}) · ${sourceText(index.source,span)}`,'hint'));}
+                for(const d of a.details){if(d.text)selected.append(element('p',`${d.label}: ${d.text}`));else if(d.value){const v=d.value;selected.append(element('p',`${d.label}: ${interpretationLabel(v.state)}${v.reason?' — '+v.reason:''}`));}}
+              }
+            });reading.append(button);
+          }
+          line.append(reading);output.append(line);
+        }
+        output.append(selected);
+      }catch(e){output.replaceChildren(element('p',`Joined analysis unavailable: ${e.message}`,'hint'));}
+    });action.setAttribute('aria-expanded','false');
+  }
+}
 function parseCurrent(){
   if($('parse').disabled||!profile)return;invalidate();const revision=`browser-run-${++runNumber}`;
   try{
@@ -691,7 +750,7 @@ function parseCurrent(){
     const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined,undefined,editionBindings);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context,editionBindings);
-    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);$('export-run').disabled=false;
+    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);$('export-run').disabled=false;
     const interchange=currentExport.interchange;
     $('export-interchange').disabled=interchange.status!=='valid';
     if(interchange.status==='valid'){

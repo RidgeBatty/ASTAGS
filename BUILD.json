@@ -1,6 +1,6 @@
 {
-  "build": 72,
-  "baseBuild": 71,
-  "summary": "Remaining notation and reference coverage (M04-P03)",
-  "releaseNotes": "docs/builds/72.md"
+  "build": 73,
+  "baseBuild": 72,
+  "summary": "Mapped passage continuation analysis (M04-P04)",
+  "releaseNotes": "docs/builds/73.md"
 }
