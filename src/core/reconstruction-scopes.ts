@@ -50,3 +50,27 @@ export function reconstructionScopeObservations(candidate:ReconstructionCandidat
   for(const offset of conflicts)result.delete(offset);
   return result;
 }
+
+/** Compare a wholly observed token's mapped scope against every retained
+ * hypothesis. Partial and ambiguous hypotheses may abstain. The denominator
+ * is the retained (not necessarily exhaustive) search, not independent evidence. */
+export interface ReconstructionScopeComparison {
+  readonly alternatives: readonly {readonly scope:ReconstructionScope;readonly candidateIds:readonly string[]}[];
+  readonly abstentions:readonly string[];
+}
+export function compareReconstructionScope(
+  scopes:readonly {readonly candidateId:string;readonly observations:ReadonlyMap<number,ReconstructionScope>}[],
+  span:SourceSpan,
+):ReconstructionScopeComparison {
+  const alternatives=new Map<string,{scope:ReconstructionScope;candidateIds:string[]}>(),abstentions:string[]=[];
+  for(const {candidateId,observations} of scopes){
+    const scope=observations.get(span.start);
+    // Do not compare a coincident offset from another source or a differently
+    // tokenized span as if it were the same written terminal.
+    if(!scope||idKey(scope.token.span.source)!==idKey(span.source)||scope.token.span.start!==span.start||scope.token.span.end!==span.end){abstentions.push(candidateId);continue;}
+    const key=JSON.stringify(scope);let group=alternatives.get(key);
+    if(!group){group={scope,candidateIds:[]};alternatives.set(key,group);}
+    group.candidateIds.push(candidateId);
+  }
+  return {alternatives:[...alternatives.values()],abstentions};
+}

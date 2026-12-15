@@ -1,6 +1,6 @@
 {
-  "build": 73,
-  "baseBuild": 72,
-  "summary": "Mapped passage continuation analysis (M04-P04)",
-  "releaseNotes": "docs/builds/73.md"
+  "build": 74,
+  "baseBuild": 73,
+  "summary": "Source anomaly and reconstruction review (M04-P05)",
+  "releaseNotes": "docs/builds/74.md"
 }

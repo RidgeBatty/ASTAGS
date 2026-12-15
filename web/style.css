@@ -276,3 +276,28 @@ button.dialog-close:hover:not(:disabled){color:var(--accent);background:var(--su
 .continuation-source { white-space: pre-wrap; overflow-wrap: anywhere; }
 .continuation-inspector { padding: .75rem; border: 1px solid var(--border, #b8c2cc); border-radius: .5rem; overflow-wrap: anywhere; }
 .continuation-inspector h4 { margin: .65rem 0 .25rem; }
+
+/* M04-P05 — keep hypothetical source views separate from the ordinary reading. */
+.reconstruction-analysis { margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:.75rem; background:#fffdf9; }
+.reconstruction-analysis[hidden], .reconstruction-output[hidden] { display:none; }
+.reconstruction-analysis h3 { margin:0 0 .4rem; }
+.reconstruction-analysis h4 { margin:.85rem 0 .35rem; font-size:.9rem; }
+.reconstruction-anomaly { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .7rem; border-top:1px solid var(--line); padding:.45rem 0; font-size:13px; }
+.reconstruction-sign { font-size:1.15rem; background:#f7e7d0; color:#70451d; border-radius:.25rem; padding:0 .4rem; }
+.reconstruction-output { display:flex; flex-direction:column; gap:.45rem; margin-top:.75rem; min-width:0; }
+.reconstruction-summary { margin:0; font-weight:600; }
+.reconstruction-output label { display:block; min-width:0; }
+.reconstruction-output select { display:block; width:100%; min-width:0; max-width:100%; margin-top:.25rem; font-size:13px; }
+.reconstruction-detail { min-width:0; }
+.reconstruction-ledger { display:flex; flex-direction:column; gap:.4rem; }
+.reconstruction-edit { border-left:3px solid #c99750; background:#fff7e9; padding:.45rem .65rem; overflow-wrap:anywhere; font-size:13px; }
+.reconstruction-edit p { margin:.2rem 0; }
+.reconstruction-reading { font-size:18px; line-height:2; padding:.6rem; border:1px solid var(--line); border-radius:.4rem; background:white; white-space:pre-wrap; overflow-wrap:anywhere; }
+.reconstruction-removal { background:#fae3e3; color:#8b3434; text-decoration:line-through 2px; }
+.reconstruction-insertion { background:#dbefdf; color:#28543b; text-decoration:underline double; }
+.reconstruction-anchor { display:inline; border-inline-start:2px solid #a56a24; }
+.reconstruction-token { margin-block:.15em; }
+.reconstruction-inspector { padding:.65rem; margin:.6rem 0; background:#f5f6f7; border-radius:.4rem; overflow-wrap:anywhere; font-size:13px; }
+.reconstruction-inspector p { margin:.3rem 0; }
+.reconstruction-support { font-weight:600; }
+.reconstruction-residual { font-size:16px; }

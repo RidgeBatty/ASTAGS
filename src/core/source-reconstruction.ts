@@ -1,7 +1,7 @@
 import { validateSyntaxProfile } from './grammar-profile.js';
 import { parseSyntax, DEFAULT_PARSE_LIMITS, type SyntaxParseResult } from './parser.js';
 import { inspectApparatusAnomalies, type SourceAnomaly } from './source-context.js';
-import { makeSpan, sourceText, type SourceDocument, type SourceSpan, type FormatRun } from './source.js';
+import { idKey, makeSpan, sourceText, type SourceDocument, type SourceSpan, type FormatRun } from './source.js';
 
 /** Engineering hypotheses only. These ceilings can be lowered, never raised by callers. */
 export const RECONSTRUCTION_LIMITS = Object.freeze({maxCharacters:2048,maxEdits:2,maxTrials:192,maxSteps:3000000,maxCandidates:96});
@@ -134,4 +134,28 @@ export function inspectReconstruction(source:SourceDocument,inputProfile:unknown
     for(let d=0;d<left.length+right.length-1&&!stop;d++)for(let i=Math.max(0,d-right.length+1);i<=Math.min(d,left.length-1)&&!stop;i++)attempt([left[i]!,right[d-i]!]);
   }
   return result(stop||rejected.incomplete?'truncated':'searched',stop|| (rejected.incomplete?'At least one strict reparse exhausted its budget':'Enumerated configured local guard-edit proposals'));
+}
+
+/** Explicit display coordinates for hypothetical edits. Original positions are
+ * excerpt-local here; virtual positions belong only to the candidate source.
+ * Validate the ledger against both texts before exposing a selectable preview. */
+export function reconstructionEditViews(source:SourceDocument,candidate:ReconstructionCandidate):readonly {
+  readonly edit:ReconstructionEdit;readonly local:SourceSpan;readonly virtual:SourceSpan;
+}[]{
+  const base=source.parentSpan?.start??0,originalId=source.parentSpan?.source??source.id;
+  let cursor=0,virtualCursor=0;
+  const result=[];
+  for(const edit of candidate.edits){
+    if(idKey(edit.originalSpan.source)!==idKey(originalId))throw Error('Reconstruction edit belongs to another source');
+    const local=makeSpan(source,edit.originalSpan.start-base,edit.originalSpan.end-base);
+    if(local.start<cursor||sourceText(source,local)!==edit.original)throw Error('Reconstruction edit does not match original text');
+    const unchanged=source.text.slice(cursor,local.start);
+    if(candidate.parse.source.text.slice(virtualCursor,virtualCursor+unchanged.length)!==unchanged)throw Error('Reconstruction unchanged segment mismatch');
+    virtualCursor+=unchanged.length;
+    const virtual=makeSpan(candidate.parse.source,virtualCursor,virtualCursor+edit.proposed.length);
+    if(sourceText(candidate.parse.source,virtual)!==edit.proposed)throw Error('Reconstruction proposed text mismatch');
+    result.push({edit,local,virtual});cursor=local.end;virtualCursor=virtual.end;
+  }
+  if(candidate.parse.source.text.slice(virtualCursor)!==source.text.slice(cursor))throw Error('Reconstruction trailing text mismatch');
+  return result;
 }

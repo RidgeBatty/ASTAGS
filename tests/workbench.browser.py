@@ -599,7 +599,48 @@ with sync_playwright() as pw:
             assert req['target']['semanticRole']=='note' and req['target']['text']=='↓'
             assert not req['snapshot']['interpretation']['annotation'].get('lexicalOnly',False)
             assert req['snapshot']['interpretation']['annotation']['entry'] is not None
-            el('#corpus-verse').select_option('1')
+            # M04-P05: hypotheses stay separate from the source and standard exports.
+            el('#corpus-verse').select_option('6');el('#tagged-tab').click()
+            recon=el('#reconstruction-analysis');expect(recon).to_be_visible()
+            expect(recon.locator('.reconstruction-anomaly')).to_have_count(2)
+            original=el('#raw-app').text_content()
+            el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el('#export-run').click()
+            el('.export-menu summary').click()
+            before=Path(downloaded.value.path()).read_bytes()
+            recon.get_by_role('button',name='Search delimiter alternatives').click()
+            expect(recon.locator('.reconstruction-summary')).to_contain_text('54 unreviewed hypotheses',timeout=20000)
+            expect(recon.locator('.reconstruction-summary')).to_contain_text('0 complete · 54 partial')
+            expect(recon).to_contain_text('Search reached an analysis limit')
+            select=recon.locator('#reconstruction-candidate');expect(select).to_have_value('')
+            expect(select.locator('option')).to_have_count(55)
+            select.select_option('0');expect(recon.locator('.reconstruction-ledger .reconstruction-edit')).to_have_count(2)
+            assert recon.locator('.reconstruction-original').text_content()==original
+            first_virtual=recon.locator('.reconstruction-virtual').text_content()
+            assert first_virtual!=original
+            assert recon.locator('.reconstruction-original del').count()==2
+            recon.locator('.reconstruction-token').first.click();expect(recon.locator('.reconstruction-inspector')).to_contain_text('of 54 retained hypotheses')
+            expect(recon.locator('.reconstruction-inspector')).to_contain_text('entire edit ledger')
+            recon.locator('.reconstruction-inspector .source-link').click();expect(el('#source-location')).to_be_visible()
+            el('#source-back').click();expect(recon).to_be_visible()
+            select.select_option('1');expect(recon.locator('.reconstruction-virtual ins')).to_have_count(1)
+            assert recon.locator('.reconstruction-virtual').text_content()!=first_virtual
+            recon.get_by_role('button',name='Review this hypothesis').click()
+            expect(el('#review-target-label')).to_contain_text('Unreviewed reconstruction hypothesis')
+            expect(el('#review-category')).to_have_value('source');expect(el('#review-assessment')).to_have_value('uncertain')
+            el('#review-note').fill('Compare this delimiter hypothesis against the printed edition.')
+            el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
+            req=page.evaluate('globalThis.reviewRequests.at(-1)');snapshot=req['snapshot']['interpretation']['reconstruction']
+            assert req['target']['kind']=='source-span' and req['target']['text']==original
+            assert snapshot['status']=='unreviewed-hypothesis' and snapshot['candidate']['reviewStatus']=='unreviewed'
+            assert snapshot['candidate']['virtualText']==recon.locator('.reconstruction-virtual').text_content()
+            assert snapshot['search']['status']=='truncated' and len(snapshot['candidate']['edits'])==2
+            assert el('#tagged-app').text_content()==original==el('#raw-app').text_content()
+            el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el('#export-run').click()
+            el('.export-menu summary').click()
+            assert Path(downloaded.value.path()).read_bytes()==before
+            el('#corpus-verse').select_option('1');expect(recon).to_be_hidden()
             # The actual authored payload (including bound semantic evidence) must
             # also pass the real API. Use a disposable journal, never production notes.
             subprocess.run(['node',str(ROOT/'tests/review-browser.integration.mjs')],input=json.dumps(page.evaluate('globalThis.reviewRequests'),ensure_ascii=False),encoding='utf-8',check=True,timeout=45)

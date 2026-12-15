@@ -55,6 +55,23 @@ function lexicalSignDetails(parse,profile,annotations){
   }
   return observations;
 }
+// Shared grammar-to-display projection; never resolves semantic identities.
+export function grammarRoleMap(semanticRules){
+  const grammarRoles=new Map();
+  const map=(role,...rules)=>{for(const r of rules.flat())if(typeof r==='string')grammarRoles.set(r,role);};
+  const c=semanticRules;
+  if(c){
+    map('lemma',c.lemmaRule,c.arcOmission?.lemmaRule,c.transposition?.targetRule);
+    map('variant',c.variantRule,c.foreignVariantRule,c.variantNotationRules??[]);
+    map('witness',c.witnessRules??[],c.versionExclusion?.baseRule,c.versionExclusion?.memberRule);
+    map('citation',c.citation?.rule,c.citation?.workContinuationRules??[]);
+    map('qualification',c.qualificationRule,c.citation?.qualificationRule,c.citation?.additionalQualificationRules??[]);
+    map('operator',(c.operations??[]).map(o=>o.rule));
+    map('note',c.noteRule,(c.structuredNotes??[]).map(n=>n.rule));
+    map('relation',c.linkedWitnessRule,c.agreement?.rule,c.remainder?.rule,c.versionExclusion?.rule,c.counterEvidence?.clauses??[]);
+  }
+  return grammarRoles;
+}
 export function collectAnnotations(result,semanticRules,structuralRoles,lexicalProfile){
   const app=result.syntax.apparatus.source,main=result.syntax.mainText,apparatus=[],mainText=[];let serial=0;
   function add(doc,output,span,role,entry,details=[],reading,extra={}){if(!valid(doc,span))return;output.push({id:++serial,span,role,entry,details,reading,...extra});}
@@ -108,19 +125,7 @@ export function collectAnnotations(result,semanticRules,structuralRoles,lexicalP
   });
   // Alternative framing is syntax evidence only. Map declared grammar roles without
   // calling the semantic resolver or creating main-text links / witness identities.
-  const grammarRoles=new Map();
-  const map=(role,...rules)=>{for(const r of rules.flat())if(typeof r==='string')grammarRoles.set(r,role);};
-  const c=semanticRules;
-  if(c){
-    map('lemma',c.lemmaRule,c.arcOmission?.lemmaRule,c.transposition?.targetRule);
-    map('variant',c.variantRule,c.foreignVariantRule,c.variantNotationRules??[]);
-    map('witness',c.witnessRules??[],c.versionExclusion?.baseRule,c.versionExclusion?.memberRule);
-    map('citation',c.citation?.rule,c.citation?.workContinuationRules??[]);
-    map('qualification',c.qualificationRule,c.citation?.qualificationRule,c.citation?.additionalQualificationRules??[]);
-    map('operator',(c.operations??[]).map(o=>o.rule));
-    map('note',c.noteRule,(c.structuredNotes??[]).map(n=>n.rule));
-    map('relation',c.linkedWitnessRule,c.agreement?.rule,c.remainder?.rule,c.versionExclusion?.rule,c.counterEvidence?.clauses??[]);
-  }
+  const grammarRoles=grammarRoleMap(semanticRules);
   function candidateTree(node){
     const role=grammarRoles.get(node.rule);
     if(role)a(node.span,role,null,[{label:'Provisional grammar role',text:node.rule},{label:'Boundary status',text:'Candidate unit only. Its source boundaries and semantic relationships are not established.'}],undefined,{provisional:true});
@@ -133,7 +138,7 @@ export function collectAnnotations(result,semanticRules,structuralRoles,lexicalP
     a(f.span,'unsupported',null,[{label:'Recovery status',text:f.status==='ambiguous'?'Multiple candidate grammar matches; none selected.':'No complete grammar match within this candidate unit.'}],undefined,{provisional:true});
   }
   if(!['not-configured','failed'].includes(result.semantics.status))for(const f of result.syntax.apparatus.fragments){
-    if(f.framingRecovery&&c){for(const part of f.framingRecovery)candidatePart(part);continue;}
+    if(f.framingRecovery&&semanticRules){for(const part of f.framingRecovery)candidatePart(part);continue;}
     if(['unmatched','ambiguous','incomplete'].includes(f.status)&&!result.semantics.entries.some(e=>e.span.start===f.span.start&&e.span.end===f.span.end))a(f.span,'unsupported',null,[{label:'Syntax status',text:f.status}],undefined);
   }
   // Expose terminal-level provenance without replacing established semantic tags

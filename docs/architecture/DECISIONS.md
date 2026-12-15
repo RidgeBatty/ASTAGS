@@ -445,3 +445,9 @@ Existing syntax trees can recognize terminal structure even when the inherited s
 **Status:** accepted engineering workflow; independent source verification pending.
 
 Use the existing bounded continuation probe to prepare only clean unique joined units at eligible record/page seams. Expose both original segments and their original locations, with temporary researcher-activated semantic analysis. Never invent a contiguous original span across metadata. A unique grammar match is not passage verification. No selected page header, complete passage scope or main-text links follow. Standard reviews and interchange continue to use original independent records. Conditional coverage counts compatible additive roles only, separately from strict scores. See [M04-P04](../milestones/M04-P04.md).
+
+## ADR-067 — Explicit source anomaly and reconstruction hypothesis review (Build 74)
+
+**Status:** accepted engineering workflow; no source correction or semantic promotion.
+
+Use the existing bounded guard-edit search only on explicit request. Show source observations, all retained hypotheses, original and virtual edit locations, and residual unmatched/ambiguous portions. Compare exact original-token scopes with all retained hypotheses, including abstentions. All candidate edits are potential dependencies. Never call ordinary semantic resolution on the virtual text or let candidate roles change ordinary annotations, primary coverage or interchange. Save hypothesis review notes only against the original catalogue excerpt, with the hypothetical ledger and search state in the existing client-reported snapshot; do not extend the server's verification claims to the proposed edits. Do not rank, select or apply a correction automatically. See [M04-P05](../milestones/M04-P05.md).

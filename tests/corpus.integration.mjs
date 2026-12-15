@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {build71Profile,build70Profile,build54Profile,build56Profile,build57Profile,build58Profile,build59Profile,build60Profile} from './fixtures/build54-profile.mjs';
-import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange, bindStructuralRoles} from '../dist/core/index.js';
+import {ingestUtf8, indexDocument, selectPassage, tokenize, reconstructSource, sourceText, runWorkbench, parseSyntax, excerptDocument, runSemanticWorkbench, diagnosticExport, loadSyntaxProfile, loadReferenceDataset, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, createInterchange, bindStructuralRoles, inspectReconstruction, reconstructionEditViews, reconstructionScopeObservations, compareReconstructionScope} from '../dist/core/index.js';
 import {collectAnnotations,partition} from '../web/annotations.js';
 const genesis=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis.json',import.meta.url)));
 // Isaiah's layout can be tested independently of semantics; never run it as a Genesis edition.
@@ -554,4 +554,18 @@ test('Build 71: compound readings add four affected entries without changing unr
   const context={mode:'documents',association:r.association,passage,section:1,...(header?{kopfleiste:header}:{})};const exported=createInterchange(next,current,refs,context,bindings);assert.equal(exported.status,'valid',JSON.stringify(exported.issues));assert.deepEqual(exported.document.entries,next.semantics.entries);selected++;
  }
  assert.equal(selected,37);assert.equal(changed,4);
+});
+
+// M04-P05: source-linked views are a separate hypothesis inspection path.
+test('Genesis 1:6: all retained delimiter hypotheses have exact edit views and scope accounting',()=>{
+ const m=indexDocument(load('maintext/gen.txt',genesis,'main-text').doc,genesis),a=indexDocument(load('apparatus/gen.txt',genesis,'apparatus').doc,genesis);
+ const i=a.records.findIndex(r=>r.kind==='passage'&&r.section===1&&r.chapter==='1'&&r.verse==='6'),s=selectPassage(m,a,i),before=parseSyntax(s.apparatus,genesis);
+ const review=inspectReconstruction(s.apparatus,genesis);assert.equal(review.status,'truncated');assert.equal(review.candidates.length,54);assert.ok(review.candidates.every(c=>c.match==='partial'));
+ const scopes=review.candidates.map(c=>({candidateId:c.id,observations:reconstructionScopeObservations(c)}));
+ for(const [i,c] of review.candidates.entries()){
+  const views=reconstructionEditViews(s.apparatus,c);let at=0,virtual='';for(const v of views){assert.equal(sourceText(s.apparatus,v.local),v.edit.original);assert.equal(sourceText(c.parse.source,v.virtual),v.edit.proposed);assert.equal(sourceText(a.source,v.edit.originalSpan),v.edit.original);virtual+=s.apparatus.text.slice(at,v.local.start)+v.edit.proposed;at=v.local.end;}
+  assert.equal(virtual+s.apparatus.text.slice(at),c.parse.source.text);
+  for(const span of new Map([...scopes[i].observations.values()].map(o=>[o.token.span.start,o.token.span])).values()){const comparison=compareReconstructionScope(scopes,span);const ids=[...comparison.alternatives.flatMap(x=>x.candidateIds),...comparison.abstentions];assert.equal(ids.length,54);assert.equal(new Set(ids).size,54);assert.ok(comparison.alternatives.some(x=>x.candidateIds.includes(c.id)));}
+ }
+ assert.deepEqual(parseSyntax(s.apparatus,genesis),before);assert.equal(sourceText(a.source,s.apparatus.parentSpan),s.apparatus.text);
 });

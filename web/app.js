@@ -1,6 +1,6 @@
 import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus, diagnosticGroups, diagnosticGroup, mainTextDisplayEdits, displaySourceSlice } from './presentation.js';
-import { roles, partition, collectAnnotations, describeValue, referenceSource } from './annotations.js';
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument } from '../dist/core/index.js';
+import { roles, partition, collectAnnotations, grammarRoleMap, describeValue, referenceSource } from './annotations.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument, inspectApparatusAnomalies, inspectReconstruction, reconstructionEditViews, reconstructionScopeObservations, compareReconstructionScope, mapReconstructionSpan, projectStructuralRoles } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const hosted=document.body.dataset.hosted==='true';
 const showEditionStatus = (phase, options = {}) => {
@@ -112,7 +112,7 @@ $('welcome-example').addEventListener('click',()=>{enterWorkspace();$('example')
 const aboutDialog=$('about-dialog');
 $('header-about').addEventListener('click',()=>{hideTagTooltip();aboutDialog.showModal();});
 $('about-close').addEventListener('click',()=>aboutDialog.close());
-function invalidate(){ $('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
+function invalidate(){ $('reconstruction-analysis').replaceChildren();$('reconstruction-analysis').hidden=true;$('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -374,19 +374,20 @@ function setupReviews(result,context){
   $('review-passage').hidden=false;$('review-passage').onclick=()=>openReview(doc,makeSpan(doc,0,doc.text.length),'passage','',null,$('review-passage'));
   $('review-selection').hidden=false;$('review-selection').disabled=true;$('review-selection-hint').hidden=false;
 }
-function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null){
+function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,reconstruction=null){
   const current=reviewContext;if(!current||doc!==current.result.syntax.apparatus.source||!validLocation(doc,span)||reviewBusy)return;
   hideTagTooltip();$('result').querySelector('.export-menu').open=false;
   const {result,context}=current;
   // Retain actual structured interpretations, not a reconstruction from DOM labels.
   const overlaps=s=>s.start<span.end&&s.end>span.start||(span.start===span.end&&s.start<=span.start&&s.end>=span.end);
   const interpretation={configuration:{structuralRoles:structuralRoles?{id:structuralRoles.id,version:structuralRoles.version}:null,editionEvidence:editionEvidence?{editionId:editionEvidence.editionId,formatVersion:editionEvidence.collection.manifest.formatVersion,sourceDocuments:editionEvidence.collection.manifest.sourceDocuments.map(({id,sha256})=>({id,sha256}))}:null,evidenceBindings:editionBindings?{version:editionBindings.version,sourceEditionId:editionBindings.sourceEditionId}:null},entries:result.semantics.entries.filter(e=>overlaps(e.span)),fragments:result.syntax.apparatus.fragments.filter(f=>overlaps(f.span)).map(f=>({span:f.span,status:f.status,candidateCount:f.candidates.length})),diagnostics:result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(doc.id)&&overlaps(d.span)),...(annotation?{annotation:{span:annotation.span,role:annotation.role,entry:annotation.entry,details:annotation.details,provisional:!!annotation.provisional,lexicalOnly:!!annotation.lexicalOnly,referenceUses:referenceUses(annotation)}}:{})};
+  if(reconstruction)interpretation.reconstruction=reconstruction;
   const target={kind,role:'apparatus',start:span.start,end:span.end,text:sourceText(doc,span),semanticRole};
   reviewDraft={payload:{corpusId:current.corpusId,revisions:current.revisions,recordIndex:current.recordIndex,target,snapshot:{...current.versions,interpretation}},requestId:null,serialized:null,saved:false};
   reviewOrigin=origin;reviewForm.reset();reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').hidden=false;$('review-submit').disabled=false;
   text($('review-locator'),`${context.locator} · page ${context.page??'unknown'}`);
-  text($('review-target-label'),kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
-  text($('review-target-text'),target.text);reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
+  text($('review-target-label'),reconstruction?'Unreviewed reconstruction hypothesis · original source':kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
+  text($('review-target-text'),target.text);if(reconstruction){$('review-category').value='source';$('review-assessment').value='uncertain';}reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
 }
 function reviewButton(doc,span,kind,label,role='',annotation=null){
   if(!reviewContext||doc!==reviewContext.result.syntax.apparatus.source||!validLocation(doc,span))return null;
@@ -739,6 +740,116 @@ function renderContinuationAnalysis(main){
     });action.setAttribute('aria-expanded','false');
   }
 }
+// Reconstruction is deliberately not another workbench run. Only hypothetical
+// syntax is displayed; no virtual source is sent to semantic resolution, ordinary
+// annotations, source navigation, coverage, or the standard interchange exporter.
+function renderReconstructionAnalysis(run,context){
+  const panel=$('reconstruction-analysis');panel.replaceChildren();panel.hidden=true;
+  const baseline=run.syntax.apparatus,doc=baseline.source,activeProfile=profile,roleConfig=structuralRoles;
+  if(context.section===2||baseline.status==='failed'||!baseline.profile)return;
+  let anomalies;try{anomalies=inspectApparatusAnomalies(baseline,activeProfile);}catch{return;}
+  if(!anomalies.length)return;
+  const guardKinds=new Set(['unclosed-guard','unexpected-closer','conflicting-closer']);
+  const labels={'unclosed-guard':'Unclosed delimiter','unexpected-closer':'Unexpected closing delimiter','conflicting-closer':'Conflicting closing delimiter','unrecognized-character':'Unrecognized character','uncertain-boundary':'Uncertain unit boundary'};
+  panel.hidden=false;panel.append(element('h3','Source notation review'),element('p','The grammar found possible notation or transcription problems. These are review leads, not confirmed source errors. Compare with the printed edition.','hint'));
+  for(const a of anomalies){
+    const row=element('div',undefined,'reconstruction-anomaly');
+    row.append(element('strong',labels[a.kind]),element('span',sourceText(doc,a.span),'edition-text reconstruction-sign'),sourceLink(doc,a.span,'Locate in source'));
+    if(a.relatedSpan)row.append(sourceLink(doc,a.relatedSpan,'Related delimiter'));
+    panel.append(row);
+  }
+  if(!anomalies.some(a=>guardKinds.has(a.kind)))return;
+  const action=element('button','Search delimiter alternatives','secondary'),output=element('div',undefined,'reconstruction-output');
+  action.type='button';action.setAttribute('aria-controls','reconstruction-output');action.setAttribute('aria-expanded','false');output.id='reconstruction-output';output.hidden=true;
+  panel.append(action,output);
+  let review,scopeIndex;
+  function displayReview(){
+    output.replaceChildren();
+    const counts={complete:0,partial:0,ambiguous:0};for(const c of review.candidates)counts[c.match]++;
+    const summary=element('p',`${review.candidates.length} unreviewed hypotheses · ${counts.complete} complete · ${counts.partial} partial · ${counts.ambiguous} ambiguous`,'reconstruction-summary');summary.setAttribute('role','status');output.append(summary);
+    output.append(element('p',review.status==='truncated'?'Search reached an analysis limit. Other alternatives may exist.':review.status==='searched'?'Configured delimiter search completed. Other kinds of source defect or missing context may exist.':review.reason,'hint'));
+    output.append(element('p','Only punctuation changes are proposed. A grammatical match is not a verified correction, and no hypothesis changes the original reading, primary coverage or normal exports.','hint'));
+    const technical=element('details');technical.append(element('summary','Search details'),element('p',`${review.trials} trials · ${review.steps} parser steps · ${review.reason}`,'hint'));output.append(technical);
+    if(!review.candidates.length)return;
+    const select=element('select');select.id='reconstruction-candidate';const placeholder=element('option','Choose a hypothesis to compare');placeholder.value='';select.append(placeholder);
+    const describeEdit=e=>`${e.operation==='insert'?'Insert':e.operation==='delete'?'Remove':'Replace'} ${e.original?JSON.stringify(e.original):''}${e.operation==='substitute'?' → ':''}${e.proposed?JSON.stringify(e.proposed):''} @ ${e.originalSpan.start}`.replace(/ {2,}/g,' ');
+    review.candidates.forEach((c,i)=>{const option=element('option',`${i+1} · ${c.match} · ${c.edits.map(describeEdit).join('; ')}`);option.value=String(i);select.append(option);});
+    const label=element('label','Hypothesis (search order, not ranked)');label.htmlFor=select.id;label.append(select);output.append(label);
+    const detail=element('div',undefined,'reconstruction-detail');output.append(detail);
+    select.addEventListener('change',()=>{
+      detail.replaceChildren();if(select.value==='')return;
+      try{displayCandidate(detail,review.candidates[Number(select.value)],Number(select.value)+1,describeEdit);}catch(e){detail.replaceChildren(element('p',`Hypothesis preview unavailable: ${e.message}`,'hint'));}
+    });
+  }
+  function displayCandidate(detail,candidate,number,describeEdit){
+    const edits=reconstructionEditViews(doc,candidate),virtual=candidate.parse.source;
+    const own=scopeIndex.find(x=>x.candidateId===candidate.id).observations;
+    const grammarRoles=grammarRoleMap(activeProfile.semantics),direct=roleConfig?projectStructuralRoles(candidate.parse,roleConfig):[];
+    detail.append(element('h4',`Hypothesis ${number} · ${candidate.match} syntax · unreviewed`));
+    const ledger=element('div',undefined,'reconstruction-ledger');
+    for(const {edit,local} of edits){
+      const row=element('div',undefined,'reconstruction-edit');row.append(element('strong',describeEdit(edit)),element('p',locationText(doc,local),'hint'),sourceLink(doc,local,'Locate original edit'));
+      ledger.append(row);
+    }
+    detail.append(ledger);
+    const original=element('div',undefined,'edition-text reconstruction-reading reconstruction-original');let cursor=0;
+    for(const {edit,local} of edits){
+      original.append(document.createTextNode(doc.text.slice(cursor,local.start)));
+      if(local.start===local.end){const anchor=element('span',undefined,'reconstruction-anchor');anchor.setAttribute('aria-label',`Hypothetical insertion of ${edit.proposed}`);original.append(anchor);}
+      else original.append(element('del',sourceText(doc,local),'reconstruction-removal'));
+      cursor=local.end;
+    }
+    original.append(document.createTextNode(doc.text.slice(cursor)));detail.append(element('h4','Original source · proposed edit locations'),original);
+    const preview=element('div',undefined,'edition-text reconstruction-reading reconstruction-virtual');
+    const inspector=element('div','Select a recognized token to compare its grammatical scope across the retained hypotheses.','reconstruction-inspector');inspector.setAttribute('aria-live','polite');
+    const buttons=[];
+    for(const token of candidate.parse.tokens){
+      const changes=edits.filter(e=>e.virtual.start<token.span.end&&token.span.start<e.virtual.end);
+      if(changes.length){
+        let at=token.span.start;
+        for(const e of changes){const start=Math.max(e.virtual.start,token.span.start),end=Math.min(e.virtual.end,token.span.end);preview.append(document.createTextNode(virtual.text.slice(at,start)));const ins=element('ins',virtual.text.slice(start,end),'reconstruction-insertion');ins.title='Hypothetical character, not observed in the source';preview.append(ins);at=end;}
+        preview.append(document.createTextNode(virtual.text.slice(at,token.span.end)));continue;
+      }
+      const mapped=mapReconstructionSpan(candidate,token.span),span=mapped[0],scope=span&&own.get(span.start);
+      if(!token.raw.trim()||mapped.length!==1||!scope||scope.token.span.start!==span.start||scope.token.span.end!==span.end||span.end-span.start!==token.span.end-token.span.start){preview.append(document.createTextNode(token.raw));continue;}
+      const role=[...scope.ancestry].reverse().map(n=>grammarRoles.get(n.rule)).find(Boolean)??'notation';
+      const button=element('button',token.raw,'semantic-tag reconstruction-token');button.type='button';button.dataset.role=role;button.dataset.provisional='true';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${roles[role]}: ${token.raw} · hypothetical syntax`);buttons.push(button);preview.append(button);
+      button.addEventListener('click',()=>{
+        buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        const comparison=compareReconstructionScope(scopeIndex,span),selected=comparison.alternatives.find(x=>x.candidateIds.includes(candidate.id)),same=selected?.candidateIds.length??0,other=comparison.alternatives.reduce((n,x)=>n+x.candidateIds.length,0)-same;
+        inspector.replaceChildren(element('strong',`${roles[role]} · ${token.raw}`),element('p','Hypothetical grammar only. The entire edit ledger above is a potential dependency; no semantic meaning or witness identity is established.','hint'),element('p',`${same} of ${review.candidates.length} retained hypotheses have this exact token and scope · ${other} different scope · ${comparison.abstentions.length} no comparable observation`,'reconstruction-support'),element('p',review.status==='truncated'?'Incomplete search; even unanimous support among retained alternatives is not a verified correction.':'Support compares parser hypotheses, not independent evidence.','hint'));
+        const local=makeSpan(doc,span.start-(doc.parentSpan?.start??0),span.end-(doc.parentSpan?.start??0));inspector.append(element('p',locationText(doc,local),'hint'),sourceLink(doc,local,'Locate original token'));
+        const tree=element('details');tree.append(element('summary','Grammatical scope and supporting alternatives'));
+        for(const o of direct.filter(o=>o.span.start===token.span.start&&o.span.end===token.span.end))tree.append(element('p',`${o.role} — ${o.description}`,'hint'));
+        for(const a of comparison.alternatives){const positions=a.candidateIds.map(id=>review.candidates.findIndex(c=>c.id===id)+1);tree.append(element('p',`Hypotheses ${positions.join(', ')}: ${a.scope.ancestry.map(n=>`${n.rule} (${n.originalSpans.map(s=>`[${s.start}, ${s.end})`).join(', ')||'virtual only'})`).join(' › ')}`,'hint'));}
+        if(comparison.abstentions.length)tree.append(element('p',`No comparable observation: ${comparison.abstentions.map(id=>review.candidates.findIndex(c=>c.id===id)+1).join(', ')}`,'hint'));
+        inspector.append(tree);
+      });
+    }
+    detail.append(element('h4','Hypothetical source · candidate grammar only'),preview,element('p','Highlighted roles are from unique whole-unit grammar matches. Underlined insertions are hypothetical; untagged portions may remain unsupported.','hint'),inspector);
+    const remaining=candidate.parse.fragments.filter(f=>['unmatched','ambiguous','incomplete'].includes(f.status));
+    if(remaining.length){const unresolved=element('details');unresolved.open=true;unresolved.append(element('summary',`${remaining.length} remaining unsupported or ambiguous portion${remaining.length===1?'':'s'}`));for(const f of remaining){unresolved.append(element('p',`${f.status}: ${sourceText(virtual,f.span)}`,'edition-text reconstruction-residual'));}detail.append(unresolved);}
+    if(reviewContext?.result===run){
+      const button=element('button','Review this hypothesis','secondary review-action');button.type='button';detail.append(button,element('p','Saves a note against the original passage with the exact hypothetical edit ledger. It does not apply or approve the correction.','hint'));
+      button.addEventListener('click',()=>openReview(doc,makeSpan(doc,0,doc.text.length),'source-span','',null,button,{status:'unreviewed-hypothesis',search:{status:review.status,reason:review.reason,trials:review.trials,steps:review.steps,limits:review.limits,candidateCount:review.candidates.length},candidate:{id:candidate.id,match:candidate.match,reviewStatus:candidate.reviewStatus,edits:candidate.edits,segments:candidate.segments,virtualText:virtual.text,fragments:candidate.parse.fragments.map(f=>({status:f.status,originalSpans:mapReconstructionSpan(candidate,f.span)}))}}));
+    }
+  }
+  action.addEventListener('click',()=>{
+    if(!output.hidden){output.hidden=true;action.setAttribute('aria-expanded','false');text(action,'Show delimiter alternatives');return;}
+    output.hidden=false;action.setAttribute('aria-expanded','true');text(action,'Close delimiter alternatives');
+    if(review)return;
+    action.disabled=true;const busy=element('p','Searching bounded delimiter alternatives…','hint');busy.setAttribute('role','status');output.replaceChildren(busy);
+    // Let the status paint first. A changed passage/profile invalidates the panel;
+    // do not attach results to a stale selection. Search itself is synchronous and bounded.
+    requestAnimationFrame(()=>setTimeout(()=>{
+      if(!panel.contains(action))return;
+      try{review=inspectReconstruction(doc,activeProfile);scopeIndex=review.candidates.map(c=>({candidateId:c.id,observations:reconstructionScopeObservations(c)}));displayReview();}
+      catch(e){review=undefined;output.replaceChildren(element('p',`Delimiter search unavailable: ${e.message}`,'hint'));}
+      finally{action.disabled=false;}
+    },0));
+  });
+}
+
 function parseCurrent(){
   if($('parse').disabled||!profile)return;invalidate();const revision=`browser-run-${++runNumber}`;
   try{
@@ -750,7 +861,7 @@ function parseCurrent(){
     const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined,undefined,editionBindings);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context,editionBindings);
-    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);$('export-run').disabled=false;
+    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);renderReconstructionAnalysis(run,context);$('export-run').disabled=false;
     const interchange=currentExport.interchange;
     $('export-interchange').disabled=interchange.status!=='valid';
     if(interchange.status==='valid'){
