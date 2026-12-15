@@ -1,6 +1,6 @@
 import {alignLemma,inspectWordOccurrences} from './alignment.js';
 import {contextualComparisonKey} from './contextual-alignment.js';
-import {makeSpan,sourceText,type SourceDocument,type SourceSpan} from './source.js';
+import {idKey,makeSpan,sourceText,type SourceDocument,type SourceSpan} from './source.js';
 import type {SyntaxNode} from './interpretation.js';
 import type {SemanticWorkbenchResult} from './semantic.js';
 import type {SemanticRules} from './semantic-profile.js';
@@ -15,6 +15,16 @@ const orig=(doc:SourceDocument,s:SourceSpan):SourceSpan=>{
   sourceText(doc,s);return doc.parentSpan?{source:doc.parentSpan.source,start:doc.parentSpan.start+s.start,end:doc.parentSpan.start+s.end}:s;
 };
 const written=(doc:SourceDocument,s:SourceSpan)=>({span:orig(doc,s),text:sourceText(doc,s)});
+/** Convert an original-coordinate review observation back into the exact
+ * current excerpt for navigation. Never search for the written text. */
+export function alignmentReviewLocalSpan(doc:SourceDocument,observation:{readonly span:SourceSpan;readonly text:string}):SourceSpan {
+  const parent=doc.parentSpan, origin=parent?.source??doc.id;
+  if(idKey(observation.span.source)!==idKey(origin))throw new RangeError('Alignment observation belongs to another source');
+  const offset=parent?.start??0;
+  const local=makeSpan(doc,observation.span.start-offset,observation.span.end-offset);
+  if(sourceText(doc,local)!==observation.text)throw new RangeError('Alignment observation no longer matches the source');
+  return local;
+}
 const equal=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 // One Unicode-scalar insertion, deletion or substitution. Neither direction is privileged.
 function oneDifference(a:string,b:string):boolean{

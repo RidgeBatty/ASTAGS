@@ -1,6 +1,11 @@
+// Restore the exact Build 72 semantic alignment configuration before older profile replays.
+export function build72Profile(profile){
+ const p=structuredClone(profile);if(p.version!=='0.30')return p;
+ p.version='0.29';p.semantics.version='0.24';delete p.semantics.alignment.elision;return p;
+}
 // Undo the Build 72 extensions (including source-definition links) exactly.
 export function build71Profile(profile){
- const p=structuredClone(profile);if(p.version!=='0.29')return p;
+ const p=build72Profile(profile);if(p.version!=='0.29')return p;
  p.version='0.28';p.semantics.version='0.23';
  const added=new Set(['eth-version-siglum','latin-psphilo-author','missale-source','abscission-notation','conjectural-variant-word','marked-lacuna-start','cross-passage-locator','lacuna-passage-range','parenthesized-passage-locator','cross-passage-lemma-range']);
  p.grammar.rules=p.grammar.rules.filter(r=>!added.has(r.name));

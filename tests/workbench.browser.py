@@ -641,6 +641,45 @@ with sync_playwright() as pw:
             el('.export-menu summary').click()
             assert Path(downloaded.value.path()).read_bytes()==before
             el('#corpus-verse').select_option('1');expect(recon).to_be_hidden()
+            # M04-P06: explicit ordinal counterfactual, occurrence ledgers and exact source navigation.
+            el('#corpus-verse').select_option('2');el('#tagged-tab').click()
+            alignment=el('#alignment-analysis');expect(alignment).to_be_visible()
+            ordinary=el('#tagged-main').text_content();main_original=el('#raw-main').text_content()
+            el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el('#export-run').click()
+            el('.export-menu summary').click()
+            before=Path(downloaded.value.path()).read_bytes()
+            alignment.get_by_role('button',name='Compare main-text candidates').click()
+            expect(alignment.locator('.alignment-summary')).to_contain_text('conditional ordinal hypotheses')
+            select=alignment.locator('#alignment-entry');expect(select).to_have_value('')
+            options=select.locator('option').all_text_contents()
+            label=next(x for x in options if 'καί 2o◠3o' in x and 'conditional ordinal' in x)
+            select.select_option(label=label)
+            hypothesis=alignment.locator('.alignment-hypothesis');expect(hypothesis).to_be_visible()
+            expect(hypothesis.locator('.alignment-main-preview').first.locator('mark')).to_have_count(2)
+            assert hypothesis.locator('.alignment-main-preview').first.text_content()==main_original
+            expect(hypothesis).to_contain_text('Dependent reading target')
+            expect(alignment.locator('.alignment-endpoint').first).to_contain_text('Exact written comparison · 0 occurrences')
+            expect(alignment.locator('.alignment-endpoint').first).to_contain_text('Configured word comparison')
+            hypothesis.get_by_role('button',name=re.compile('Locate candidate lemma target 1')).click()
+            expect(el('#source-location')).to_be_visible();expect(el('#raw-main mark')).to_have_text('καὶ')
+            el('#source-back').click();expect(hypothesis).to_be_visible()
+            alignment.get_by_role('button',name='Review this alignment').click()
+            expect(el('#review-target-label')).to_contain_text('Unreviewed alignment')
+            expect(el('#review-category')).to_have_value('lemma');expect(el('#review-assessment')).to_have_value('uncertain')
+            el('#review-note').fill('Check ordinal counting and both repeated anchors in the printed edition.')
+            el('#review-submit').click();expect(el('#review-status')).to_contain_text('Review saved');el('#review-close').click()
+            req=page.evaluate('globalThis.reviewRequests.at(-1)');snapshot=req['snapshot']['interpretation']['alignment']
+            assert req['target']['kind']=='variation-unit' and 'καί 2o◠3o' in req['target']['text']
+            assert snapshot['status']=='unreviewed-candidates' and snapshot['ordinalHypothesis']['status']=='unreviewed-hypothesis'
+            assert len(snapshot['ordinalHypothesis']['target']['segments'])==2 and len(snapshot['ordinalHypothesis']['readingTargets'])==1
+            assert snapshot['review']['priorState']=='unresolved' and snapshot['scope']=='asserted-complete-passage'
+            assert el('#tagged-main').text_content()==ordinary
+            el('.export-menu summary').click()
+            with page.expect_download() as downloaded: el('#export-run').click()
+            el('.export-menu summary').click()
+            assert Path(downloaded.value.path()).read_bytes()==before
+            el('#corpus-verse').select_option('1');expect(alignment).to_be_hidden()
             # The actual authored payload (including bound semantic evidence) must
             # also pass the real API. Use a disposable journal, never production notes.
             subprocess.run(['node',str(ROOT/'tests/review-browser.integration.mjs')],input=json.dumps(page.evaluate('globalThis.reviewRequests'),ensure_ascii=False),encoding='utf-8',check=True,timeout=45)

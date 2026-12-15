@@ -43,3 +43,18 @@ test('bounded candidate generation fails closed rather than choosing from a trun
  const t=alignLemma({rule:'lemma',span:makeSpan(a,0,1),children:[]},m,tokenize(m,p).tokens,a,tokenize(a,p).tokens,p.semantics);
  assert.equal(t.state,'unresolved');assert.match(t.reason,/budget exceeded/);assert.deepEqual(t.candidates,[]);assert.ok(!('selected' in t));
 });
+
+test('attached elision signs retain source glyphs and full endpoints while configured comparison equates written forms',()=>{
+ for(const [main,app,expected] of [['καὶ καθ᾿ ὁμοιότης','καὶ καθ᾿ ὁμοιότης] β 125','καὶ καθ᾿ ὁμοιότης'],['καθ᾿ α','καθ’] β 125','καθ᾿'],['κατ᾿ εἰκόνα αὐτόν','κατ’ — αὐτόν] β 125','κατ᾿ εἰκόνα αὐτόν'],["καθ' α",'καθ᾿] β 125',"καθ'"]]){
+  const r=run(main,app);assert.equal(target(r).state,'resolved',app);assert.deepEqual(raws(r),[expected]);assert.ok(target(r).selected.evidence.some(e=>e.description.includes('Attached elision mark')));assert.equal(reconstructSource(r.syntax.mainText,r.syntax.mainTokens.tokens),main);assert.equal(reconstructSource(r.syntax.apparatus.source,r.syntax.apparatus.tokens),app);assert.equal(createInterchange(r,profile,[refs],{mode:'api'}).status,'valid');
+ }
+});
+test('elision does not expand omitted letters, remove the sign, skip detached marks or bypass ordinal disagreement',()=>{
+ for(const [main,app] of [['καθ᾿','καθ] β 125'],['καθ','καθ’] β 125'],['καθ ᾿','καθ’] β 125'],['κατά','κατ’] β 125'],['καθ᾿ καθ’','καθ’ 1o] β 125']])assert.equal(target(run(main,app)).state,'unresolved',main+' / '+app);
+ const a=run('καθ᾿ καθ’','καθ’] β 125');assert.equal(target(a).state,'ambiguous');assert.deepEqual(raws(a),['καθ᾿','καθ’']);
+ const b=run('καθ᾿ καθ’','καθ’ 2o] β 125');assert.equal(target(b).state,'unresolved');
+ const p=structuredClone(profile);delete p.semantics.alignment.elision;assert.equal(target(run('καθ᾿','καθ’] β 125',p)).state,'unresolved');
+});
+test('attached elision policy must name disjoint literal mark rules admitted by its exact word production',()=>{
+ for(const change of [{rule:'lemma'},{markRuleIds:['comma']},{markRuleIds:['greek']},{markRuleIds:['space']},{markRuleIds:['unknown']},{markRuleIds:[]},{markRuleIds:['right-quote']},{source:''}]){const p=structuredClone(profile);Object.assign(p.semantics.alignment.elision,change);assert.equal(run('α','α] β 125',p).semantics.status,'failed');}
+});

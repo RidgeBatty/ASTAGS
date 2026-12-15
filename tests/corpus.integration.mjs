@@ -107,7 +107,7 @@ test('Genesis original: nested suffix alternatives, repeated works, cross-refere
  const repeat=get('21','γένος] + αυτων 646');const c=repeat.rd.counterEvidence[0].citations.find(x=>x.author.candidates.some(a=>a.value.id.localId==='Aug'));assert.deepEqual(c.ranges.map(x=>x.value),['I','24']);assert.deepEqual(c.workContinuations.map(x=>x.ranges.map(v=>v.value)),[['III','1','12']]);assert.equal(repeat.raw(c.workContinuations[0].workNotation[0]),'Gen ad litt');assert.equal(repeat.rd.citations.length,0);
  const cf=get('9','συνήχθη]');assert.equal(cf.raw(cf.rd.contextualNotes[0].targetNotation),'supra');assert.equal(cf.rd.contextualNotes[0].reference.state,'unresolved');
  const excl=get('12','om αὐτοῦ La Aeth-P');assert.deepEqual(excl.rd.attestations.map(excl.raw),['La']);assert.equal(excl.raw(excl.rd.versionExclusions[0].member),'P');assert.equal(excl.rd.versionExclusions[0].memberIdentity.state,'unresolved');
- const elided=get('12','καὶ καθ᾿ ὁμοιότητα');assert.equal(elided.raw(elided.e.lemma),'καὶ καθ᾿ ὁμοιότητα');assert.equal(elided.e.lemma.target.state,'unresolved');assert.equal(elided.rd.operation.selected.value,'omission');
+ const elided=get('12','καὶ καθ᾿ ὁμοιότητα');assert.equal(elided.raw(elided.e.lemma),'καὶ καθ᾿ ὁμοιότητα');assert.equal(elided.e.lemma.target.state,'resolved');assert.deepEqual(elided.e.lemma.target.selected.value.segments.map(x=>sourceText(elided.s.mainText,x)),['καὶ καθ᾿ ὁμοιότητα']);assert.equal(elided.rd.operation.selected.value,'omission');
 });
 test('Genesis original: papyrus 912¹ plain-text alias has evidence-linked physical identity candidate',()=>{
  const refs=JSON.parse(readFileSync(new URL('../profiles/drafts/genesis-references.json',import.meta.url)));

@@ -301,3 +301,24 @@ button.dialog-close:hover:not(:disabled){color:var(--accent);background:var(--su
 .reconstruction-inspector p { margin:.3rem 0; }
 .reconstruction-support { font-weight:600; }
 .reconstruction-residual { font-size:16px; }
+
+/* M04-P06 — inspect candidate links without changing the ordinary reading. */
+.alignment-analysis { margin-top:1rem; padding:1rem; border:1px solid var(--border); border-radius:.75rem; background:#f8faf9; min-width:0; }
+.alignment-analysis[hidden],.alignment-output[hidden] { display:none; }
+.alignment-analysis h3 { margin:0 0 .4rem; }
+.alignment-analysis h4 { margin:.8rem 0 .35rem; font-size:.9rem; }
+.alignment-output { display:flex; flex-direction:column; gap:.45rem; margin-top:.75rem; min-width:0; }
+.alignment-summary { margin:0; font-weight:600; }
+.alignment-output label { display:block; min-width:0; }
+.alignment-output select { display:block; width:100%; min-width:0; max-width:100%; margin-top:.25rem; font-size:13px; }
+.alignment-detail,.alignment-endpoint,.alignment-hypothesis { min-width:0; overflow-wrap:anywhere; }
+.alignment-endpoint { margin:.65rem 0; border-top:1px solid var(--line); padding-top:.35rem; }
+.alignment-location { display:flex; align-items:baseline; flex-wrap:wrap; gap:.35rem .65rem; padding:.35rem .4rem; border-bottom:1px solid var(--line); }
+.alignment-location .edition-text { font-size:17px; line-height:1.55; min-height:0; }
+.alignment-location p { flex-basis:100%; margin:0; }
+.alignment-requested { background:#f5e9d4; }
+.alignment-warning { color:#8a551d; font-size:13px; }
+.alignment-written,.alignment-main-preview { font-size:18px; line-height:1.9; padding:.6rem; border:1px solid var(--line); border-radius:.4rem; background:white; }
+.alignment-hypothesis { padding:.65rem; margin:.65rem 0; background:#fff7e9; border:1px solid #e5cda9; border-radius:.5rem; }
+.alignment-hypothesis-mark { background:#f2d9a8; color:#5f421d; border-bottom:2px dashed #a97735; }
+.alignment-boundary { border-inline-start:2px solid #a97735; }

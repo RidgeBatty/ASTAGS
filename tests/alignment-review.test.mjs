@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ingestText,runSemanticWorkbench,inspectAlignment,readSemanticRules,validateSyntaxProfile,reconstructSource} from '../dist/core/index.js';
+import {ingestText,runSemanticWorkbench,inspectAlignment,alignmentReviewLocalSpan,sourceText,readSemanticRules,validateSyntaxProfile,reconstructSource} from '../dist/core/index.js';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url)));
 const profile=read('../profiles/drafts/genesis.json'),refs=read('../profiles/drafts/genesis-references.json');
 function inspect(main,app,p=profile,offsets){
@@ -39,4 +39,14 @@ test('relaxed windows do not cross unknown punctuation, cannot select a truncate
 });
 test('marked prefix follows ordinary scanner rather than speculative spelling expansion',()=>{
  const {review}=inspect('αβγ αβδ','αβ.] ζ 125');const c=review.reviews[0].checks[0];assert.equal(c.windows.status,'unsupported');assert.equal(c.comparisons[0].occurrences.length,2);assert.equal(c.ordinalStatus,'not-requested');
+});
+
+test('review source links reverse original coordinates without searching by text',()=>{
+ const {run,review}=inspect('καὶ α καί β καὶ γ','α] ζ 125 | καί 2o] η 125 | β] θ 125',profile,[100,200]);
+ const main=run.syntax.mainText,app=run.syntax.apparatus.source,check=review.reviews[0].checks[0],w=check.comparisons[1].requestedOccurrence;
+ const mapped=alignmentReviewLocalSpan(main,w);assert.deepEqual([mapped.start,mapped.end],[6,9]);assert.equal(sourceText(main,mapped),w.text);
+ assert.equal(sourceText(app,alignmentReviewLocalSpan(app,check.query)),check.query.text);
+ assert.throws(()=>alignmentReviewLocalSpan(app,w),/another source/);
+ assert.throws(()=>alignmentReviewLocalSpan(main,{...w,text:'other'}),/no longer matches/);
+ assert.throws(()=>alignmentReviewLocalSpan(main,{...w,span:{...w.span,start:99}}),/Invalid source span/);
 });

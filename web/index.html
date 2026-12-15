@@ -52,7 +52,7 @@
       <details class="settings" id="settings"><summary>Edition &amp; advanced settings</summary>
         <div class="config-grid"><label>Edition profile<select id="profile" disabled><option value="genesis">Göttingen Genesis</option><option value="custom">Local profile JSON…</option></select></label><div id="custom-wrap" hidden><label>Profile file<input type="file" id="custom" accept=".json,application/json"></label></div></div>
         <p id="framing-info" class="hint">The edition profile defines how the apparatus is interpreted.</p>
-        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 74 · Presentation: M04-P05</p></div>
+        <div class="technical-details" aria-label="Edition configuration details"><h3>Configuration details</h3><p class="hint" id="profile-status">Loading profile…</p><p class="hint engine-version">Engine: Build 75 · Presentation: M04-P06</p></div>
       </details>
       <fieldset class="mode-switch"><legend>Source type</legend><label><input type="radio" name="mode" id="mode-documents" value="documents" checked><span>Corpus</span></label><label><input type="radio" name="mode" id="mode-manual" value="manual"><span>Manual excerpt</span></label></fieldset>
       <div id="corpus-panel">
@@ -95,6 +95,7 @@
               <div class="selection-actions"><button id="inspect-selection" type="button" class="secondary" hidden>View interpretation ↓</button></div><div id="tag-legend" class="tag-legend" aria-label="Semantic role legend"></div>
               <section id="continuation-analysis" class="continuation-analysis" hidden aria-label="Joined continuation analysis"></section>
               <section id="reconstruction-analysis" class="reconstruction-analysis" hidden aria-label="Source anomaly and reconstruction review"></section>
+              <section id="alignment-analysis" class="alignment-analysis" hidden aria-label="Main-text alignment review"></section>
               <details id="tagged-header" hidden><summary>Kopfleiste · witness availability</summary><pre id="tagged-header-text" class="metadata"></pre><p id="tagged-header-state" class="hint"></p></details>
             </div>
             <aside class="element-inspector" aria-labelledby="inspector-heading"><div class="section-title"><h3 id="inspector-heading" tabindex="-1">Interpretation</h3><button id="clear-inspector" class="text-button" type="button" disabled>Clear</button></div><p id="inspector-announcement" class="sr-only" role="status"></p><button id="return-to-selection" class="text-button" type="button" hidden>Return to selected text ↑</button><div id="inspector-content"></div></aside>

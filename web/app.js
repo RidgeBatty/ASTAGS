@@ -1,6 +1,6 @@
 import { copy, analysisStatus, interpretationLabel, editionStatus, displayStatus, diagnosticGroups, diagnosticGroup, mainTextDisplayEdits, displaySourceSlice } from './presentation.js';
 import { roles, partition, collectAnnotations, grammarRoleMap, describeValue, referenceSource } from './annotations.js';
-import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument, inspectApparatusAnomalies, inspectReconstruction, reconstructionEditViews, reconstructionScopeObservations, compareReconstructionScope, mapReconstructionSpan, projectStructuralRoles } from '../dist/core/index.js';
+import { ingestText, ingestUtf8, loadSyntaxProfile, runSemanticWorkbench, diagnosticExport, createInterchange, spanCoordinates, loadReferenceDataset, readReferenceDeclarations, idKey, sourceText, indexDocument, selectPassage, loadEditionEvidence, createEvidenceRegistry, bindEditionEvidence, bindStructuralRoles, ENGINE_VERSION, makeSpan, continuationsForRecord, mapContextSpan, excerptDocument, inspectApparatusAnomalies, inspectReconstruction, reconstructionEditViews, reconstructionScopeObservations, compareReconstructionScope, mapReconstructionSpan, projectStructuralRoles, readSemanticRules, inspectAlignment, inspectOrdinalAlignment, alignmentReviewLocalSpan } from '../dist/core/index.js';
 const $ = id => document.getElementById(id);
 const hosted=document.body.dataset.hosted==='true';
 const showEditionStatus = (phase, options = {}) => {
@@ -112,7 +112,7 @@ $('welcome-example').addEventListener('click',()=>{enterWorkspace();$('example')
 const aboutDialog=$('about-dialog');
 $('header-about').addEventListener('click',()=>{hideTagTooltip();aboutDialog.showModal();});
 $('about-close').addEventListener('click',()=>aboutDialog.close());
-function invalidate(){ $('reconstruction-analysis').replaceChildren();$('reconstruction-analysis').hidden=true;$('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
+function invalidate(){ $('alignment-analysis').replaceChildren();$('alignment-analysis').hidden=true;$('reconstruction-analysis').replaceChildren();$('reconstruction-analysis').hidden=true;$('continuation-analysis').replaceChildren();$('continuation-analysis').hidden=true;resetReviews();sourceNavigation=null;$('source-location').hidden=true;for(const id of ['source-inspect','source-back','source-clear'])$(id).onclick=null;$('source-inspect').hidden=true;$('source-back').hidden=true;hideTagTooltip();currentExport=null;$('result').querySelector('.export-menu').open=false;$('run-details').open=false;$('export-run').disabled=true;$('tagged-main').replaceChildren();$('tagged-app').replaceChildren();$('inspector-content').replaceChildren();$('clear-inspector').disabled=true;$('inspect-selection').hidden=true;$('return-to-selection').hidden=true;text($('inspector-announcement'),'');$('export-interchange').disabled=true;text($('interchange-status'),'');$('workspace-results-tab').disabled=true;showWorkspace('workspace-input-tab');$('result').hidden=true; displayStatus($('run-status'),{label:'Not analyzed',tone:'neutral'}); text($('summary'),'Analyze an excerpt or select a passage.'); text($('input-status'),''); }
 function canParse(){
   const ready = mode === 'documents' ? !!corpus.selection && !corpus.pending.size : !fields.some(f=>f.loading) && !!(fields[1].bytes || fields[1].text.value.trim());
   $('parse').disabled = !profile || !ready;
@@ -374,7 +374,7 @@ function setupReviews(result,context){
   $('review-passage').hidden=false;$('review-passage').onclick=()=>openReview(doc,makeSpan(doc,0,doc.text.length),'passage','',null,$('review-passage'));
   $('review-selection').hidden=false;$('review-selection').disabled=true;$('review-selection-hint').hidden=false;
 }
-function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,reconstruction=null){
+function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,reconstruction=null,alignment=null){
   const current=reviewContext;if(!current||doc!==current.result.syntax.apparatus.source||!validLocation(doc,span)||reviewBusy)return;
   hideTagTooltip();$('result').querySelector('.export-menu').open=false;
   const {result,context}=current;
@@ -382,12 +382,13 @@ function openReview(doc,span,kind,semanticRole='',annotation=null,origin=null,re
   const overlaps=s=>s.start<span.end&&s.end>span.start||(span.start===span.end&&s.start<=span.start&&s.end>=span.end);
   const interpretation={configuration:{structuralRoles:structuralRoles?{id:structuralRoles.id,version:structuralRoles.version}:null,editionEvidence:editionEvidence?{editionId:editionEvidence.editionId,formatVersion:editionEvidence.collection.manifest.formatVersion,sourceDocuments:editionEvidence.collection.manifest.sourceDocuments.map(({id,sha256})=>({id,sha256}))}:null,evidenceBindings:editionBindings?{version:editionBindings.version,sourceEditionId:editionBindings.sourceEditionId}:null},entries:result.semantics.entries.filter(e=>overlaps(e.span)),fragments:result.syntax.apparatus.fragments.filter(f=>overlaps(f.span)).map(f=>({span:f.span,status:f.status,candidateCount:f.candidates.length})),diagnostics:result.diagnostics.filter(d=>d.span&&idKey(d.span.source)===idKey(doc.id)&&overlaps(d.span)),...(annotation?{annotation:{span:annotation.span,role:annotation.role,entry:annotation.entry,details:annotation.details,provisional:!!annotation.provisional,lexicalOnly:!!annotation.lexicalOnly,referenceUses:referenceUses(annotation)}}:{})};
   if(reconstruction)interpretation.reconstruction=reconstruction;
+  if(alignment)interpretation.alignment=alignment;
   const target={kind,role:'apparatus',start:span.start,end:span.end,text:sourceText(doc,span),semanticRole};
   reviewDraft={payload:{corpusId:current.corpusId,revisions:current.revisions,recordIndex:current.recordIndex,target,snapshot:{...current.versions,interpretation}},requestId:null,serialized:null,saved:false};
   reviewOrigin=origin;reviewForm.reset();reviewFields.forEach(id=>$(`review-${id}`).disabled=false);$('review-submit').hidden=false;$('review-submit').disabled=false;
   text($('review-locator'),`${context.locator} · page ${context.page??'unknown'}`);
-  text($('review-target-label'),reconstruction?'Unreviewed reconstruction hypothesis · original source':kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
-  text($('review-target-text'),target.text);if(reconstruction){$('review-category').value='source';$('review-assessment').value='uncertain';}reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
+  text($('review-target-label'),reconstruction?'Unreviewed reconstruction hypothesis · original source':alignment?'Unreviewed alignment · original variation unit':kind==='annotation'?roles[semanticRole]??semanticRole:kind==='variation-unit'?'Variation unit':kind==='passage'?'Entire apparatus passage':'Selected source location');
+  text($('review-target-text'),target.text);if(reconstruction){$('review-category').value='source';$('review-assessment').value='uncertain';}if(alignment){$('review-category').value='lemma';$('review-assessment').value='uncertain';}reviewMessage('');reviewDialog.showModal();$('review-assessment').focus();
 }
 function reviewButton(doc,span,kind,label,role='',annotation=null){
   if(!reviewContext||doc!==reviewContext.result.syntax.apparatus.source||!validLocation(doc,span))return null;
@@ -850,6 +851,100 @@ function renderReconstructionAnalysis(run,context){
   });
 }
 
+// Candidate links are deliberately shown outside the ordinary tagged main text.
+// A selected review item does not modify the semantic run or standard exports.
+function renderAlignmentAnalysis(run,context){
+  const panel=$('alignment-analysis');panel.replaceChildren();panel.hidden=true;
+  if(context.section===2||!['complete','partial'].includes(run.semantics.status))return;
+  const count=run.semantics.entries.filter(e=>e.lemma&&e.lemma.target.state!=='resolved').length;
+  if(!count)return;
+  const main=run.syntax.mainText,app=run.syntax.apparatus.source,activeProfile=profile;
+  panel.hidden=false;
+  panel.append(element('h3','Main-text alignment review'),element('p',`${count} lemma target${count===1?'':'s'} still require interpretation. Compare the written lemma or variant with possible main-text locations.`,'hint'));
+  const action=element('button','Compare main-text candidates','secondary'),output=element('div',undefined,'alignment-output');
+  action.type='button';output.id='alignment-output';output.hidden=true;action.setAttribute('aria-controls',output.id);action.setAttribute('aria-expanded','false');panel.append(action,output);
+  let review,ordinal;
+  const contextLabel=value=>({'within':'Within neighbouring bounds','outside':'Outside neighbouring bounds','not-constrained':'No applicable start bounds'}[value]??value);
+  const candidateLabel=value=>({'relaxed-same-order':'Relaxed same-order comparison','relaxed-reordered':'Reordered word sequence','single-scalar-difference':'One-character difference'}[value]??value);
+  const link=(doc,w,label)=>sourceLink(doc,alignmentReviewLocalSpan(doc,w),label);
+  function writtenRow(doc,w,label,detail){
+    const row=element('div',undefined,'alignment-location');row.append(element('span',w.text||'Word boundary','edition-text'),element('span',detail??'','hint'),link(doc,w,label));return row;
+  }
+  function targetView(parent,target,label){
+    parent.append(element('h4',label));
+    const observations=target.kind==='segments'?target.segments:[target.anchor];
+    const spans=observations.map(w=>alignmentReviewLocalSpan(main,w)).sort((a,b)=>a.start-b.start);
+    const line=element('div',undefined,'edition-text alignment-main-preview');let at=0;
+    for(const span of spans){if(span.start<at)throw Error('Overlapping alignment target');line.append(document.createTextNode(main.text.slice(at,span.start)));const mark=element('mark',sourceText(main,span),'alignment-hypothesis-mark');if(span.start===span.end){mark.classList.add('alignment-boundary');mark.setAttribute('aria-label','Proposed insertion boundary');}line.append(mark);at=span.end;}
+    line.append(document.createTextNode(main.text.slice(at)));parent.append(line);
+    observations.forEach((w,i)=>parent.append(writtenRow(main,w,`Locate ${label.toLowerCase()} ${i+1}`,target.kind==='segments'?`Segment ${i+1} of ${observations.length}`:'Insertion boundary')));
+  }
+  function windowList(parent,w){
+    if(w.status!=='complete'){parent.append(element('p',w.reason,'hint'));return;}
+    const box=element('details');box.append(element('summary',`Other word comparisons (${w.candidates.length})`));
+    if(!w.candidates.length)box.append(element('p','No candidates under this comparison.','hint'));
+    else for(const candidate of w.candidates){
+      const row=writtenRow(main,candidate.main,'Locate comparison',`${candidateLabel(candidate.kind)} · ${contextLabel(candidate.context)}`);
+      if(candidate.words.length){const pairs=element('p',candidate.words.map(x=>`${x.apparatus.text} → ${x.main.text}`).join(' · '),'hint');row.append(pairs);}
+      box.append(row);
+    }
+    box.append(element('p','Word similarity is not proof of a lemma target or a transcription error.','hint'));parent.append(box);
+  }
+  function checkView(parent,check,i){
+    const card=element('div',undefined,'alignment-endpoint');card.append(element('h4',`Written endpoint ${i+1}`),writtenRow(app,check.query,'Locate written words'));
+    if(check.marker)card.append(writtenRow(app,check.marker,'Locate occurrence marker',`Requested occurrence: ${check.ordinal??'not established'}`));
+    if(check.ordinalStatus==='disagree')card.append(element('p','The two counting methods disagree. No ordinal target has been selected.','alignment-warning'));
+    for(const ledger of check.comparisons){
+      const details=element('details');details.open=check.marker!==null;
+      const label=ledger.mode==='exact'?'Exact written comparison':ledger.mode==='configured'?'Configured word comparison':'Legacy guard comparison';
+      details.append(element('summary',ledger.status==='complete'?`${label} · ${ledger.occurrences.length} occurrence${ledger.occurrences.length===1?'':'s'}`:`${label} · limited`));
+      if(ledger.status==='limited')details.append(element('p',ledger.reason,'hint'));
+      else{
+        if(!ledger.occurrences.length)details.append(element('p','No matching occurrence.','hint'));
+        if(check.marker&&!ledger.requestedOccurrence)details.append(element('p','Requested occurrence is unavailable.','hint'));
+        for(const [j,w] of ledger.occurrences.entries()){
+          const requested=ledger.requestedOccurrence===w;
+          const row=writtenRow(main,w,'Locate occurrence',`Occurrence ${j+1}${requested?' · requested':''} · ${contextLabel(w.context)}`);
+          if(requested)row.classList.add('alignment-requested');details.append(row);
+        }
+      }
+      card.append(details);
+    }
+    windowList(card,check.windows);parent.append(card);
+  }
+  function display(){
+    output.replaceChildren();const hypotheses=new Map(ordinal.hypotheses.map(h=>[h.entry,h]));
+    const summary=element('p',`${review.reviews.length} unresolved or ambiguous targets · ${hypotheses.size} conditional ordinal hypotheses`,'alignment-summary');summary.setAttribute('role','status');output.append(summary,element('p',review.scope==='asserted-complete-passage'?'Comparison uses the indexed complete main-text passage. Occurrences are counted before applying neighbouring start bounds.':'Excerpt only: complete-passage ordinal hypotheses are not available.','hint'));
+    if(!review.reviews.length){output.append(element('p','No supported alignment review for this selection.','hint'));return;}
+    const label=element('label','Variation unit'),select=element('select');select.id='alignment-entry';const first=element('option','Choose a lemma or implicit reading');first.value='';select.append(first);
+    for(const row of review.reviews){const e=run.semantics.entries[row.entry],caption=row.lemma.text||sourceText(app,e.span);const o=element('option',`${row.entry+1}. ${caption.trim().slice(0,100)}${hypotheses.has(row.entry)?' · conditional ordinal':''}`);o.value=String(row.entry);select.append(o);}
+    label.append(select);output.append(label);const detail=element('div',undefined,'alignment-detail');output.append(detail);
+    select.addEventListener('change',()=>{
+      detail.replaceChildren();const row=review.reviews.find(r=>String(r.entry)===select.value);if(!row)return;
+      try{
+        const entry=run.semantics.entries[row.entry];detail.append(element('h4',row.notation==='explicit'?'Written lemma':'Implicit lemma · variation unit'),element('div',row.lemma.text||sourceText(app,entry.span),'edition-text alignment-written'),sourceLink(app,entry.span,'Locate original variation unit'),element('p',row.reason,'hint'));
+        const bound=element('details');bound.append(element('summary',`Neighbouring lemma evidence · ${row.bounds.status}`));for(const [name,anchor] of [['Previous',row.bounds.previous],['Following',row.bounds.following]])if(anchor){bound.append(element('h4',name+' independently resolved lemma'),writtenRow(app,anchor.lemma,'Locate neighbouring lemma'),writtenRow(main,anchor.main,'Locate neighbouring main text'));}detail.append(bound);
+        const hypothesis=hypotheses.get(row.entry);
+        if(hypothesis){const card=element('div',undefined,'alignment-hypothesis');card.append(element('strong','Conditional ordinal alignment'),element('p','If configured single-word equivalents are counted when the exact ledger is empty, the following complete target is possible. The Genesis convention still needs scholarly verification.','hint'));
+          targetView(card,hypothesis.target,'Candidate lemma target');
+          for(const marker of hypothesis.dependentMarkers)card.append(writtenRow(app,marker,'Locate dependent marker'));
+          for(const target of hypothesis.readingTargets){card.append(writtenRow(app,target.source,'Locate dependent reading'));targetView(card,target.target,'Dependent reading target');}
+          detail.append(card);
+        }
+        if(row.kind==='deferred')detail.append(element('p',row.deferredReason,'alignment-warning'));
+        else if(row.kind==='explicit')row.checks.forEach((check,i)=>checkView(detail,check,i));
+        else{detail.append(writtenRow(app,row.query,'Locate implicit reading words'));windowList(detail,row.windows);}
+        if(reviewContext?.result===run){const b=element('button','Review this alignment','secondary review-action');b.type='button';detail.append(b,element('p','The note retains the candidate evidence and original source coordinates. It does not activate a rule or select a target.','hint'));b.addEventListener('click',()=>openReview(app,entry.span,'variation-unit','',null,b,null,{status:'unreviewed-candidates',scope:review.scope,review:row,ordinalHypothesis:hypothesis??null}));}
+      }catch(e){detail.replaceChildren(element('p',`Alignment comparison unavailable: ${e.message}`,'hint'));}
+    });
+  }
+  action.addEventListener('click',()=>{
+    const show=output.hidden;output.hidden=!show;action.setAttribute('aria-expanded',String(show));text(action,show?'Close main-text comparison':'Compare main-text candidates');if(!show||review)return;
+    try{const rules=readSemanticRules(activeProfile.semantics,activeProfile);if(!rules)throw Error('No semantic alignment rules');review=inspectAlignment(run,rules);ordinal=inspectOrdinalAlignment(run,rules);display();}
+    catch(e){review=undefined;output.replaceChildren(element('p',`Alignment comparison unavailable: ${e.message}`,'hint'));}
+  });
+}
+
 function parseCurrent(){
   if($('parse').disabled||!profile)return;invalidate();const revision=`browser-run-${++runNumber}`;
   try{
@@ -861,7 +956,7 @@ function parseCurrent(){
     const run=runSemanticWorkbench(inputs[0].source,inputs[1].source,profile,references,r?.association==='explicit'?context.passage:undefined,undefined,r?.section,r?.association==='explicit'?'complete-passage':undefined,r?.association==='explicit'?context.kopfleiste:undefined,undefined,editionBindings);
     currentExport={json:diagnosticExport(run,profile,references,context),filename:r?`astags-${profile.documentLayout.work.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${r.chapter}-${r.verse}-app-${r.section}-${r.span.start}.json`:`astags-excerpt-${runNumber}.json`};
     currentExport.interchange=createInterchange(run,profile,references,context,editionBindings);
-    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);renderReconstructionAnalysis(run,context);$('export-run').disabled=false;
+    text($('result-heading'),context.passage?`${context.passage.work} ${context.passage.chapter}:${context.passage.verse}`:context.locator||'Manual excerpt');text($('result-locator'),context.passage?`${$('edition-name').textContent} · Apparatus ${r.section===2?'II':'I'} · Page ${r.page??'unknown'}${r.association==='inherited'?' · Continuation candidate':''}`:$('edition-name').textContent);render(run,context);renderContinuationAnalysis(inputs[0].source);renderReconstructionAnalysis(run,context);renderAlignmentAnalysis(run,context);$('export-run').disabled=false;
     const interchange=currentExport.interchange;
     $('export-interchange').disabled=interchange.status!=='valid';
     if(interchange.status==='valid'){

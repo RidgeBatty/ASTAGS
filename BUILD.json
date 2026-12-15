@@ -1,6 +1,6 @@
 {
-  "build": 74,
-  "baseBuild": 73,
-  "summary": "Source anomaly and reconstruction review (M04-P05)",
-  "releaseNotes": "docs/builds/74.md"
+  "build": 75,
+  "baseBuild": 74,
+  "summary": "Main-text and lemma alignment (M04-P06)",
+  "releaseNotes": "docs/builds/75.md"
 }

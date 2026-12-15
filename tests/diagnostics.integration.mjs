@@ -22,7 +22,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
   assert.deepEqual([s.records,s.eligible,s.primary,s.provisional,s.unknown],[37,8365,8056,102,207]);
   assert.equal(s.primary,baseline.corpus.currentRecognized);assert.equal(s.eligible,baseline.corpus.characters);assert.equal(s.provisional,baseline.recoveryCoverage.provisionalCharacters);
   assert.deepEqual([s.gapFragments,s.unmatchedGapFragments,s.primaryGapCharacters],[7,7,309]);
-  assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],153);
+  assert.equal(s.semanticScopeCounts['entries.lemma.target:resolved'],156);
   assert.equal(s.semanticCounts['operation:resolved'],sem.corpus.operations.resolved);
   assert.equal(s.semanticCounts['citation-locator:other'],sem.corpus.referenceObservations.counts['citation-locator:other']);
   assert.deepEqual([s.evidence.records,s.evidence.bindingEntries,s.evidence.consumptionConfiguredEntries,s.evidence.actualUseOccurrences,s.evidence.distinctActuallyUsedRecords],[746,128,119,766,86]);
@@ -103,7 +103,7 @@ test('private diagnostics are deterministic, account for every gap and retain so
 
   // Build 65: all unresolved lemma targets, distinct from reading-local targets.
   const ar=r.alignmentReview;assert.equal(ar.records.length,37);
-  assert.deepEqual(ar.summary,{"targets":97,"reviewKinds":{"implicit":28,"explicit":49,"deferred":20},"bounds":{"one-sided":39,"two-sided":30,"unavailable":28},"ordinalChecks":{"disagree":48,"unavailable":5,"not-requested":15,"agree":3},"windowOccurrences":{"relaxed-same-order":236,"single-scalar-difference":7,"relaxed-reordered":1},"targetsWithWindows":44,"deferredReasons":{"Cross-passage repeated anchor requires another verified passage selection":6,"Complex or independently scoped implicit reading":1,"No ordinary word endpoints":10,"No supported endpoint word and marker structure":2,"Only uniquely matched syntax is eligible":1}});
+  assert.deepEqual(ar.summary,{"targets":94,"reviewKinds":{"implicit":28,"explicit":46,"deferred":20},"bounds":{"one-sided":37,"two-sided":29,"unavailable":28},"ordinalChecks":{"disagree":48,"unavailable":5,"not-requested":11,"agree":3},"windowOccurrences":{"relaxed-same-order":235,"single-scalar-difference":7,"relaxed-reordered":1},"targetsWithWindows":43,"deferredReasons":{"Cross-passage repeated anchor requires another verified passage selection":6,"Complex or independently scoped implicit reading":1,"No ordinary word endpoints":10,"No supported endpoint word and marker structure":2,"Only uniquely matched syntax is eligible":1}});
   const exact=(w,source,container)=>{assert.deepEqual(w.span.source,source.id);assert.ok(w.span.start>=container.start&&w.span.end<=container.end);assert.equal(w.text,source.text.slice(w.span.start,w.span.end));};
   for(const a of ar.records){const rec=recById.get(a.record);assert.equal(a.association,rec.association);assert.deepEqual(a.mainSpan.source,main.id);
    const rows=rec.semantic.rows.filter(x=>x.path.length===4&&x.path[2]==='lemma'&&x.field==='target');assert.equal(a.reviews.length,rows.length);

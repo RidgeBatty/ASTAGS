@@ -35,19 +35,36 @@ function scan(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalTok
     if(ts.length!==2||!isWord(ts[0]!)||ts[1]!.ruleId!==config.contextualAlignment!.abbreviationMarkerRuleId||ts[0]!.span.end!==ts[1]!.span.start)return {status:'complete',candidates:[]};
     marked.add(ts[0]!.span.start);markers.add(ts[1]!.span.start);
   }
+  // The grammar identifies an attached elision sign in apparatus words. In the
+  // main text use the same explicitly declared marks, only when adjacent to a word.
+  // Retain the mark in the target span and never equate a bare word with an elided one.
+  const elision=config.alignment?.elision;
+  const appMarks=new Map<number,LexicalToken>();
+  for(const n of elision?nodes(node,elision.rule):[]){
+    const ts=within(appTokens,n.span);
+    if(ts.length!==2||!isWord(ts[0]!)||!elision!.markRuleIds.includes(ts[1]!.ruleId??'')||ts[0]!.span.end!==ts[1]!.span.start||marked.has(ts[0]!.span.start))return {status:'complete',candidates:[]};
+    appMarks.set(ts[0]!.span.start,ts[1]!);markers.add(ts[1]!.span.start);
+  }
   if(lemmaTokens.some(t=>!isWord(t)&&!gaps.has(t.ruleId??'')&&!markers.has(t.span.start)))return {status:'complete',candidates:[]};
   const policy=mode==='configured'?config.alignment:undefined;
   const compareWord=policy?.comparison==='case-and-acute-grave'||mode==='legacy-guard'?folded:comparison;
-  const wanted=lemmaTokens.filter(isWord).map(t=>({key:compareWord(t),prefix:marked.has(t.span.start)}));
-  const matches=(key:string|undefined,w:{key:string;prefix:boolean})=>key!==undefined&&(w.prefix?key.startsWith(w.key)&&/^\p{L}/u.test(key.slice(w.key.length)):key===w.key);
-  if(!wanted.length)return {status:'complete',candidates:[]};
+  const wanted=lemmaTokens.filter(isWord).map(t=>({key:compareWord(t),prefix:marked.has(t.span.start),mark:appMarks.get(t.span.start)}));
   const punctuation=new Set(policy?.mainTextPunctuationRuleIds??[]);
-  const keys=mainTokens.map(t=>isWord(t)?compareWord(t):undefined);
+  const mainWords=mainTokens.map((t,i)=>{
+    if(!isWord(t))return undefined;
+    const next=mainTokens[i+1];
+    const mark=elision&&next&&t.span.end===next.span.start&&elision.markRuleIds.includes(next.ruleId??'')?next:undefined;
+    return {key:compareWord(t),mark,endIndex:mark?i+1:i};
+  });
+  const matches=(word:typeof mainWords[number],w:typeof wanted[number])=>word!==undefined&&
+    (!!word.mark===!!w.mark)&&(!w.mark||policy!==undefined||word.mark!.raw===w.mark.raw)&&
+    (w.prefix?word.key.startsWith(w.key)&&/^\p{L}/u.test(word.key.slice(w.key.length)):word.key===w.key);
+  if(!wanted.length)return {status:'complete',candidates:[]};
   const result:Candidate<LemmaTarget>[]=[];let steps=0;
   for(let i=0;i<mainTokens.length;i++){
     if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
-    if(!matches(keys[i],wanted[0]!))continue;
-    const first=mainTokens[i]!;let j=i,n=1;
+    if(!matches(mainWords[i],wanted[0]!))continue;
+    const first=mainTokens[i]!;let j=mainWords[i]!.endIndex,n=1;
     while(n<wanted.length){
       j++;
       while(j<mainTokens.length&&(gaps.has(mainTokens[j]!.ruleId??'')||punctuation.has(mainTokens[j]!.ruleId??''))){
@@ -55,13 +72,13 @@ function scan(node:SyntaxNode,main:SourceDocument,mainTokens:readonly LexicalTok
         j++;
       }
       if(++steps>MAX_STEPS)return {status:'limited',reason:'Alignment search budget exceeded; no candidate selected'};
-      if(!matches(keys[j],wanted[n]!))break;n++;
+      if(!matches(mainWords[j],wanted[n]!))break;j=mainWords[j]!.endIndex;n++;
     }
     if(n===wanted.length){
       if(result.length>=MAX_CANDIDATES)return {status:'limited',reason:'Alignment candidate budget exceeded; no candidate selected'};
       const span=makeSpan(main,first.span.start,mainTokens[j]!.span.end);
       const description=mode==='legacy-guard'?'Candidate only: canonical lowercasing and acute/grave equivalence':policy?`Configured word alignment (${policy.comparison}); ${policy.source}`:'Exact configured Unicode comparison of contiguous explicit lemma words';
-      result.push({value:{kind:'segments',segments:[span]},evidence:[{kind:'rule',description,span},{kind:'source',description:'Explicit apparatus lemma words',span:node.span},...abbreviation.map(a=>({kind:'rule' as const,description:`Marked strict word-prefix expansion; ${config.contextualAlignment!.source}`,span:a.span})),...mainTokens.slice(i,j+1).filter(t=>punctuation.has(t.ruleId??'')).map(t=>({kind:'rule' as const,description:'Configured intervening main-text punctuation retained in target span',span:t.span}))]});
+      result.push({value:{kind:'segments',segments:[span]},evidence:[{kind:'rule',description,span},{kind:'source',description:'Explicit apparatus lemma words',span:node.span},...Array.from(appMarks.values()).map(m=>({kind:'rule' as const,description:`Attached elision mark retained in aligned word; ${elision!.source}`,span:m.span})),...mainTokens.slice(i,j+1).filter(t=>elision?.markRuleIds.includes(t.ruleId??'')).map(t=>({kind:'rule' as const,description:'Written main-text elision mark retained',span:t.span})),...abbreviation.map(a=>({kind:'rule' as const,description:`Marked strict word-prefix expansion; ${config.contextualAlignment!.source}`,span:a.span})),...mainTokens.slice(i,j+1).filter(t=>punctuation.has(t.ruleId??'')).map(t=>({kind:'rule' as const,description:'Configured intervening main-text punctuation retained in target span',span:t.span}))]});
     }
   }
   return {status:'complete',candidates:result};

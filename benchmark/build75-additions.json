@@ -1,0 +1,221 @@
+{
+  "status": "engineering-measurements-not-scholarly-gold",
+  "profile": {
+    "id": "svtg-genesis-1974-profile",
+    "version": "0.30",
+    "semanticVersion": "0.25",
+    "sha256": "6cb602519f7db2224a26beb2ec4e848c43d4ba1e2dd51952404e6531421821f9"
+  },
+  "engine": {
+    "id": "astags",
+    "version": "0.1.0-alpha.1+build.75"
+  },
+  "modifiedEntries": [
+    {
+      "previous": {
+        "record": 59,
+        "start": 6690,
+        "end": 6756,
+        "notation": "explicit",
+        "actual": {
+          "state": "unresolved",
+          "spans": []
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            6726,
+            6755
+          ]
+        ],
+        "reason": "No matching main-text occurrence for a lemma endpoint"
+      },
+      "current": {
+        "record": 59,
+        "start": 6690,
+        "end": 6756,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              61,
+              79
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            6726,
+            6755
+          ]
+        ]
+      }
+    },
+    {
+      "previous": {
+        "record": 122,
+        "start": 13894,
+        "end": 14172,
+        "notation": "explicit",
+        "actual": {
+          "state": "unresolved",
+          "spans": []
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            13895,
+            14171
+          ]
+        ],
+        "reason": "No matching main-text occurrence for a lemma endpoint"
+      },
+      "current": {
+        "record": 122,
+        "start": 13894,
+        "end": 14172,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              61,
+              65
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            13895,
+            14171
+          ]
+        ]
+      }
+    },
+    {
+      "previous": {
+        "record": 135,
+        "start": 15533,
+        "end": 15554,
+        "notation": "explicit",
+        "actual": {
+          "state": "unresolved",
+          "spans": []
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            15534,
+            15553
+          ]
+        ],
+        "reason": "No matching main-text occurrence for a lemma endpoint"
+      },
+      "current": {
+        "record": 135,
+        "start": 15533,
+        "end": 15554,
+        "notation": "explicit",
+        "actual": {
+          "state": "resolved",
+          "spans": [
+            [
+              34,
+              65
+            ]
+          ]
+        },
+        "readingTargets": [
+          {
+            "state": "not-projected",
+            "spans": []
+          }
+        ],
+        "readingSpans": [
+          [
+            15534,
+            15553
+          ]
+        ]
+      }
+    }
+  ],
+  "corpusFields": {
+    "states": {
+      "previous": {
+        "explicit:resolved": 151,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 68,
+        "implicit:resolved": 2
+      },
+      "current": {
+        "explicit:resolved": 154,
+        "implicit:unresolved": 29,
+        "explicit:unresolved": 65,
+        "implicit:resolved": 2
+      }
+    },
+    "observationHash": {
+      "previous": "2dd1fdafded4dfe8bde2cc67530ab2d0455e970c0bc38171279290809f3fc617",
+      "current": "d5695bec0d768e70180840380d33fc9b94e197da5d8c5aadedb5294217295de6"
+    },
+    "reasons": {
+      "previous": {
+        "Implicit lemma: no explicit target; contextual alignment not established": 17,
+        "Homoioteleuton: repeated occurrence ordinals not uniquely established": 14,
+        "Cross-passage homoioteleuton: second occurrence outside supplied passage": 6,
+        "Passage boundary notation recognized; exact target or insertion anchor requires context": 5,
+        "Similar word candidates only; implicit target not established": 11,
+        "Occurrence marker unavailable in supplied main text": 5,
+        "No matching main-text occurrence for a lemma endpoint": 9,
+        "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established": 17,
+        "Lemma endpoint structure not established": 10,
+        "Reordered word sequence requires an independently resolved neighbouring lemma": 1,
+        "Passage boundary: non-word edge content not covered by profile": 1,
+        "Passage boundary: ordered range endpoints not uniquely established": 1
+      },
+      "current": {
+        "Implicit lemma: no explicit target; contextual alignment not established": 17,
+        "Homoioteleuton: repeated occurrence ordinals not uniquely established": 14,
+        "Cross-passage homoioteleuton: second occurrence outside supplied passage": 6,
+        "Passage boundary notation recognized; exact target or insertion anchor requires context": 5,
+        "Similar word candidates only; implicit target not established": 11,
+        "Occurrence marker unavailable in supplied main text": 5,
+        "No matching main-text occurrence for a lemma endpoint": 6,
+        "Occurrence count may change under case/accent or punctuation comparison; exact ordinal not established": 17,
+        "Lemma endpoint structure not established": 10,
+        "Reordered word sequence requires an independently resolved neighbouring lemma": 1,
+        "Passage boundary: non-word edge content not covered by profile": 1,
+        "Passage boundary: ordered range endpoints not uniquely established": 1
+      }
+    }
+  }
+}

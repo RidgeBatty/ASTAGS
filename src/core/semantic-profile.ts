@@ -15,6 +15,8 @@ export interface AlignmentPolicy {
   readonly comparison:'exact'|'case-and-acute-grave';
   /** Explicitly reviewed exception to the ordinal disagreement guard; never implied by comparison alone. */
   readonly ordinalCounting?:{readonly kind:'single-word-exact-absent';readonly source:string;readonly reviewer:string;readonly status:'reviewed'};
+  /** Attached marks are meaningful parts of a word, never transparent punctuation. */
+  readonly elision?:{readonly rule:string;readonly markRuleIds:readonly string[];readonly source:string};
   readonly mainTextPunctuationRuleIds:readonly string[];
   readonly source:string;
 }
@@ -87,6 +89,14 @@ export function readSemanticRules(value:unknown, syntax:SyntaxProfile):SemanticR
   if(Object.hasOwn(value,'alignment')){
     const a=value.alignment;
     if(!rec(a)||!['exact','case-and-acute-grave'].includes(String(a.comparison))||typeof a.comparison!=='string'||!str(a.source)||!strings(a.mainTextPunctuationRuleIds)||!a.mainTextPunctuationRuleIds.every(id=>syntax.lexicalRules.some(r=>r.id===id&&r.tokenKind==='punctuation'&&r.match.kind==='literal')&&!(value.wordRuleIds as string[]).includes(id)&&!(value.gapRuleIds as string[]).includes(id)))throw Error('Invalid alignment policy');
+    if(Object.hasOwn(a,'elision')){
+      const e=a.elision;
+      if(!rec(e)||!rule(e.rule)||!str(e.source)||!strings(e.markRuleIds)||!e.markRuleIds.length||!value.lemmaForms)throw Error('Invalid attached elision policy');
+      const marks=e.markRuleIds as string[], words=value.wordRuleIds as string[], gaps=value.gapRuleIds as string[];
+      if(marks.some(id=>words.includes(id)||gaps.includes(id)||(a.mainTextPunctuationRuleIds as string[]).includes(id)||!syntax.lexicalRules.some(r=>r.id===id&&r.match.kind==='literal'&&['punctuation','prime-like'].includes(r.tokenKind))))throw Error('Invalid attached elision mark');
+      const alternatives=syntax.grammar.rules.find(r=>r.name===e.rule)!.alternatives;
+      if(!alternatives.length||alternatives.some(x=>x.length!==2||x[0]?.kind!=='token'||!words.includes(x[0].ruleId??'')||x[1]?.kind!=='token'||!marks.includes(x[1].ruleId??''))||marks.some(id=>!alternatives.some(x=>x[1]?.kind==='token'&&x[1].ruleId===id)))throw Error('Invalid attached elision grammar');
+    }
     if(Object.hasOwn(a,'ordinalCounting')){const o=a.ordinalCounting;if(!rec(o)||o.kind!=='single-word-exact-absent'||o.status!=='reviewed'||!str(o.source)||!str(o.reviewer)||a.comparison!=='case-and-acute-grave'||!value.lemmaForms)throw Error('Invalid reviewed ordinal counting policy');}
   }
   if(Object.hasOwn(value,'lemmaForms')){
